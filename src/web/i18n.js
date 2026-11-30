@@ -61,3 +61,11 @@ window.resolveLang=function(pref,os){var L=window.FAN_LANGS;if(pref&&pref!=='aut
       szT:"Tamaño de los libros en la Colección", szS:"Cuántos libros por fila: medianos 6, grandes 5, muy grandes 4.", szM:"Medianos", szL:"Grandes", szXL:"Muy grandes",
       wzT:"Configuración guiada", wzS:"Repite las comprobaciones de Steam, la pantalla y los juegos.", wzBtn:"Abrir"}
 }; Object.keys(add).forEach(function(l){ var t=U[l]||(U[l]={}); Object.keys(add[l]).forEach(function(k){ t[k]=add[l][k]; }); }); })();
+/* 0.8.0 — the redesigned fanfare page (categories on the left, big preview on the right) and the 3D cinematic styles */
+(function(){ var U=window.FAN_I18N.ui; var add={
+  it:{playScreen:"Prova sullo schermo", preview:"Anteprima", playSound:"Prova con il suono", newTag:"Nuovo", fixed6:"6 s fissi per gli stili 3D: il video dura sempre così.", hint3d:"Video 3D con musica propria · 6 s"},
+  en:{playScreen:"Try on screen", preview:"Preview", playSound:"Try with sound", newTag:"New", fixed6:"Fixed 6 s for 3D styles: the video always lasts this long.", hint3d:"3D video with its own music · 6 s"},
+  fr:{playScreen:"Essayer à l’écran", preview:"Aperçu", playSound:"Essayer avec le son", newTag:"Nouveau", fixed6:"6 s fixes pour les styles 3D : la vidéo dure toujours ce temps.", hint3d:"Vidéo 3D avec sa propre musique · 6 s"},
+  de:{playScreen:"Auf dem Bildschirm testen", preview:"Vorschau", playSound:"Mit Ton testen", newTag:"Neu", fixed6:"Fest 6 s bei 3D-Stilen: Das Video dauert immer so lange.", hint3d:"3D-Video mit eigener Musik · 6 s"},
+  es:{playScreen:"Probar en pantalla", preview:"Vista previa", playSound:"Probar con sonido", newTag:"Nuevo", fixed6:"6 s fijos para los estilos 3D: el vídeo siempre dura eso.", hint3d:"Vídeo 3D con su propia música · 6 s"}
+}; Object.keys(add).forEach(function(l){ var t=U[l]||(U[l]={}); Object.keys(add[l]).forEach(function(k){ t[k]=add[l][k]; }); }); })();

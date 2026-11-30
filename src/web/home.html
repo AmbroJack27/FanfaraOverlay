@@ -279,6 +279,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   .nws .nf{display:flex; justify-content:flex-end; padding:14px 28px 22px}
   .nws .nf button{cursor:pointer; padding:10px 20px; border-radius:12px; border:0; font:800 14px var(--display); color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
   @media (max-width:520px){ .np{right:16px; top:64px} .upd{right:16px; bottom:16px} }
+  #dur:disabled{opacity:.4; cursor:not-allowed}
 </style></head>
 <body>
 <div class="aurora"><i class="x1"></i><i class="x2"></i><i class="x3"></i></div>
@@ -435,7 +436,8 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   function themeNow(){ return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'; }
   function withCtx(href){ return href.split('?')[0]+'?theme='+themeNow()+'&lang='+LANG; }
   var STYLE_NAME={}; (window.FAN_STYLES||[]).forEach(function(s){ STYLE_NAME[s[0]]=s[1]; });
-  function catOf(style){ var c=(window.FAN_CATS||[]).filter(function(k){ return k.list.indexOf(style)>=0; })[0]; return c? (c.id==='console'? U.catConsole : c.name) : ''; }
+  function catOf(style){ var c=(window.FAN_CATS||[]).filter(function(k){ return k.list.indexOf(style)>=0; })[0]; return c? ((c.names&&c.names[LANG])||(c.id==='console'? U.catConsole : c.name)) : ''; }
+  function is3d(style){ return (window.FAN_3D||[]).indexOf(style)>=0; }   // 0.8.0: the 3D video styles always last 6 s
 
   // ---------------- state ----------------
   var D=null, first=true, revealed=false, BOARD={world:null, friends:null}, TAB=null, ME={}, wantSync=false, lastSyncSeen='';
@@ -506,7 +508,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
     if(src!==frameSrc){ frameSrc=src; $('well').innerHTML='<iframe src="'+src+'" tabindex="-1" aria-hidden="true"></iframe>';
       var f=$('well').querySelector('iframe'); f.addEventListener('load',function(){ setTimeout(function(){ play(true); },revealed?300:900); }); }
     $('snm').textContent=STYLE_NAME[D.style]||D.style||'';
-    var parts=[catOf(D.style), POS[D.position]||'', durTxt(D.duration)].filter(Boolean);
+    var parts=[catOf(D.style), POS[D.position]||'', is3d(D.style)? '6 s' : durTxt(D.duration)].filter(Boolean);
     $('ssub').textContent=parts.join(' · ');
     var rec=(D.recentStyles&&D.recentStyles.length? D.recentStyles : [D.style]).filter(function(k){ return STYLE_NAME[k]; });
     if(rec.indexOf(D.style)<0) rec.unshift(D.style);
@@ -517,7 +519,8 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   function renderQuick(){
     var v=D.volume==null?100:D.volume, du=D.duration||4200;
     if(document.activeElement!==$('vol')) $('vol').value=v; $('volv').textContent=v+'%';
-    if(document.activeElement!==$('dur')) $('dur').value=du/1000; $('durv').textContent=durTxt(du);
+    var d3=is3d(D.style); $('dur').disabled=d3; $('dur').title=d3? (U.fixed6||'') : '';
+    if(document.activeElement!==$('dur')) $('dur').value=d3? 6 : du/1000; $('durv').textContent=d3? '6 s' : durTxt(du);
     $('pos').innerHTML=POSGRID.map(function(p){ return p? '<i data-p="'+p+'" title="'+esc(POS[p]||p)+'"'+(p===D.position?' class="on"':'')+'></i>' : '<i class="x"></i>'; }).join('');
     var a=D.albumStyle||'classic';
     $('albs').innerHTML=ALB.map(function(k){
@@ -838,7 +841,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   $('goHist').addEventListener('click', function(e){ e.stopPropagation(); location.href=withCtx('history.html'); });
   $('goRank').addEventListener('click', function(e){ e.stopPropagation(); location.href=withCtx('classifica.html'); });
   function pickStyle(el){ if(!el||!D) return; var k=el.dataset.s; if(!k||k===D.style) return;
-    var r=(D.recentStyles||[]).slice(); D.style=k; quickSave({style:k}); D.recentStyles=r; renderStyle(); }
+    var r=(D.recentStyles||[]).slice(); D.style=k; quickSave({style:k}); D.recentStyles=r; renderStyle(); renderQuick(); }
   $('rec').addEventListener('click', function(e){ pickStyle(e.target.closest('.rc')); });
   $('rec').addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pickStyle(e.target.closest('.rc')); } });
   $('vol').addEventListener('input', function(){ if(!D) return; D.volume=+this.value; $('volv').textContent=D.volume+'%'; });

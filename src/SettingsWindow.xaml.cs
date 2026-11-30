@@ -631,7 +631,7 @@ public partial class SettingsWindow : Window
                     msg.style ?? _config.Style,
                     msg.sound ?? _config.Sound,
                     msg.position ?? _config.Position,
-                    0.6, Loc.S(_config.EffectiveLanguage, "preview"),
+                    msg.percent ?? 0.6, Loc.S(_config.EffectiveLanguage, "preview"),   // 0.8.0: the rarity picked in the preview
                     msg.volume ?? _config.Volume, Loc.S(_config.EffectiveLanguage, "previewDesc"));
             }
             else if (msg.action == "test-super" || msg.action == "test-friend")
@@ -763,6 +763,7 @@ public partial class SettingsWindow : Window
         public string? position { get; set; }
         public int? duration { get; set; }
         public int? volume { get; set; }
+        public double? percent { get; set; }
         public bool? startup { get; set; }
         public bool? checkUpdates { get; set; }
         public bool? gameOverlayFix { get; set; }

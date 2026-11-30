@@ -43,6 +43,15 @@ configurare.
 
 ## 🆕 Novità
 
+**0.8.0** — una nuova categoria, **3D Cinematici**, con il primo stile fatto da un vero **video 3D** con
+la sua musica: **Araldica**, uno stemma medievale che cambia con ogni rarità (6 secondi). La **pagina
+degli stili è stata rifatta**: categorie a sinistra con la ricerca, gli stili al centro e a destra
+un'anteprima grande da vedere in ogni rarità, «Prova con il suono», posizione, durata e volume. Tutti gli
+stili ora hanno la stessa grandezza sullo schermo.
+
+**0.7.1** — nome e descrizione degli obiettivi nella notifica sono nella **lingua di Fanfara** anche
+quando il gioco è impostato in un'altra lingua (per esempio un gioco in inglese con Fanfara in italiano).
+
 **0.7.0** — una **barra di navigazione in alto** in ogni schermata (Home, Collezione, Cronologia,
 Classifica, Impostazioni, Guida, Feedback); una **nuova Home** con le **impostazioni rapide** in alto (la
 tua fanfara con gli stili recenti, volume, posizione e durata; stile ed effetti degli album; le scelte
@@ -85,7 +94,7 @@ Le note complete di ogni versione: [Releases](../../releases).
 
 | | |
 |---|---|
-| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — la tua fanfara, ultimi sblocchi, classifica, carte più rare, ultimi 7 giorni | <img src="media/screens/personalizza.jpg" alt="Personalizza" width="420"><br>**Personalizza** — 47 stili in 7 categorie, con anteprime animate |
+| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — la tua fanfara, ultimi sblocchi, classifica, carte più rare, ultimi 7 giorni | <img src="media/screens/personalizza.jpg" alt="Personalizza" width="420"><br>**Personalizza** — 48 stili in 8 categorie, con anteprime animate |
 | <img src="media/screens/collezione.jpg" alt="Collezione" width="420"><br>**Collezione** — livello collezionista, vetrina e un album per gioco | <img src="media/screens/album.jpg" alt="Album" width="420"><br>**Un album** — un libro antico con le carte negli angolini |
 | <img src="media/screens/carta.jpg" alt="Carta, fronte e retro" width="420"><br>**Una carta, fronte e retro** — rarità, data, progresso, amici che ce l'hanno | <img src="media/screens/cronologia.jpg" alt="Cronologia" width="420"><br>**Cronologia** — la linea del tempo di ogni sblocco |
 
@@ -138,12 +147,14 @@ comparirà al primo obiettivo. 🎮
 ## ✨ Funzioni
 
 ### 🎺 Notifiche
-- **47 stili in 7 categorie** con anteprime animate e ricerca:
-  **Base (con Fantasy) · Console · Capcom · Square-Enix · Microsoft · Ubisoft · CD Projekt**.
+- **48 stili in 8 categorie** con anteprime animate e ricerca:
+  **3D Cinematici · Base (con Fantasy) · Console · Capcom · Square-Enix · Microsoft · Ubisoft · CD Projekt**.
 - Ogni stile ha il **suo riquadro**, un **emblema diverso per ogni rarità** e un **suono incluso** —
   tutti animati. Niente scelta separata del suono: il suono fa parte dello stile.
 - **5 livelli di rarità** — Comune, Non comune, Raro, Epico, Leggendario — che cambiano emblema,
   colore, intensità ed effetti. **Il Leggendario ha sempre qualcosa in più** ✨.
+- **3D Cinematici**: stili fatti da un vero video 3D con la loro musica, un filmato per ogni rarità
+  (sempre 6 secondi). Il primo è **Araldica**, uno stemma medievale.
 - I pacchetti ispirati ai giochi usano **emblemi e suoni originali**, mai loghi o audio ufficiali.
 - **7 posizioni**, durata regolabile (fino a 12 s), volume e **Prova** per provarla quando vuoi
   (premendolo di nuovo la prova riparte).

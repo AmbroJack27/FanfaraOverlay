@@ -217,6 +217,38 @@
   .g-tx p{margin:0 0 7px; font:400 13.5px/1.55 var(--body); color:var(--muted)}
   .g-tx p:last-child{margin-bottom:0}
 
+  /* ===== 0.8.0 · the fanfare page: categories on the left, styles in the middle, preview + settings on the right ===== */
+  #app[data-tab="n"] .pane{grid-template-columns:228px minmax(0,1fr) 350px}
+  #app:not([data-tab="n"]) .colM{display:none}
+  .colM .search{width:100%; margin-bottom:10px}
+  .catmenu{display:flex; flex-direction:column; gap:3px; overflow-y:auto; min-height:0}
+  .cmi{--c:var(--accent); cursor:pointer; display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:11px; border:1px solid transparent; background:none; color:var(--fg); text-align:left; font:inherit}
+  .cmi:hover{background:var(--panel-2)}
+  .cmi .dt{width:10px; height:10px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c); flex:0 0 auto}
+  .cmi b{flex:1; min-width:0; font:700 14px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cmi small{font:600 11.5px var(--body); color:var(--muted)}
+  .cmi .use{font:800 9.5px var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); background:var(--accent); padding:2px 7px; border-radius:99px}
+  .cmi .nw{font:800 9.5px var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--c); border:1px solid var(--c); padding:1px 6px; border-radius:99px}
+  .cmi.on{background:color-mix(in srgb,var(--c) 13%,transparent); border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+  .cmsep{height:1px; background:var(--line); margin:7px 6px}
+  .crumb .hint3d{margin-left:auto; font:500 12px var(--body); color:var(--muted)}
+  #app[data-tab="n"] .styles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); grid-auto-rows:162px}
+  .pvbox{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px}
+  .pvbox .big{aspect-ratio:16/10; width:100%}
+  .pvname{display:flex; align-items:baseline; gap:9px; margin:11px 2px 2px; min-width:0}
+  .pvname b{font:800 19px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pvname small{font:500 12px var(--body); color:var(--muted); white-space:nowrap}
+  .rar{display:flex; gap:4px; margin:10px 0 11px}
+  .rar button{--c:var(--accent); flex:1; min-width:0; cursor:pointer; padding:6px 2px; border-radius:8px; border:1px solid var(--line); background:var(--panel-2); color:var(--muted);
+    font:700 10px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rar button.on{background:var(--c); border-color:var(--c); color:#14100a}
+  .pvplay{width:100%; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px; border:0; border-radius:11px;
+    font:800 14px var(--display); color:var(--ink); background:linear-gradient(145deg,var(--accent-2),var(--accent))}
+  .pvplay svg{width:16px; height:16px}
+  #durRange[hidden], #dur3d[hidden]{display:none !important}
+  #app[data-tab="n"] .colR .screen{width:72%; margin:0 auto}
+  .fixed6{font:600 12px var(--body); color:var(--muted); padding:8px 11px; border-radius:9px; background:var(--panel-2); border:1px dashed var(--line)}
+  @media (max-width:1180px){ #app[data-tab="n"] .pane{grid-template-columns:200px minmax(0,1fr) 300px} }
   @media (max-width:760px){ .pane{grid-template-columns:1fr; overflow:auto} .colL .block{flex:none} .scroll{max-height:420px}
     .cats{grid-template-columns:repeat(2,minmax(0,1fr)); height:auto} .cat{grid-column:auto !important} .inuse .well{width:170px} }
 </style>
@@ -238,23 +270,24 @@
     <button data-tab="p" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="tabP">App</span></button>
   </div>
   <div class="pane">
+    <div class="col colM">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
+      <div class="catmenu" id="catmenu"></div>
+    </div>
     <div class="col colL">
       <div class="block">
-        <div class="toprow"><div class="panel-title" id="pt-style">Stile</div>
-          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></label></div>
-        <div class="inuse" id="inuse">
-          <div class="well" id="inuseWell"></div>
-          <div class="tx"><div class="k" id="inuseK"></div><div class="n" id="inuseN"></div><div class="m" id="inuseM"></div></div>
-          <button class="mini" id="inusePlay"></button>
-        </div>
         <div id="crumb"></div>
         <div class="scroll" id="stile"></div>
       </div>
     </div>
     <div class="col colR">
+      <div data-t="n" class="pvbox" id="pvbox"><div class="panel-title" id="pt-prev">Anteprima</div><div class="well big" id="bigWell"></div>
+        <div class="pvname"><b id="pvN"></b><small id="pvC"></small></div>
+        <div class="rar" id="rar"></div>
+        <button class="pvplay" id="pvScreen" type="button"></button></div>
       <div data-t="n"><div class="panel-title" id="pt-pos">Posizione sullo schermo</div><div class="screen" id="screen"></div><div class="poslab" id="poslab"></div></div>
-      <div data-t="n"><div class="panel-title" id="durtitle">Durata</div><div class="range">
-        <input type="range" id="dur" min="2" max="12" step="0.5" value="4.2"><span class="durv" id="durv">4.2s</span></div></div>
+      <div data-t="n"><div class="panel-title" id="durtitle">Durata</div><div class="range" id="durRange">
+        <input type="range" id="dur" min="2" max="12" step="0.5" value="4.2"><span class="durv" id="durv">4.2s</span></div><div class="fixed6" id="dur3d" hidden></div></div>
       <div data-t="n"><div class="panel-title" id="voltitle">Volume</div><div class="range">
         <input type="range" id="vol" min="0" max="100" step="5" value="100"><span class="durv" id="volv">100%</span></div></div>
       <div data-t="p"><div class="panel-title" id="pt-lang">Lingua</div><select id="lang" class="langsel"></select></div>
@@ -311,7 +344,9 @@ const STYLES=window.FAN_STYLES;
 const CATS=window.FAN_CATS;
 const NAME=Object.fromEntries(STYLES);
 const catOf=v=>CATS.find(k=>k.list.includes(v))||CATS[0];
-const catName=k=>k.id==='console'?U.catConsole:k.name;
+const catName=k=>(k.names&&k.names[LANG])||(k.id==='console'?U.catConsole:k.name);
+const IS3D=v=>(window.FAN_3D||[]).includes(v);
+const RAR=[{pct:55,c:'#8A93A6'},{pct:20,c:'#4ac46a'},{pct:7,c:'#4C8DFF'},{pct:2.5,c:'#B078FF'},{pct:0.6,c:'#F5C242'}];
 const POSGRID=[['top-left','top-center','top-right'],['','center',''],['bottom-left','bottom-center','bottom-right']];
 
 // ---- Language (IT/EN/FR/DE/ES), all strings from i18n.js ----
@@ -320,7 +355,7 @@ let LANG='it';
 let U=FAN_I18N.ui.it;        // current UI strings
 let POSLAB=FAN_I18N.pos.it;  // current position labels
 
-const S={style:'on', sound:'classic', position:'bottom-center', duration:4200, volume:100, startup:false, updates:true, share:true, gamefix:true, framegen:false, album:'classic', albumFx:'full', superfan:true, friendal:true, friendsnd:true, theme:'dark', view:'cats', q:'', language:'auto', osLang:''};
+const S={style:'on', sound:'classic', position:'bottom-center', duration:4200, volume:100, startup:false, updates:true, share:true, gamefix:true, framegen:false, album:'classic', albumFx:'full', superfan:true, friendal:true, friendsnd:true, theme:'dark', view:'', rar:4, q:'', language:'auto', osLang:''};
 let savedStyle=null;   // style last saved (from the host config or the Save button)
 const $=s=>document.querySelector(s);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -336,7 +371,6 @@ function renderLangSelect(){
 function applyI18n(){
   document.documentElement.lang = LANG;
   $('#subtitle').textContent=U.subtitle;
-  $('#pt-style').textContent=U.style;
   $('#pt-pos').textContent=U.position;
   $('#pt-lang').textContent=U.language;
   $('#startupT').textContent=U.startupT;
@@ -383,30 +417,42 @@ const MOON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A8.5 8
 // Every preview is the real notification (notify.html in embed mode) inside a small frame:
 // a still frame at rest; postMessage({fanfara:'play'}) replays it (with its sound unless silent).
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const SCR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 const nStyles=n=>fmt(n===1?U.nStyle1:U.nStyles,{n});
 const activeStyle=()=> savedStyle||S.style;
-const embedSrc=v=>`notify.html?embed=1&style=${encodeURIComponent(v)}&lang=${LANG}&pct=0.6&name=${encodeURIComponent(U.sampleName)}`;
+const embedSrc=(v,pct)=>`notify.html?embed=1&style=${encodeURIComponent(v)}&lang=${LANG}&pct=${pct==null?0.6:pct}&name=${encodeURIComponent(U.sampleName)}`;
 const frame=v=>`<iframe src="${embedSrc(v)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`;
 function play(card, silent){
   const f=card && card.querySelector('iframe'); if(!f) return;
   try{ f.contentWindow.postMessage({fanfara:'play', volume:S.volume, silent:!!silent}, '*'); }catch(e){}
 }
 
-function renderHero(){
-  const k=catOf(S.style), pending = savedStyle!==null && S.style!==savedStyle;
-  $('#inuse').classList.toggle('pending', pending);
-  $('#inuse').style.setProperty('--c', k.c);
-  $('#inuseK').textContent = pending ? U.pending : U.inUse;
-  $('#inuseN').textContent = NAME[S.style]||S.style;
-  $('#inuseM').textContent = catName(k) + (S.style==='fantasy' ? ' · '+U.orchestral : '');
-  $('#inusePlay').innerHTML = SPK+esc(U.withSound);
-  const src=embedSrc(S.style), w=$('#inuseWell');
-  if(w.dataset.src!==src){ w.dataset.src=src; w.innerHTML=frame(S.style); }
+// 0.8.0: the big preview on the right (the style being chosen, in the rarity picked with the five buttons)
+function renderSide(){
+  const k=catOf(S.style), r=RAR[S.rar];
+  $('#pvbox').style.setProperty('--c', k.c);
+  $('#pt-prev').textContent=U.preview||'Anteprima';
+  $('#pvN').textContent=NAME[S.style]||S.style;
+  $('#pvC').textContent=catName(k)+(S.style==='fantasy'?' · '+U.orchestral:'');
+  const tl=(FAN_I18N.tier&&FAN_I18N.tier[LANG])||FAN_I18N.tier.it;
+  $('#rar').innerHTML=RAR.map((x,i)=>`<button type="button" data-i="${i}" style="--c:${x.c}" class="${i===S.rar?'on':''}" title="${esc(tl[i])}">${esc(tl[i])}</button>`).join('');
+  $('#pvScreen').innerHTML=SCR+esc(U.playScreen||U.test);
+  const src=embedSrc(S.style, r.pct), w=$('#bigWell');
+  if(w.dataset.src!==src){ w.dataset.src=src; w.innerHTML=`<iframe src="${src}" tabindex="-1" aria-hidden="true"></iframe>`; }
+  const d3=IS3D(S.style);
+  $('#durRange').hidden=d3; $('#dur3d').hidden=!d3; $('#dur3d').textContent=U.fixed6||'6 s';
+  $('#durtitle').textContent=d3 ? U.duration+' · 6s' : durLabel();
 }
-
+function renderMenu(){
+  const act=activeStyle(), q=S.q.trim();
+  $('#catmenu').innerHTML=CATS.map((c,i)=>(i===1&&CATS[0].id==='cine'?'<div class="cmsep"></div>':'')
+    +`<button type="button" class="cmi${!q&&c.id===S.view?' on':''}" data-cat="${c.id}" style="--c:${c.c}"><span class="dt"></span><b>${esc(catName(c))}</b>`
+    +(c.list.includes(act)?`<span class="use">${esc(U.inUseTag)}</span>`:(c.isNew?`<span class="nw">${esc(U.newTag||'Nuovo')}</span>`:`<small>${c.list.length}</small>`))
+    +`</button>`).join('');
+}
 function cardsHtml(list, showCat){
   const act=activeStyle();
   return `<div class="styles">`+list.map(v=>{
@@ -415,7 +461,6 @@ function cardsHtml(list, showCat){
       +`<span class="tk">✓</span>`
       +(v==='fantasy'?`<span class="feat">★ ${esc(U.orchestral)}</span>`:'')
       +`<div class="well">${frame(v)}</div>`
-      +`<button class="snd" data-act="play" title="${esc(U.withSound)}">${SPK}${esc(U.withSound)}</button>`
       +`<div class="lb"><b>${esc(NAME[v])}</b><small class="cn">${showCat?esc(catName(k)):''}</small><small class="use">${esc(U.inUseTag)}</small></div></div>`;
   }).join('')+`</div>`;
 }
@@ -435,49 +480,24 @@ function markSel(){
   $('#stile').querySelectorAll('[data-style]').forEach(c=>{
     c.classList.toggle('sel', c.dataset.style===S.style);
     c.classList.toggle('active', c.dataset.style===act); });
-  renderHero();
+  renderMenu(); renderSide();
 }
 
 function renderStyles(){
   $('#q').placeholder = fmt(U.searchAll,{n:STYLES.length});
   if($('#q').value!==S.q) $('#q').value=S.q;
-  renderHero();
+  if(!CATS.some(c=>c.id===S.view)) S.view=catOf(S.style).id;
+  renderMenu(); renderSide();
   const q=S.q.trim().toLowerCase();
-
   if(q){   // search results across every category
     const list=STYLES.map(([v])=>v).filter(v=> NAME[v].toLowerCase().includes(q) || catName(catOf(v)).toLowerCase().includes(q));
     $('#crumb').innerHTML=`<div class="crumb"><span class="ttl">${esc(U.results)}</span><span class="ct">${nStyles(list.length)}</span></div>`;
     $('#stile').innerHTML = list.length ? cardsHtml(list,true) : `<div class="noresults">${esc(U.noResults)}</div>`;
     bindCards(); return;
   }
-
   const k=CATS.find(x=>x.id===S.view);
-  if(!k){   // category boxes
-    $('#crumb').innerHTML='';
-    const act=activeStyle();
-    const spans=CATS.map(c=>c.span||1), used=spans.reduce((a,b)=>a+b,0);
-    if(used%3) spans[spans.length-1]+=3-used%3;   // let the last box fill its row
-    $('#stile').innerHTML=`<div class="cats">`+CATS.map((c,i)=>{
-      const rep = c.list.includes(S.style) ? S.style : (c.list.includes(act) ? act : c.rep);
-      const names=c.list.map(v=>NAME[v]);
-      return `<div class="cat" role="button" tabindex="0" data-cat="${c.id}" style="--c:${c.c}; grid-column:span ${spans[i]}">`
-        +(c.list.includes(act)?`<span class="pill">${esc(U.inUseTag)}</span>`:'')
-        +`<div class="well">${frame(rep)}</div>`
-        +`<div class="row"><span class="nm">${esc(catName(c))}</span><span class="ct">${nStyles(c.list.length)}</span><span class="go">${esc(U.open)}${ARROW}</span></div>`
-        +`<div class="names">${esc(names.slice(0,3).join(' · '))}${names.length>3?' · +'+(names.length-3):''}</div></div>`;
-    }).join('')+`</div>`;
-    $('#stile').querySelectorAll('[data-cat]').forEach(e=>{
-      e.onclick=()=>{ S.view=e.dataset.cat; renderStyles(); $('#stile').scrollTop=0; };
-      e.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); e.click(); } };
-      e.onmouseenter=()=>play(e,true);   // silent replay on hover
-    });
-    return;
-  }
-
-  // inside one category
-  $('#crumb').innerHTML=`<div class="crumb" style="--c:${k.c}"><button class="back" id="back">${BACK}${esc(U.categories)}</button>`
-    +`<span class="dot"></span><span class="ttl">${esc(catName(k))}</span><span class="ct">${nStyles(k.list.length)}</span></div>`;
-  $('#back').onclick=()=>{ S.view='cats'; renderStyles(); };
+  $('#crumb').innerHTML=`<div class="crumb" style="--c:${k.c}"><span class="dot"></span><span class="ttl">${esc(catName(k))}</span><span class="ct">${nStyles(k.list.length)}</span>`
+    +(k.id==='cine'?`<span class="hint3d">${esc(U.hint3d||'')}</span>`:'')+`</div>`;
   $('#stile').innerHTML=cardsHtml(k.list,false);
   bindCards();
 }
@@ -553,7 +573,7 @@ window.initSettings = cfg => {
   if(cfg.osLang) S.osLang=cfg.osLang;
   if(cfg.language) S.language=cfg.language;
   if(cfg.version) $('#ver').textContent=cfg.version;
-  savedStyle=S.style;
+  savedStyle=S.style; S.view=catOf(S.style).id;
   $('#dur').value=(S.duration/1000).toString(); $('#durv').textContent=(S.duration/1000).toFixed(1)+'s';
   $('#vol').value=S.volume; $('#volv').textContent=S.volume+'%';
   $('#startup').checked=S.startup;
@@ -586,7 +606,7 @@ $('#lang').onchange=()=>{ S.language=$('#lang').value;
   send({action:'language', language:S.language}); };
 
 function vals(){ return {style:S.style, position:S.position, duration:S.duration, volume:S.volume, startup:S.startup, checkUpdates:S.updates, shareCollection:S.share, albumStyle:S.album, albumFx:S.albumFx, superFanfara:S.superfan, friendAlerts:S.friendal, friendSound:S.friendsnd, gameOverlayFix:S.gamefix, language:S.language}; }
-$('#btnTest').onclick=()=> send(Object.assign({action:'test'}, vals()));
+$('#btnTest').onclick=()=> testNow();
 // 0.6.0: try the Super Fanfara and the «friend at 100%» card (same label as the main Test button)
 $('#tryS').onclick=()=> send({action:'test-super'});
 $('#tryF').onclick=()=> send({action:'test-friend', friendSound:$('#friendsnd').checked});
@@ -607,15 +627,20 @@ window.fanfaraUpdate=u=>{ if(!u) return; $('#chkUpd').disabled=true;
 function tryLabels(){ const t=$('#btnTest').textContent; $('#tryS').textContent=t; $('#tryF').textContent=t; }
 tryLabels(); new MutationObserver(tryLabels).observe($('#btnTest'),{childList:true,characterData:true,subtree:true});
 $('#btnSave').onclick=()=>{ send(Object.assign({action:'save'}, vals()));
-  savedStyle=S.style;
-  if(S.view==='cats' && !S.q) renderStyles(); else markSel();
+  savedStyle=S.style; markSel();
   const s=$('#saved'); s.classList.add('on'); setTimeout(()=>s.classList.remove('on'),1600); };
 
 let qT=null;
 $('#q').oninput=()=>{ clearTimeout(qT); qT=setTimeout(()=>{ S.q=$('#q').value; renderStyles(); }, 180); };
 $('#q').onkeydown=ev=>{ if(ev.key==='Escape'){ $('#q').value=''; S.q=''; renderStyles(); } };
-$('#inusePlay').onclick=()=>play($('#inuse'));
-$('#inuse').onmouseenter=()=>play($('#inuse'),true);
+// 0.8.0: category menu, rarity buttons and «Try with sound» of the big preview
+$('#catmenu').onclick=e=>{ const b=e.target.closest('[data-cat]'); if(!b) return; S.view=b.dataset.cat; S.q=''; $('#q').value=''; renderStyles(); $('#stile').scrollTop=0; };
+$('#rar').onclick=e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; S.rar=+b.dataset.i; renderSide();
+  const f=$('#bigWell iframe'); if(f) f.addEventListener('load',()=>setTimeout(()=>play($('#pvbox'),true),150),{once:true}); };
+// the real notification on the screen, in the rarity picked above (with its sound)
+const testNow=()=> send(Object.assign({action:'test', percent:RAR[S.rar].pct}, vals()));
+$('#pvScreen').onclick=testNow;
+$('#bigWell').onmouseenter=()=>play($('#pvbox'),true);
 
 // ---- 0.7.0: four tabs, and every change is saved by itself (no more «Save») ----
 function setTab(t){ if(!/^[nafp]$/.test(t)) t='n'; $('#app').dataset.tab=t;
@@ -628,7 +653,7 @@ function autoSave(){ clearTimeout(autoT); autoT=setTimeout(()=>{
   if(lastSaved===null) return;                       // the host has not sent the settings yet
   const now=JSON.stringify(vals()); if(now===lastSaved) return;
   lastSaved=now; send(Object.assign({action:'save'}, vals()));
-  savedStyle=S.style; if(S.view==='cats' && !S.q) renderStyles(); else markSel();
+  savedStyle=S.style; markSel();
   const sv=$('#saved'); sv.textContent=(U&&U.saved2)||U.saved; sv.classList.add('on'); setTimeout(()=>sv.classList.remove('on'),1400); }, 350); }
 ['click','change','input'].forEach(ev=>$('#app').addEventListener(ev, e=>{ if(e.target.closest('#q,#guide,#stabs')) return; autoSave(); }));
 // book size of the Collection (kept by the Collection page itself)

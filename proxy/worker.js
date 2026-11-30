@@ -12,6 +12,8 @@
 //    score locally (the app already scans all their games) and registers it here — so there is NO
 //    per-game server computation and NO Steam rate-limit problem.
 //      GET /art?appids=1,2,3                       -> picture addresses of up to 50 games (newer games use hashed folders, 0.6.1)
+//      GET /names?appid=&l=                         -> every achievement's name and description in one language (0.7.0: the live
+//                                                     notification uses Fanfara's language, not the game's)
 //      GET /lb/submit?steamid=&perfect=&total=   -> register/refresh my score (so friends can see me)
 //      POST /lb/submit (same query) + body {games:[[appid,name,ts],...]} -> also store my games at 100% (scores.perf, 0.6.0)
 //      GET /lb/join?steamid=&perfect=&total=     -> also appear in the PUBLIC world board (opt-in)
@@ -85,6 +87,14 @@ export default {
       const ids = [...new Set((url.searchParams.get('appids') || '').split(',').map(x => parseInt(x, 10)).filter(n => n > 0 && n < 100000000))].slice(0, 50);
       if (!ids.length) return json({ ok: false, error: 'appids' }, 400);
       try { return await withCache(request, ctx, () => art(ids)); }
+      catch (e) { return json({ ok: false, error: 'steam' }, 502); }
+    }
+
+    if (url.pathname === '/names') {
+      const appid = url.searchParams.get('appid') || '';
+      if (!/^\d{1,8}$/.test(appid)) return json({ ok: false, error: 'appid' }, 400);
+      const nl = (url.searchParams.get('l') || 'english').replace(/[^a-z]/gi, '').slice(0, 20) || 'english';
+      try { return await withCache(request, ctx, () => names(appid, nl, env)); }
       catch (e) { return json({ ok: false, error: 'steam' }, 502); }
     }
 
@@ -371,6 +381,21 @@ async function owned(steamid, env) {
     playtime: g.playtime_forever || 0
   }));
   return json({ ok: true, private: false, count: games.length, games }, 200, 1800);
+}
+
+// 0.7.0: names and descriptions of ALL the achievements of a game, in the language asked for.
+// Steam gives the running game's achievements in the GAME's language (often English), while the player
+// wants them in Fanfara's: the app asks this once per game when it starts, and uses it for the notification.
+// Hidden achievements may come without a description: the app then keeps the one it already has.
+async function names(appid, lang, env) {
+  const su = `${STEAM}/ISteamUserStats/GetSchemaForGame/v2/?key=${env.STEAM_KEY}&appid=${appid}&l=${lang}&format=json`;
+  const r = await fetch(su);
+  if (!r.ok) return json({ ok: false, error: 'rate' }, 503);
+  const j = await r.json().catch(() => ({}));
+  const arr = j && j.game && j.game.availableGameStats && j.game.availableGameStats.achievements;
+  const out = {};
+  if (Array.isArray(arr)) for (const a of arr) if (a.name) out[a.name] = [a.displayName || '', a.description || ''];
+  return json({ ok: true, appid: Number(appid), lang, names: out }, 200, 86400);
 }
 
 async function ach(steamid, appid, lang, env) {

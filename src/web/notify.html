@@ -1014,6 +1014,27 @@
     zoom:1 !important; width:440px !important; justify-content:center !important;
     transform:translate(-50%,-50%) scale(var(--fit,.5)) !important; transform-origin:50% 50%}
   html.embed.freeze *, html.embed.freeze *::before, html.embed.freeze *::after{animation-play-state:paused !important}
+  /* ===== 0.8.0 · 3D Cinematici: a short video per rarity (Araldica) ===== */
+  #zone.wide{width:min(540px,calc(100% - 32px))}
+  html.embed #zone.wide{width:540px !important}
+  .cine{position:relative; width:540px; height:255px; color:#f7ebd2; background:rgba(6,4,3,.9);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);
+    -webkit-mask-composite:source-in; mask-composite:intersect}
+  .cine video{position:absolute; left:12px; top:0; width:255px; height:255px; mix-blend-mode:screen; pointer-events:none;
+    -webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent); mask-image:radial-gradient(closest-side,#000 78%,transparent)}
+  .cine .cx{position:absolute; left:272px; right:28px; top:50%; transform:translateY(-50%)}
+  .cine .ck{font:700 10px "Cinzel",Georgia,serif; letter-spacing:.04em; line-height:1.5; text-transform:uppercase; color:#cbb894}
+  .cine .ck b{color:var(--tier); text-shadow:0 0 12px var(--tier)}
+  .cine .cn{margin:7px 0 5px; font:700 18px/1.2 "Cinzel",Georgia,serif; text-shadow:0 2px 6px #000;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word}
+  .cine .cd{margin:0 0 7px; font:400 14px/1.35 Georgia,serif; color:#e2d4b8; text-shadow:0 1px 3px #000;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .cine .cpc{font:italic 12px Georgia,serif; color:#c9b48c}
+  .cine.enter{animation:cine-in .35s ease both} .cine.enter .cx{animation:cine-tx .5s .8s ease both}
+  .cine.leave{animation:cine-out .5s ease forwards}
+  @keyframes cine-in{from{opacity:0}to{opacity:1}} @keyframes cine-out{to{opacity:0}}
+  @keyframes cine-tx{from{opacity:0; transform:translateY(calc(-50% + 6px))}to{opacity:1; transform:translateY(-50%)}}
+  @media (prefers-reduced-motion:reduce){ .cine.enter,.cine.enter .cx{animation:none} }
 /* ===== 0.6.0 · Super Fanfara + friend at 100% ===== */
 #sfLayer{position:fixed; inset:0; pointer-events:none; z-index:50}
 .ssf{position:absolute; inset:0}
@@ -1459,7 +1480,7 @@ function nuMark(i){return ['I','II','III','IV','V'][i];}
 function caMark(i){const pct=[20,40,60,80,100][i];return `<div class="bar"><b style="--w:${pct}%"></b></div><div class="pips"><i></i><i></i><i></i><i></i><i></i></div>`;}
 function coMark(i){const n=[8,14,20,28,40][i];const col=['#ff5a6a','#ffd23a','#4ade80','#4aa3ff','#b36bff','#ff8ad0'];let p='';for(let k=0;k<n;k++){const ang=Math.random()*Math.PI*2,dist=40+Math.random()*90;const dx=(Math.cos(ang)*dist).toFixed(0),dy=(Math.sin(ang)*dist-20).toFixed(0);p+=`<i style="--dx:${dx}px;--dy:${dy}px;--rot:${(Math.random()*720-360).toFixed(0)}deg;background:${col[k%col.length]};animation-delay:${(Math.random()*0.15).toFixed(2)}s"></i>`;}return `<div class="confetti">${p}</div>`;}
 function neMark(i){return '';}
-function ttMark(i){const paths=['M60 20 h.5','M14 20 H106','M14 26 Q60 -6 106 26','M14 20 l18 10 l18 -18 l18 18 l18 -10','M12 24 C30 2 44 36 60 20 C76 4 86 34 108 16'][i];return `<svg class="ink" viewBox="0 0 120 40"><path d="${paths[i]}"/></svg>`;}
+function ttMark(i){const paths=['M60 20 h.5','M14 20 H106','M14 26 Q60 -6 106 26','M14 20 l18 10 l18 -18 l18 18 l18 -10','M12 24 C30 2 44 36 60 20 C76 4 86 34 108 16'];return `<svg class="ink" viewBox="0 0 120 40"><path d="${paths[i]}"/></svg>`;}
 function pgMark(i){const n=[3,4,5,6,8][i];const R=34,cx=36,cy=36;let p='';const cols=['#e8c477','#c89a4a'];for(let k=0;k<n;k++){const a0=(k/n)*2*Math.PI-Math.PI/2,a1=((k+1)/n)*2*Math.PI-Math.PI/2;const x0=(cx+R*Math.cos(a0)).toFixed(1),y0=(cy+R*Math.sin(a0)).toFixed(1),x1=(cx+R*Math.cos(a1)).toFixed(1),y1=(cy+R*Math.sin(a1)).toFixed(1);p+=`<path d="M${cx} ${cy} L${x0} ${y0} L${x1} ${y1} Z" fill="${cols[k%2]}" stroke="#1a140a" stroke-width=".6"/>`;}return `<svg class="fold" viewBox="0 0 72 72">${p}</svg>`;}
 function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;const off=(92-sz)/2;r+=`<i style="width:${sz}px;height:${sz}px;top:${off}px;left:${off}px;--sp:${(2.5+k*1.1).toFixed(1)}s;animation-delay:${(-k*0.5).toFixed(1)}s"></i>`;}return `<div class="orbit"><b></b>${r}</div>`;}
   // Per-style rank ladders now live in i18n.js (translated for every language).
@@ -1542,7 +1563,27 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
     return el;
   }
 
+  // 0.8.0 · 3D Cinematici: the video of the rarity plays (with its own music); the texts sit on the right
+  const CINE = { araldica:"vid/araldica/" };
+  const CINE_FILE = { common:"comune", uncommon:"noncomune", rare:"raro", epic:"epico", legendary:"leggendario" };
+  const CINE_MS = 6000;
+  const CINE_L = { it:["Obiettivo sbloccato","dei giocatori"], en:["Achievement unlocked","of players"], fr:["Succès débloqué","des joueurs"],
+                   de:["Erfolg freigeschaltet","der Spieler"], es:["Logro desbloqueado","de los jugadores"] };
+  function buildCine(t){
+    const L = CINE_L[LANG] || CINE_L.en;
+    const el = document.createElement("div"); el.className = "cine tier-"+t.id;
+    el.innerHTML = '<video playsinline preload="auto"></video><div class="cx"><div class="ck">'+esc(L[0])+' · <b>'+esc(t.label)+'</b></div>'
+      +'<div class="cn">'+t.name+'</div>'+(t.desc?'<div class="cd">'+esc(t.desc)+'</div>':'')
+      +'<div class="cpc">'+esc(t.pct.replace('.', LANG==='en'?'.':','))+' '+esc(L[1])+'</div></div>';
+    const v = el.querySelector("video");
+    v.src = CINE[style] + CINE_FILE[t.id] + ".webm";
+    v.muted = embedSilent || notifVol <= 0; v.volume = Math.max(0, Math.min(1, notifVol));
+    if(EMBED){ v.addEventListener("ended", ()=>{ v.currentTime = 2.6; }); }
+    const p = v.play(); if(p && p.catch) p.catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
+    return el;
+  }
   function build(t){
+    if(CINE[style]) return buildCine(t);
     if(PKG_INNER[style]) return buildPkg(style, t);
     switch(style){
       case "xbox": return buildXbox(t);
@@ -1587,6 +1628,7 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
   // cut every sound that is playing right now (synth voices and sampled stingers)
   function stopSound(){
     if(_master){ try{ _master.disconnect(); }catch(e){} _master = null; }
+    if(current){ const v = current.querySelector && current.querySelector("video"); if(v){ try{ v.pause(); }catch(e){} } }
     for(const id in fanAudio){ try{ fanAudio[id].pause(); fanAudio[id].currentTime = 0; }catch(e){} }
   }
   function show(opts){
@@ -1627,14 +1669,16 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
     t.desc = (o.desc || "").toString().trim();
     t.pct  = Number(pct).toFixed(1) + "%";
     zone.className = "pos-" + (o.position || "bottom-center");
+    const cine = !!CINE[style];
+    if(cine) zone.classList.add("wide");
     const el = build(t); zone.appendChild(el); current = el;
     void el.offsetWidth;
     el.classList.add("enter");
-    if(!reduce && style!=="minimal" && t.fx>=4) spawnSparks(el, t.fx===5?18:11);
-    if(!reduce && style!=="minimal" && t.fx===5) el.classList.add("flash");
-    playTier(t);
+    if(!cine && !reduce && style!=="minimal" && t.fx>=4) spawnSparks(el, t.fx===5?18:11);
+    if(!cine && !reduce && style!=="minimal" && t.fx===5) el.classList.add("flash");
+    if(!cine) playTier(t);
     const mine = ++seqTok;
-    timer = setTimeout(()=>{ if(seqTok===mine) dismiss(el); }, o.durationMs);
+    timer = setTimeout(()=>{ if(seqTok===mine) dismiss(el); }, (cine && !EMBED) ? CINE_MS - 500 : o.durationMs);
   }
   function dismiss(el){
     if(!el) return;

@@ -44,7 +44,7 @@ public class SteamHistory
     private string Base => (_config.SyncProxyUrl ?? "").TrimEnd('/');
 
     // Steam's Web API wants the full language name (e.g. "italian"), not the 2-letter code.
-    private static string SteamLang(string code) => code switch
+    internal static string SteamLang(string code) => code switch
     {
         "it" => "italian",
         "fr" => "french",

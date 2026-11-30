@@ -25,6 +25,8 @@ public class SteamWatcher
     public event Action<uint>? GameClosed;
     /// <summary>The game just reached 100%: (appid, total achievements).</summary>
     public event Action<uint, int>? GameCompleted;
+    /// <summary>A game started (or was already running when Fanfara started): appid. (0.7.0)</summary>
+    public event Action<uint>? GameStarted;
 
     /// <summary>True while a Steam game is running (used to keep heavy syncs out of the way).</summary>
     public bool GameRunning => _currentApp != 0;
@@ -106,6 +108,7 @@ public class SteamWatcher
                     _workerRetries = 0;
                     StartWorker(app);
                     _currentApp = app;
+                    try { GameStarted?.Invoke(app); } catch { }
                 }
             }
             catch (Exception ex) { Log($"errore loop: {ex.GetType().Name}: {ex.Message}"); }

@@ -13,6 +13,8 @@ mockup-collezione/
 mockup-onboarding/
 mockup-cronologia/
 mockup-amici/
+mockup-3d/
+mockup-impostazioni/
 
 # Cloudflare tool cache (contains account details) — never commit
 .wrangler/

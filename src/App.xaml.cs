@@ -71,8 +71,14 @@ public partial class App : System.Windows.Application
 
         // Watch Steam for the running game and freshly unlocked achievements.
         _steam = new SteamWatcher(_config);
+        // 0.7.0: as soon as a game starts, fetch its achievement names in Fanfara's language
+        _steam.GameStarted += appid => { _ = AchNames.EnsureAsync(_config, appid); };
         _steam.AchievementUnlocked += (name, percent, desc, appid, api) =>
         {
+            // Steam gives the names in the GAME's language: use Fanfara's language when we know it (0.7.0)
+            var (ln, ld) = AchNames.Get(_config, appid, api);
+            if (ln.Length > 0) name = ln;
+            if (ld.Length > 0) desc = ld;
             _overlay?.Dispatcher.Invoke(() => _overlay.ShowAchievement(name, percent, desc, _config));
             // A game in true exclusive fullscreen hides every overlay: remember it and explain when the game closes.
             if (ExclusiveFullscreenNow()) _exclusiveMissed.AddOrUpdate(appid, 1, (_, n) => n + 1);

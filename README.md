@@ -43,6 +43,15 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.8.0** — a new category, **3D Cinematics**, with the first style made from a real **3D video** with
+its own music: **Araldica**, a medieval coat of arms that changes with each rarity (6 seconds). A
+**redesigned styles page**: categories on the left with search, the styles in the middle, and on the right
+a big preview you can see in every rarity, «Try with sound», position, duration and volume. All styles
+now have the same size on screen.
+
+**0.7.1** — achievement names and descriptions in the notification are in **Fanfara's language** even
+when the game is set to another one (for example a game in English while Fanfara is in Italian).
+
 **0.7.0** — a **navigation bar at the top** of every screen (Home, Collection, History, Leaderboard,
 Settings, Guide, Feedback); a **new Home** with **quick settings** at the top (your fanfare with recent
 styles, volume, position and duration; album style and effects; the 100% options) and «How you're
@@ -81,7 +90,7 @@ Full notes for every version: [Releases](../../releases).
 
 | | |
 |---|---|
-| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — your fanfare, latest unlocks, rank, rarest cards, last 7 days | <img src="media/screens/personalizza.jpg" alt="Customize" width="420"><br>**Personalizza** — 47 styles in 7 categories, with live previews |
+| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — your fanfare, latest unlocks, rank, rarest cards, last 7 days | <img src="media/screens/personalizza.jpg" alt="Customize" width="420"><br>**Personalizza** — 48 styles in 8 categories, with live previews |
 | <img src="media/screens/collezione.jpg" alt="Collection" width="420"><br>**Collezione** — collector level, showcase and one album per game | <img src="media/screens/album.jpg" alt="Album" width="420"><br>**An album** — an antique book with your cards in photo corners |
 | <img src="media/screens/carta.jpg" alt="Card, front and back" width="420"><br>**A card, front and back** — rarity, date, progress, friends who have it | <img src="media/screens/cronologia.jpg" alt="History" width="420"><br>**Cronologia** — the timeline of every unlock |
 
@@ -130,12 +139,14 @@ fanfare appears at your first unlock. 🎮
 ## ✨ Features
 
 ### 🎺 Notifications
-- **47 styles in 7 categories** with live animated previews and search:
-  **Base (incl. Fantasy) · Console · Capcom · Square-Enix · Microsoft · Ubisoft · CD Projekt**.
+- **48 styles in 8 categories** with live animated previews and search:
+  **3D Cinematics · Base (incl. Fantasy) · Console · Capcom · Square-Enix · Microsoft · Ubisoft · CD Projekt**.
 - Every style has its **own box**, a **different emblem for each rarity** and a **built-in sound** —
   all animated. No separate sound picker: the sound is part of the style.
 - **5 rarity tiers** — Common, Uncommon, Rare, Epic, Legendary — that change emblem, colour, intensity
   and effects. **Legendary always has something extra** ✨.
+- **3D Cinematics**: styles made from a real 3D video with their own music, one clip per rarity
+  (always 6 seconds). The first is **Araldica**, a medieval coat of arms.
 - Game-inspired packs use **original emblems and sounds**, never official logos or audio.
 - **7 positions**, adjustable duration (up to 12 s), volume, and **Test** to try it any time (pressing
   it again restarts the test).

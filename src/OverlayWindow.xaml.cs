@@ -75,6 +75,10 @@ public partial class OverlayWindow : Window
     }
 
     /// <summary>While the FG fix is on, keep the overlay on top for one notification's lifetime, then stop.</summary>
+    // 0.8.0: the 3D cinematic styles are a 6-second video, whatever duration is set
+    private static readonly HashSet<string> Styles3D = new(StringComparer.OrdinalIgnoreCase) { "araldica" };
+    private static int VisibleMs(string? style, int durationMs) => style != null && Styles3D.Contains(style) ? Math.Max(durationMs, 6000) : durationMs;
+
     private void PulseKeepTop(int durationMs)
     {
         if (!_frameGenFix) return;
@@ -107,7 +111,7 @@ public partial class OverlayWindow : Window
         if (!_ready) return;
         bool moved = PlaceOn(TargetMonitor());   // the screen where the game is (or the one chosen)
         ForceTopmost();
-        PulseKeepTop(config.DurationMs);   // keep on top only while this notification is visible
+        PulseKeepTop(VisibleMs(config.Style, config.DurationMs));   // keep on top only while this notification is visible
         LogShown(name);
         var payload = new
         {
@@ -283,7 +287,7 @@ public partial class OverlayWindow : Window
         if (!_ready) return;
         bool moved = PlaceOn(TargetMonitor());   // "auto" = the screen with Fanfara's own window, when testing from it
         ForceTopmost();
-        PulseKeepTop(_config.DurationMs);   // keep on top only while this preview is visible
+        PulseKeepTop(VisibleMs(style, _config.DurationMs));   // keep on top only while this preview is visible
         // preview = true: pressing "Test" again replaces the running test instead of queueing another one
         var payload = new { name, desc, percent, style, sound, position, durationMs = _config.DurationMs, volume, preview = true };
         RunShow($"window.fanfara.show({JsonSerializer.Serialize(payload)})", moved);
