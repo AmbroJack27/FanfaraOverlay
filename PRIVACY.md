@@ -1,0 +1,73 @@
+# Fanfara — Privacy policy
+
+*Last updated: December 2026 (Fanfara 0.9.0)* · [Italiano](PRIVACY.it.md)
+
+Fanfara is a free, open-source hobby project. This page explains, in plain words, which data Fanfara
+uses, where it goes and how you control it. The code of everything described here is public in this
+repository (the app in `src/`, the online service in `proxy/worker.js`).
+
+## In short
+- **Fanfara works without an account.** Notifications, History and Collection stay on your PC.
+- The **Fanfara profile is optional.** You create it with «Sign in with Steam» on Steam's own page:
+  Fanfara never sees your Steam password, it only receives your **public SteamID**.
+- Nothing is sold, there is no advertising and no tracking.
+- You can **download** everything the online service keeps about you and **delete** it at any time.
+
+## What stays only on your PC
+In `%AppData%\Fanfara` and next to the app:
+- your achievement history and collection (`history.json`, `games.json`);
+- your settings (`config.json`), the bell's notifications (`notifications.json`, `friends-perf.json`);
+- if you have a profile: the sign-in token, **encrypted by Windows** for your user only (`account.dat`),
+  a copy of your public profile (`account.json`) and the backup state (`backup-state.json`).
+
+## What goes online, and why
+Fanfara's online part is a small service on **Cloudflare** (Workers and a D1 database). It keeps the
+Steam Web API key secret, so you never need one.
+
+| Data | When | Why | Who can see it |
+|---|---|---|---|
+| Your **SteamID** (public) | Always, to read your achievements | To read your **public** Steam data (achievements, games, rarity). Steam's answers are kept in a cache for up to one hour, nothing else | Nobody |
+| Score: games at 100%, total achievements, which games are at 100% | When your score is sent | Leaderboards and «friends at 100%» notifications | According to your profile and privacy choices |
+| A light copy of your **collection** | After a sync, if «Share my collection» is on | Friends' collections and the album on your profile | According to your privacy; deleted when you turn sharing off |
+| **Fanfara profile**: SteamID, name#code, avatar, privacy choices, showcase, preferences shown on the profile (fanfare, theme), creation date, «Pioneer» badge | If you create a profile | Your profile, leaderboards, social features | Others see only what your privacy allows (Public / Friends only / Private) |
+| **Social**: who you follow, your blocks, your likes, your unlocks and 100%s of the **last 14 days** (at most 300), your notifications | If you use them | Follow, likes, Activity | Your follows and unlocks are visible according to your privacy; blocks and notifications only to you |
+| **Settings backup**: app preferences only (fanfare, theme, albums, sounds, language, position, duration, volume) | With a profile | Restore your settings and keep two PCs in step | Only you |
+| Sign-in sessions: a SHA-256 fingerprint of the token, dates | With a profile | To recognise your app | Nobody |
+| **Feedback**, **showcase** posts and **reports** | Only when you send them | To improve Fanfara, the Discord showcase, moderation | The Fanfara team (on Discord); your SteamID only as an anonymous hash for feedback |
+
+Fanfara **never** stores your Steam password, the Steam Web API key of the service, payment data, or
+things tied to one PC (start with Windows, game fixes, screens).
+
+## Other services involved
+- **Steam (Valve)**: sign-in (OpenID) and the source of achievement data, under the
+  [Steam Web API Terms of Use](https://steamcommunity.com/dev/apiterms).
+- **Cloudflare**: hosts the online service and its database.
+- **Discord**: receives feedback, showcase posts and reports you choose to send.
+- **GitHub**: Fanfara checks GitHub Releases for new versions and downloads updates from there.
+
+## How long data is kept
+- Profile, social data, backup and collection copy: until you change or delete them, or delete your account.
+- Activity: only unlocks of the last 14 days are added; at most 300 per player are kept.
+- Notifications: removed after about 60 days. Daily anti-spam counters: about 2 days.
+- Unfinished sign-ins: 10 minutes. Sign-in sessions: until you sign out of that PC or delete the account.
+- Feedback, showcase posts and reports: as long as they are useful to fix problems and moderate.
+
+## Your choices and rights
+- **Privacy**: Profile → Privacy and account: Public, Friends only or Private; what to show
+  (collection, stats, recent activity, Steam link); whether to appear on the world leaderboard; which
+  notifications to receive; blocked players.
+- **Download my data**: Profile → Privacy and account → «Your data» saves a file with everything the
+  service keeps about you.
+- **Delete my account**: same page. It deletes profile, backup, follows, likes, activity, notifications,
+  blocks, leaderboard place and collection copy. Fanfara keeps working on your PC without an account.
+- **Sign out of this PC** only unlinks that computer.
+- Turning off «Share my collection» deletes the online copy of your collection.
+
+## Children
+Fanfara follows Steam's rules: use Fanfara only if you are old enough to have your own Steam account.
+
+## Changes
+If this policy changes, the new version is published here and mentioned in the release notes.
+
+## Contact
+Open an issue on this GitHub repository, or use **Send feedback** inside Fanfara.

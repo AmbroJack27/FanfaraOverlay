@@ -50,6 +50,7 @@ public partial class SettingsWindow : Window
 
     /// <summary>«Update now» pressed in the Home (0.6.0).</summary>
     public event Action? UpdateRequested;
+    public event Action? UpdateForceRequested;   // 0.9.0: «Update now anyway», even with a game open
     private string? _pendingNews;   // «What's new» waiting for the Home to be shown
     private string? _lastNews;      // the last «What's new», so the bell can open it again
 
@@ -112,7 +113,7 @@ public partial class SettingsWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        ApplyTitleBar(_config.Theme != "light");
+        ApplyTitleBar(!_config.LightTheme);
     }
 
     /// <summary>Set true right before a real app shutdown so the window can actually close.</summary>
@@ -175,8 +176,8 @@ public partial class SettingsWindow : Window
     {
         var html = Path.Combine(AppContext.BaseDirectory, "web", page);
         var uri = new Uri(html).AbsoluteUri;
-        string theme = _config.Theme == "light" ? "light" : "dark";
-        return uri + "?theme=" + theme + "&lang=" + _config.EffectiveLanguage;
+        // 0.9.0: the theme id (web/themes.js) and the «Sfondo animato» level
+        return uri + "?theme=" + _config.Theme + "&fx=" + _config.ThemeFx + "&lang=" + _config.EffectiveLanguage;
     }
 
     /// <summary>Switch the in-app screen (home / settings / history / collection) — no new window.</summary>
@@ -197,6 +198,82 @@ public partial class SettingsWindow : Window
         else if (src.Contains("classifica.html")) { SubmitSelf(); InjectClassifica(); _ = PushWorld(); }
         else if (src.Contains("home.html")) { SubmitSelf(); InjectHome(); _ = PushHomeBoards(); PushNews(); }
         else if (src.Contains("welcome.html")) InjectWelcome();
+        else if (src.Contains("profilo.html")) { InjectProfile(); _ = RefreshAccount(); }
+        if (src.Contains("home.html") || src.Contains("profilo.html") || src.Contains("welcome.html")) PushBackup();   // 0.9.0
+    }
+
+    /// <summary>0.9.0: the backup state (and the «Bentornato» offer, if this PC still has to choose) for the page.</summary>
+    public void PushBackup() => PushJs("fanfaraBackup", Backup.StateJson());
+
+    /// <summary>0.9.0: settings restored from the account: reload the page so theme and language show at once.</summary>
+    public void ReloadCurrent()
+    {
+        var src = Web.CoreWebView2?.Source ?? "";
+        var page = System.IO.Path.GetFileName(new Uri(src).AbsolutePath);
+        if (string.IsNullOrEmpty(page) || !page.EndsWith(".html")) page = "home.html";
+        ApplyTitleBar(!_config.LightTheme);
+        NavigateTo(page);
+    }
+
+    // ---- 0.9.0: the Fanfara account / profile page ----
+    private void InjectProfile()
+    {
+        var all = _games?.All() ?? new System.Collections.Generic.List<GameRecord>();
+        // games at 100% (their picture can be the avatar) and the closest ones still missing (shown locked, with the %)
+        var perfect = all.Where(g => g.Total > 0 && g.Unlocked >= g.Total).OrderByDescending(g => g.LastUnlock)
+            .Select(g => new { appid = g.Appid, n = g.Name, ts = g.LastUnlock });
+        var near = all.Where(g => g.Total > 0 && g.Unlocked < g.Total && g.Unlocked * 2 >= g.Total)
+            .OrderByDescending(g => (double)g.Unlocked / g.Total).Take(6)
+            .Select(g => new { appid = g.Appid, n = g.Name, p = (int)Math.Floor(100.0 * g.Unlocked / g.Total) });
+        var data = JsonSerializer.Serialize(new
+        {
+            theme = _config.Theme, lang = _config.EffectiveLanguage, style = _config.Style,
+            stats = new { perfect = _games?.PerfectCount ?? 0, unlocked = _games?.TotalUnlocked ?? 0, games = all.Count },
+            perfect, near
+        });
+        var acc = Account.Current?.StateJson() ?? "{\"signedIn\":false}";
+        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraInit && window.fanfaraInit({data}, {acc})"); } catch { }
+    }
+    private void PushAccount(string? json = null)
+    {
+        var acc = json ?? Account.Current?.StateJson() ?? "{\"signedIn\":false}";
+        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraAccount && window.fanfaraAccount({acc})"); } catch { }
+    }
+    private async System.Threading.Tasks.Task RefreshAccount()
+    {
+        var a = Account.Current; if (a == null || !a.SignedIn) return;
+        PushAccount(await a.RefreshAsync());
+    }
+    private void PushJs(string fn, string json)
+    {
+        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.{fn} && window.{fn}({json})"); } catch { }
+    }
+    /// <summary>0.9.0: «Scarica i miei dati» — everything the server keeps about me, saved where the user chooses.</summary>
+    private async System.Threading.Tasks.Task<string> ExportDataAsync()
+    {
+        var acc = Account.Current;
+        if (acc == null || !acc.SignedIn) return "{\"ok\":false,\"error\":\"auth\"}";
+        var raw = await acc.MeCallAsync("GET", "/me/export", null);
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            if (!doc.RootElement.TryGetProperty("data", out var data)) return raw;
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = "Fanfara-dati-" + DateTime.Now.ToString("yyyy-MM-dd") + ".json",
+                DefaultExt = ".json", Filter = "JSON (*.json)|*.json",
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            };
+            if (dlg.ShowDialog(this) != true) return "{\"ok\":false,\"error\":\"cancelled\"}";
+            System.IO.File.WriteAllText(dlg.FileName, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+            return JsonSerializer.Serialize(new { ok = true, path = dlg.FileName });
+        }
+        catch { return "{\"ok\":false,\"error\":\"save\"}"; }
+    }
+
+    private void PushJs2(string fn, string a1, string a2)
+    {
+        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.{fn} && window.{fn}({a1}, {a2})"); } catch { }
     }
 
     private bool OnWelcome => (Web.CoreWebView2?.Source ?? "").Contains("welcome.html");
@@ -504,6 +581,7 @@ public partial class SettingsWindow : Window
             friendAlerts = _config.FriendAlerts,
             friendSound = _config.FriendSound,
             theme = _config.Theme,
+            themeFx = _config.ThemeFx,
             language = _config.Language,
             osLang = Config.OsLang,
             version = VersionString()
@@ -518,6 +596,65 @@ public partial class SettingsWindow : Window
             var msg = JsonSerializer.Deserialize<Msg>(args.TryGetWebMessageAsString());
             if (msg == null) return;
 
+            // 0.9.0: every unlocked achievement, for choosing one for the profile showcase
+            if (msg.action == "ach-all")
+            {
+                var names = new System.Collections.Generic.Dictionary<string, string>();
+                foreach (var g in _games?.All() ?? new()) if (!string.IsNullOrEmpty(g.Name)) names[g.Appid.ToString()] = g.Name;
+                var items = new System.Collections.Generic.List<object?[]>();
+                foreach (var r in _store?.All() ?? new())
+                {
+                    if (string.IsNullOrEmpty(r.Api) || r.Api.StartsWith("live:")) continue;
+                    var im = System.Text.RegularExpressions.Regex.Match(r.Icon ?? "", @"([a-f0-9]{40}\.jpg)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    if (!names.ContainsKey(r.Appid.ToString()) && !string.IsNullOrEmpty(r.Game)) names[r.Appid.ToString()] = r.Game;
+                    items.Add(new object?[] { r.Appid, r.Api, r.Name, r.Percent.HasValue ? Math.Round(r.Percent.Value, 2) : null, im.Success ? im.Groups[1].Value.ToLowerInvariant() : "", r.Unlock });
+                }
+                PushJs("fanfaraAchAll", JsonSerializer.Serialize(new { games = names, items }));
+                return;
+            }
+            // 0.9.0 social: the page asks, the app adds the token and answers window.fanfaraSocial(rid, json)
+            if (msg.action == "social" && msg.path is string sp)
+            {
+                var a0 = Account.Current;
+                var res0 = a0 == null ? "{\"ok\":false,\"error\":\"auth\"}" : await a0.CallAsync(msg.method == "POST" ? "POST" : "GET", sp, msg.body is JsonElement bj ? bj.GetRawText() : null);
+                PushJs2("fanfaraSocial", JsonSerializer.Serialize(msg.rid ?? ""), res0);
+                if (res0.Contains("\"error\":\"auth\"")) PushAccount();
+                return;
+            }
+            // 0.9.0: backup of the settings with the account
+            if (msg.action is "backup-get" or "backup-now" or "backup-restore" or "backup-keep" or "data-export")
+            {
+                switch (msg.action)
+                {
+                    case "backup-now": await Backup.SyncAsync(); break;
+                    case "backup-restore": await Backup.RestoreAsync(); break;
+                    case "backup-keep": await Backup.KeepLocalAsync(); break;
+                    case "data-export": PushJs("fanfaraExport", await ExportDataAsync()); return;
+                }
+                PushBackup();
+                return;
+            }
+            if (msg.action is string act && act.StartsWith("acct-") && Account.Current is Account acc)
+            {
+                switch (act)
+                {
+                    case "acct-get": PushAccount(); _ = RefreshAccount(); break;
+                    case "acct-login":
+                        PushJs("fanfaraAccountLogin", "{\"state\":\"waiting\"}");
+                        var res = await acc.LoginAsync();
+                        PushJs("fanfaraAccountLogin", res);
+                        PushAccount();
+                        if (acc.SignedIn) { SubmitSelf(); await Backup.SyncAsync(); PushBackup(); }   // the score carries the proof; «Bentornato» if there's a backup
+                        break;
+                    case "acct-cancel": acc.CancelLogin(); break;
+                    case "acct-save":
+                        if (msg.profile is JsonElement pj) PushJs("fanfaraAccountSaved", await acc.SaveProfileAsync(pj.GetRawText()));
+                        break;
+                    case "acct-logout": await acc.LogoutAsync(); Backup.Reset(); PushAccount(); break;
+                    case "acct-delete": PushJs("fanfaraAccountDeleted", await acc.DeleteAsync()); if (!acc.SignedIn) Backup.Reset(); PushAccount(); break;
+                }
+                return;
+            }
             if (msg.action == "lb-world")
             {
                 _ = PushWorld();
@@ -550,6 +687,10 @@ public partial class SettingsWindow : Window
             {
                 UpdateRequested?.Invoke();
             }
+            else if (msg.action == "update-force")
+            {
+                UpdateForceRequested?.Invoke();
+            }
             else if (msg.action == "wz-check")
             {
                 await WizardCheckAsync();
@@ -575,9 +716,17 @@ public partial class SettingsWindow : Window
                     catch { }
                 }
             }
+            else if (msg.action == "open-policy")
+            {
+                // 0.9.0: Fanfara's privacy policy on GitHub (fixed address; only the language comes from the page)
+                var url = "https://github.com/AmbroJack27/FanfaraOverlay/blob/main/" + (msg.language == "it" ? "PRIVACY.it.md" : "PRIVACY.md");
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true }); }
+                catch { }
+            }
             else if (msg.action == "open-profile")
             {
-                var id = _config.ResolvedSteamId();
+                // 0.9.0: another player's Steam profile (only a SteamID64, from a Fanfara profile that shows it)
+                ulong id = msg.friend is string fs && fs.Length == 17 && ulong.TryParse(fs, out var fid) ? fid : _config.ResolvedSteamId();
                 if (id != 0)
                 {
                     try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -652,7 +801,12 @@ public partial class SettingsWindow : Window
             }
             else if (msg.action == "theme")
             {
-                if (msg.theme != null) { _config.Theme = msg.theme; _config.Save(); ApplyTitleBar(msg.theme != "light"); }
+                var id = Config.CleanTheme(msg.theme);
+                if (id != null) { _config.Theme = id; _config.Save(); ApplyTitleBar(!_config.LightTheme); }
+            }
+            else if (msg.action == "themefx")
+            {
+                _config.ThemeFx = Config.CleanThemeFx(msg.fx); _config.Save();
             }
             else if (msg.action == "framegen")
             {
@@ -769,6 +923,7 @@ public partial class SettingsWindow : Window
         public bool? gameOverlayFix { get; set; }
         public bool? frameGenFix { get; set; }
         public string? theme { get; set; }
+        public string? fx { get; set; }          // 0.9.0: «Sfondo animato» (themefx)
         public string? language { get; set; }
         public uint? appid { get; set; }
         public string? kind { get; set; }
@@ -791,6 +946,11 @@ public partial class SettingsWindow : Window
         public bool? superFanfara { get; set; }
         public bool? friendAlerts { get; set; }
         public bool? friendSound { get; set; }
+        public JsonElement? profile { get; set; }   // 0.9.0: acct-save
+        public string? path { get; set; }           // 0.9.0: social — /s/… on the proxy
+        public string? method { get; set; }         //        GET | POST
+        public JsonElement? body { get; set; }      //        POST body
+        public string? rid { get; set; }            //        request id, echoed back to the page
     }
 
     private class CardMeta

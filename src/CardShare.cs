@@ -45,7 +45,9 @@ public static class CardShare
             img.Headers.ContentType = new MediaTypeHeaderValue("image/png");
             img.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data") { Name = "\"image\"", FileName = "\"carta.png\"" };
             form.Add(img);
-            using var resp = await Http.PostAsync(baseUrl + "/share", form, ct);
+            using var req = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/share") { Content = form };
+            Account.Apply(req);   // 0.9.0
+            using var resp = await Http.SendAsync(req, ct);
             var raw = await resp.Content.ReadAsStringAsync(ct);
             try
             {

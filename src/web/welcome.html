@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fanfara · Configurazione</title>
-<script>(function(){try{var m=location.search.match(/[?&]theme=(dark|light)/);var t=m?m[1]:(localStorage.getItem('fanfara-theme')||'dark');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="themes.js"></script>
 <style>
   /* app feel: no text selection or image dragging when holding the mouse (fields stay editable) */
   body{-webkit-user-select:none; user-select:none} img,svg,a{-webkit-user-drag:none} input,textarea,[contenteditable]{-webkit-user-select:text; user-select:text}
@@ -104,6 +104,19 @@ details.why[open] summary{color:var(--fg)} details.why p{margin:0; padding:0 14p
 .prep b{display:block; font-family:var(--display)} .prep .w{display:block; margin-top:6px; font-weight:700; color:var(--fg)} .prep div{flex:1}
 /* prefs */
 .prefs{display:flex; flex-direction:column; gap:10px}
+.pfhow{padding:13px 15px; border-radius:13px; margin:4px 0 14px; font-size:13.5px; line-height:1.5; border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line)); background:color-mix(in srgb,var(--ok) 7%,var(--panel))}
+.btn.steam{background:#171d25; color:#fff; border-color:#2a475e} :root:not([data-theme="dark"]) .btn.steam{background:#1b2838} .btn.steam:hover{border-color:#66c0f4}
+.pfwait{display:flex; align-items:center; gap:14px; padding:16px; border-radius:14px; background:var(--panel-2); border:1px dashed var(--line)} .pfwait div{flex:1} .pfwait b{display:block; font:700 14.5px var(--display)} .pfwait small{color:var(--muted)}
+.pfspin{width:22px; height:22px; border:3px solid var(--line); border-top-color:var(--gold); border-radius:50%; animation:pfspin .8s linear infinite} @keyframes pfspin{to{transform:rotate(360deg)}}
+.pferr{padding:11px 14px; border-radius:12px; margin-bottom:14px; font-size:13.5px; color:var(--bad); background:color-mix(in srgb,var(--bad) 9%,var(--panel)); border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line))}
+.pfname{display:flex; gap:8px} .pfname input{flex:1; min-width:0; height:46px; border-radius:12px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); padding:0 14px; font:700 17px var(--display); outline:none} .pfname input:focus{border-color:var(--gold)}
+.pfname span{display:grid; place-items:center; padding:0 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--line); font:700 17px var(--display); color:var(--faint)}
+.pfgrid{display:grid; grid-template-columns:repeat(12,1fr); gap:6px} .pfgrid:has(.ch){grid-template-columns:repeat(9,1fr); gap:8px} .pfpick{cursor:pointer; padding:2px; border-radius:12px; border:2px solid transparent; background:none} .pfpick.on{border-color:var(--gold)}
+.pfav{display:block; aspect-ratio:1; border-radius:9px; overflow:hidden} .pfav svg,.pfav img{width:100%; height:100%; display:block; object-fit:cover} .pfav.big{width:84px; height:84px; border-radius:20px; flex:0 0 auto}
+.pfok{display:flex; gap:18px; align-items:center; padding:18px; border-radius:16px; background:var(--panel-2); border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line))} .pfok b{display:block; font:800 16px var(--display); color:var(--ok)}
+.pfn{font:800 22px var(--display); margin:2px 0 6px} .pfn span{color:var(--faint); font-weight:600; font-size:17px} .pfok small{display:block; color:var(--muted); font-size:13px; margin-top:6px}
+.pfpion{display:inline-block; padding:4px 10px; border-radius:99px; font:800 11.5px var(--display); color:#2a1d00; background:linear-gradient(135deg,#ffe28a,#f0b72f)}
+@media (max-width:760px){ .pfgrid{grid-template-columns:repeat(6,1fr)} }
 .pref{display:flex; align-items:center; gap:14px; padding:13px 14px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line)}
 .pref div{flex:1} .pref b{display:block; font:700 14.5px var(--display)} .pref small{color:var(--muted); font-size:13px; line-height:1.45}
 .sw{cursor:pointer; width:46px; height:26px; border-radius:999px; background:color-mix(in srgb,var(--fg) 18%,transparent); position:relative; border:0; flex:0 0 auto}
@@ -129,7 +142,7 @@ input[type=range]{width:170px; accent-color:var(--gold)} .vol{font:800 13px var(
 <div class="stage"><div class="card" id="card"></div></div>
 <script>
 var W={
-it:{sub:'Configurazione',skip:'Salta per ora',back:'‹ Indietro',next:'Avanti ›',start:'Iniziamo ›',finish:'Fine',stepOf:'Passo {n} di 5',why:'Perché serve?',how:'Come funziona',more:'Maggiori dettagli',
+it:{sub:'Configurazione',skip:'Salta per ora',back:'‹ Indietro',next:'Avanti ›',start:'Iniziamo ›',finish:'Fine',stepOf:'Passo {n} di 6',why:'Perché serve?',how:'Come funziona',more:'Maggiori dettagli',
  k0:'Benvenuto',h0:'Ciao! Prepariamo Fanfara insieme',p0:'Fanfara festeggia ogni obiettivo che sblocchi su Steam con una notifica sullo schermo e un suono, e raccoglie tutti i tuoi obiettivi in una collezione di carte. In pochi minuti controlliamo che tutto funzioni sul tuo PC e ti spiego come impostare i giochi.',
  lang:'Lingua',again0:'Puoi rivedere questa guida quando vuoi: dalla Guida (Configurazione guidata) o dal menu dell’icona di Fanfara vicino all’orologio.',demoT:'Obiettivo sbloccato!',demoS:'Raro · 4,2% dei giocatori',
  k1:'Passo 1 · Steam',h1:'Controllo il tuo Steam',p1:'Fanfara legge solo dati pubblici di Steam: non chiede mai password né login e non modifica niente del tuo account.',
@@ -158,13 +171,14 @@ it:{sub:'Configurazione',skip:'Salta per ora',back:'‹ Indietro',next:'Avanti �
  q2:'Volume della fanfara',q2s:'Il suono che accompagna ogni obiettivo.',q3:'Controlla gli aggiornamenti',q3s:'All’avvio Fanfara controlla se c’è una nuova versione e te lo chiede prima di installarla.',q5:'Condividi la tua collezione con gli amici',q5s:'Gli amici di Steam che usano Fanfara potranno sfogliarla e confrontarla con la loro.',
  q4:'Classifica mondiale',q4s:'Facoltativo: compari nella classifica pubblica dei giochi completati al 100%, con nome e avatar Steam. La classifica tra amici funziona comunque.',
  why4:'Stile della notifica, suono, posizione sullo schermo e durata si cambiano dalle Impostazioni. Dal menu dell’icona di Fanfara vicino all’orologio puoi provare la notifica, sincronizzare e riaprire questa guida.',
- k5:'Passo 5 · La tua collezione',h5run:'Importo i tuoi obiettivi da Steam',p5run:'Può volerci qualche minuto se hai tanti giochi. Puoi anche chiudere questa finestra: l’importazione continua da sola.',
+ k5:'Passo 6 · La tua collezione',h5run:'Importo i tuoi obiettivi da Steam',p5run:'Può volerci qualche minuto se hai tanti giochi. Puoi anche chiudere questa finestra: l’importazione continua da sola.',
  nGames:'giochi',nNew:'obiettivi trovati',readLib:'Sto leggendo la tua libreria Steam…',reading:'Controllo {d} di {t} giochi…',
  h5ok:'Tutto pronto!',p5ok:'Nella tua collezione ci sono {n} obiettivi. Gioca normalmente: Fanfara si fa sentire a ogni obiettivo.',
  h5priv:'Collezione in attesa',p5priv:'Steam nasconde ancora i tuoi obiettivi. Le notifiche funzionano già; importerò la collezione appena li rendi visibili (al passo 1 trovi come fare). Ricontrollo da solo ogni 30 minuti.',
  h5err:'Importazione non riuscita',p5err:'Questa volta non è andata (connessione o Steam occupato). Riprovo da solo tra 30 minuti, oppure premi «Riprova».',p5nosteam:'Non trovo il tuo account Steam: apri Steam ed effettua l’accesso, poi premi «Riprova».',
- retry:'↻ Riprova',toStep1:'‹ Torna al passo 1',openColl:'🃏 Apri la Collezione',goHome:'Vai alla Home',again5:'Puoi rivedere questa configurazione quando vuoi da Guida › Configurazione guidata o dal menu dell’icona di Fanfara.'},
-en:{sub:'Setup',skip:'Skip for now',back:'‹ Back',next:'Next ›',start:'Let’s start ›',finish:'Finish',stepOf:'Step {n} of 5',why:'Why is this needed?',how:'How it works',more:'More details',
+ retry:'↻ Riprova',toStep1:'‹ Torna al passo 1',openColl:'🃏 Apri la Collezione',goHome:'Vai alla Home',again5:'Puoi rivedere questa configurazione quando vuoi da Guida › Configurazione guidata o dal menu dell’icona di Fanfara.',
+ kP:'Passo 5 · Il tuo profilo',hP:'Vuoi un profilo Fanfara?',pP:'È facoltativo: le notifiche funzionano anche senza. Con il profilo hai il backup, le classifiche, i follower, i mi piace e la pagina Attività. Se non ti interessa, premi «Avanti».',pfHow:'Premi «Accedi con Steam»: si apre la pagina ufficiale di Steam nel browser. La password la inserisci solo lì: Fanfara non la vede mai e riceve solo il tuo ID Steam pubblico.',pfLogin:'Accedi con Steam',pfWait:'In attesa di Steam…',pfWaitS:'Accedi nella pagina di Steam che si è aperta nel browser, poi torna qui.',pfCancel:'Annulla',pfName:'Il tuo nome',pfNameS:'Il numero accanto lo assegna Fanfara a caso: così più persone possono avere lo stesso nome.',pfAv:'Il tuo avatar',pfAvS:'In alto i personaggi (si muovono nel profilo), sotto i simboli. Le immagini dei tuoi giochi al 100% potrai sceglierle dopo, dalla pagina Profilo.',pfVis:'Chi può vedere il tuo profilo',pfPub:'Pubblico',pfFri:'Solo amici',pfPri:'Privato',pfCreate:'Crea il profilo',pfSaving:'Creo il profilo…',pfReady:'Profilo pronto!',pfReadyS:'Puoi cambiare nome, avatar e privacy quando vuoi dalla pagina Profilo.',pfPion:'Pioniere di Fanfara',pfE_len:'Il nome deve avere da 3 a 20 caratteri.',pfE_chars:'Usa solo lettere, numeri, spazi, punto, trattino e _.',pfE_bad:'Questo nome non è consentito. Scegline un altro.',pfE_net:'Non riesco a contattare il server di Fanfara. Riprova, oppure premi «Avanti» e crea il profilo più tardi.',pfE_exp:'Il tempo per accedere è scaduto. Riprova.',pfE_canc:'Accesso annullato. Puoi riprovare o premere «Avanti».',pfSkip:'Puoi anche farlo più tardi dalla pagina Profilo.'},
+en:{sub:'Setup',skip:'Skip for now',back:'‹ Back',next:'Next ›',start:'Let’s start ›',finish:'Finish',stepOf:'Step {n} of 6',why:'Why is this needed?',how:'How it works',more:'More details',
  k0:'Welcome',h0:'Hi! Let’s set up Fanfara together',p0:'Fanfara celebrates every achievement you unlock on Steam with an on-screen notification and a sound, and collects all your achievements as trading cards. In a few minutes we’ll check that everything works on your PC and I’ll show you how to set up your games.',
  lang:'Language',again0:'You can come back to this guide any time: from the Guide (Guided setup) or from the menu of Fanfara’s icon next to the clock.',demoT:'Achievement unlocked!',demoS:'Rare · 4.2% of players',
  k1:'Step 1 · Steam',h1:'Checking your Steam',p1:'Fanfara only reads public Steam data: it never asks for a password or login and never changes anything on your account.',
@@ -193,13 +207,14 @@ en:{sub:'Setup',skip:'Skip for now',back:'‹ Back',next:'Next ›',start:'Let�
  q2:'Fanfare volume',q2s:'The sound that comes with every achievement.',q3:'Check for updates',q3s:'At startup Fanfara checks for a new version and asks you before installing it.',q5:'Share your collection with friends',q5s:'Steam friends who use Fanfara can browse it and compare it with theirs.',
  q4:'World leaderboard',q4s:'Optional: appear in the public ranking of games completed 100%, with your Steam name and avatar. The friends leaderboard works anyway.',
  why4:'Notification style, sound, position on screen and duration are changed in Settings. From the menu of Fanfara’s icon next to the clock you can test the notification, sync and reopen this guide.',
- k5:'Step 5 · Your collection',h5run:'Importing your achievements from Steam',p5run:'It can take a few minutes if you have many games. You can also close this window: the import goes on by itself.',
+ k5:'Step 6 · Your collection',h5run:'Importing your achievements from Steam',p5run:'It can take a few minutes if you have many games. You can also close this window: the import goes on by itself.',
  nGames:'games',nNew:'achievements found',readLib:'Reading your Steam library…',reading:'Checking {d} of {t} games…',
  h5ok:'All set!',p5ok:'Your collection has {n} achievements. Just play: Fanfara speaks up at every achievement.',
  h5priv:'Collection on hold',p5priv:'Steam is still hiding your achievements. Notifications already work; I’ll import the collection as soon as you make them visible (step 1 shows how). I check again on my own every 30 minutes.',
  h5err:'Import didn’t work',p5err:'It didn’t work this time (connection or Steam busy). I’ll retry on my own in 30 minutes, or press «Try again».',p5nosteam:'I can’t find your Steam account: open Steam and sign in, then press «Try again».',
- retry:'↻ Try again',toStep1:'‹ Back to step 1',openColl:'🃏 Open the Collection',goHome:'Go to Home',again5:'You can review this setup any time from Guide › Guided setup or from the menu of Fanfara’s icon.'},
-fr:{sub:'Configuration',skip:'Passer pour l’instant',back:'‹ Retour',next:'Suivant ›',start:'C’est parti ›',finish:'Terminer',stepOf:'Étape {n} sur 5',why:'Pourquoi ?',how:'Comment ça marche',more:'Plus de détails',
+ retry:'↻ Try again',toStep1:'‹ Back to step 1',openColl:'🃏 Open the Collection',goHome:'Go to Home',again5:'You can review this setup any time from Guide › Guided setup or from the menu of Fanfara’s icon.',
+ kP:'Step 5 · Your profile',hP:'Want a Fanfara profile?',pP:'It’s optional: notifications work without it. With a profile you get backup, leaderboards, followers, likes and the Activity page. Not interested? Press «Next».',pfHow:'Press «Sign in with Steam»: Steam’s official page opens in your browser. You type your password only there: Fanfara never sees it and only receives your public Steam ID.',pfLogin:'Sign in with Steam',pfWait:'Waiting for Steam…',pfWaitS:'Sign in on the Steam page that opened in your browser, then come back here.',pfCancel:'Cancel',pfName:'Your name',pfNameS:'Fanfara adds a random number next to it, so several people can have the same name.',pfAv:'Your avatar',pfAvS:'Characters at the top (they move in the profile), symbols below. You can pick the pictures of your 100% games later, from the Profile page.',pfVis:'Who can see your profile',pfPub:'Public',pfFri:'Friends only',pfPri:'Private',pfCreate:'Create profile',pfSaving:'Creating your profile…',pfReady:'Profile ready!',pfReadyS:'You can change name, avatar and privacy any time from the Profile page.',pfPion:'Fanfara Pioneer',pfE_len:'The name must be 3 to 20 characters long.',pfE_chars:'Use only letters, numbers, spaces, dot, dash and _.',pfE_bad:'This name isn’t allowed. Please pick another.',pfE_net:'Can’t reach the Fanfara server. Try again, or press «Next» and create the profile later.',pfE_exp:'The sign-in took too long. Try again.',pfE_canc:'Sign-in cancelled. You can try again or press «Next».',pfSkip:'You can also do it later from the Profile page.'},
+fr:{sub:'Configuration',skip:'Passer pour l’instant',back:'‹ Retour',next:'Suivant ›',start:'C’est parti ›',finish:'Terminer',stepOf:'Étape {n} sur 6',why:'Pourquoi ?',how:'Comment ça marche',more:'Plus de détails',
  k0:'Bienvenue',h0:'Salut ! Configurons Fanfara ensemble',p0:'Fanfara célèbre chaque succès débloqué sur Steam avec une notification à l’écran et un son, et rassemble tous vos succès dans une collection de cartes. En quelques minutes, on vérifie que tout fonctionne sur votre PC et je vous explique comment régler vos jeux.',
  lang:'Langue',again0:'Vous pouvez revoir ce guide à tout moment : depuis le Guide (Configuration guidée) ou le menu de l’icône Fanfara près de l’horloge.',demoT:'Succès débloqué !',demoS:'Rare · 4,2 % des joueurs',
  k1:'Étape 1 · Steam',h1:'Je vérifie votre Steam',p1:'Fanfara ne lit que des données publiques de Steam : jamais de mot de passe ni de connexion, et rien n’est modifié sur votre compte.',
@@ -228,13 +243,14 @@ fr:{sub:'Configuration',skip:'Passer pour l’instant',back:'‹ Retour',next:'S
  q2:'Volume de la fanfare',q2s:'Le son qui accompagne chaque succès.',q3:'Vérifier les mises à jour',q3s:'Au démarrage, Fanfara cherche une nouvelle version et vous demande avant de l’installer.',q5:'Partage ta collection avec tes amis',q5s:'Tes amis Steam qui utilisent Fanfara pourront la parcourir et la comparer à la leur.',
  q4:'Classement mondial',q4s:'Facultatif : apparaissez dans le classement public des jeux terminés à 100 %, avec votre nom et avatar Steam. Le classement entre amis fonctionne de toute façon.',
  why4:'Style de notification, son, position à l’écran et durée se changent dans Réglages. Depuis le menu de l’icône Fanfara près de l’horloge, vous pouvez tester la notification, synchroniser et rouvrir ce guide.',
- k5:'Étape 5 · Votre collection',h5run:'J’importe vos succès depuis Steam',p5run:'Cela peut prendre quelques minutes si vous avez beaucoup de jeux. Vous pouvez aussi fermer cette fenêtre : l’import continue tout seul.',
+ k5:'Étape 6 · Votre collection',h5run:'J’importe vos succès depuis Steam',p5run:'Cela peut prendre quelques minutes si vous avez beaucoup de jeux. Vous pouvez aussi fermer cette fenêtre : l’import continue tout seul.',
  nGames:'jeux',nNew:'succès trouvés',readLib:'Je lis votre bibliothèque Steam…',reading:'Vérification de {d} jeux sur {t}…',
  h5ok:'Tout est prêt !',p5ok:'Votre collection compte {n} succès. Jouez normalement : Fanfara se fait entendre à chaque succès.',
  h5priv:'Collection en attente',p5priv:'Steam masque encore vos succès. Les notifications fonctionnent déjà ; j’importerai la collection dès qu’ils seront visibles (l’étape 1 explique comment). Je revérifie tout seul toutes les 30 minutes.',
  h5err:'Import échoué',p5err:'Ça n’a pas marché cette fois (connexion ou Steam occupé). Je réessaie tout seul dans 30 minutes, ou appuyez sur « Réessayer ».',p5nosteam:'Je ne trouve pas votre compte Steam : ouvrez Steam et connectez-vous, puis appuyez sur « Réessayer ».',
- retry:'↻ Réessayer',toStep1:'‹ Retour à l’étape 1',openColl:'🃏 Ouvrir la Collection',goHome:'Aller à l’Accueil',again5:'Vous pouvez revoir cette configuration à tout moment depuis Guide › Configuration guidée ou le menu de l’icône Fanfara.'},
-de:{sub:'Einrichtung',skip:'Vorerst überspringen',back:'‹ Zurück',next:'Weiter ›',start:'Los geht’s ›',finish:'Fertig',stepOf:'Schritt {n} von 5',why:'Wozu?',how:'So funktioniert’s',more:'Mehr Details',
+ retry:'↻ Réessayer',toStep1:'‹ Retour à l’étape 1',openColl:'🃏 Ouvrir la Collection',goHome:'Aller à l’Accueil',again5:'Vous pouvez revoir cette configuration à tout moment depuis Guide › Configuration guidée ou le menu de l’icône Fanfara.',
+ kP:'Étape 5 · Ton profil',hP:'Tu veux un profil Fanfara ?',pP:'C’est facultatif : les notifications marchent sans. Avec un profil tu as la sauvegarde, les classements, les abonnés, les j’aime et la page Activité. Pas intéressé ? Appuie sur « Suivant ».',pfHow:'Appuie sur « Se connecter avec Steam » : la page officielle de Steam s’ouvre dans ton navigateur. Tu tapes ton mot de passe uniquement là : Fanfara ne le voit jamais et ne reçoit que ton ID Steam public.',pfLogin:'Se connecter avec Steam',pfWait:'En attente de Steam…',pfWaitS:'Connecte-toi sur la page Steam ouverte dans ton navigateur, puis reviens ici.',pfCancel:'Annuler',pfName:'Ton nom',pfNameS:'Fanfara ajoute un numéro au hasard : plusieurs personnes peuvent ainsi avoir le même nom.',pfAv:'Ton avatar',pfAvS:'En haut les personnages (ils bougent dans le profil), en dessous les symboles. Tu pourras choisir les images de tes jeux à 100 % plus tard, depuis la page Profil.',pfVis:'Qui peut voir ton profil',pfPub:'Public',pfFri:'Amis seulement',pfPri:'Privé',pfCreate:'Créer le profil',pfSaving:'Création du profil…',pfReady:'Profil prêt !',pfReadyS:'Tu peux changer nom, avatar et confidentialité quand tu veux depuis la page Profil.',pfPion:'Pionnier de Fanfara',pfE_len:'Le nom doit faire de 3 à 20 caractères.',pfE_chars:'Utilise seulement des lettres, chiffres, espaces, point, tiret et _.',pfE_bad:'Ce nom n’est pas autorisé. Choisis-en un autre.',pfE_net:'Impossible de joindre le serveur de Fanfara. Réessaie, ou appuie sur « Suivant » et crée le profil plus tard.',pfE_exp:'La connexion a pris trop de temps. Réessaie.',pfE_canc:'Connexion annulée. Tu peux réessayer ou appuyer sur « Suivant ».',pfSkip:'Tu peux aussi le faire plus tard depuis la page Profil.'},
+de:{sub:'Einrichtung',skip:'Vorerst überspringen',back:'‹ Zurück',next:'Weiter ›',start:'Los geht’s ›',finish:'Fertig',stepOf:'Schritt {n} von 6',why:'Wozu?',how:'So funktioniert’s',more:'Mehr Details',
  k0:'Willkommen',h0:'Hallo! Richten wir Fanfara gemeinsam ein',p0:'Fanfara feiert jeden Steam-Erfolg mit einer Benachrichtigung auf dem Bildschirm und einem Klang und sammelt alle deine Erfolge als Sammelkarten. In wenigen Minuten prüfen wir, ob auf deinem PC alles funktioniert, und ich zeige dir, wie du deine Spiele einstellst.',
  lang:'Sprache',again0:'Du kannst diese Anleitung jederzeit wieder öffnen: über die Hilfe (Geführte Einrichtung) oder das Menü des Fanfara-Symbols neben der Uhr.',demoT:'Erfolg freigeschaltet!',demoS:'Selten · 4,2 % der Spieler',
  k1:'Schritt 1 · Steam',h1:'Ich prüfe dein Steam',p1:'Fanfara liest nur öffentliche Steam-Daten: kein Passwort, keine Anmeldung, und an deinem Konto wird nichts geändert.',
@@ -263,13 +279,14 @@ de:{sub:'Einrichtung',skip:'Vorerst überspringen',back:'‹ Zurück',next:'Weit
  q2:'Lautstärke der Fanfare',q2s:'Der Klang zu jedem Erfolg.',q3:'Nach Updates suchen',q3s:'Beim Start sucht Fanfara nach einer neuen Version und fragt dich vor der Installation.',q5:'Teile deine Sammlung mit Freunden',q5s:'Steam-Freunde, die Fanfara nutzen, können sie ansehen und mit ihrer vergleichen.',
  q4:'Weltrangliste',q4s:'Optional: Erscheine in der öffentlichen Rangliste der zu 100 % abgeschlossenen Spiele, mit Steam-Name und Avatar. Die Freundesrangliste funktioniert sowieso.',
  why4:'Stil der Benachrichtigung, Klang, Position auf dem Bildschirm und Dauer änderst du unter Einstellungen. Über das Menü des Fanfara-Symbols neben der Uhr kannst du die Benachrichtigung testen, synchronisieren und diese Anleitung wieder öffnen.',
- k5:'Schritt 5 · Deine Sammlung',h5run:'Ich importiere deine Erfolge aus Steam',p5run:'Bei vielen Spielen kann das ein paar Minuten dauern. Du kannst dieses Fenster auch schließen: Der Import läuft von selbst weiter.',
+ k5:'Schritt 6 · Deine Sammlung',h5run:'Ich importiere deine Erfolge aus Steam',p5run:'Bei vielen Spielen kann das ein paar Minuten dauern. Du kannst dieses Fenster auch schließen: Der Import läuft von selbst weiter.',
  nGames:'Spiele',nNew:'Erfolge gefunden',readLib:'Ich lese deine Steam-Bibliothek…',reading:'Prüfe {d} von {t} Spielen…',
  h5ok:'Alles bereit!',p5ok:'Deine Sammlung enthält {n} Erfolge. Spiel einfach: Fanfara meldet sich bei jedem Erfolg.',
  h5priv:'Sammlung wartet',p5priv:'Steam verbirgt deine Erfolge noch. Benachrichtigungen funktionieren schon; ich importiere die Sammlung, sobald du sie sichtbar machst (Schritt 1 zeigt, wie). Ich prüfe alle 30 Minuten selbst erneut.',
  h5err:'Import fehlgeschlagen',p5err:'Diesmal hat es nicht geklappt (Verbindung oder Steam ausgelastet). Ich versuche es in 30 Minuten selbst erneut, oder drücke „Erneut versuchen“.',p5nosteam:'Ich finde dein Steam-Konto nicht: Öffne Steam, melde dich an und drücke dann „Erneut versuchen“.',
- retry:'↻ Erneut versuchen',toStep1:'‹ Zurück zu Schritt 1',openColl:'🃏 Sammlung öffnen',goHome:'Zur Startseite',again5:'Du kannst diese Einrichtung jederzeit über Hilfe › Geführte Einrichtung oder das Menü des Fanfara-Symbols wieder öffnen.'},
-es:{sub:'Configuración',skip:'Omitir por ahora',back:'‹ Atrás',next:'Siguiente ›',start:'Empecemos ›',finish:'Terminar',stepOf:'Paso {n} de 5',why:'¿Para qué sirve?',how:'Cómo funciona',more:'Más detalles',
+ retry:'↻ Erneut versuchen',toStep1:'‹ Zurück zu Schritt 1',openColl:'🃏 Sammlung öffnen',goHome:'Zur Startseite',again5:'Du kannst diese Einrichtung jederzeit über Hilfe › Geführte Einrichtung oder das Menü des Fanfara-Symbols wieder öffnen.',
+ kP:'Schritt 5 · Dein Profil',hP:'Möchtest du ein Fanfara-Profil?',pP:'Es ist freiwillig: Die Benachrichtigungen funktionieren auch ohne. Mit Profil bekommst du Sicherung, Ranglisten, Follower, Likes und die Seite Aktivität. Kein Interesse? Drück «Weiter».',pfHow:'Drück «Mit Steam anmelden»: Die offizielle Steam-Seite öffnet sich in deinem Browser. Dein Passwort gibst du nur dort ein: Fanfara sieht es nie und erhält nur deine öffentliche Steam-ID.',pfLogin:'Mit Steam anmelden',pfWait:'Warte auf Steam…',pfWaitS:'Melde dich auf der Steam-Seite an, die sich im Browser geöffnet hat, und komm dann hierher zurück.',pfCancel:'Abbrechen',pfName:'Dein Name',pfNameS:'Fanfara hängt eine Zufallszahl an: So können mehrere Leute denselben Namen haben.',pfAv:'Dein Avatar',pfAvS:'Oben die Figuren (im Profil bewegen sie sich), darunter die Symbole. Die Bilder deiner 100-%-Spiele kannst du später auf der Profilseite wählen.',pfVis:'Wer dein Profil sehen darf',pfPub:'Öffentlich',pfFri:'Nur Freunde',pfPri:'Privat',pfCreate:'Profil erstellen',pfSaving:'Profil wird erstellt…',pfReady:'Profil bereit!',pfReadyS:'Name, Avatar und Privatsphäre kannst du jederzeit auf der Profilseite ändern.',pfPion:'Fanfara-Pionier',pfE_len:'Der Name muss 3 bis 20 Zeichen lang sein.',pfE_chars:'Nur Buchstaben, Zahlen, Leerzeichen, Punkt, Bindestrich und _.',pfE_bad:'Dieser Name ist nicht erlaubt. Bitte wähl einen anderen.',pfE_net:'Der Fanfara-Server ist nicht erreichbar. Versuch es erneut oder drück «Weiter» und erstell das Profil später.',pfE_exp:'Die Anmeldung hat zu lange gedauert. Versuch es erneut.',pfE_canc:'Anmeldung abgebrochen. Du kannst es erneut versuchen oder «Weiter» drücken.',pfSkip:'Du kannst es auch später auf der Profilseite machen.'},
+es:{sub:'Configuración',skip:'Omitir por ahora',back:'‹ Atrás',next:'Siguiente ›',start:'Empecemos ›',finish:'Terminar',stepOf:'Paso {n} de 6',why:'¿Para qué sirve?',how:'Cómo funciona',more:'Más detalles',
  k0:'Bienvenido',h0:'¡Hola! Configuremos Fanfara juntos',p0:'Fanfara celebra cada logro que desbloqueas en Steam con una notificación en pantalla y un sonido, y reúne todos tus logros en una colección de cartas. En pocos minutos comprobamos que todo funcione en tu PC y te explico cómo configurar los juegos.',
  lang:'Idioma',again0:'Puedes volver a esta guía cuando quieras: desde la Guía (Configuración guiada) o desde el menú del icono de Fanfara junto al reloj.',demoT:'¡Logro desbloqueado!',demoS:'Raro · 4,2 % de los jugadores',
  k1:'Paso 1 · Steam',h1:'Compruebo tu Steam',p1:'Fanfara solo lee datos públicos de Steam: nunca pide contraseña ni inicio de sesión y no cambia nada de tu cuenta.',
@@ -298,12 +315,13 @@ es:{sub:'Configuración',skip:'Omitir por ahora',back:'‹ Atrás',next:'Siguien
  q2:'Volumen de la fanfarria',q2s:'El sonido que acompaña cada logro.',q3:'Buscar actualizaciones',q3s:'Al iniciar, Fanfara busca una nueva versión y te pregunta antes de instalarla.',q5:'Comparte tu colección con amigos',q5s:'Tus amigos de Steam que usan Fanfara podrán verla y compararla con la suya.',
  q4:'Clasificación mundial',q4s:'Opcional: aparece en la clasificación pública de juegos completados al 100 %, con tu nombre y avatar de Steam. La clasificación entre amigos funciona igualmente.',
  why4:'El estilo de la notificación, el sonido, la posición en pantalla y la duración se cambian en Ajustes. Desde el menú del icono de Fanfara junto al reloj puedes probar la notificación, sincronizar y volver a abrir esta guía.',
- k5:'Paso 5 · Tu colección',h5run:'Importo tus logros de Steam',p5run:'Puede tardar unos minutos si tienes muchos juegos. También puedes cerrar esta ventana: la importación sigue sola.',
+ k5:'Paso 6 · Tu colección',h5run:'Importo tus logros de Steam',p5run:'Puede tardar unos minutos si tienes muchos juegos. También puedes cerrar esta ventana: la importación sigue sola.',
  nGames:'juegos',nNew:'logros encontrados',readLib:'Leyendo tu biblioteca de Steam…',reading:'Comprobando {d} de {t} juegos…',
  h5ok:'¡Todo listo!',p5ok:'Tu colección tiene {n} logros. Juega con normalidad: Fanfara se hará oír en cada logro.',
  h5priv:'Colección en espera',p5priv:'Steam sigue ocultando tus logros. Las notificaciones ya funcionan; importaré la colección en cuanto los hagas visibles (el paso 1 explica cómo). Lo vuelvo a comprobar solo cada 30 minutos.',
  h5err:'La importación no ha funcionado',p5err:'Esta vez no ha ido bien (conexión o Steam ocupado). Lo reintento solo en 30 minutos, o pulsa «Reintentar».',p5nosteam:'No encuentro tu cuenta de Steam: abre Steam, inicia sesión y pulsa «Reintentar».',
- retry:'↻ Reintentar',toStep1:'‹ Volver al paso 1',openColl:'🃏 Abrir la Colección',goHome:'Ir al Inicio',again5:'Puedes revisar esta configuración cuando quieras desde Guía › Configuración guiada o el menú del icono de Fanfara.'}
+ retry:'↻ Reintentar',toStep1:'‹ Volver al paso 1',openColl:'🃏 Abrir la Colección',goHome:'Ir al Inicio',again5:'Puedes revisar esta configuración cuando quieras desde Guía › Configuración guiada o el menú del icono de Fanfara.',
+ kP:'Paso 5 · Tu perfil',hP:'¿Quieres un perfil de Fanfara?',pP:'Es opcional: las notificaciones funcionan sin él. Con un perfil tienes copia de seguridad, clasificaciones, seguidores, me gusta y la página Actividad. ¿No te interesa? Pulsa «Siguiente».',pfHow:'Pulsa «Iniciar sesión con Steam»: se abre la página oficial de Steam en tu navegador. La contraseña la escribes solo allí: Fanfara nunca la ve y solo recibe tu ID de Steam pública.',pfLogin:'Iniciar sesión con Steam',pfWait:'Esperando a Steam…',pfWaitS:'Inicia sesión en la página de Steam que se abrió en el navegador y luego vuelve aquí.',pfCancel:'Cancelar',pfName:'Tu nombre',pfNameS:'Fanfara añade un número al azar: así varias personas pueden tener el mismo nombre.',pfAv:'Tu avatar',pfAvS:'Arriba los personajes (se mueven en el perfil), debajo los símbolos. Podrás elegir las imágenes de tus juegos al 100 % más tarde, desde la página Perfil.',pfVis:'Quién puede ver tu perfil',pfPub:'Público',pfFri:'Solo amigos',pfPri:'Privado',pfCreate:'Crear el perfil',pfSaving:'Creando el perfil…',pfReady:'¡Perfil listo!',pfReadyS:'Puedes cambiar nombre, avatar y privacidad cuando quieras desde la página Perfil.',pfPion:'Pionero de Fanfara',pfE_len:'El nombre debe tener de 3 a 20 caracteres.',pfE_chars:'Usa solo letras, números, espacios, punto, guion y _.',pfE_bad:'Este nombre no está permitido. Elige otro.',pfE_net:'No se puede contactar con el servidor de Fanfara. Inténtalo de nuevo, o pulsa «Siguiente» y crea el perfil más tarde.',pfE_exp:'El acceso tardó demasiado. Inténtalo de nuevo.',pfE_canc:'Acceso cancelado. Puedes reintentar o pulsar «Siguiente».',pfSkip:'También puedes hacerlo más tarde desde la página Perfil.'}
 };
 
 var HOST=!!(window.chrome && window.chrome.webview);
@@ -313,7 +331,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
 function fmt(s,o){ return String(s).replace(/\{(\w+)\}/g,function(m,k){ return o[k]!=null?o[k]:m; }); }
 function qp(k){ var m=location.search.match(new RegExp('[?&]'+k+'=([^&]+)')); return m?decodeURIComponent(m[1]):null; }
 var LANGS=[['it','Italiano'],['en','English'],['fr','Français'],['de','Deutsch'],['es','Español']];
-var LANG=W[qp('lang')]?qp('lang'):'it', T=W[LANG], cur=0, N=6, CHK=null, CHECKING=false, ANS=null, SY=null, TESTED=false;
+var LANG=W[qp('lang')]?qp('lang'):'it', T=W[LANG], cur=0, N=7, CHK=null, CHECKING=false, ANS=null, SY=null, TESTED=false;
 // What the app tells us (window.fanfaraWizard). Outside the app: a sample, so the page can be previewed.
 var D={volume:80, startup:true, checkUpdates:true, shareCollection:true, gameFix:true, prepared:87, joined:false, lbReady:true, monitor:'auto',
   screens:[{id:'\\\\.\\DISPLAY1',primary:true,x:0,y:0,w:2560,h:1440},{id:'\\\\.\\DISPLAY2',primary:false,x:-1920,y:180,w:1920,h:1080}],
@@ -370,9 +388,10 @@ function stepHTML(i){
       +'<div class="pref"><div><b>'+esc(T.q2)+'</b><small>'+esc(T.q2s)+'</small></div><input type="range" min="0" max="100" step="5" id="vol" value="'+D.volume+'"><span class="vol" id="volN">'+D.volume+'%</span><button class="btn small" id="volTest">▶</button></div>'
       +'<div class="pref"><div><b>'+esc(T.q3)+'</b><small>'+esc(T.q3s)+'</small></div><button class="sw'+(D.checkUpdates?' on':'')+'" id="swUpd"></button></div>'
       +'<div class="pref"><div><b>'+esc(T.q5)+'</b><small>'+esc(T.q5s)+'</small></div><button class="sw'+(D.shareCollection!==false?' on':'')+'" id="swShare"></button></div>'
-      +'<div class="pref"><div><b>'+esc(T.q4)+'</b><small>'+esc(T.q4s)+'</small></div><button class="sw'+(D.joined?' on':'')+'" id="swWorld"'+(D.lbReady?'':' disabled')+'></button></div></div>'
+      +'</div>'
       +why(T.more,T.why4);
-  // 5 · import
+  if(i===5) return profileStep();
+  // 6 · import
   if(D.syncing){
     var s=SY||{}, pct=s.total?Math.round(s.done/s.total*100):0;
     return '<div class="kick">'+esc(T.k5)+'</div><h2>'+esc(T.h5run)+'</h2><p class="lead">'+esc(T.p5run)+'</p><div class="sync">'
@@ -397,7 +416,7 @@ function render(){
     +'<button class="btn gold" id="next">'+esc(cur===0?T.start:cur===N-1?T.finish:T.next)+'</button></div>';
   wire();
 }
-function go(i){ cur=Math.max(0,Math.min(N-1,i)); if(cur===1 && !CHK && !CHECKING) check(); if(cur===N-1) startSync(); render(); window.scrollTo(0,0); }
+function go(i){ cur=Math.max(0,Math.min(N-1,i)); if(cur===1 && !CHK && !CHECKING) check(); if(cur===5 && !AC.asked){ AC.asked=true; post({action:'acct-get'}); if(!HOST) window.fanfaraAccount({signedIn:false}); } if(cur===N-1) startSync(); render(); window.scrollTo(0,0); }
 function check(){ CHECKING=true; post({action:'wz-check'});
   if(!HOST) setTimeout(function(){ window.fanfaraWizardCheck({steam:true, account:true, name:'Pjppo', avatar:'', privacy:qp('demo')==='private'?'private':'public', games:223}); }, 1300); }
 function startSync(){
@@ -429,13 +448,65 @@ function wire(){
   if($('toHome')) $('toHome').onclick=function(){ finish('home.html'); };
   if($('toStep1')) $('toStep1').onclick=function(){ CHK=null; go(1); };
   if($('retry')) $('retry').onclick=function(){ D.syncState=''; startSync(); render(); };
+  pfWire();
 }
+
+/* ---- 0.9.0 · step 5: the optional Fanfara profile («Accedi con Steam») ---- */
+var AC={ signedIn:false, account:null, asked:false }, PF={ view:'', err:'', busy:false, name:'', avatar:'a:1', vis:'pub' };
+var PGL=['<path d="M6 30h10l14-9v22l-14-9H6z"/><path d="M30 26c4 0 6 2 6 6s-2 6-6 6M16 34l3 9h5l-2-9"/>','<path d="m24 6 5.5 11.2 12.3 1.8-8.9 8.7 2.1 12.3L24 34.2 13 40l2.1-12.3-8.9-8.7 12.3-1.8z"/>','<path d="M24 6c6 8 12 12 12 22a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-1-6 0-11 2-16z"/>','<path d="M8 36h32l3-20-10 8-9-14-9 14-10-8z"/><path d="M8 42h32"/>','<path d="M24 6 39 11v12c0 10-7 16-15 19-8-3-15-9-15-19V11z"/><path d="m17 24 5 5 9-10"/>','<path d="M24 5c7 5 10 13 10 22l-5 7H19l-5-7c0-9 3-17 10-22z"/><circle cx="24" cy="20" r="4"/><path d="M19 34l-6 8M29 34l6 8M24 34v9"/>','<path d="M24 42V22M24 30c-9 0-14-6-14-16 10 0 14 6 14 16zM24 24c0-9 5-14 14-14 0 9-5 14-14 14z"/>','<path d="M14 8h20l8 12-18 22L6 20z"/><path d="M6 20h36M18 8l6 34 6-34M14 8l4 12M34 8l-4 12"/>','<rect x="6" y="16" width="36" height="20" rx="10"/><path d="M15 22v8M11 26h8"/><circle cx="31" cy="24" r="1.6"/><circle cx="35" cy="28" r="1.6"/>','<path d="M27 4 10 28h13l-3 16 18-26H25z"/>','<path d="M36 30A15 15 0 1 1 22 8a12 12 0 0 0 14 22z"/><path d="m34 8 1.2 2.8L38 12l-2.8 1.2L34 16l-1.2-2.8L30 12l2.8-1.2z"/>','<path d="M4 28c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 10 5M4 37c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 10 5"/><circle cx="33" cy="12" r="5"/>'];
+var PGC=[['#ffb24a','#e2541f'],['#7a5cff','#2b1f7a'],['#ff6a3d','#8a1a1a'],['#ffd34d','#c27a00'],['#3fa9ff','#173d8a'],['#9a7bff','#3a1f6e'],['#6ee07a','#1e7a3a'],['#4fe3d6','#13706a'],['#ff6fb0','#7a1f55'],['#ffe14d','#b06b00'],['#8aa4ff','#252e66'],['#35c7ff','#0b4f77']];
+var pgid=0;
+// 0.9.0: the character avatars a:1…a:9 (same list and order as social.js)
+var PCH=['cavaliera','draghetto','robot','ninja','maga','astronauta','volpespirito','slime','gattocyber'];
+function pfAvatar(code){ var ch=/^a:(\d{1,2})$/.exec(code||''); if(ch && PCH[+ch[1]-1]) return '<img src="img/avatar/'+PCH[+ch[1]-1]+'.webp" alt="">';
+  var g=/^g:(\d+)$/.exec(code||''); if(g) return '<img src="https://cdn.cloudflare.steamstatic.com/steam/apps/'+g[1]+'/library_600x900.jpg" alt="">';
+  var i=+((/^f:(\d+)$/.exec(code||'')||[0,0])[1]), c=PGC[i%12], id='pg'+(pgid++);
+  return '<svg viewBox="0 0 48 48"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="48" height="48" fill="url(#'+id+')"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+PGL[i%12]+'</g></svg>'; }
+function profileStep(){
+  var a=AC.account||{}, h='<div class="kick">'+esc(T.kP)+'</div><h2>'+esc(T.hP)+'</h2><p class="lead">'+esc(T.pP)+'</p>';
+  var err=PF.err?'<div class="pferr">'+esc(PF.err)+'</div>':'';
+  if(AC.signedIn && a.setup)
+    return h+'<div class="pfok"><span class="pfav big">'+pfAvatar(a.avatar)+'</span><div><b>'+esc(T.pfReady)+'</b><div class="pfn">'+esc(a.name)+'<span>#'+esc(a.code)+'</span></div>'
+      +(a.pioneer?'<span class="pfpion">★ '+esc(T.pfPion)+'</span>':'')+'<small>'+esc(T.pfReadyS)+'</small></div></div>';
+  if(AC.signedIn){
+    var av=PCH.map(function(k,i){ var c='a:'+(i+1); return '<button class="pfpick ch'+(PF.avatar===c?' on':'')+'" data-av="'+c+'"><span class="pfav">'+pfAvatar(c)+'</span></button>'; }).join('')+'</div><div class="pfgrid" style="margin-top:6px">';
+    for(var i=0;i<12;i++) av+='<button class="pfpick'+(PF.avatar==='f:'+i?' on':'')+'" data-av="f:'+i+'"><span class="pfav">'+pfAvatar('f:'+i)+'</span></button>';
+    var vis=[['pub',T.pfPub],['fri',T.pfFri],['pri',T.pfPri]].map(function(v){ return '<button class="chip'+(PF.vis===v[0]?' on':'')+'" data-vis="'+v[0]+'">'+esc(v[1])+'</button>'; }).join('');
+    return h+err+'<div class="pfform">'
+      +'<div class="lbl">'+esc(T.pfName)+'</div><div class="pfname"><input id="pfName" maxlength="24" value="'+esc(PF.name)+'" spellcheck="false" autocomplete="off"><span>#'+esc(a.code||'····')+'</span></div><div class="note" style="margin:4px 0 14px">'+esc(T.pfNameS)+'</div>'
+      +'<div class="lbl">'+esc(T.pfAv)+'</div><div class="pfgrid">'+av+'</div><div class="note" style="margin:4px 0 14px">'+esc(T.pfAvS)+'</div>'
+      +'<div class="lbl">'+esc(T.pfVis)+'</div><div class="chips">'+vis+'</div>'
+      +'<div class="row" style="margin-top:16px"><button class="btn gold" id="pfCreate"'+(PF.busy?' disabled':'')+'>'+esc(PF.busy?T.pfSaving:T.pfCreate)+'</button></div></div>';
+  }
+  if(PF.view==='wait')
+    return h+'<div class="pfwait"><span class="pfspin"></span><div><b>'+esc(T.pfWait)+'</b><small>'+esc(T.pfWaitS)+'</small></div><button class="btn small" id="pfCancel">'+esc(T.pfCancel)+'</button></div>';
+  return h+err+'<div class="pfhow">🛡️ '+esc(T.pfHow)+'</div><div class="row"><button class="btn steam" id="pfLogin">'+esc(T.pfLogin)+'</button><span class="note" style="margin:0">'+esc(T.pfSkip)+'</span></div>';
+}
+function pfErr(e){ return e==='name_len'?T.pfE_len : e==='name_chars'?T.pfE_chars : e==='name_bad'?T.pfE_bad : e==='expired'?T.pfE_exp : e==='cancelled'?T.pfE_canc : T.pfE_net; }
+function pfWire(){
+  if($('pfLogin')) $('pfLogin').onclick=function(){ PF.view='wait'; PF.err=''; render(); post({action:'acct-login'});
+    if(!HOST) setTimeout(function(){ window.fanfaraAccountLogin({ok:true, fresh:true, account:{name:'Pjppo', code:'0427', avatar:'f:0', pioneer:true, setup:false}}); }, 1200); };
+  if($('pfCancel')) $('pfCancel').onclick=function(){ post({action:'acct-cancel'}); if(!HOST) window.fanfaraAccountLogin({ok:false, error:'cancelled'}); };
+  var n=$('pfName'); if(n) n.oninput=function(){ PF.name=n.value; PF.err=''; var e=document.querySelector('.pferr'); if(e) e.remove(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.pfpick[data-av]'),function(b){ b.onclick=function(){ PF.avatar=b.dataset.av; render(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-vis]'),function(b){ b.onclick=function(){ PF.vis=b.dataset.vis; render(); }; });
+  if($('pfCreate')) $('pfCreate').onclick=function(){ var nm=String(PF.name||'').replace(/\s+/g,' ').trim();
+    if(nm.length<3||nm.length>20){ PF.err=T.pfE_len; render(); return; }
+    PF.busy=true; PF.err=''; render();
+    post({action:'acct-save', profile:{name:nm, avatar:PF.avatar, vis:PF.vis, world:PF.vis==='pub', done:true}});
+    if(!HOST) setTimeout(function(){ window.fanfaraAccountSaved(/c[a4]zz/i.test(nm)?{ok:false,error:'name_bad'}:{ok:true, account:{name:nm, code:'0427', avatar:PF.avatar, pioneer:true, setup:true, vis:PF.vis}}); }, 700); };
+}
+window.fanfaraAccount=function(st){ st=st||{}; AC.signedIn=!!st.signedIn; AC.account=st.account||null; if(st.loggingIn) PF.view='wait'; else if(PF.view==='wait' && !st.signedIn) {} 
+  if(AC.signedIn && AC.account && !PF.name) PF.name=AC.account.name||''; if(cur===5) render(); };
+window.fanfaraAccountLogin=function(r){ if(!r) return; if(r.state==='waiting'){ PF.view='wait'; if(cur===5) render(); return; }
+  PF.view=''; if(r.ok){ AC.signedIn=true; AC.account=r.account; PF.name=(r.account&&r.account.name)||''; } else PF.err=pfErr(r.error); if(cur===5) render(); };
+window.fanfaraAccountSaved=function(r){ PF.busy=false; if(r && r.ok){ AC.account=r.account; } else PF.err=pfErr(r&&r.error); if(cur===5) render(); };
 function finish(p){ if(HOST) post({action:'wz-done', page:p}); else location.href=page(p); }
 
 window.fanfaraWizard=function(d){
   try{
     for(var k in d) D[k]=d[k];
-    if(d.theme==='dark') document.documentElement.setAttribute('data-theme','dark'); else if(d.theme==='light') document.documentElement.removeAttribute('data-theme');
+    if(d.theme && window.FanTheme) FanTheme.set(d.theme);
     if(d.lang && W[d.lang]) LANG=d.lang;
     if(cur===N-1) startSync();
     render();
@@ -461,4 +532,5 @@ $('theme').onclick=function(){
 (function(){ var s=parseInt(qp('step'),10); if(s>=1 && s<N) go(s); else render(); })();
 </script>
 <script>document.addEventListener('dragstart',function(e){ var t=e.target; if(!(t && t.closest && t.closest('input,textarea,[contenteditable]'))) e.preventDefault(); });</script>
+<script src="restore.js"></script>
 </body></html>

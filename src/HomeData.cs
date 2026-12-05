@@ -88,7 +88,8 @@ public static class HomeData
             // 0.6.0: the bell, and the one-click update offer
             notifs = Notifications.All().Take(40).Select(n => new { id = n.Id, ts = n.Ts, kind = n.Kind, who = n.Who, avatar = n.Avatar, game = n.Game, appid = n.Appid, n = n.N, ver = n.Ver, read = n.Read }),
             unread = Notifications.Unread(),
-            update = AppNews.PendingUpdate
+            update = AppNews.PendingUpdate,
+            updateMd = AppNews.PendingNotes   // 0.8.1: highlights + «What's new» of the waiting version
         });
     }
 }

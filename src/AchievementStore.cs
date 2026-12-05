@@ -79,7 +79,9 @@ public class AchievementStore
             {
                 var old = _byKey[k];
                 // Keep the earliest known unlock time, and don't lose an icon/percent a prior pass had.
-                if (r.Unlock == 0 && old.Unlock != 0) r.Unlock = old.Unlock;
+                // (0.9.0: really the earliest — Steam's time can be a little LATER than the one written live, and a
+                //  time that moves forward made already-opened cards come back in the Collection's pack)
+                if (old.Unlock != 0 && (r.Unlock == 0 || old.Unlock < r.Unlock)) r.Unlock = old.Unlock;
                 if (string.IsNullOrEmpty(r.Icon) && !string.IsNullOrEmpty(old.Icon)) r.Icon = old.Icon;
                 if (r.Percent == null && old.Percent != null) r.Percent = old.Percent;
                 if (string.IsNullOrEmpty(r.Game) && !string.IsNullOrEmpty(old.Game)) r.Game = old.Game;

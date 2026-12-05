@@ -152,18 +152,49 @@ public static class Updater
     }
 
     /// <summary>
-    /// Starts the installer silently a couple of seconds after Fanfara has closed (so nothing is in use),
-    /// with no windows; the installer starts Fanfara again when it's done (see Fanfara.iss).
+    /// Starts the installer silently as soon as Fanfara has really closed (so nothing is in use), with no windows;
+    /// the installer starts Fanfara again when it's done (see Fanfara.iss).
+    /// 0.9.0: it waits for this very process to end (not a fixed 3 seconds) and, if for any reason Fanfara is not
+    /// running again after the installer, starts it — so an update can never leave the user without Fanfara.
     /// </summary>
     public static bool RunSilentAfterExit(string installerPath)
     {
+        int pid = Environment.ProcessId;
+        string exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "Fanfara.exe");
+        static string Q(string v) => "'" + v.Replace("'", "''") + "'";   // PowerShell single-quoted string
         try
         {
-            var args = $"/c ping -n 4 127.0.0.1 >nul & start \"\" \"{installerPath}\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-";
+            var ps = $"Wait-Process -Id {pid} -Timeout 60 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; " +
+                     $"Start-Process -FilePath {Q(installerPath)} -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait; " +
+                     $"Start-Sleep -Seconds 3; if (-not (Get-Process -Name 'Fanfara' -ErrorAction SilentlyContinue)) {{ Start-Process -FilePath {Q(exe)} }}";
+            Process.Start(new ProcessStartInfo("powershell.exe")
+            {
+                ArgumentList = { "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-Command", ps },
+                CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden
+            });
+            return true;
+        }
+        catch { }
+        try   // no PowerShell: the old way (a short pause, then the installer)
+        {
+            var args = $"/c ping -n 6 127.0.0.1 >nul & start \"\" \"{installerPath}\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-";
             Process.Start(new ProcessStartInfo("cmd.exe", args) { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
             return true;
         }
         catch { return false; }
+    }
+
+    /// <summary>0.9.0: deletes the installers downloaded for earlier updates (they stay in %TEMP% otherwise).</summary>
+    public static void CleanOldInstallers()
+    {
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(Path.GetTempPath(), "FanfaraSetup-*.exe"))
+            {
+                try { if (DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > TimeSpan.FromMinutes(10)) File.Delete(f); } catch { }
+            }
+        }
+        catch { }
     }
 
     /// <summary>The release notes of one version (for the «What's new» window after an update), or "".</summary>

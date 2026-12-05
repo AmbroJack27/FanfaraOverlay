@@ -61,6 +61,16 @@ public partial class App : System.Windows.Application
             Task.Run(() => { try { SteamLibrary.PreoptimizeAll(_config); } catch { } });
 
         // Local store of unlocked achievements (feeds the History + Collection windows).
+        _ = new Account(_config);   // 0.9.0: the optional Fanfara account (reads the saved token, if any)
+        // 0.9.0: settings saved with the account; what another PC changed arrives here (and the pages follow)
+        Backup.Init(_config);
+        Backup.Changed += () => Dispatcher.BeginInvoke(new Action(() => _settings?.PushBackup()));
+        Backup.Applied += keys => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (keys.Contains("Language")) { try { _overlay?.ApplyLanguage(); } catch { } }
+            if (keys.Contains("Theme") || keys.Contains("ThemeFx") || keys.Contains("Language")) _settings?.ReloadCurrent();
+            else RefreshData();
+        }));
         _store = new AchievementStore();
         // Per-game 100% completion (feeds the Classifica "100% games" cards and the leaderboard score).
         _games = new GamesStore();
@@ -99,6 +109,7 @@ public partial class App : System.Windows.Application
                 _games?.BumpUnlocked(appid, "", DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 _games?.Save();
                 RefreshData();
+                _ = PushSocialSoon();   // 0.9.0: the unlock appears in the Activity of the people who follow me
             }
             catch { }
         };
@@ -144,12 +155,14 @@ public partial class App : System.Windows.Application
         // stays open (0.6.2; it was every 12 hours) and whenever the window is opened again.
         if (_config.CheckUpdates && DateTime.UtcNow - _lastUpdateCheck > TimeSpan.FromMinutes(1))   // the window may have just checked
             _ = CheckForUpdatesAsync(silent: true);
-        _updateTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromHours(1) };
+        _updateTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(20) };   // 0.9.0: every 20 minutes (was every hour)
         _updateTimer.Tick += (_, _) => { if (_config.CheckUpdates) _ = CheckForUpdatesAsync(silent: true); };
         _updateTimer.Start();
 
         // 0.6.0: the bell refreshes the Home; a new version shows «What's new»; friends at 100% are checked every 5 minutes.
         Notifications.Changed += RefreshData;
+        Notifications.DropInstalledUpdates(Updater.CurrentVersion);   // 0.9.0: no «update» offer for the version already installed
+        _ = Task.Run(Updater.CleanOldInstallers);                      // 0.9.0: the downloaded installer doesn't stay in %TEMP%
         AfterUpdateNews();
         _friendTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(90) };
         _friendTimer.Tick += async (_, _) =>
@@ -223,6 +236,12 @@ public partial class App : System.Windows.Application
     /// Quiet — the unlocks were already announced live; this brings real icons, rarity and the
     /// up-to-date total, so a game finished 100% shows up in Classifica straight away.
     /// </summary>
+    /// <summary>0.9.0: a few seconds after a live unlock (more may follow), send it to the profile's Activity.</summary>
+    private async Task PushSocialSoon()
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(8)); await (Account.Current?.PushRecentAsync(_store, _games) ?? Task.CompletedTask); } catch { }
+    }
+
     private async Task SyncClosedGameAsync(uint appid, bool again = false)
     {
         if (_store == null || _games == null || appid == 0) return;
@@ -248,6 +267,7 @@ public partial class App : System.Windows.Application
                 if (hist.SteamBehind && !again) _ = SyncClosedGameAsync(appid, again: true);
                 if (hist.LastAdded > 0) Balloon(string.Format(Loc.S(_config.EffectiveLanguage, "syncNew"), hist.LastAdded));
                 if (hist.LastAdded > 0) _ = new CollectionShare(_config, _store, _games).UploadAsync();   // friends see the new cards
+                _ = Account.Current?.PushRecentAsync(_store, _games);   // 0.9.0: real icons for the Activity
             }
         }
         catch { }
@@ -271,12 +291,13 @@ public partial class App : System.Windows.Application
         bool isNew = _update == null || _update.Version != info.Version;
         _update = info;
         AppNews.PendingUpdate = info.Version;
+        AppNews.PendingNotes = Updater.Section(info.Body, lang);
         Notifications.DropUpdatesExcept(info.Version);
         Notifications.Add("update", ver: info.Version);
         RefreshData();
         if (silent)
         {
-            if (isNew) Balloon(Loc.S(lang, "updateAvailTitle") + " — Fanfara " + info.Version);
+            if (isNew) UpdateToast(info.Version);
             return;
         }
         var r = System.Windows.MessageBox.Show(
@@ -289,10 +310,10 @@ public partial class App : System.Windows.Application
     /// One-click update (0.6.0): download, check it's genuine (SHA-256), then close Fanfara and let the
     /// installer run silently; it starts Fanfara again, which shows «What's new». Never during a game.
     /// </summary>
-    private async Task InstallUpdateAsync()
+    private async Task InstallUpdateAsync(bool force = false)
     {
         if (_update == null) { await CheckForUpdatesAsync(silent: true); if (_update == null) return; }
-        if (_steam?.GameRunning == true) { _installAfterGame = true; Dispatcher.Invoke(() => _settings?.PushUpdate("wait")); return; }
+        if (!force && _steam?.GameRunning == true) { _installAfterGame = true; Dispatcher.Invoke(() => _settings?.PushUpdate("wait")); return; }
         Dispatcher.Invoke(() => _settings?.PushUpdate("download", 0));
         var path = await Updater.DownloadAsync(_update, new Progress<int>(p => Dispatcher.BeginInvoke(new Action(() => _settings?.PushUpdate("download", p)))));
         if (path == null)
@@ -390,12 +411,14 @@ public partial class App : System.Windows.Application
         menu.Items.Add(Loc.S(lang, "quit"), null, (_, _) => QuitApp());
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => ShowSettings();
+        _tray.BalloonTipClicked += (_, _) => { if (_balloonIsUpdate) ShowSettings("home.html"); };
     }
 
     private void ShowRestartGameTip()
     {
         try
         {
+            _balloonIsUpdate = false;
             _tray?.ShowBalloonTip(9000, "Fanfara",
                 Loc.S(_config.EffectiveLanguage, "restartGame"),
                 System.Windows.Forms.ToolTipIcon.Info);
@@ -419,6 +442,7 @@ public partial class App : System.Windows.Application
             // The Home's "Sincronizzato" chip can start a sync; it runs quietly (no message boxes).
             _settings.SyncRequested += () => _ = RunBackfillAsync(manual: false);
             _settings.UpdateRequested += () => _ = InstallUpdateAsync();
+            _settings.UpdateForceRequested += () => { _installAfterGame = false; _ = InstallUpdateAsync(force: true); };
             _settings.UpdateCheckRequested += async () =>
             {
                 await CheckForUpdatesAsync(silent: true);
@@ -506,6 +530,7 @@ public partial class App : System.Windows.Application
                     // Share the (changed) collection with Steam friends who use Fanfara, if the player allows it.
                     if (_games != null) _ = new CollectionShare(_config, _store, _games).UploadAsync();
                     _ = RefreshArtAsync();   // pictures of games new to the collection
+                    _ = Account.Current?.PushRecentAsync(_store, _games);   // 0.9.0: recent unlocks → Activity
                     if (manual) System.Windows.MessageBox.Show(string.Format(Loc.S(lang, "syncDone"), _store.Count), "Fanfara", MessageBoxButton.OK, MessageBoxImage.Information);
                     else if (firstRun || retry) Balloon(string.Format(Loc.S(lang, "syncDone"), _store.Count));
                     else if (hist.LastAdded > 0) Balloon(string.Format(Loc.S(lang, "syncNew"), hist.LastAdded));   // quiet refresh: only if there's something new
@@ -543,8 +568,27 @@ public partial class App : System.Windows.Application
         catch { }
     }
 
+    // 0.8.1: the Windows notification for a new version; clicking it opens the Home, where the big banner is
+    private bool _balloonIsUpdate;
+    private void UpdateToast(string version)
+    {
+        var lang = _config.EffectiveLanguage;
+        try
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (_tray == null) return;
+                _balloonIsUpdate = true;
+                _tray.ShowBalloonTip(10000, string.Format(Loc.S(lang, "updateToastTitle"), version),
+                    Loc.S(lang, "updateToastBody"), System.Windows.Forms.ToolTipIcon.Info);
+            });
+        }
+        catch { }
+    }
+
     private void Balloon(string text)
     {
+        _balloonIsUpdate = false;
         try { Dispatcher.Invoke(() => _tray?.ShowBalloonTip(8000, "Fanfara", text, System.Windows.Forms.ToolTipIcon.Info)); }
         catch { }
     }

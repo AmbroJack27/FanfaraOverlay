@@ -4,7 +4,7 @@
 
 #define MyAppName "Fanfara"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.8.0"
+  #define MyAppVersion "0.9.0"
 #endif
 #define MyAppPublisher "AmbroJack27"
 #define MyAppExeName "Fanfara.exe"
@@ -26,7 +26,9 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ; Let the installer update Fanfara even while it is running (used by the in-app auto-update).
-AppMutex=FanfaraOverlayAppMutex
+; 0.9.0: no AppMutex any more — in a silent update it could stop the installer if Fanfara took a few seconds
+; to close, leaving the user without Fanfara. [Code] below waits for Fanfara to close instead, and
+; CloseApplications closes it if it is still open (in a normal install Windows asks first).
 CloseApplications=yes
 RestartApplications=yes
 ; Per-user install → no UAC / admin prompt.
@@ -72,6 +74,30 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 ; One-click update (0.6.0): the app closes and runs this setup silently, so start Fanfara again at the end.
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: WizardSilent
 
+[InstallDelete]
+; 0.9.0: the pages and pictures are replaced as a whole on every update, so files that a new version
+; no longer uses (e.g. the old album backgrounds) don't stay behind. User data is in %AppData%\Fanfara.
+Type: filesandordirs; Name: "{app}\web"
+
 [UninstallDelete]
-; Remove the settings file written next to the exe at runtime.
+; Remove the settings file written next to the exe at runtime, and the WebView2 cache folder.
 Type: files; Name: "{app}\config.json"
+Type: filesandordirs; Name: "{app}\Fanfara.exe.WebView2"
+
+[Code]
+// 0.9.0: in a silent update (started by Fanfara itself) wait up to 30 seconds for Fanfara to finish closing.
+function InitializeSetup(): Boolean;
+var
+  i: Integer;
+begin
+  Result := True;
+  if WizardSilent then
+  begin
+    i := 0;
+    while CheckForMutexes('FanfaraOverlayAppMutex') and (i < 60) do
+    begin
+      Sleep(500);
+      i := i + 1;
+    end;
+  end;
+end;

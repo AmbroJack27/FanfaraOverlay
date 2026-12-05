@@ -43,6 +43,19 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.9.0** — **Themes** for the whole app: 10 base themes with a background picture and light particles,
+and the first **3D theme**, «Arcane Library», with an animated video (Settings → Appearance or the
+«Theme» box in the Home). Your **Fanfara profile**, optional, with «Sign in with Steam» (the password
+stays on Steam's website): name#code, **animated character avatars**, a showcase you choose, followers, likes, an **Activity**
+page with the unlocks of the people you follow, privacy in three levels, block and report. The
+leaderboards are now made of Fanfara profiles. Your settings are **backed up** with the profile and
+travel between PCs; «Download my data» gives you everything the service keeps about you. The albums of
+the Collection no longer have a background of their own: the theme shows behind them, and the app is lighter.
+
+**0.8.1** — a new version can't be missed: a **big golden banner** at the top of the Home with the main
+news and «Update now», the version next to the greeting turns gold, a dot appears on «Home» and a **Windows
+notification** arrives too (click it to open the Home).
+
 **0.8.0** — a new category, **3D Cinematics**, with the first style made from a real **3D video** with
 its own music: **Araldica**, a medieval coat of arms that changes with each rarity (6 seconds). A
 **redesigned styles page**: categories on the left with search, the styles in the middle, and on the right
@@ -90,7 +103,7 @@ Full notes for every version: [Releases](../../releases).
 
 | | |
 |---|---|
-| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — your fanfare, latest unlocks, rank, rarest cards, last 7 days | <img src="media/screens/personalizza.jpg" alt="Customize" width="420"><br>**Personalizza** — 48 styles in 8 categories, with live previews |
+| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — your fanfare, latest unlocks, rank, rarest cards, last 7 days | <img src="media/screens/personalizza.jpg" alt="Customize" width="420"><br>**Personalizza** — 16 styles in 2 categories, with live previews |
 | <img src="media/screens/collezione.jpg" alt="Collection" width="420"><br>**Collezione** — collector level, showcase and one album per game | <img src="media/screens/album.jpg" alt="Album" width="420"><br>**An album** — an antique book with your cards in photo corners |
 | <img src="media/screens/carta.jpg" alt="Card, front and back" width="420"><br>**A card, front and back** — rarity, date, progress, friends who have it | <img src="media/screens/cronologia.jpg" alt="History" width="420"><br>**Cronologia** — the timeline of every unlock |
 
@@ -139,15 +152,16 @@ fanfare appears at your first unlock. 🎮
 ## ✨ Features
 
 ### 🎺 Notifications
-- **48 styles in 8 categories** with live animated previews and search:
-  **3D Cinematics · Base (incl. Fantasy) · Console · Capcom · Square-Enix · Microsoft · Ubisoft · CD Projekt**.
+- **16 styles in 2 categories** with live animated previews and search: **3D Cinematics** and **Base**
+  (incl. Fantasy). All original: no styles copied from real games.
 - Every style has its **own box**, a **different emblem for each rarity** and a **built-in sound** —
   all animated. No separate sound picker: the sound is part of the style.
 - **5 rarity tiers** — Common, Uncommon, Rare, Epic, Legendary — that change emblem, colour, intensity
   and effects. **Legendary always has something extra** ✨.
 - **3D Cinematics**: styles made from a real 3D video with their own music, one clip per rarity
-  (always 6 seconds). The first is **Araldica**, a medieval coat of arms.
-- Game-inspired packs use **original emblems and sounds**, never official logos or audio.
+  (always 6 seconds): **Araldica** (a coat of arms), **Trionfo** (a trophy), **Germoglio** (a cartoon tree that
+  grows), **Drago** (a dragon that hatches and grows up, with roars instead of music) and **Generazioni** (a
+  spaceship travelling from 8-bit pixel art to photorealism).
 - **7 positions**, adjustable duration (up to 12 s), volume, and **Test** to try it any time (pressing
   it again restarts the test).
 - Shows over **fullscreen and borderless** games and on the **screen where you're playing**.
@@ -155,13 +169,15 @@ fanfare appears at your first unlock. 🎮
 ### 🏠 Home
 A **navigation bar** at the top of every screen takes you anywhere in one click. The Home has two parts:
 - **Quick settings**, saved by themselves: your fanfare (live preview, **Test**, the styles you used
-  last, volume, position and duration), the **album style** and its effects, and the **100%** options
-  (Super Fanfara, friends' alerts and their sound, each with **Test**).
+  last, volume, position and duration), the **album style** and its effects, and the **theme** of the
+  whole app with the animated background.
+- The bar has **Activity** (with a red number for new followers and likes) and **Profile**.
 - **How you're doing**: latest unlocks with their real icons, your World/Friends leaderboard rank, the
   games closest to 100% and the last 7 days. Every box opens its section.
 - **🔔 The bell** collects friends' 100%s, your own, new versions and what's new; click one to jump
   there.
-- **One-click updates**: «Update now» downloads, verifies, installs and reopens Fanfara by itself
+- **One-click updates**: when a new version is out, a big banner at the top of the Home and a Windows
+  notification tell you. «Update now» downloads, verifies, installs and reopens Fanfara by itself
   (never during a game), then shows the release notes in your language.
 
 ### 🕒 Cronologia (History)
@@ -189,8 +205,8 @@ the real icon over the game artwork, and effects that grow with rarity.
 - **📄 Pages**: the albums are laid out two rows per page, with ‹ › next to the sorting, arrows and dots
   at the bottom and the ← → keys. Choose **medium, large or very large** books (6, 5 or 4 per row).
 - **📖 Album styles** (Settings → Albums): **Classic**, **Iron & leather**, **Royal grimoire**,
-  **Holo archive**, **Lacquer & gold** and **Brass & gears** — each with its own cover, pages, frame and
-  animated backdrop (candles, dust, sparks, cherry petals, steam). Effects can be Full, Light or Off.
+  **Holo archive**, **Lacquer & gold** and **Brass & gears** — each with its own cover, pages and frame.
+  Behind the albums you see the app's theme: since 0.9.0 the albums have no background of their own.
   Games completed 100% wear a «100%» ribbon across the corner of their album.
 
 ### 🏅 Super Fanfara and friends at 100%
@@ -202,12 +218,36 @@ the real icon over the game artwork, and effects that grow with rarity.
 
 ### 🏆 Classifica (Leaderboard) and friends' collections
 - A ranking by **number of games completed 100%**: your completed games as cards, a public **World**
-  board (only if you join) and a **Friends** board with the Steam friends who use Fanfara. Each copy
-  of Fanfara computes its own score on your PC.
-- **📚 Friends' collections** — in the Friends board, **Collection** opens a friend's collection
+  board and a **Friends** board with your Steam friends who use Fanfara and the people you follow each
+  other with. The boards show **Fanfara profiles**: you appear on the World board if your profile allows
+  it (Profile → Privacy). Click a player to open their profile. Each copy of Fanfara computes its own
+  score on your PC.
+- **📚 Friends' collections** — from a profile («Browse the album») or in the Friends board, **Collection** opens a player's collection
   (showcase, albums, cards) and **compares it with yours**: cards in common, cards you're missing,
   cards only you have, a «You have it / Missing» badge on every card, your progress under each album
   and a filter for the games you both own.
+
+### 🎨 Themes
+- **One theme for the whole app** — colours, background, buttons and fonts of every screen. Each theme
+  has one fixed look: **Classic**, **Classic Light**, **Aurora**, **Embers**, **Forest**, **Pixel**,
+  **Nebula**, **Arcade**, **Dungeon**, **Platform World** and the 3D **Arcane Library** with its video.
+- **Animated background**: Full, Light or Off. It pauses when the window is hidden or not in front.
+  Achievement notifications and albums keep their own style.
+
+### 👤 Profile, Activity and backup
+- **Optional Fanfara profile** with «Sign in with Steam»: the password is typed only on Steam's own
+  page, Fanfara gets just your public SteamID. A name like **Name#1234** (unique), and as avatar one of
+  **9 animated characters** (knight, little dragon, robot, ninja, mage, astronaut, spirit fox, slime,
+  cyber cat — they move in the profile and on hover), a Fanfara symbol or the cover of a game you
+  completed 100%; the «Pioneer» badge for the first ones.
+- **Profile page**: followers and following, world position, likes received, stats, a **showcase**
+  (up to 4 games at 100% or any achievements you pick), recent unlocks, collection preview and badges.
+- **Follow, likes and Activity**: follow any non-private profile (search «Name#1234»), like their
+  unlocks (no written comments), see the unlocks, 100%s and milestones of the people you follow.
+- **Privacy**: Public, Friends only or Private; switches for collection, stats, activity and Steam
+  link; **block** and **report** from the «⋯» menu.
+- **Backup**: your settings are saved with the profile and follow you to another PC (the latest change
+  wins); on a new PC Fanfara asks before using them. **Download my data** and **Delete my account**.
 
 ### ☁️ Automatic import and sync
 The first time, Fanfara **imports all your past achievements** (real icons, unlock dates, worldwide
@@ -217,7 +257,7 @@ everything again every 12 hours, even while it stays open.
 ### 🧰 Everything else
 - **5 languages** — English, Italian, French, German, Spanish — following Windows, or your choice.
   Everything is translated, down to each style's rank names. The installer too.
-- **Light and dark theme** everywhere, **start with Windows**, **automatic updates**.
+- **Themes** for the whole app, **start with Windows**, **automatic updates**.
 - A clear **red notice** on the Home if Steam hides your achievements, with *How to fix it*.
 - **💬 Send feedback** from the bar at the top, the Guide or the tray menu (problem / idea / other), optionally
   with the technical log, cleaned of personal data.
@@ -238,6 +278,12 @@ everything again every 12 hours, even while it stays open.
 | Game pictures | Fanfara's proxy → Steam | Only game numbers (appid), to find where Steam keeps the pictures of newer games |
 | Updates | GitHub | Checks for a new release and reads its notes |
 | Notifications (bell) | **Only on your PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
+| Fanfara profile (optional) | Fanfara's database | Your public SteamID, the name#code and avatar you choose, your privacy choices. The sign-in happens on Steam's page: Fanfara never sees your password. On your PC the sign-in is kept encrypted by Windows (`account.dat`) |
+| Follow, likes, Activity | Fanfara's database | Who you follow, your likes, your unlocks of the last 14 days — shown according to your privacy (Public / Friends only / Private) |
+| Settings backup | Fanfara's database | Only app preferences (fanfare, theme, albums, sounds, language) — never the Steam key |
+
+Full details in [PRIVACY.md](PRIVACY.md). **Download my data** (Profile → Privacy and account) gives
+you everything the service keeps about you; **Delete my account** erases it.
 
 Fanfara's online part is a small personal Cloudflare service (`proxy/`): it keeps the Steam Web API
 key secret, so you never need one.

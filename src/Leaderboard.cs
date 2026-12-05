@@ -46,8 +46,10 @@ public class Leaderboard
             var games = new System.Collections.Generic.List<object[]>();
             foreach (var g in perfectGames) games.Add(new object[] { g.Appid, g.Name ?? "", g.LastUnlock });
             var body = System.Text.Json.JsonSerializer.Serialize(new { games });
-            using var resp = await Http.PostAsync($"{Base}/lb/submit?steamid={Id}&perfect={perfect}&total={total}",
-                new StringContent(body, System.Text.Encoding.UTF8, "application/json"), ct);
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{Base}/lb/submit?steamid={Id}&perfect={perfect}&total={total}")
+                { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+            Account.Apply(req);   // 0.9.0: proves the score is really mine
+            using var resp = await Http.SendAsync(req, ct);
             if (resp.IsSuccessStatusCode) return await resp.Content.ReadAsStringAsync(ct);
         }
         catch (OperationCanceledException) { throw; }
@@ -71,7 +73,9 @@ public class Leaderboard
     {
         try
         {
-            using var resp = await Http.GetAsync(url, ct);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            Account.Apply(req);   // 0.9.0
+            using var resp = await Http.SendAsync(req, ct);
             if (!resp.IsSuccessStatusCode) return null;
             return await resp.Content.ReadAsStringAsync(ct);
         }

@@ -76,7 +76,7 @@ public partial class OverlayWindow : Window
 
     /// <summary>While the FG fix is on, keep the overlay on top for one notification's lifetime, then stop.</summary>
     // 0.8.0: the 3D cinematic styles are a 6-second video, whatever duration is set
-    private static readonly HashSet<string> Styles3D = new(StringComparer.OrdinalIgnoreCase) { "araldica" };
+    private static readonly HashSet<string> Styles3D = new(StringComparer.OrdinalIgnoreCase) { "araldica", "trionfo", "germoglio", "drago", "generazioni" };
     private static int VisibleMs(string? style, int durationMs) => style != null && Styles3D.Contains(style) ? Math.Max(durationMs, 6000) : durationMs;
 
     private void PulseKeepTop(int durationMs)

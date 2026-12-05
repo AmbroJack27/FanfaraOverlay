@@ -12,6 +12,10 @@ ua = {'User-Agent': 'fanfara-release-bot'}
 req = urllib.request.Request(f'{api}/repos/{repo}/releases/tags/{tag}',
       headers={**ua, 'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
 rel = json.load(urllib.request.urlopen(req))
+# 0.9.0: a pre-release is for testers only — no public announcement (releases/latest still points to the old version)
+if rel.get('prerelease') or rel.get('draft'):
+    print('Pre-release or draft: no Discord announcement')
+    raise SystemExit(0)
 body = (rel.get('body') or '').replace('\r\n', '\n')
 # announcements are Italian only: take the "## ... Novità" section of the bilingual notes
 m = re.search(r'##[^\n]*Novit[^\n]*\n(.*?)(?=\n##\s|\Z)', body, re.S)

@@ -44,6 +44,8 @@
 //      GET  /coll/get?steamid=&friend=          -> a friend's collection, ONLY if we are Steam friends
 //      D1 table `collections` (created automatically). /lb/friends also tells how many cards each friend has.
 //
+// 6) ACCOUNTS (0.9.0): «Accedi con Steam» and the Fanfara profile — see the ACCOUNTS section at the end.
+//
 // A player's score is their number of games completed 100%, with total unlocked achievements as the
 // tie-breaker. Names/avatars are public Steam data, fetched here when a score is registered.
 //
@@ -57,6 +59,16 @@ const WORLD_MAX = 200;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/auth/') || url.pathname === '/me' || url.pathname.startsWith('/me/')) {
+      if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
+      try { return await accountRoute(url, request, env); }
+      catch (e) { return json({ ok: false, error: 'server' }, 500); }
+    }
+    if (url.pathname.startsWith('/s/')) {   // 0.9.0: social (follow, likes, activity…)
+      if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
+      try { return await socialRoute(url, request, env, ctx); }
+      catch (e) { return json({ ok: false, error: 'server' }, 500); }
+    }
     if (url.pathname === '/feedback') {
       if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
       if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
@@ -114,6 +126,10 @@ export default {
         return await withCache(request, ctx, () => ach(steamid, appid, lang, env));
       }
 
+      if (url.pathname === '/coll/get' || url.pathname.startsWith('/lb/')) {
+        const who = (url.pathname === '/lb/world') ? '' : await ownerProblem(request, env, steamid);
+        if (who) return json({ ok: false, error: who }, who === 'auth' ? 401 : 403);
+      }
       if (url.pathname === '/coll/get') {
         if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
         const friend = url.searchParams.get('friend') || '';
@@ -128,7 +144,7 @@ export default {
         if (url.pathname === '/lb/join')    return await lbJoin(steamid, url, env);
         if (url.pathname === '/lb/leave')   return await lbLeave(steamid, env);
         if (url.pathname === '/lb/world')   return await lbWorld(steamid, url, env);
-        if (url.pathname === '/lb/friends') return await lbFriends(steamid, env);
+        if (url.pathname === '/lb/friends') return await lbFriends(steamid, env, request);
         if (url.pathname === '/lb/friends-ach') {
           const appid = url.searchParams.get('appid') || '';
           if (!/^\d{1,8}$/.test(appid)) return json({ ok: false, error: 'appid' }, 400);
@@ -295,6 +311,8 @@ async function share(request, env) {
   const img = form.get('image');
   const steamid = String(meta.steamid || ''), appid = String(meta.appid || ''), api = String(meta.api || '');
   if (!isId(steamid) || !/^\d{1,8}$/.test(appid) || !api || api.length > 128) return json({ ok: false, error: 'meta' }, 400);
+  const owner = await ownerProblem(request, env, steamid);
+  if (owner) return json({ ok: false, error: owner }, owner === 'auth' ? 401 : 403);
   if (!img || typeof img === 'string' || img.size < 100 || img.size > 5 * 1024 * 1024) return json({ ok: false, error: 'image' }, 400);
   const lang = ({ it: 'italian', en: 'english', fr: 'french', de: 'german', es: 'spanish' })[String(meta.lang || '')] || 'italian';
 
@@ -495,7 +513,10 @@ async function registerScore(steamid, perfect, total, member, env) {
 async function lbSubmit(steamid, url, env, request) {
   const perfect = clampInt(url.searchParams.get('perfect'), 0, 100000);
   const total = clampInt(url.searchParams.get('total'), 0, 10000000);
+  let before = null;
+  try { await ensurePerf(env); before = await env.DB.prepare('SELECT perfect, perf FROM scores WHERE steamid=?').bind(steamid).first(); } catch (e) {}
   await registerScore(steamid, perfect, total, undefined, env);
+  let newPerf = null;
   // 0.6.0+: the app also sends WHICH games are at 100% (POST body), so friends can be told when one is added.
   if (request && request.method === 'POST') {
     try {
@@ -505,8 +526,11 @@ async function lbSubmit(steamid, url, env, request) {
         .map(g => [Number(g[0]), clip(g[1], 80), clampInt(g[2], 0, 4102444800)]);
       await ensurePerf(env);
       await env.DB.prepare('UPDATE scores SET perf=? WHERE steamid=?').bind(JSON.stringify(clean), steamid).run();
+      newPerf = clean;
     } catch (e) { /* the score itself is saved anyway */ }
   }
+  // 0.9.0: a new game at 100% (or a milestone) becomes activity for the people who follow this player
+  if (before) await scoreEvents(steamid, before.perf ? jparse(before.perf, null) : null, newPerf || [], before.perfect, perfect, env);
   return json({ ok: true, perfect, total });
 }
 
@@ -532,25 +556,39 @@ async function lbLeave(steamid, env) {
   return json({ ok: true, member: false });
 }
 
+// 0.9.0: who is on the world board. With a Fanfara profile your profile decides (world switch, not private);
+// players without a profile count only while ACCOUNT_LB is not "1" (older app versions), as before.
+function worldWhere(env) {
+  const acct = "(a.id IS NOT NULL AND a.banned=0 AND a.setup=1 AND a.world=1 AND a.vis!='pri')";
+  return env.ACCOUNT_LB === '1' ? acct : '(' + acct + " OR ((a.id IS NULL OR (a.setup=0 AND a.banned=0)) AND s.member=1))";
+}
+function lbRow(r, steamid) {
+  const o = { you: r.steamid === steamid, name: r.name, avatar: r.avatar, perfect: r.perfect, total: r.total, ready: true };
+  if (r.a_id && r.a_setup) Object.assign(o, { id: r.a_id, name: r.a_name, code: r.a_code, fav: r.a_avatar, pioneer: !!r.a_pioneer });
+  return o;
+}
+const LB_COLS = 's.steamid, s.name, s.avatar, s.perfect, s.total, s.member, a.id AS a_id, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, a.setup AS a_setup, a.pioneer AS a_pioneer, a.banned AS a_banned, a.world AS a_world, a.vis AS a_vis';
+
 async function lbWorld(steamid, url, env) {
   const limit = clampInt(url.searchParams.get('limit'), 1, WORLD_MAX) || WORLD_DEFAULT;
+  await ensureAccounts(env);
   const res = await env.DB.prepare(
-    'SELECT steamid,name,avatar,perfect,total FROM scores WHERE member=1 ORDER BY perfect DESC, total DESC LIMIT ?'
+    'SELECT ' + LB_COLS + ' FROM scores s LEFT JOIN accounts a ON a.steamid=s.steamid WHERE ' + worldWhere(env) + ' ORDER BY s.perfect DESC, s.total DESC LIMIT ?'
   ).bind(limit).all();
   const rows = (res && res.results) || [];
-  const top = rows.map((r, i) => ({
-    rank: i + 1, you: r.steamid === steamid,
-    name: r.name, avatar: r.avatar, perfect: r.perfect, total: r.total, ready: true
-  }));
+  const top = rows.map((r, i) => Object.assign({ rank: i + 1 }, lbRow(r, steamid)));
   const rank = await worldRank(steamid, env);
-  return json({ ok: true, you: rank, top });
+  const mine = await env.DB.prepare('SELECT setup FROM accounts WHERE steamid=?').bind(steamid).first();
+  return json({ ok: true, you: rank, top, account: !!(mine && mine.setup), accountOnly: env.ACCOUNT_LB === '1' });
 }
 
 async function worldRank(steamid, env) {
-  const me = await env.DB.prepare('SELECT perfect,total,member FROM scores WHERE steamid=?').bind(steamid).first();
-  if (!me || !me.member) return null;
+  await ensureAccounts(env);
+  const W = worldWhere(env);
+  const me = await env.DB.prepare('SELECT ' + LB_COLS + ' FROM scores s LEFT JOIN accounts a ON a.steamid=s.steamid WHERE s.steamid=? AND ' + W).bind(steamid).first();
+  if (!me) return null;
   const c = await env.DB.prepare(
-    'SELECT COUNT(*) AS n FROM scores WHERE member=1 AND (perfect>? OR (perfect=? AND total>?))'
+    'SELECT COUNT(*) AS n FROM scores s LEFT JOIN accounts a ON a.steamid=s.steamid WHERE ' + W + ' AND (s.perfect>? OR (s.perfect=? AND s.total>?))'
   ).bind(me.perfect, me.perfect, me.total).first();
   return { rank: (c ? c.n : 0) + 1, perfect: me.perfect, total: me.total };
 }
@@ -594,9 +632,27 @@ async function lbFriendsAch(steamid, appid, env) {
   return json({ ok: true, friendsPrivate: false, friends });
 }
 
-async function lbFriends(steamid, env) {
+async function lbFriends(steamid, env, request) {
   const ids = await friendIds(steamid, env);
   const all = [steamid, ...ids];
+  // 0.9.0: «friends» also = people who follow each other on Fanfara; blocked people never show
+  await ensureAccounts(env);
+  const viewer = request ? await authAccount(request, env) : null;
+  const hidden = new Set(), acc = {};
+  if (viewer && viewer.steamid === steamid) {
+    try {
+      await ensureSocial(env);
+      const mu = await env.DB.prepare('SELECT a.steamid FROM follows f1 JOIN follows f2 ON f2.follower=f1.followee AND f2.followee=f1.follower JOIN accounts a ON a.id=f1.followee WHERE f1.follower=? LIMIT 300').bind(viewer.id).all();
+      for (const r of (mu.results || [])) if (!all.includes(r.steamid)) all.push(r.steamid);
+      const bl = await env.DB.prepare('SELECT a.steamid FROM blocks b JOIN accounts a ON a.id = CASE WHEN b.blocker=? THEN b.blocked ELSE b.blocker END WHERE b.blocker=? OR b.blocked=?').bind(viewer.id, viewer.id, viewer.id).all();
+      for (const r of (bl.results || [])) hidden.add(r.steamid);
+    } catch (e) {}
+  }
+  for (let i = 0; i < all.length; i += 100) {
+    const batch = all.slice(i, i + 100);
+    const res = await env.DB.prepare('SELECT * FROM accounts WHERE steamid IN (' + batch.map(() => '?').join(',') + ')').bind(...batch).all();
+    for (const r of (res.results || [])) acc[r.steamid] = r;
+  }
 
   const known = {};
   for (let i = 0; i < all.length; i += 100) {
@@ -623,8 +679,14 @@ async function lbFriends(steamid, env) {
   for (const id of all) {
     const k = known[id];
     if (!k) continue; // not a Fanfara user (or hasn't registered yet)
+    if (hidden.has(id)) continue;
+    const a = acc[id], hasAcc = !!(a && a.setup && !a.banned);
+    if (env.ACCOUNT_LB === '1' && !hasAcc && id !== steamid) continue;   // only Fanfara profiles
+    if (a && a.banned && id !== steamid) continue;
     let perf = []; try { perf = k.perf ? JSON.parse(k.perf) : []; } catch (e) { perf = []; }
-    friends.push({ you: id === steamid, steamid: id, name: k.name, avatar: k.avatar, perfect: k.perfect, total: k.total, cards: cards[id] || 0, perf, ready: true });
+    const row = { you: id === steamid, steamid: id, name: k.name, avatar: k.avatar, perfect: k.perfect, total: k.total, cards: cards[id] || 0, perf, ready: true, account: hasAcc };
+    if (hasAcc) Object.assign(row, { id: a.id, name: a.name, code: a.code, fav: a.avatar, pioneer: !!a.pioneer });
+    friends.push(row);
   }
   friends.sort((a, b) => (b.perfect - a.perfect) || (b.total - a.total));
   friends.forEach((f, i) => { f.rank = i + 1; });
@@ -651,6 +713,8 @@ async function collPut(request, env) {
   if (len > COLL_MAX + 2000) return json({ ok: false, error: 'big' }, 413);
   const b = await request.json().catch(() => null);
   if (!b || !isId(String(b.steamid || ''))) return json({ ok: false, error: 'steamid' }, 400);
+  const who = await ownerProblem(request, env, String(b.steamid));
+  if (who) return json({ ok: false, error: who }, who === 'auth' ? 401 : 403);
   const data = String(b.data || '');
   if (!data || data.length > COLL_MAX || !/^[A-Za-z0-9+/=]+$/.test(data)) return json({ ok: false, error: 'data' }, 400);
   const cards = clampInt(b.cards, 0, 1000000);
@@ -667,6 +731,8 @@ async function collPut(request, env) {
 async function collDel(request, env) {
   const b = await request.json().catch(() => null);
   if (!b || !isId(String(b.steamid || ''))) return json({ ok: false, error: 'steamid' }, 400);
+  const who = await ownerProblem(request, env, String(b.steamid));
+  if (who) return json({ ok: false, error: who }, who === 'auth' ? 401 : 403);
   await ensureColl(env);
   await env.DB.prepare('DELETE FROM collections WHERE steamid = ?').bind(String(b.steamid)).run();
   return json({ ok: true });
@@ -685,4 +751,864 @@ async function collGet(steamid, friend, env) {
   const sum = await summaries([friend], env).catch(() => ({}));
   const who = sum[friend] || {};
   return json({ ok: true, ts: row.ts, cards: row.cards, name: who.name || '', avatar: who.avatar || '', data: row.data });
+}
+
+
+// ---------------------------------------------------------------------------
+// ACCOUNTS (0.9.0): «Accedi con Steam» + the Fanfara profile
+// ---------------------------------------------------------------------------
+//
+// The user signs in on Steam's OWN page (OpenID 2.0): Fanfara never sees the password. The app opens
+//   GET /auth/start?state=<random>      -> 302 to steamcommunity.com/openid/login
+// Steam sends the browser back to
+//   GET /auth/return?state=…&openid.*   -> we ask Steam to confirm the answer (check_authentication),
+//                                          create/find the account, mint a session token, show «done» page
+// Meanwhile the app polls
+//   GET /auth/poll?state=…              -> {pending} … then once: {ok, token, account, fresh}
+// The token (sent as «Authorization: Bearer …») identifies the account from then on. Only its SHA-256
+// is stored (table sessions). Account endpoints:
+//   GET  /me                            -> my account
+//   POST /me/profile {name,avatar,vis,world,show}  -> create/edit the profile (name filter, #code, 30-day rename)
+//   POST /auth/logout                   -> forget this PC's token
+//   POST /me/delete {confirm:"DELETE"}  -> delete the account and what the server holds about it
+//
+// Writes that used to trust any SteamID (scores, collections, showcase) now check the token when one is
+// sent. Old app versions send none: they are still accepted until the secret REQUIRE_AUTH is set to "1".
+//
+// Tables (created automatically): accounts, sessions, logins.
+
+const AUTH_TTL = 600;                   // a login has 10 minutes to complete
+const RENAME_GAP = 30 * 86400;          // one name change every 30 days
+const STEAM_OPENID = 'https://steamcommunity.com/openid/login';
+
+let ACC_OK = false;
+async function ensureAccounts(env) {
+  if (ACC_OK) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS accounts (
+      id TEXT PRIMARY KEY, steamid TEXT UNIQUE NOT NULL, name TEXT NOT NULL, name_key TEXT NOT NULL, code TEXT NOT NULL,
+      avatar TEXT NOT NULL DEFAULT '', vis TEXT NOT NULL DEFAULT 'pub', world INTEGER NOT NULL DEFAULT 1, show TEXT NOT NULL DEFAULT '{}',
+      created INTEGER NOT NULL, renamed INTEGER NOT NULL DEFAULT 0, setup INTEGER NOT NULL DEFAULT 0,
+      pioneer INTEGER NOT NULL DEFAULT 0, banned INTEGER NOT NULL DEFAULT 0)`),
+    env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS accounts_namecode ON accounts(name_key, code)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS sessions (
+      hash TEXT PRIMARY KEY, account TEXT NOT NULL, created INTEGER NOT NULL, last INTEGER NOT NULL, agent TEXT)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS logins (
+      state TEXT PRIMARY KEY, created INTEGER NOT NULL, token TEXT, account TEXT, fresh INTEGER NOT NULL DEFAULT 0)`)
+  ]);
+  ACC_OK = true;
+}
+
+function b64url(bytes) { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function randToken(n) { return b64url(crypto.getRandomValues(new Uint8Array(n))); }
+async function sha256hex(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function randDigits(n) { const a = crypto.getRandomValues(new Uint32Array(1))[0]; return String(a % Math.pow(10, n)).padStart(n, '0'); }
+function okState(s) { return /^[A-Za-z0-9_-]{32,64}$/.test(s || ''); }
+
+// --- names: free text + a random #code, with a filter for insults (5 languages) ---------------------
+function nameKey(n) { return n.normalize('NFKC').toLowerCase(); }
+function cleanName(raw) { return String(raw == null ? '' : raw).normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim(); }
+// letters only, look-alike digits turned back into letters, accents removed, repeated letters collapsed
+function normBad(s, keepSpaces) {
+  let t = s.toLowerCase().replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[4@]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
+  t = keepSpaces ? t.replace(/[^a-z]+/g, ' ').trim() : t.replace(/[^a-z]+/g, '');
+  return t.replace(/([a-z])\1+/g, '$1');
+}
+// «sub» = refused wherever it appears; «word» = refused only as a whole word (avoids «Fagiolo», «Computazione», «Nazionale»…)
+const BAD_SUB = ['cazzo','merd','stronz','vaffancul','puttan','zoccol','coglion','minchi','froci','ricchion','bastard','porcodio','dioporc','diocan','porcamadon','madonaputan',
+  'fuck','shit','bitch','cunt','retard','whore','slut','pussy','fagot','asshole','motherf','hitler','siegheil',
+  'putain','salope','encule','connard','batard',
+  'scheis','fotze','wichser','arschloch','schwuchtel','missgeburt',
+  'mierda','cabron','pendejo','maricon','gilipolla','hijodeput',
+  'admin','moderat','fanfaraofficial','fanfarateam'];
+const BAD_WORD = ['cazzi','cazzata','cazzate','cazzone','nigger','niggers','nigga','niggas','puta','pute','putas','troia','troie','negro','negra','negri','negre','neger','nazi','nazis','rape','dick','cock','fag','fags','fuk','fck','vafa','zora','zorra','hure','cul','pd',
+  'fanfara','steam','valve','staff','support','supporto','official','ufficiale'];
+const BAD_SUB_N = BAD_SUB.map(w => normBad(w)), BAD_WORD_N = new Set(BAD_WORD.map(w => normBad(w)));
+function nameProblem(n) {
+  if (n.length < 3 || n.length > 20) return 'name_len';
+  if (!/^[\p{L}\p{N} _.\-]+$/u.test(n) || !/[\p{L}\p{N}]/u.test(n)) return 'name_chars';
+  const flat = normBad(n), words = normBad(n, true).split(' ');
+  if (BAD_SUB_N.some(w => w && flat.includes(w)) || /k\W*k\W*k/i.test(n)) return 'name_bad';
+  if (words.some(w => BAD_WORD_N.has(w)) || BAD_WORD_N.has(flat)) return 'name_bad';
+  return '';
+}
+async function freeCode(env, key, keep) {
+  if (keep) { const r = await env.DB.prepare('SELECT 1 FROM accounts WHERE name_key=? AND code=?').bind(key, keep).first(); if (!r) return keep; }
+  for (let i = 0; i < 40; i++) {
+    const c = randDigits(i < 30 ? 4 : 5);
+    const r = await env.DB.prepare('SELECT 1 FROM accounts WHERE name_key=? AND code=?').bind(key, c).first();
+    if (!r) return c;
+  }
+  return randDigits(6);
+}
+
+// what the app (and later other players) may see of an account
+function pubAccount(a, own) {
+  let show = {}; try { show = JSON.parse(a.show || '{}'); } catch (e) { show = {}; }
+  const o = { id: a.id, name: a.name, code: a.code, avatar: a.avatar, pioneer: !!a.pioneer, created: a.created };
+  if (own) Object.assign(o, { steamid: a.steamid, vis: a.vis, world: !!a.world, show, setup: !!a.setup, renamed: a.renamed,
+    renameAfter: a.renamed ? a.renamed + RENAME_GAP : 0, banned: !!a.banned,
+    prefs: jparse(a.prefs, {}), showcase: jparse(a.showcase, []), notify: jparse(a.notify, {}) });
+  return o;
+}
+
+// the account behind «Authorization: Bearer <token>», or null
+async function authAccount(request, env) {
+  const m = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(request.headers.get('authorization') || '');
+  if (!m || !env.DB) return null;
+  await ensureAccounts(env);
+  const hash = await sha256hex(m[1]);
+  const row = await env.DB.prepare('SELECT a.*, s.last AS s_last FROM sessions s JOIN accounts a ON a.id = s.account WHERE s.hash = ?').bind(hash).first();
+  if (!row) return null;
+  const t = now();
+  if (t - (row.s_last || 0) > 3600) { try { await env.DB.prepare('UPDATE sessions SET last=? WHERE hash=?').bind(t, hash).run(); } catch (e) {} }
+  return row;
+}
+// For the old endpoints that take a ?steamid=: a token, when present, must belong to that SteamID.
+// Without a token the request is allowed only while REQUIRE_AUTH is not "1" (old app versions).
+async function ownerProblem(request, env, steamid) {
+  const sent = /^Bearer\s/.test(request.headers.get('authorization') || '');
+  if (!sent) return env.REQUIRE_AUTH === '1' ? 'auth' : '';
+  const acc = await authAccount(request, env);
+  if (!acc) return 'auth';
+  if (acc.banned) return 'banned';
+  return acc.steamid === steamid ? '' : 'forbidden';
+}
+
+async function authStart(url, env) {
+  const state = url.searchParams.get('state') || '';
+  if (!okState(state)) return json({ ok: false, error: 'state' }, 400);
+  await ensureAccounts(env);
+  const t = now();
+  await env.DB.prepare('DELETE FROM logins WHERE created < ?').bind(t - AUTH_TTL).run();
+  await env.DB.prepare('INSERT OR IGNORE INTO logins (state, created) VALUES (?, ?)').bind(state, t).run();
+  const back = url.origin + '/auth/return?state=' + state;
+  const q = new URLSearchParams({
+    'openid.ns': 'http://specs.openid.net/auth/2.0',
+    'openid.mode': 'checkid_setup',
+    'openid.return_to': back,
+    'openid.realm': url.origin + '/',
+    'openid.identity': 'http://specs.openid.net/auth/2.0/identifier_select',
+    'openid.claimed_id': 'http://specs.openid.net/auth/2.0/identifier_select'
+  });
+  return Response.redirect(STEAM_OPENID + '?' + q.toString(), 302);
+}
+
+async function authReturn(url, request, env) {
+  const lang = pageLang(request);
+  const state = url.searchParams.get('state') || '';
+  if (!okState(state)) return authPage(lang, false);
+  await ensureAccounts(env);
+  const t = now();
+  const login = await env.DB.prepare('SELECT * FROM logins WHERE state=?').bind(state).first();
+  if (!login || login.token || t - login.created > AUTH_TTL) return authPage(lang, false, 'expired');
+
+  // 1) the answer must be Steam's, meant for us, about one Steam account
+  const p = url.searchParams;
+  const claimed = p.get('openid.claimed_id') || '';
+  const m = /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(claimed);
+  if (p.get('openid.mode') !== 'id_res' || p.get('openid.op_endpoint') !== STEAM_OPENID || !m
+      || p.get('openid.identity') !== claimed || p.get('openid.return_to') !== url.origin + '/auth/return?state=' + state)
+    return authPage(lang, false);
+
+  // 2) and Steam itself must confirm it (signature check done by Steam)
+  const check = new URLSearchParams();
+  for (const [k, v] of p) if (k.startsWith('openid.')) check.set(k, v);
+  check.set('openid.mode', 'check_authentication');
+  let valid = false;
+  try {
+    const r = await fetch(STEAM_OPENID, { method: 'POST', body: check.toString(), headers: { 'content-type': 'application/x-www-form-urlencoded' } });
+    valid = r.ok && /(^|\n)is_valid\s*:\s*true/.test(await r.text());
+  } catch (e) { valid = false; }
+  if (!valid) return authPage(lang, false);
+
+  // 3) find or create the account (a new one starts with the Steam name; the app then asks to choose)
+  const steamid = m[1];
+  let acc = await env.DB.prepare('SELECT * FROM accounts WHERE steamid=?').bind(steamid).first();
+  let fresh = 0;
+  if (!acc) {
+    fresh = 1;
+    let start = '';
+    try { const s = await summaries([steamid], env); start = cleanName((s[steamid] || {}).name || ''); } catch (e) {}
+    start = start.replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (nameProblem(start)) start = 'Giocatore';
+    const key = nameKey(start), code = await freeCode(env, key, '');
+    const id = randToken(9);
+    const pioneer = (!env.PIONEER_UNTIL || t < Number(env.PIONEER_UNTIL)) ? 1 : 0;
+    await env.DB.prepare('INSERT INTO accounts (id, steamid, name, name_key, code, avatar, created, pioneer) VALUES (?,?,?,?,?,?,?,?)')
+      .bind(id, steamid, start, key, code, 'f:0', t, pioneer).run();
+    acc = await env.DB.prepare('SELECT * FROM accounts WHERE id=?').bind(id).first();
+  }
+  if (acc.banned) return authPage(lang, false, 'banned');
+
+  // 4) a session token for this PC (only its hash is stored); the app collects it with /auth/poll
+  const token = randToken(32);
+  await env.DB.prepare('INSERT INTO sessions (hash, account, created, last, agent) VALUES (?,?,?,?,?)')
+    .bind(await sha256hex(token), acc.id, t, t, clip(request.headers.get('user-agent'), 120)).run();
+  await env.DB.prepare('UPDATE logins SET token=?, account=?, fresh=? WHERE state=?').bind(token, acc.id, fresh, state).run();
+  return authPage(lang, true);
+}
+
+async function authPoll(url, env) {
+  const state = url.searchParams.get('state') || '';
+  if (!okState(state)) return json({ ok: false, error: 'state' }, 400);
+  await ensureAccounts(env);
+  const login = await env.DB.prepare('SELECT * FROM logins WHERE state=?').bind(state).first();
+  if (!login || now() - login.created > AUTH_TTL + 60) return json({ ok: false, error: 'expired' });
+  if (!login.token) return json({ ok: false, pending: true });
+  await env.DB.prepare('DELETE FROM logins WHERE state=?').bind(state).run();   // the token is handed out once
+  const acc = await env.DB.prepare('SELECT * FROM accounts WHERE id=?').bind(login.account).first();
+  if (!acc) return json({ ok: false, error: 'expired' });
+  return json({ ok: true, token: login.token, fresh: !!login.fresh, account: pubAccount(acc, true) });
+}
+
+async function meProfile(request, acc, env) {
+  let b; try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'json' }, 400); }
+  if (!b || typeof b !== 'object') return json({ ok: false, error: 'json' }, 400);
+  if (acc.banned) return json({ ok: false, error: 'banned' }, 403);
+  const t = now();
+  const set = {};
+  if (b.name != null) {
+    const n = cleanName(b.name);
+    const prob = nameProblem(n);
+    if (prob) return json({ ok: false, error: prob });
+    if (n !== acc.name) {
+      if (acc.setup && acc.renamed && t - acc.renamed < RENAME_GAP) return json({ ok: false, error: 'name_wait', until: acc.renamed + RENAME_GAP });
+      const key = nameKey(n);
+      set.name = n; set.name_key = key; set.code = key === acc.name_key ? acc.code : await freeCode(env, key, acc.code);
+      if (acc.setup) set.renamed = t;
+    }
+  }
+  if (b.avatar != null) {
+    const av = String(b.avatar);
+    if (!/^(f:\d{1,2}|g:\d{1,8}|a:\d{1,2})$/.test(av)) return json({ ok: false, error: 'avatar' });   // 0.9.0: a:N = character avatars
+    set.avatar = av;
+  }
+  if (b.vis != null) { if (!['pub', 'fri', 'pri'].includes(b.vis)) return json({ ok: false, error: 'vis' }); set.vis = b.vis; }
+  if (b.world != null) set.world = b.world ? 1 : 0;
+  if (b.show != null && typeof b.show === 'object') {
+    const s = {}; for (const k of ['steam', 'coll', 'stats', 'act']) if (k in b.show) s[k] = !!b.show[k];
+    let old = {}; try { old = JSON.parse(acc.show || '{}'); } catch (e) {}
+    set.show = JSON.stringify(Object.assign(old, s));
+  }
+  // 0.9.0 social: preferences shown on the profile, showcase (max 4), which notifications to receive
+  if (b.prefs != null || b.showcase != null || b.notify != null) await ensureSocial(env);
+  if (b.prefs != null && typeof b.prefs === 'object') {
+    const pr = {};
+    if (/^[a-z0-9_-]{1,30}$/i.test(String(b.prefs.style || ''))) pr.style = String(b.prefs.style);
+    if (/^[a-z0-9_-]{1,24}$/i.test(String(b.prefs.theme || ''))) pr.theme = String(b.prefs.theme);
+    set.prefs = JSON.stringify(Object.assign(jparse(acc.prefs, {}), pr));
+  }
+  if (Array.isArray(b.showcase)) {
+    const sc = [];
+    for (const x of b.showcase.slice(0, 4)) {
+      if (!x || typeof x !== 'object') continue;
+      const appid = clampInt(x.appid, 0, 99999999); if (!appid) continue;
+      if (x.t === 'g') sc.push({ t: 'g', appid, game: clip(x.game, 120), ts: clampInt(x.ts, 0, 4102444800) });
+      else if (x.t === 'a') sc.push({ t: 'a', appid, api: clip(x.api, 100), name: clip(x.name, 120), game: clip(x.game, 120),
+        pct: x.pct == null ? null : Math.max(0, Math.min(100, Number(x.pct) || 0)), icon: /^[a-f0-9]{40}\.jpg$/i.test(String(x.icon || '')) ? String(x.icon) : '' });
+    }
+    set.showcase = JSON.stringify(sc);
+  }
+  if (b.notify != null && typeof b.notify === 'object') {
+    const nt = {}; for (const k of ['fol', 'like', 'dig', 'feed', 'toast']) if (k in b.notify) nt[k] = !!b.notify[k];
+    set.notify = JSON.stringify(Object.assign(jparse(acc.notify, {}), nt));
+  }
+  if (b.done && !acc.setup) { set.setup = 1; set.renamed = t; }   // the 30 days start when the profile is created
+  const keys = Object.keys(set);
+  if (keys.length) {
+    try {
+      await env.DB.prepare('UPDATE accounts SET ' + keys.map(k => k + '=?').join(',') + ' WHERE id=?').bind(...keys.map(k => set[k]), acc.id).run();
+    } catch (e) {   // two people grabbed the same name#code in the same second: try another code once
+      if (!set.name) throw e;
+      set.code = await freeCode(env, set.name_key, '');
+      await env.DB.prepare('UPDATE accounts SET ' + keys.map(k => k + '=?').join(',') + ' WHERE id=?').bind(...keys.map(k => set[k]), acc.id).run();
+    }
+  }
+  const now2 = await env.DB.prepare('SELECT * FROM accounts WHERE id=?').bind(acc.id).first();
+  return json({ ok: true, account: pubAccount(now2, true) });
+}
+
+async function meDelete(request, acc, env) {
+  let b = {}; try { b = await request.json(); } catch (e) {}
+  if (!b || b.confirm !== 'DELETE') return json({ ok: false, error: 'confirm' }, 400);
+  const stmts = [
+    env.DB.prepare('DELETE FROM sessions WHERE account=?').bind(acc.id),
+    env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(acc.id)
+  ];
+  try { await env.DB.prepare('SELECT 1 FROM scores LIMIT 1').first(); stmts.push(env.DB.prepare('DELETE FROM scores WHERE steamid=?').bind(acc.steamid)); } catch (e) {}
+  try { await env.DB.prepare('SELECT 1 FROM collections LIMIT 1').first(); stmts.push(env.DB.prepare('DELETE FROM collections WHERE steamid=?').bind(acc.steamid)); } catch (e) {}
+  try { await ensureBackup(env); stmts.push(env.DB.prepare('DELETE FROM backups WHERE account=?').bind(acc.id)); } catch (e) {}
+  try {   // 0.9.0 social: follows, likes (given and received), activity, notifications, blocks
+    await ensureSocial(env);
+    stmts.push(
+      env.DB.prepare('DELETE FROM follows WHERE follower=? OR followee=?').bind(acc.id, acc.id),
+      env.DB.prepare('UPDATE events SET likes = MAX(0, likes - 1) WHERE id IN (SELECT event FROM likes WHERE account=?)').bind(acc.id),
+      env.DB.prepare('DELETE FROM likes WHERE account=? OR event IN (SELECT id FROM events WHERE account=?)').bind(acc.id, acc.id),
+      env.DB.prepare('DELETE FROM events WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM notes WHERE account=? OR actor=?').bind(acc.id, acc.id),
+      env.DB.prepare('DELETE FROM blocks WHERE blocker=? OR blocked=?').bind(acc.id, acc.id),
+      env.DB.prepare('DELETE FROM ratelim WHERE account=?').bind(acc.id));
+  } catch (e) {}
+  await env.DB.batch(stmts);
+  return json({ ok: true });
+}
+
+// --- the little page the browser shows after Steam -------------------------------------------------
+function pageLang(request) {
+  const l = (request.headers.get('accept-language') || '').slice(0, 2).toLowerCase();
+  return ['it', 'en', 'fr', 'de', 'es'].includes(l) ? l : 'en';
+}
+const AUTH_TXT = {
+  it: { ok: 'Accesso riuscito!', okS: 'Puoi chiudere questa scheda e tornare a Fanfara: il tuo profilo è pronto.', no: 'Accesso non riuscito', noS: 'Torna a Fanfara e riprova.', exp: 'Il tempo per accedere è scaduto. Torna a Fanfara e riprova.', ban: 'Questo profilo è sospeso.' },
+  en: { ok: 'Signed in!', okS: 'You can close this tab and go back to Fanfara: your profile is ready.', no: 'Sign-in failed', noS: 'Go back to Fanfara and try again.', exp: 'The sign-in took too long. Go back to Fanfara and try again.', ban: 'This profile is suspended.' },
+  fr: { ok: 'Connexion réussie !', okS: 'Tu peux fermer cet onglet et revenir à Fanfara : ton profil est prêt.', no: 'Échec de la connexion', noS: 'Reviens dans Fanfara et réessaie.', exp: 'La connexion a pris trop de temps. Reviens dans Fanfara et réessaie.', ban: 'Ce profil est suspendu.' },
+  de: { ok: 'Angemeldet!', okS: 'Du kannst diesen Tab schließen und zu Fanfara zurückkehren: dein Profil ist bereit.', no: 'Anmeldung fehlgeschlagen', noS: 'Geh zurück zu Fanfara und versuch es erneut.', exp: 'Die Anmeldung hat zu lange gedauert. Geh zurück zu Fanfara und versuch es erneut.', ban: 'Dieses Profil ist gesperrt.' },
+  es: { ok: '¡Sesión iniciada!', okS: 'Puedes cerrar esta pestaña y volver a Fanfara: tu perfil está listo.', no: 'No se pudo iniciar sesión', noS: 'Vuelve a Fanfara e inténtalo de nuevo.', exp: 'El inicio de sesión tardó demasiado. Vuelve a Fanfara e inténtalo de nuevo.', ban: 'Este perfil está suspendido.' }
+};
+function authPage(lang, ok, why) {
+  const T = AUTH_TXT[lang] || AUTH_TXT.en;
+  const title = ok ? T.ok : T.no, sub = ok ? T.okS : (why === 'expired' ? T.exp : why === 'banned' ? T.ban : T.noS);
+  const icon = ok ? '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>' : '<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>';
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fanfara</title>
+<style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 80% -10%,rgba(255,159,69,.18),transparent 60%),#0a0e17;color:#e8ebf3;font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+.c{max-width:440px;margin:24px;padding:34px 30px;text-align:center;background:#161c2b;border:1px solid rgba(255,255,255,.1);border-radius:20px}
+.i{width:64px;height:64px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;background:${ok ? 'rgba(245,194,66,.15)' : 'rgba(255,107,107,.14)'};color:${ok ? '#F5C242' : '#ff6b6b'}}
+.i svg{width:34px;height:34px}h1{margin:0 0 8px;font-size:22px}p{margin:0;color:#8b93a7}b{color:#F5C242}</style></head>
+<body><div class="c"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></div>
+<h1>${title}</h1><p>${sub}</p><p style="margin-top:18px;font-size:13px"><b>Fanfara</b></p></div></body></html>`;
+  return new Response(html, { status: ok ? 200 : 400, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY' } });
+}
+
+async function accountRoute(url, request, env) {
+  const p = url.pathname;
+  if (p === '/auth/start' && request.method === 'GET') return authStart(url, env);
+  if (p === '/auth/return' && request.method === 'GET') return authReturn(url, request, env);
+  if (p === '/auth/poll' && request.method === 'GET') return authPoll(url, env);
+  const acc = await authAccount(request, env);
+  if (!acc) return json({ ok: false, error: 'auth' }, 401);
+  if (p === '/me' && request.method === 'GET') return json({ ok: true, account: pubAccount(acc, true) });
+  if (p === '/me/profile' && request.method === 'POST') return meProfile(request, acc, env);
+  if (p === '/me/delete' && request.method === 'POST') return meDelete(request, acc, env);
+  if (p === '/me/backup' && request.method === 'GET') return backupGet(acc, env);
+  if (p === '/me/backup' && request.method === 'POST') return backupPut(request, acc, env);
+  if (p === '/me/export' && request.method === 'GET') return meExport(acc, env);
+  if (p === '/auth/logout' && request.method === 'POST') {
+    const m = /^Bearer\s+(\S+)$/.exec(request.headers.get('authorization') || '');
+    await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(await sha256hex(m[1])).run();
+    return json({ ok: true });
+  }
+  return json({ ok: false, error: 'not_found' }, 404);
+}
+
+
+// ---------------------------------------------------------------------------
+// SOCIAL (0.9.0): follow, likes, activity, blocks, reports — always with a Fanfara account
+// ---------------------------------------------------------------------------
+//
+// Every /s/* call needs «Authorization: Bearer <token>». What another player may see follows their choice:
+//   vis «pub» = everyone · «fri» = friends only (Steam friends + people who follow each other) · «pri» = only
+//   name, #code and avatar. Blocks work both ways: a blocked player gets «not found».
+//   GET  /s/profile?id=            -> a profile (no id = mine), with relation, counts, stats, showcase
+//   GET  /s/people?id=&k=followers|following
+//   GET  /s/events?id=&before=     -> recent unlocks of a player (with likes)
+//   POST /s/events {list:[…]}      -> the app sends my recent unlocks (last 14 days)
+//   GET  /s/feed?f=all|fri|perf&before=  -> unlocks of the people I follow
+//   POST /s/follow {id,on} · POST /s/like {ev,on} · POST /s/block {id,on} · GET /s/blocked
+//   GET  /s/notes · POST /s/notes {seen:true}   -> «X started following you», «X liked …»
+//   POST /s/report {id,why}        -> to Giacomo on Discord
+//   GET  /s/suggest · GET /s/find?q=Name#1234 · GET /s/coll?id=  (collection of a visible profile)
+// 100% games and milestones become activity by themselves when the app sends the score (/lb/submit).
+// The leaderboards show Fanfara names; with the variable ACCOUNT_LB = "1" they show ONLY accounts
+// (to be set when 0.9.0 is out: before that, players of older versions would vanish from the boards).
+//
+// Tables (created automatically): follows, blocks, events, likes, notes, reports, ratelim.
+
+const EVENT_DAYS = 14;              // only recent unlocks become activity
+const EVENTS_KEEP = 300;            // per player
+const LIMITS = { follow: 200, like: 600, report: 5, events: 400, block: 100, backup: 300, export: 10 };   // per day
+const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000];
+
+let SOC_OK = false;
+async function ensureSocial(env) {
+  if (SOC_OK) return;
+  await ensureAccounts(env);
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS follows (follower TEXT NOT NULL, followee TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (follower, followee))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS follows_followee ON follows(followee)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (blocker, blocked))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS blocks_blocked ON blocks(blocked)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT NOT NULL, kind TEXT NOT NULL,
+      appid INTEGER NOT NULL DEFAULT 0, api TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', game TEXT NOT NULL DEFAULT '', descr TEXT NOT NULL DEFAULT '',
+      pct REAL, icon TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, likes INTEGER NOT NULL DEFAULT 0,
+      UNIQUE (account, kind, appid, api))`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS events_acc_ts ON events(account, ts)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS likes (event INTEGER NOT NULL, account TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (event, account))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS likes_account ON likes(account)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT NOT NULL, kind TEXT NOT NULL,
+      actor TEXT NOT NULL, event INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS notes_acc_ts ON notes(account, ts)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter TEXT NOT NULL, target TEXT NOT NULL, why TEXT NOT NULL, ts INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ratelim (account TEXT NOT NULL, kind TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (account, kind, day))')
+  ]);
+  for (const col of ['prefs TEXT', 'showcase TEXT', 'notify TEXT']) {
+    try { await env.DB.prepare('ALTER TABLE accounts ADD COLUMN ' + col).run(); } catch (e) { /* already there */ }
+  }
+  SOC_OK = true;
+}
+
+function jparse(s, d) { try { const v = JSON.parse(s || ''); return v == null ? d : v; } catch (e) { return d; } }
+function showOf(a) { return Object.assign({ coll: true, stats: true, act: true, steam: false }, jparse(a.show, {})); }
+function okId(s) { return /^[A-Za-z0-9_-]{6,40}$/.test(s || ''); }
+
+// false when the daily limit for this kind of action is reached
+async function hit(env, acc, kind, add = 1) {
+  const day = Math.floor(now() / 86400);
+  const r = await env.DB.prepare('SELECT n FROM ratelim WHERE account=? AND kind=? AND day=?').bind(acc.id, kind, day).first();
+  if (r && r.n + add > LIMITS[kind]) return false;
+  await env.DB.prepare('INSERT INTO ratelim (account, kind, day, n) VALUES (?,?,?,?) ON CONFLICT(account, kind, day) DO UPDATE SET n = n + ?').bind(acc.id, kind, day, add, add).run();
+  if (Math.random() < 0.02) { try { await env.DB.prepare('DELETE FROM ratelim WHERE day < ?').bind(day - 2).run(); } catch (e) {} }
+  return true;
+}
+
+// what the viewer knows about the owner (one small object per request)
+async function relation(viewer, owner, env, ctx) {
+  if (viewer.id === owner.id) return { self: true, following: false, followsYou: false, mutual: false, friends: true, blocked: false, blockedYou: false };
+  const [f1, f2, b1, b2] = await Promise.all([
+    env.DB.prepare('SELECT 1 FROM follows WHERE follower=? AND followee=?').bind(viewer.id, owner.id).first(),
+    env.DB.prepare('SELECT 1 FROM follows WHERE follower=? AND followee=?').bind(owner.id, viewer.id).first(),
+    env.DB.prepare('SELECT 1 FROM blocks WHERE blocker=? AND blocked=?').bind(viewer.id, owner.id).first(),
+    env.DB.prepare('SELECT 1 FROM blocks WHERE blocker=? AND blocked=?').bind(owner.id, viewer.id).first()
+  ]);
+  const mutual = !!(f1 && f2);
+  let steam = false;
+  if (!mutual && owner.vis === 'fri') steam = (await steamFriends(viewer, env, ctx)).has(owner.steamid);
+  return { self: false, following: !!f1, followsYou: !!f2, mutual, friends: mutual || steam, steamFriend: steam, blocked: !!b1, blockedYou: !!b2 };
+}
+// the viewer's Steam friends (friend lists are symmetric, so one call serves every owner)
+async function steamFriends(viewer, env, ctx) {
+  ctx = ctx || {};
+  if (!ctx.sf) { try { ctx.sf = new Set(await friendIds(viewer.steamid, env)); } catch (e) { ctx.sf = new Set(); } }
+  return ctx.sf;
+}
+// 'none' (blocked / banned / missing) · 'basic' (name, #code, avatar) · 'full'
+function seeLevel(owner, rel) {
+  if (!owner || owner.banned) return 'none';
+  if (rel.self) return 'full';
+  if (rel.blocked || rel.blockedYou) return 'none';
+  if (owner.vis === 'pub') return 'full';
+  if (owner.vis === 'fri' && rel.friends) return 'full';
+  return 'basic';
+}
+function personOut(a) { return { id: a.id, name: a.name, code: a.code, avatar: a.avatar, pioneer: !!a.pioneer }; }
+
+async function accById(env, id) { return okId(id) ? await env.DB.prepare('SELECT * FROM accounts WHERE id=?').bind(id).first() : null; }
+
+async function sProfile(viewer, url, env, ctx) {
+  const id = url.searchParams.get('id') || viewer.id;
+  const a = id === viewer.id ? viewer : await accById(env, id);
+  if (!a) return json({ ok: false, error: 'not_found' }, 404);
+  const rel = await relation(viewer, a, env, ctx);
+  const lvl = seeLevel(a, rel);
+  if (lvl === 'none') return json({ ok: false, error: 'not_found' }, 404);
+  const o = personOut(a);
+  o.created = a.created; o.vis = a.vis; o.self = rel.self; o.limited = lvl === 'basic';
+  o.rel = { following: rel.following, followsYou: rel.followsYou, friends: rel.friends, blocked: rel.blocked };
+  if (lvl === 'basic') return json({ ok: true, profile: o });
+  const show = showOf(a);
+  const [c1, c2, lk, sc, rare] = await Promise.all([
+    env.DB.prepare('SELECT COUNT(*) AS n FROM follows WHERE followee=?').bind(a.id).first(),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM follows WHERE follower=?').bind(a.id).first(),
+    env.DB.prepare('SELECT COALESCE(SUM(likes),0) AS n FROM events WHERE account=?').bind(a.id).first(),
+    env.DB.prepare('SELECT * FROM scores WHERE steamid=?').bind(a.steamid).first().catch(() => null),
+    env.DB.prepare("SELECT name, game, pct FROM events WHERE account=? AND kind='ach' AND pct IS NOT NULL ORDER BY pct ASC LIMIT 1").bind(a.id).first()
+  ]);
+  o.counts = { followers: c1 ? c1.n : 0, following: c2 ? c2.n : 0, likes: lk ? lk.n : 0 };
+  o.prefs = jparse(a.prefs, {}); o.showcase = jparse(a.showcase, []);
+  if (rel.self) { o.show = show; o.world = !!a.world; o.notify = jparse(a.notify, {}); }
+  if (rel.self || show.stats) {
+    o.stats = { perfect: sc ? sc.perfect : 0, total: sc ? sc.total : 0, rank: null, rarest: rare || null };
+    if (sc && a.world && a.vis !== 'pri') { const r = await worldRank(a.steamid, env); if (r) o.stats.rank = r.rank; }
+    o.perf = sc ? jparse(sc.perf, []) : [];
+  }
+  if (rel.self || show.coll) {
+    try { await ensureColl(env); const c = await env.DB.prepare('SELECT ts, cards FROM collections WHERE steamid=?').bind(a.steamid).first(); o.coll = c ? { cards: c.cards, ts: c.ts } : null; } catch (e) { o.coll = null; }
+  }
+  if (rel.self || show.steam) o.steamid = a.steamid;
+  o.act = rel.self || show.act;
+  return json({ ok: true, profile: o });
+}
+
+async function canSeeFull(viewer, id, env, ctx) {
+  const a = id === viewer.id ? viewer : await accById(env, id);
+  if (!a) return null;
+  const rel = await relation(viewer, a, env, ctx);
+  return seeLevel(a, rel) === 'full' ? { a, rel } : null;
+}
+
+async function sPeople(viewer, url, env, ctx) {
+  const id = url.searchParams.get('id') || viewer.id, k = url.searchParams.get('k') === 'following' ? 'following' : 'followers';
+  const see = await canSeeFull(viewer, id, env, ctx);
+  if (!see) return json({ ok: false, error: 'not_found' }, 404);
+  const q = k === 'followers'
+    ? 'SELECT a.* FROM follows f JOIN accounts a ON a.id=f.follower WHERE f.followee=? AND a.banned=0 ORDER BY f.ts DESC LIMIT 200'
+    : 'SELECT a.* FROM follows f JOIN accounts a ON a.id=f.followee WHERE f.follower=? AND a.banned=0 ORDER BY f.ts DESC LIMIT 200';
+  const rows = ((await env.DB.prepare(q).bind(id).all()).results) || [];
+  return json({ ok: true, people: await decorate(viewer, rows, env) });
+}
+
+// people rows -> {id,name,code,avatar,perfect,following} without the ones blocked either way
+async function decorate(viewer, rows, env) {
+  if (!rows.length) return [];
+  const ids = rows.map(r => r.id), st = rows.map(r => r.steamid), qs = ids.map(() => '?').join(',');
+  const [fol, bl, sc] = await Promise.all([
+    env.DB.prepare('SELECT followee AS id FROM follows WHERE follower=? AND followee IN (' + qs + ')').bind(viewer.id, ...ids).all(),
+    env.DB.prepare('SELECT blocked AS id FROM blocks WHERE blocker=? AND blocked IN (' + qs + ') UNION SELECT blocker AS id FROM blocks WHERE blocked=? AND blocker IN (' + qs + ')').bind(viewer.id, ...ids, viewer.id, ...ids).all(),
+    env.DB.prepare('SELECT steamid, perfect FROM scores WHERE steamid IN (' + st.map(() => '?').join(',') + ')').bind(...st).all().catch(() => ({ results: [] }))
+  ]);
+  const F = new Set((fol.results || []).map(r => r.id)), B = new Set((bl.results || []).map(r => r.id)), P = {};
+  for (const r of (sc.results || [])) P[r.steamid] = r.perfect;
+  return rows.filter(r => !B.has(r.id)).map(r => Object.assign(personOut(r), { perfect: P[r.steamid] || 0, following: F.has(r.id), self: r.id === viewer.id }));
+}
+
+function eventOut(e) {
+  return { ev: e.id, k: e.kind, appid: e.appid, api: e.api, name: e.name, game: e.game, desc: e.descr, pct: e.pct, icon: e.icon, n: e.n, ts: e.ts, likes: e.likes };
+}
+async function likedBy(viewer, evs, env) {
+  if (!evs.length) return { mine: new Set(), who: {} };
+  const ids = evs.map(e => e.id), qs = ids.map(() => '?').join(',');
+  const [m, w] = await Promise.all([
+    env.DB.prepare('SELECT event FROM likes WHERE account=? AND event IN (' + qs + ')').bind(viewer.id, ...ids).all(),
+    env.DB.prepare('SELECT l.event, a.id, a.name, a.avatar FROM likes l JOIN accounts a ON a.id=l.account WHERE l.event IN (' + qs + ') ORDER BY l.ts DESC LIMIT 400').bind(...ids).all()
+  ]);
+  const who = {};
+  for (const r of (w.results || [])) { (who[r.event] = who[r.event] || []); if (who[r.event].length < 3) who[r.event].push({ id: r.id, name: r.name, avatar: r.avatar }); }
+  return { mine: new Set((m.results || []).map(r => r.event)), who };
+}
+
+async function sEvents(viewer, url, env, ctx) {
+  const id = url.searchParams.get('id') || viewer.id;
+  const see = await canSeeFull(viewer, id, env, ctx);
+  if (!see || (!see.rel.self && !showOf(see.a).act)) return json({ ok: false, error: 'not_found' }, 404);
+  const before = clampInt(url.searchParams.get('before'), 0, 4102444800) || 4102444800;
+  const rows = ((await env.DB.prepare('SELECT * FROM events WHERE account=? AND ts<? ORDER BY ts DESC LIMIT 30').bind(id, before).all()).results) || [];
+  const L = await likedBy(viewer, rows, env);
+  return json({ ok: true, events: rows.map(e => Object.assign(eventOut(e), { liked: L.mine.has(e.id), likers: L.who[e.id] || [] })) });
+}
+
+async function sEventsPut(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const list = (b && Array.isArray(b.list)) ? b.list.slice(0, 60) : [];
+  const t = now();
+  const clean = [];
+  for (const x of list) {
+    if (!x || typeof x !== 'object') continue;
+    const appid = clampInt(x.appid, 0, 99999999), ts = clampInt(x.ts, 0, 4102444800);
+    const api = clip(x.api, 100);
+    if (!appid || !api || ts < t - EVENT_DAYS * 86400 || ts > t + 600) continue;
+    const pct = (x.pct == null || x.pct === '') ? null : Math.max(0, Math.min(100, Number(x.pct) || 0));
+    const icon = /^[a-f0-9]{40}\.jpg$/i.test(String(x.icon || '')) ? String(x.icon) : '';
+    clean.push([viewer.id, 'ach', appid, api, clip(x.name, 120), clip(x.game, 120), clip(x.desc, 240), pct, icon, 0, ts]);
+  }
+  if (!clean.length) return json({ ok: true, added: 0 });
+  if (!(await hit(env, viewer, 'events', clean.length))) return json({ ok: false, error: 'limit' }, 429);
+  // sent again later with the real icon / game name (after the game closes): fill in what was missing
+  await env.DB.batch(clean.map(v => env.DB.prepare('INSERT INTO events (account, kind, appid, api, name, game, descr, pct, icon, n, ts) VALUES (?,?,?,?,?,?,?,?,?,?,?) ' +
+    "ON CONFLICT(account, kind, appid, api) DO UPDATE SET icon = CASE WHEN events.icon = '' THEN excluded.icon ELSE events.icon END, " +
+    "game = CASE WHEN events.game = '' THEN excluded.game ELSE events.game END, pct = COALESCE(events.pct, excluded.pct)").bind(...v)));
+  await pruneEvents(viewer.id, env);
+  return json({ ok: true, added: clean.length });
+}
+async function pruneEvents(id, env) {
+  try { await env.DB.prepare('DELETE FROM events WHERE account=? AND id NOT IN (SELECT id FROM events WHERE account=? ORDER BY ts DESC LIMIT ' + EVENTS_KEEP + ')').bind(id, id).run(); } catch (e) {}
+}
+
+// called by /lb/submit: new 100% games and milestones become activity
+async function scoreEvents(steamid, oldPerf, newPerf, oldCount, newCount, env) {
+  try {
+    await ensureSocial(env);
+    const a = await env.DB.prepare('SELECT id FROM accounts WHERE steamid=?').bind(steamid).first();
+    if (!a) return;
+    const t = now(), st = [];
+    if (Array.isArray(oldPerf)) {
+      const had = new Set(oldPerf.map(g => Number(g[0])));
+      for (const g of newPerf) if (!had.has(Number(g[0])) && g[2] > t - EVENT_DAYS * 86400 && g[2] <= t + 600)
+        st.push([a.id, 'perfect', Number(g[0]), '', '', clip(g[1], 120), '', null, '', newCount, g[2]]);
+    }
+    if (oldCount != null) for (const m of MILESTONES) if (oldCount < m && newCount >= m)
+      st.push([a.id, 'milestone', 0, String(m), '', '', '', null, '', m, t]);
+    if (st.length) await env.DB.batch(st.slice(0, 20).map(v => env.DB.prepare('INSERT OR IGNORE INTO events (account, kind, appid, api, name, game, descr, pct, icon, n, ts) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(...v)));
+  } catch (e) { /* activity is a bonus: the score is saved anyway */ }
+}
+
+async function sFeed(viewer, url, env, ctx) {
+  const f = ['all', 'fri', 'perf'].includes(url.searchParams.get('f')) ? url.searchParams.get('f') : 'all';
+  const before = clampInt(url.searchParams.get('before'), 0, 4102444800) || 4102444800;
+  const rows = ((await env.DB.prepare(
+    'SELECT e.*, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, a.vis AS a_vis, a.show AS a_show, a.steamid AS a_steamid FROM events e ' +
+    'JOIN follows f ON f.followee=e.account AND f.follower=? JOIN accounts a ON a.id=e.account ' +
+    'WHERE a.banned=0 AND e.ts<? ' + (f === 'perf' ? "AND e.kind IN ('perfect','milestone') " : '') + 'ORDER BY e.ts DESC LIMIT 150'
+  ).bind(viewer.id, before).all()).results) || [];
+  const [mu, bl] = await Promise.all([
+    env.DB.prepare('SELECT follower AS id FROM follows WHERE followee=?').bind(viewer.id).all(),
+    env.DB.prepare('SELECT blocked AS id FROM blocks WHERE blocker=? UNION SELECT blocker AS id FROM blocks WHERE blocked=?').bind(viewer.id, viewer.id).all()
+  ]);
+  const M = new Set((mu.results || []).map(r => r.id)), B = new Set((bl.results || []).map(r => r.id));
+  const needSteam = rows.some(r => !M.has(r.account) && (r.a_vis === 'fri' || f === 'fri'));
+  const SF = needSteam ? await steamFriends(viewer, env, ctx) : new Set();
+  const out = [];
+  for (const r of rows) {
+    if (B.has(r.account) || !showOf({ show: r.a_show }).act || r.a_vis === 'pri') continue;
+    const friend = M.has(r.account) || SF.has(r.a_steamid);
+    if (r.a_vis === 'fri' && !friend) continue;
+    if (f === 'fri' && !friend) continue;
+    out.push(r); if (out.length >= 40) break;
+  }
+  const L = await likedBy(viewer, out, env);
+  return json({ ok: true, events: out.map(e => Object.assign(eventOut(e), { who: { id: e.account, name: e.a_name, code: e.a_code, avatar: e.a_avatar }, liked: L.mine.has(e.id), likers: L.who[e.id] || [] })) });
+}
+
+async function sFollow(viewer, request, env, ctx) {
+  const b = await request.json().catch(() => null);
+  if (!b || !okId(b.id) || b.id === viewer.id) return json({ ok: false, error: 'id' }, 400);
+  if (viewer.banned) return json({ ok: false, error: 'banned' }, 403);
+  const a = await accById(env, b.id);
+  if (!a || a.banned) return json({ ok: false, error: 'not_found' }, 404);
+  if (!b.on) { await env.DB.prepare('DELETE FROM follows WHERE follower=? AND followee=?').bind(viewer.id, a.id).run(); return json({ ok: true, following: false }); }
+  const rel = await relation(viewer, a, env, ctx);
+  if (rel.blocked || rel.blockedYou) return json({ ok: false, error: 'not_found' }, 404);
+  if (a.vis === 'pri') return json({ ok: false, error: 'private' }, 403);
+  if (rel.following) return json({ ok: true, following: true });
+  if (!(await hit(env, viewer, 'follow'))) return json({ ok: false, error: 'limit' }, 429);
+  const t = now();
+  await env.DB.prepare('INSERT OR IGNORE INTO follows (follower, followee, ts) VALUES (?,?,?)').bind(viewer.id, a.id, t).run();
+  const old = await env.DB.prepare("SELECT 1 FROM notes WHERE account=? AND kind='follow' AND actor=? AND ts>?").bind(a.id, viewer.id, t - 30 * 86400).first();
+  if (!old) await env.DB.prepare("INSERT INTO notes (account, kind, actor, event, ts) VALUES (?, 'follow', ?, 0, ?)").bind(a.id, viewer.id, t).run();
+  return json({ ok: true, following: true, mutual: rel.followsYou });
+}
+
+async function sLike(viewer, request, env, ctx) {
+  const b = await request.json().catch(() => null);
+  const evId = b ? clampInt(b.ev, 0, 2147483647) : 0;
+  if (!evId) return json({ ok: false, error: 'ev' }, 400);
+  if (viewer.banned) return json({ ok: false, error: 'banned' }, 403);
+  const e = await env.DB.prepare('SELECT * FROM events WHERE id=?').bind(evId).first();
+  if (!e) return json({ ok: false, error: 'not_found' }, 404);
+  if (e.account === viewer.id) return json({ ok: false, error: 'own' }, 400);
+  const see = await canSeeFull(viewer, e.account, env, ctx);
+  if (!see || !showOf(see.a).act) return json({ ok: false, error: 'not_found' }, 404);
+  const t = now();
+  if (b.on) {
+    const had = await env.DB.prepare('SELECT 1 FROM likes WHERE event=? AND account=?').bind(evId, viewer.id).first();
+    if (!had) {
+      if (!(await hit(env, viewer, 'like'))) return json({ ok: false, error: 'limit' }, 429);
+      await env.DB.batch([
+        env.DB.prepare('INSERT OR IGNORE INTO likes (event, account, ts) VALUES (?,?,?)').bind(evId, viewer.id, t),
+        env.DB.prepare('UPDATE events SET likes = likes + 1 WHERE id=?').bind(evId)
+      ]);
+      const old = await env.DB.prepare("SELECT 1 FROM notes WHERE account=? AND kind='like' AND actor=? AND event=?").bind(e.account, viewer.id, evId).first();
+      if (!old) await env.DB.prepare("INSERT INTO notes (account, kind, actor, event, ts) VALUES (?, 'like', ?, ?, ?)").bind(e.account, viewer.id, evId, t).run();
+    }
+  } else {
+    const had = await env.DB.prepare('SELECT 1 FROM likes WHERE event=? AND account=?').bind(evId, viewer.id).first();
+    if (had) await env.DB.batch([
+      env.DB.prepare('DELETE FROM likes WHERE event=? AND account=?').bind(evId, viewer.id),
+      env.DB.prepare('UPDATE events SET likes = MAX(0, likes - 1) WHERE id=?').bind(evId)
+    ]);
+  }
+  const n = await env.DB.prepare('SELECT likes FROM events WHERE id=?').bind(evId).first();
+  return json({ ok: true, liked: !!b.on, likes: n ? n.likes : 0 });
+}
+
+async function sBlock(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  if (!b || !okId(b.id) || b.id === viewer.id) return json({ ok: false, error: 'id' }, 400);
+  if (!b.on) { await env.DB.prepare('DELETE FROM blocks WHERE blocker=? AND blocked=?').bind(viewer.id, b.id).run(); return json({ ok: true, blocked: false }); }
+  const a = await accById(env, b.id);
+  if (!a) return json({ ok: false, error: 'not_found' }, 404);
+  if (!(await hit(env, viewer, 'block'))) return json({ ok: false, error: 'limit' }, 429);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO blocks (blocker, blocked, ts) VALUES (?,?,?)').bind(viewer.id, a.id, now()),
+    env.DB.prepare('DELETE FROM follows WHERE (follower=? AND followee=?) OR (follower=? AND followee=?)').bind(viewer.id, a.id, a.id, viewer.id),
+    env.DB.prepare('DELETE FROM notes WHERE account=? AND actor=?').bind(viewer.id, a.id)
+  ]);
+  return json({ ok: true, blocked: true });
+}
+async function sBlocked(viewer, env) {
+  const rows = ((await env.DB.prepare('SELECT a.* FROM blocks b JOIN accounts a ON a.id=b.blocked WHERE b.blocker=? ORDER BY b.ts DESC LIMIT 200').bind(viewer.id).all()).results) || [];
+  return json({ ok: true, people: rows.map(personOut) });
+}
+
+async function sNotes(viewer, env) {
+  const rows = ((await env.DB.prepare(
+    'SELECT n.*, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, e.name AS e_name, e.game AS e_game, e.kind AS e_kind, e.n AS e_n FROM notes n ' +
+    'JOIN accounts a ON a.id=n.actor LEFT JOIN events e ON e.id=n.event WHERE n.account=? AND a.banned=0 ORDER BY n.ts DESC LIMIT 50'
+  ).bind(viewer.id).all()).results) || [];
+  const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notes WHERE account=? AND seen=0').bind(viewer.id).first();
+  if (Math.random() < 0.05) { try { await env.DB.prepare('DELETE FROM notes WHERE account=? AND ts<?').bind(viewer.id, now() - 60 * 86400).run(); } catch (e) {} }
+  return json({ ok: true, unseen: un ? un.n : 0, notes: rows.map(n => ({ id: n.id, k: n.kind, ts: n.ts, seen: !!n.seen,
+    who: { id: n.actor, name: n.a_name, code: n.a_code, avatar: n.a_avatar }, ev: n.event ? { ev: n.event, name: n.e_name || '', game: n.e_game || '', k: n.e_kind || '', n: n.e_n || 0 } : null })) });
+}
+
+async function sReport(viewer, request, env, ctx) {
+  const b = await request.json().catch(() => null);
+  if (!b || !okId(b.id) || b.id === viewer.id) return json({ ok: false, error: 'id' }, 400);
+  const why = ['name', 'avatar', 'spam', 'other'].includes(b.why) ? b.why : 'other';
+  const a = await accById(env, b.id);
+  if (!a) return json({ ok: false, error: 'not_found' }, 404);
+  if (!(await hit(env, viewer, 'report'))) return json({ ok: false, error: 'limit' }, 429);
+  await env.DB.prepare('INSERT INTO reports (reporter, target, why, ts) VALUES (?,?,?,?)').bind(viewer.id, a.id, why, now()).run();
+  if (env.DISCORD_WEBHOOK) {
+    const msg = { username: 'Fanfara', content: `🚩 **Segnalazione** (${why}) — profilo **${a.name}#${a.code}** (id \`${a.id}\`, avatar \`${a.avatar}\`), segnalato da ${viewer.name}#${viewer.code} (id \`${viewer.id}\`).` };
+    const job = fetch(env.DISCORD_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(msg) }).catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+  }
+  return json({ ok: true });
+}
+
+async function sSuggest(viewer, env, ctx) {
+  const SF = [...(await steamFriends(viewer, env, ctx))].slice(0, 300);
+  let rows = [];
+  for (let i = 0; i < SF.length; i += 90) {
+    const batch = SF.slice(i, i + 90);
+    const r = await env.DB.prepare('SELECT * FROM accounts WHERE banned=0 AND setup=1 AND vis!=\'pri\' AND steamid IN (' + batch.map(() => '?').join(',') + ')').bind(...batch).all();
+    rows = rows.concat((r.results || []).map(x => Object.assign(x, { why: 'steam' })));
+  }
+  try {
+    const top = await env.DB.prepare("SELECT a.* FROM scores s JOIN accounts a ON a.steamid=s.steamid WHERE a.banned=0 AND a.setup=1 AND a.vis='pub' AND a.world=1 ORDER BY s.perfect DESC, s.total DESC LIMIT 12").all();
+    rows = rows.concat((top.results || []).map(x => Object.assign(x, { why: 'top' })));
+  } catch (e) {}
+  const seen = new Set([viewer.id]), uniq = [];
+  for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); uniq.push(r); }
+  const why = {}; uniq.forEach(r => { why[r.id] = r.why; });
+  const out = (await decorate(viewer, uniq, env)).filter(p => !p.following).slice(0, 8).map(p => Object.assign(p, { why: why[p.id] }));
+  return json({ ok: true, people: out });
+}
+
+async function sFind(viewer, url, env) {
+  const q = cleanName(url.searchParams.get('q') || '').replace(/^@/, '');
+  const m = /^(.*?)\s*#\s*(\d{4,6})$/.exec(q), name = m ? m[1] : q;
+  if (name.length < 2) return json({ ok: true, people: [] });
+  const key = nameKey(name);
+  const r = m ? await env.DB.prepare('SELECT * FROM accounts WHERE name_key=? AND code=? AND banned=0 AND setup=1').bind(key, m[2]).all()
+              : await env.DB.prepare('SELECT * FROM accounts WHERE name_key=? AND banned=0 AND setup=1 LIMIT 20').bind(key).all();
+  return json({ ok: true, people: await decorate(viewer, (r.results || []), env) });
+}
+
+async function sColl(viewer, url, env, ctx) {
+  const id = url.searchParams.get('id') || viewer.id;
+  const see = await canSeeFull(viewer, id, env, ctx);
+  if (!see || (!see.rel.self && !showOf(see.a).coll)) return json({ ok: false, error: 'not_found' }, 404);
+  await ensureColl(env);
+  const row = await env.DB.prepare('SELECT ts, cards, data FROM collections WHERE steamid=?').bind(see.a.steamid).first();
+  if (!row) return json({ ok: false, error: 'none' });
+  return json({ ok: true, ts: row.ts, cards: row.cards, name: see.a.name, code: see.a.code, avatar: see.a.avatar, data: row.data });
+}
+
+async function socialRoute(url, request, env, ctx) {
+  const viewer = await authAccount(request, env);
+  if (!viewer) return json({ ok: false, error: 'auth' }, 401);
+  await ensureSocial(env);
+  const p = url.pathname, get = request.method === 'GET', post = request.method === 'POST';
+  const c = {};
+  if (p === '/s/profile' && get) return sProfile(viewer, url, env, c);
+  if (p === '/s/people' && get) return sPeople(viewer, url, env, c);
+  if (p === '/s/events' && get) return sEvents(viewer, url, env, c);
+  if (p === '/s/events' && post) return sEventsPut(viewer, request, env);
+  if (p === '/s/feed' && get) return sFeed(viewer, url, env, c);
+  if (p === '/s/follow' && post) return sFollow(viewer, request, env, c);
+  if (p === '/s/like' && post) return sLike(viewer, request, env, c);
+  if (p === '/s/block' && post) return sBlock(viewer, request, env);
+  if (p === '/s/blocked' && get) return sBlocked(viewer, env);
+  if (p === '/s/notes' && get && url.searchParams.get('c') === '1') {   // just the number, for the badge in the bar
+    const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notes WHERE account=? AND seen=0').bind(viewer.id).first();
+    return json({ ok: true, unseen: un ? un.n : 0 });
+  }
+  if (p === '/s/notes' && get) return sNotes(viewer, env);
+  if (p === '/s/notes' && post) { await env.DB.prepare('UPDATE notes SET seen=1 WHERE account=? AND seen=0').bind(viewer.id).run(); return json({ ok: true }); }
+  if (p === '/s/report' && post) return sReport(viewer, request, env, ctx);
+  if (p === '/s/suggest' && get) return sSuggest(viewer, env, c);
+  if (p === '/s/find' && get) return sFind(viewer, url, env);
+  if (p === '/s/coll' && get) return sColl(viewer, url, env, c);
+  return json({ ok: false, error: 'not_found' }, 404);
+}
+
+
+
+// ---------------------------------------------------------------------------
+// BACKUP (0.9.0): the app's settings saved with the Fanfara account, for a new PC or a second PC
+// ---------------------------------------------------------------------------
+//   GET  /me/backup            -> {ok, ts, data:{prefs:{Key:{v,t}}}} (data null when there is none yet)
+//   POST /me/backup {prefs}    -> merged key by key: the newer change (t) wins, so two PCs used together
+//                                 keep the last thing changed on either of them. Returns the merged copy.
+//   GET  /me/export            -> everything the server keeps about me, as one JSON (the «Scarica i miei dati» button)
+// Only app preferences are stored (fanfare, theme, album…): never the Steam key, nor things tied to one PC.
+
+const BACKUP_MAX = 32000, BACKUP_KEYS = 60;
+let BAK_OK = false;
+async function ensureBackup(env) {
+  if (BAK_OK) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS backups (account TEXT PRIMARY KEY, ts INTEGER NOT NULL, data TEXT NOT NULL)').run();
+  BAK_OK = true;
+}
+async function backupGet(acc, env) {
+  await ensureBackup(env);
+  const r = await env.DB.prepare('SELECT ts, data FROM backups WHERE account=?').bind(acc.id).first();
+  return json({ ok: true, ts: r ? r.ts : 0, data: r ? jparse(r.data, null) : null });
+}
+async function backupPut(request, acc, env) {
+  const len = parseInt(request.headers.get('content-length') || '0', 10);
+  if (len > BACKUP_MAX + 1000) return json({ ok: false, error: 'big' }, 413);
+  const b = await request.json().catch(() => null);
+  if (!b || typeof b.prefs !== 'object' || Array.isArray(b.prefs)) return json({ ok: false, error: 'json' }, 400);
+  await ensureSocial(env); await ensureBackup(env);
+  if (!(await hit(env, acc, 'backup'))) return json({ ok: false, error: 'limit' }, 429);
+  const t = now();
+  const row = await env.DB.prepare('SELECT data FROM backups WHERE account=?').bind(acc.id).first();
+  const cur = (row && jparse(row.data, null)) || { prefs: {} };
+  cur.prefs = cur.prefs || {};
+  let n = 0;
+  for (const k of Object.keys(b.prefs)) {
+    if (!/^[A-Za-z][A-Za-z0-9]{1,30}$/.test(k)) continue;
+    const e = b.prefs[k];
+    if (!e || typeof e !== 'object' || !('v' in e)) continue;
+    const et = Math.min(clampInt(e.t, 0, 4102444800), t + 300);
+    if (JSON.stringify(e.v).length > 2000) continue;
+    const old = cur.prefs[k];
+    if (!old || et >= (old.t || 0)) { cur.prefs[k] = { v: e.v, t: et }; n++; }
+  }
+  if (Object.keys(cur.prefs).length > BACKUP_KEYS) return json({ ok: false, error: 'big' }, 413);
+  const text = JSON.stringify(cur);
+  if (text.length > BACKUP_MAX) return json({ ok: false, error: 'big' }, 413);
+  await env.DB.prepare('INSERT INTO backups (account, ts, data) VALUES (?,?,?) ON CONFLICT(account) DO UPDATE SET ts=excluded.ts, data=excluded.data').bind(acc.id, t, text).run();
+  return json({ ok: true, ts: t, changed: n, data: cur });
+}
+async function meExport(acc, env) {
+  await ensureSocial(env); await ensureBackup(env);
+  if (!(await hit(env, acc, 'export'))) return json({ ok: false, error: 'limit' }, 429);
+  const all = async (q, ...a) => { try { return ((await env.DB.prepare(q).bind(...a).all()).results) || []; } catch (e) { return []; } };
+  const one = async (q, ...a) => { try { return await env.DB.prepare(q).bind(...a).first(); } catch (e) { return null; } };
+  const bak = await one('SELECT ts, data FROM backups WHERE account=?', acc.id);
+  const coll = await one('SELECT ts, cards, LENGTH(data) AS bytes FROM collections WHERE steamid=?', acc.steamid);
+  const out = {
+    exported: new Date().toISOString(), service: 'Fanfara',
+    account: pubAccount(acc, true),
+    backup: bak ? { ts: bak.ts, data: jparse(bak.data, null) } : null,
+    leaderboard: await one('SELECT perfect, total, member, updated, perf FROM scores WHERE steamid=?', acc.steamid),
+    collection: coll ? { ts: coll.ts, cards: coll.cards, bytes: coll.bytes } : null,
+    following: await all('SELECT a.name, a.code, f.ts FROM follows f JOIN accounts a ON a.id=f.followee WHERE f.follower=?', acc.id),
+    followers: await all('SELECT a.name, a.code, f.ts FROM follows f JOIN accounts a ON a.id=f.follower WHERE f.followee=?', acc.id),
+    blocked: await all('SELECT a.name, a.code, b.ts FROM blocks b JOIN accounts a ON a.id=b.blocked WHERE b.blocker=?', acc.id),
+    activity: await all('SELECT kind, appid, api, name, game, descr, pct, n, ts, likes FROM events WHERE account=? ORDER BY ts DESC', acc.id),
+    likesGiven: await all('SELECT e.name, e.game, e.kind, l.ts FROM likes l JOIN events e ON e.id=l.event WHERE l.account=?', acc.id),
+    notifications: await all('SELECT kind, ts, seen FROM notes WHERE account=? ORDER BY ts DESC', acc.id),
+    sessions: (await all('SELECT created, last FROM sessions WHERE account=?', acc.id))
+  };
+  if (out.leaderboard && out.leaderboard.perf) out.leaderboard.perf = jparse(out.leaderboard.perf, []);
+  return json({ ok: true, data: out });
 }

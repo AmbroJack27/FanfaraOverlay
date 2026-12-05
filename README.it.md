@@ -43,6 +43,19 @@ configurare.
 
 ## 🆕 Novità
 
+**0.9.0** — I **temi** per tutta l'app: 10 temi base con un'immagine di sfondo e particelle leggere,
+e il primo **tema 3D**, «Biblioteca arcana», con un video animato (Impostazioni → Aspetto o il riquadro
+«Tema» nella Home). Il tuo **profilo Fanfara**, facoltativo, con «Accedi con Steam» (la password resta
+sul sito di Steam): nome#codice, **avatar con personaggi animati**, una vetrina che scegli tu, follower, mi piace, la pagina
+**Attività** con gli sblocchi delle persone che segui, privacy su tre livelli, blocca e segnala. Le
+classifiche ora sono fatte di profili Fanfara. Le tue impostazioni hanno il **backup** con il profilo e
+passano da un PC all'altro; «Scarica i miei dati» ti dà tutto quello che il servizio conserva su di te.
+Gli album della Collezione non hanno più uno sfondo loro: dietro si vede il tema, e l'app è più leggera.
+
+**0.8.1** — una nuova versione non passa più inosservata: un **grande riquadro dorato** in cima alla Home
+con le novità principali e «Aggiorna ora», la versione accanto al saluto diventa dorata, compare un pallino
+su «Home» e arriva anche una **notifica di Windows** (cliccala per aprire la Home).
+
 **0.8.0** — una nuova categoria, **3D Cinematici**, con il primo stile fatto da un vero **video 3D** con
 la sua musica: **Araldica**, uno stemma medievale che cambia con ogni rarità (6 secondi). La **pagina
 degli stili è stata rifatta**: categorie a sinistra con la ricerca, gli stili al centro e a destra
@@ -94,7 +107,7 @@ Le note complete di ogni versione: [Releases](../../releases).
 
 | | |
 |---|---|
-| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — la tua fanfara, ultimi sblocchi, classifica, carte più rare, ultimi 7 giorni | <img src="media/screens/personalizza.jpg" alt="Personalizza" width="420"><br>**Personalizza** — 48 stili in 8 categorie, con anteprime animate |
+| <img src="media/screens/home.jpg" alt="Home" width="420"><br>**Home** — la tua fanfara, ultimi sblocchi, classifica, carte più rare, ultimi 7 giorni | <img src="media/screens/personalizza.jpg" alt="Personalizza" width="420"><br>**Personalizza** — 16 stili in 2 categorie, con anteprime animate |
 | <img src="media/screens/collezione.jpg" alt="Collezione" width="420"><br>**Collezione** — livello collezionista, vetrina e un album per gioco | <img src="media/screens/album.jpg" alt="Album" width="420"><br>**Un album** — un libro antico con le carte negli angolini |
 | <img src="media/screens/carta.jpg" alt="Carta, fronte e retro" width="420"><br>**Una carta, fronte e retro** — rarità, data, progresso, amici che ce l'hanno | <img src="media/screens/cronologia.jpg" alt="Cronologia" width="420"><br>**Cronologia** — la linea del tempo di ogni sblocco |
 
@@ -147,15 +160,16 @@ comparirà al primo obiettivo. 🎮
 ## ✨ Funzioni
 
 ### 🎺 Notifiche
-- **48 stili in 8 categorie** con anteprime animate e ricerca:
-  **3D Cinematici · Base (con Fantasy) · Console · Capcom · Square-Enix · Microsoft · Ubisoft · CD Projekt**.
+- **16 stili in 2 categorie** con anteprime animate e ricerca: **3D Cinematici** e **Base** (con Fantasy).
+  Tutti originali: nessuno stile copiato da giochi veri.
 - Ogni stile ha il **suo riquadro**, un **emblema diverso per ogni rarità** e un **suono incluso** —
   tutti animati. Niente scelta separata del suono: il suono fa parte dello stile.
 - **5 livelli di rarità** — Comune, Non comune, Raro, Epico, Leggendario — che cambiano emblema,
   colore, intensità ed effetti. **Il Leggendario ha sempre qualcosa in più** ✨.
 - **3D Cinematici**: stili fatti da un vero video 3D con la loro musica, un filmato per ogni rarità
-  (sempre 6 secondi). Il primo è **Araldica**, uno stemma medievale.
-- I pacchetti ispirati ai giochi usano **emblemi e suoni originali**, mai loghi o audio ufficiali.
+  (sempre 6 secondi): **Araldica** (uno stemma), **Trionfo** (un trofeo), **Germoglio** (un albero in stile
+  cartone che cresce), **Drago** (un drago che nasce e cresce, con i suoi versi al posto della musica) e
+  **Generazioni** (una navicella che va dalla pixel art 8-bit al fotorealismo).
 - **7 posizioni**, durata regolabile (fino a 12 s), volume e **Prova** per provarla quando vuoi
   (premendolo di nuovo la prova riparte).
 - Compare sui giochi **a schermo intero e in finestra senza bordi**, sullo **schermo dove stai
@@ -164,13 +178,15 @@ comparirà al primo obiettivo. 🎮
 ### 🏠 Home
 Una **barra di navigazione** in alto in ogni schermata ti porta ovunque con un clic. La Home ha due parti:
 - **Impostazioni rapide**, che si salvano da sole: la tua fanfara (anteprima dal vivo, **Prova**, gli
-  stili usati di recente, volume, posizione e durata), lo **stile degli album** con i suoi effetti e le
-  scelte per il **100%** (Super Fanfara, avvisi e suono degli amici, ciascuno con **Prova**).
+  stili usati di recente, volume, posizione e durata), lo **stile degli album** con i suoi effetti e il
+  **tema** di tutta l'app con lo sfondo animato.
+- Nella barra ci sono **Attività** (con il numero rosso dei nuovi follower e mi piace) e **Profilo**.
 - **Come stai andando**: gli ultimi sblocchi con le icone vere, la posizione nelle classifiche Mondo e
   Amici, i giochi più vicini al 100% e gli ultimi 7 giorni. Ogni riquadro apre la sua sezione.
 - **🔔 La campanella** raccoglie i 100% degli amici, i tuoi, le nuove versioni e le novità; clicchi e
   vai al punto giusto.
-- **Aggiornamenti con un clic**: «Aggiorna ora» scarica, verifica, installa e riapre Fanfara da sola
+- **Aggiornamenti con un clic**: quando esce una nuova versione te lo dicono un grande riquadro in cima
+  alla Home e una notifica di Windows. «Aggiorna ora» scarica, verifica, installa e riapre Fanfara da sola
   (mai durante un gioco), poi ti mostra le note della versione nella tua lingua.
 
 ### 🕒 Cronologia
@@ -201,8 +217,8 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   frecce e pallini in fondo e i tasti ← →. Scegli libri **medi, grandi o molto grandi** (6, 5 o 4 per fila).
 - **📖 Stili degli album** (Impostazioni → Album): **Classico**, **Ferro e cuoio**,
   **Grimorio reale**, **Archivio olografico**, **Lacca e oro** e **Ottone e ingranaggi** — ognuno con
-  copertina, pagine, cornice e sfondo animato (candele, polvere, scintille, petali di ciliegio, vapore).
-  Gli effetti possono essere Pieni, Leggeri o Spenti. I giochi completati al 100% hanno un nastro «100%»
+  copertina, pagine e cornice. Dietro gli album si vede il tema dell'app: dalla 0.9.0 gli album non hanno
+  più uno sfondo loro. I giochi completati al 100% hanno un nastro «100%»
   sull'angolo del loro album.
 
 ### 🏅 Super Fanfara e amici al 100%
@@ -215,12 +231,39 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
 
 ### 🏆 Classifica e collezioni degli amici
 - Una classifica per **numero di giochi completati al 100%**: i tuoi giochi completati come carte, una
-  classifica **Mondiale** pubblica (solo se entri) e una classifica **Amici** con gli amici di Steam che
-  usano Fanfara. Ogni Fanfara calcola il proprio punteggio sul tuo PC.
-- **📚 Collezioni degli amici** — nella classifica Amici, **Collezione** apre la collezione di un amico
+  classifica **Mondiale** pubblica e una classifica **Amici** con gli amici di Steam che usano Fanfara e
+  le persone che vi seguite a vicenda. Le classifiche mostrano i **profili Fanfara**: compari in quella
+  mondiale se il tuo profilo lo permette (Profilo → Privacy). Clicca un giocatore per aprire il suo
+  profilo. Ogni Fanfara calcola il proprio punteggio sul tuo PC.
+- **📚 Collezioni degli amici** — da un profilo («Sfoglia l'album») o nella classifica Amici, **Collezione** apre la collezione di un giocatore
   (vetrina, album, carte) e la **confronta con la tua**: carte in comune, carte che ti mancano, carte
   solo tue, il bollino «Ce l'hai / Ti manca» su ogni carta, il tuo progresso sotto ogni album e un
   filtro per i giochi che avete entrambi.
+
+### 🎨 Temi
+- **Un tema per tutta l'app** — colori, sfondo, pulsanti e caratteri di ogni schermata. Ogni tema ha un
+  aspetto fisso: **Classico**, **Classico chiaro**, **Aurora**, **Brace**, **Bosco**, **Pixel**,
+  **Nebulosa**, **Sala giochi**, **Dungeon**, **Mondo a piattaforme** e il 3D **Biblioteca arcana** con il
+  suo video.
+- **Sfondo animato**: Pieno, Leggero o Spento. Si ferma quando la finestra è nascosta o non è in primo
+  piano. Le notifiche degli obiettivi e gli album tengono il loro stile.
+
+### 👤 Profilo, Attività e backup
+- **Profilo Fanfara facoltativo** con «Accedi con Steam»: la password la scrivi solo sulla pagina di
+  Steam, Fanfara riceve soltanto il tuo SteamID pubblico. Un nome come **Nome#1234** (unico) e come
+  avatar uno dei **9 personaggi animati** (cavaliera, draghetto, robot, ninja, maga, astronauta, volpe
+  spirito, slime, gatto cyber: si muovono nel profilo e quando ci passi sopra), un simbolo di Fanfara o
+  la copertina di un gioco completato al 100%; il badge «Pioniere» per i primi.
+- **Pagina del profilo**: follower e seguiti, posizione nel mondo, mi piace ricevuti, statistiche,
+  una **vetrina** (fino a 4 giochi al 100% o obiettivi qualsiasi che scegli tu), sblocchi recenti,
+  anteprima della collezione e badge.
+- **Segui, mi piace e Attività**: segui qualunque profilo non privato (cerca «Nome#1234»), metti mi
+  piace ai suoi sblocchi (niente commenti scritti), guarda sblocchi, 100% e traguardi di chi segui.
+- **Privacy**: Pubblico, Solo amici o Privato; interruttori per collezione, statistiche, attività e
+  link a Steam; **blocca** e **segnala** dal menu «⋯».
+- **Backup**: le tue impostazioni si salvano con il profilo e ti seguono su un altro PC (vince l'ultima
+  modifica); su un PC nuovo Fanfara chiede prima di usarle. **Scarica i miei dati** ed **Elimina il mio
+  account**.
 
 ### ☁️ Importazione e sincronizzazione automatiche
 La prima volta Fanfara **importa tutti i tuoi obiettivi passati** (icone vere, date di sblocco, rarità
@@ -230,7 +273,7 @@ tutto ogni 12 ore, anche se resta aperta.
 ### 🧰 Tutto il resto
 - **5 lingue** — italiano, inglese, francese, tedesco, spagnolo — segue Windows o la tua scelta. È tutto
   tradotto, fino ai nomi dei gradi di ogni stile. Anche l'installer.
-- **Tema chiaro e scuro** ovunque, **avvio con Windows**, **aggiornamenti automatici**.
+- **Temi** per tutta l'app, **avvio con Windows**, **aggiornamenti automatici**.
 - Un **avviso rosso** chiaro nella Home se Steam nasconde i tuoi obiettivi, con *Come risolvere*.
 - **💬 Invia feedback** dalla barra in alto, dalla Guida o dal menu dell'icona (problema / idea / altro), se vuoi
   con il registro tecnico ripulito dai dati personali.
@@ -251,6 +294,12 @@ tutto ogni 12 ore, anche se resta aperta.
 | Immagini dei giochi | Proxy di Fanfara → Steam | Solo i numeri dei giochi (appid), per trovare dove Steam tiene le immagini dei giochi più recenti |
 | Aggiornamenti | GitHub | Controllo di una nuova versione e lettura delle sue note |
 | Notifiche (campanella) | **Solo sul tuo PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
+| Profilo Fanfara (facoltativo) | Database di Fanfara | Il tuo SteamID pubblico, il nome#codice e l'avatar che scegli, le tue scelte di privacy. L'accesso avviene sulla pagina di Steam: Fanfara non vede mai la password. Sul tuo PC l'accesso è conservato cifrato da Windows (`account.dat`) |
+| Segui, mi piace, Attività | Database di Fanfara | Chi segui, i tuoi mi piace, i tuoi sblocchi degli ultimi 14 giorni — mostrati secondo la tua privacy (Pubblico / Solo amici / Privato) |
+| Backup delle impostazioni | Database di Fanfara | Solo le preferenze dell'app (fanfara, tema, album, suoni, lingua) — mai la chiave di Steam |
+
+Tutti i dettagli in [PRIVACY.it.md](PRIVACY.it.md). **Scarica i miei dati** (Profilo → Privacy e
+account) ti dà tutto quello che il servizio conserva su di te; **Elimina il mio account** lo cancella.
 
 La parte online di Fanfara è un piccolo servizio personale su Cloudflare (`proxy/`): tiene segreta la
 chiave della Steam Web API, così tu non ne hai mai bisogno.

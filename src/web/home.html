@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fanfara</title>
-<script>(function(){try{var m=location.search.match(/[?&]theme=(dark|light)/);var t=m?m[1]:(localStorage.getItem('fanfara-theme')||'dark');
-document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="themes.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
   /* app feel: no text selection or image dragging when holding the mouse (fields stay editable) */
@@ -101,6 +100,14 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   .btn{display:inline-flex; align-items:center; gap:7px; border-radius:11px; padding:9px 14px; font:700 13px var(--display); border:1px solid var(--line); background:var(--soft2); color:var(--fg); white-space:nowrap; cursor:pointer; transition:transform .15s, filter .15s}
   .btn svg{width:15px; height:15px}
   .btn:hover{transform:translateY(-1px); filter:brightness(1.08)}
+  /* 0.8.2: the big «Change fanfare» button — the fanfare is meant to be changed */
+  .cta{display:flex; align-items:center; gap:12px; width:100%; margin:12px 0 2px; padding:12px 16px; border:0; border-radius:14px; cursor:pointer; text-align:left;
+    color:#1b1405; background:linear-gradient(135deg,#ffe58a,#F5C242 55%,#e9a92a); box-shadow:0 12px 26px -14px #F5C242; transition:transform .15s, filter .15s}
+  .cta:hover{transform:translateY(-2px); filter:brightness(1.05)} .cta:active{transform:none}
+  .cta .ci{flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:rgba(27,20,5,.12)} .cta .ci svg{width:22px; height:22px}
+  .cta .ct2{flex:1; min-width:0} .cta b{display:block; font:800 17px/1.15 var(--display)} .cta small{display:block; font:600 12px var(--body); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cta .ar{font:800 20px var(--display); transition:transform .15s} .cta:hover .ar{transform:translateX(3px)}
+  .fan .btns{margin-top:8px}
   .btn.pri{border:0; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
   .lbl{font:700 11px var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:12px 0 7px; display:flex; justify-content:space-between; gap:8px}
   .lbl b{color:var(--fg); letter-spacing:0}
@@ -118,17 +125,26 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
 
   /* album styles */
   .albs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
-  .alt{cursor:pointer; position:relative; aspect-ratio:1/1; border-radius:12px; border:2px solid transparent; background:#0b0f1a center/cover; overflow:hidden; padding:0}
-  .alt .cv{position:absolute; left:50%; top:44%; width:38%; aspect-ratio:3/4; transform:translate(-50%,-50%); background:center/100% 100% no-repeat; filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-  .alt.classic{background:radial-gradient(circle at 50% 35%,#24304f,#0b0f1a 75%)}
+  .alt{cursor:pointer; position:relative; aspect-ratio:1/1; border-radius:12px; border:2px solid var(--line); background:radial-gradient(circle at 50% 42%, color-mix(in srgb,var(--fg) 12%,transparent), transparent 70%), var(--panel-2); overflow:hidden; padding:0}
+  .alt .cv{position:absolute; left:50%; top:43%; width:44%; aspect-ratio:3/4; transform:translate(-50%,-50%); background:center/100% 100% no-repeat; filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
   .alt.classic .cv{background:linear-gradient(160deg,#28376a,#152043); border:2px solid #d9a838; border-radius:2px}
-  .alt span.n{position:absolute; left:6px; right:6px; bottom:5px; font:700 10.5px var(--display); color:#fff; text-shadow:0 1px 3px #000; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .alt span.n{position:absolute; left:6px; right:6px; bottom:5px; font:700 10.5px var(--display); color:var(--fg); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .alt:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
   .alt.on{border-color:var(--gold); box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
   .seg3{display:flex; padding:3px; border-radius:11px; background:var(--soft); border:1px solid var(--line); margin-top:12px}
   .seg3 button{flex:1; cursor:pointer; padding:7px 0; border:0; border-radius:8px; background:none; font:700 12px var(--display); color:var(--muted)}
   .seg3 button.on{background:var(--soft2); color:var(--fg); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 40%,transparent)}
 
+  /* 0.9.0: themes */
+  .ths{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
+  .tht{cursor:pointer; position:relative; aspect-ratio:16/11; border-radius:10px; border:2px solid transparent; background:#0b0f1a center/cover; overflow:hidden; padding:0}
+  .tht::after{content:''; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.7))}
+  .tht span{position:absolute; z-index:1; left:5px; right:5px; bottom:3px; font:700 9.5px var(--display); color:#fff; text-shadow:0 1px 3px #000; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tht i{position:absolute; z-index:1; top:4px; right:4px; font:800 8.5px var(--display); font-style:normal; padding:1px 5px; border-radius:5px; background:linear-gradient(135deg,#ffe28a,#c9973c); color:#2a1805}
+  .tht:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+  .tht.on{border-color:var(--c); box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
+  .tht.more{display:grid; place-items:center; background:var(--soft2); border:1px dashed var(--line); font:700 11px var(--display); color:var(--muted)} .tht.more::after{display:none}
+  .thnm{font:700 12.5px var(--display); margin:10px 0 0; display:flex; justify-content:space-between; gap:8px} .thnm small{font:600 11px var(--body); color:var(--muted)}
   /* 100% toggles */
   .tg{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line)} .tg:last-child{border-bottom:0}
   .tg div{flex:1; min-width:0} .tg b{display:block; font:700 13px var(--body)} .tg small{color:var(--muted); font-size:11.5px}
@@ -246,23 +262,39 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   .np .ne{padding:34px 20px 38px; text-align:center; color:var(--muted); font-size:13px}
   .np .ne svg{width:34px; height:34px; margin:0 auto 10px; color:var(--faint)}
 
-  .upd{position:fixed; z-index:85; right:30px; bottom:26px; width:370px; max-width:calc(100vw - 32px); padding:16px 16px 14px; border-radius:18px; background:linear-gradient(var(--tileB),var(--tileB)),var(--bg); border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line)); box-shadow:0 30px 70px -24px rgba(0,0,0,.65); display:flex; gap:13px; transform:translateY(24px); opacity:0; pointer-events:none; transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s}
-  .upd.show{transform:none; opacity:1; pointer-events:auto}
-  .upd .ui{flex:0 0 auto; width:42px; height:42px; border-radius:13px; display:grid; place-items:center; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); box-shadow:0 8px 20px -8px color-mix(in srgb,var(--gold) 70%,transparent)}
-  .upd .ui svg{width:21px; height:21px}
-  .upd .ub{flex:1; min-width:0}
-  .upd .ub b{display:block; font:800 14.5px var(--display)}
-  .upd .ub span{display:block; font-size:12.5px; color:var(--muted); line-height:1.45; margin-top:3px}
-  .upd .ua{display:flex; gap:8px; margin-top:11px}
-  .upd .ua button{cursor:pointer; padding:8px 13px; border-radius:10px; font:700 12.5px var(--display); border:1px solid var(--line); background:var(--chip); color:var(--fg)}
-  .upd .ua button.gold{border:0; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
-  .upd .ua button:hover{filter:brightness(1.07)}
-  .upd .pb{height:6px; border-radius:99px; background:var(--soft2); margin-top:11px; overflow:hidden}
-  .upd .pb i{display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#F5C242,#ffe58a); transition:width .3s}
-  .upd .pb.ind i{width:35%; animation:indet 1.1s ease-in-out infinite}
+  /* 0.8.1: the update is announced by a big banner at the top of the Home (it was a small box in the corner) */
+  .ub2{position:relative; display:flex; align-items:center; gap:18px; margin-top:18px; padding:18px 20px; border-radius:20px; overflow:hidden;
+    background:linear-gradient(110deg,color-mix(in srgb,var(--gold) 22%,var(--tileB)),var(--tileB) 62%);
+    border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line)); box-shadow:0 18px 50px -26px color-mix(in srgb,var(--gold) 80%,transparent)}
+  .ub2::after{content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.10) 45%,transparent 60%); transform:translateX(-100%); animation:ub2s 4.5s 1s ease-in-out infinite; pointer-events:none}
+  @keyframes ub2s{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
+  .ub2[hidden]{display:none}
+  .ub2 .ic{flex:0 0 auto; width:54px; height:54px; border-radius:16px; display:grid; place-items:center; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); box-shadow:0 10px 26px -10px #F5C242}
+  .ub2 .ic svg{width:27px; height:27px}
+  .ub2 .ic.bounce svg{animation:ub2b 1.6s ease-in-out infinite} @keyframes ub2b{0%,100%{transform:none}50%{transform:translateY(3px)}}
+  .ub2 .tx{flex:1; min-width:0}
+  .ub2 .k{font:800 10.5px var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--gold)}
+  .ub2 .t{font:800 21px var(--display); margin:3px 0 4px}
+  .ub2 .s{font:500 13.5px var(--body); color:var(--muted); line-height:1.45}
+  .ub2 .hl{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+  .ub2 .hl span{font:600 12px var(--body); padding:4px 10px; border-radius:999px; background:var(--soft2); border:1px solid var(--line); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .ub2 .pb{height:8px; border-radius:99px; background:var(--soft2); overflow:hidden; margin-top:10px; max-width:520px}
+  .ub2 .pb i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#ffe58a,#F5C242); transition:width .3s}
+  .ub2 .pb.ind i{width:35%; animation:ub2i 1.1s ease-in-out infinite alternate} @keyframes ub2i{from{margin-left:0}to{margin-left:65%}}
+  .ub2 .ac{flex:0 0 auto; display:flex; flex-direction:column; gap:7px; align-items:stretch; min-width:190px}
+  .ub2 .ac:empty{display:none}
+  .ub2 .ac button{cursor:pointer; padding:11px 18px; border-radius:12px; font:800 14px var(--display); border:1px solid var(--line); background:var(--chip); color:var(--fg)}
+  .ub2 .ac button:hover{filter:brightness(1.07)}
+  .ub2 .ac button.gold{border:0; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); box-shadow:0 10px 24px -12px #F5C242; font-size:15px}
+  .ub2 .ac button.lnk{background:none; border:0; padding:4px; font:600 12.5px var(--body); color:var(--muted)}
+  .ub2 .ac button.lnk:hover{color:var(--fg)}
+  .ub2.fail{border-color:color-mix(in srgb,#ff6b8b 55%,var(--line)); background:linear-gradient(110deg,color-mix(in srgb,#ff6b8b 16%,var(--tileB)),var(--tileB) 62%)}
+  .ub2.fail .ic{background:linear-gradient(145deg,#ff9aae,#ff6b8b); color:#fff} .ub2.fail .k{color:#ff6b8b}
+  .ver.new{color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); border-color:transparent; cursor:pointer; animation:vpulse 1.8s ease-in-out infinite}
+  @keyframes vpulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,#F5C242 30%,transparent)}}
+  @media (max-width:900px){ .ub2{flex-wrap:wrap} .ub2 .ac{flex-direction:row; flex-wrap:wrap; min-width:0; width:100%} }
+  @media (prefers-reduced-motion:reduce){ .ub2::after,.ub2 .ic.bounce svg,.ver.new{animation:none} }
   @keyframes indet{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
-  .upd .ux{position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:8px; border:0; background:none; color:var(--faint); cursor:pointer; display:grid; place-items:center}
-  .upd .ux:hover{background:var(--soft2); color:var(--fg)} .upd .ux svg{width:14px; height:14px}
 
   .nws{position:fixed; inset:0; z-index:95; display:grid; place-items:center; padding:24px; background:rgba(4,6,12,.6); opacity:0; pointer-events:none; transition:opacity .25s}
   :root[data-theme="light"] .nws{background:rgba(22,28,43,.35)}
@@ -278,7 +310,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   .nws .nm p{margin:0 0 10px} .nws .nm code{font-size:12.5px; padding:1px 5px; border-radius:6px; background:var(--soft2)}
   .nws .nf{display:flex; justify-content:flex-end; padding:14px 28px 22px}
   .nws .nf button{cursor:pointer; padding:10px 20px; border-radius:12px; border:0; font:800 14px var(--display); color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
-  @media (max-width:520px){ .np{right:16px; top:64px} .upd{right:16px; bottom:16px} }
+  @media (max-width:520px){ .np{right:16px; top:64px} }
   #dur:disabled{opacity:.4; cursor:not-allowed}
 </style></head>
 <body>
@@ -303,18 +335,23 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
 
   <div class="warnbar" id="warnbar" hidden><div class="wi">!</div><div class="wt"><b id="wbT"></b><span id="wbS"></span></div><button class="gold" id="wbFix"></button><button id="wbRe"></button></div>
 
+  <!-- 0.8.1: a new version is out — announced in big at the top -->
+  <div class="ub2" id="upd" role="status" aria-live="polite" hidden><div class="ic" id="updI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></div>
+    <div class="tx"><div class="k" id="updK"></div><div class="t" id="updT"></div><div class="s" id="updS"></div><div id="updP"></div></div><div class="ac" id="updA"></div></div>
+
   <div class="hello"><span class="av" id="meav" role="button" tabindex="0"></span><div class="greet" id="greet"></div><span class="ver" id="ver"></span></div>
 
   <!-- 0.7.0: quick settings, saved by themselves -->
   <div class="sec" id="secQuick"></div>
   <div class="quick">
     <section class="card fan" style="--c:#F5C242">
-      <div class="ct" data-i="sound"><h3 id="tFanfara"></h3><button class="go" id="goStyles"></button></div>
+      <div class="ct" data-i="sound"><h3 id="tFanfara"></h3></div>
       <div class="row">
         <div class="well" id="well"></div>
         <div>
           <div class="snm" id="snm"></div><div class="ssub" id="ssub"></div>
-          <div class="btns"><button class="btn" id="prova"></button><button class="btn pri" id="cambia"></button></div>
+          <button class="cta" id="cambia" type="button"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L19 8.4l-3.8 3.5 1 5.1L12 14.6 7.8 17l1-5.1L5 8.4l5.1-.8z"/><path d="M19 15l.7 1.7 1.8.3-1.3 1.2.3 1.8-1.5-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z"/></svg></span><span class="ct2"><b id="cambiaT"></b><small id="cambiaS"></small></span><span class="ar">→</span></button>
+          <div class="btns"><button class="btn" id="prova"></button></div>
           <div class="lbl" id="lRecent"></div>
           <div class="recent" id="rec"></div>
           <div class="lbl"><span id="lVol"></span><b id="volv"></b></div><input type="range" min="0" max="100" step="5" id="vol">
@@ -328,13 +365,12 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
     <section class="card" style="--c:#B078FF">
       <div class="ct" data-i="book"><h3 id="tAlb"></h3><button class="go" id="goColl"></button></div>
       <div class="albs" id="albs"></div>
-      <div class="seg3" id="fx"><button data-v="full"></button><button data-v="lite"></button><button data-v="off"></button></div>
     </section>
-    <section class="card" style="--c:#ff9f45">
-      <div class="ct" data-i="star"><h3 id="t100"></h3></div>
-      <div class="tg"><div><b id="superT"></b><small id="superS"></small></div><button class="mini" id="trySuper"></button><label class="sw"><input type="checkbox" id="qSuper"><i></i></label></div>
-      <div class="tg"><div><b id="friendT"></b><small id="friendS"></small></div><button class="mini" id="tryFriend"></button><label class="sw"><input type="checkbox" id="qFriend"><i></i></label></div>
-      <div class="tg"><div><b id="fsndT"></b><small id="fsndS"></small></div><label class="sw"><input type="checkbox" id="qFsnd"><i></i></label></div>
+    <!-- 0.9.0: the theme of the whole app (the 100% switches are in Impostazioni › Amici e 100%) -->
+    <section class="card" style="--c:#2fd0c6">
+      <div class="ct" data-i="theme"><h3 id="tTheme"></h3><button class="go" id="goThemes"></button></div>
+      <div class="ths" id="ths"></div>
+      <div class="seg3" id="thfx"><button data-v="full"></button><button data-v="low"></button><button data-v="off"></button></div>
     </section>
   </div>
 
@@ -362,7 +398,6 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
 
 <!-- 0.6.0: bell panel, update offer, «What's new» -->
 <div class="np" id="np" role="dialog" aria-labelledby="npT"><div class="nh"><b id="npT"></b><button id="npRead"></button></div><div class="nl" id="npL"></div></div>
-<div class="upd" id="upd" role="status" aria-live="polite"><div class="ui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></div><div class="ub"><b id="updT"></b><span id="updS"></span><div id="updP"></div><div id="updA"></div></div><button class="ux" id="updX" aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <div class="nws" id="nws" role="dialog" aria-modal="true" aria-labelledby="nwsT"><div class="nc"><div class="nt"><small id="nwsK"></small><b id="nwsT"></b></div><div class="nm" id="nwsM"></div><div class="nf"><button id="nwsOk"></button></div></div></div>
 
 <script src="i18n.js"></script>
@@ -383,7 +418,8 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
     bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     star:'<path d="M12 2l2.4 5 5.6.8-4 3.9.9 5.5L12 14.6 7.1 17.2l.9-5.5-4-3.9 5.6-.8z"/>',
-    play:'<path d="M7 4.5v15l12-7.5z"/>'
+    play:'<path d="M7 4.5v15l12-7.5z"/>',
+    theme:'<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.3a1.7 1.7 0 0 0-1.2 2.9c.3.3.5.7.5 1.2 0 1-.9 1.9-3 1.9z"/><circle cx="7.5" cy="10.5" r="1.3"/><circle cx="11" cy="6.8" r="1.3"/><circle cx="16" cy="8" r="1.3"/>'
   };
   function svg(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'; }
   function $(id){ return document.getElementById(id); }
@@ -445,19 +481,19 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
 
   // ---------------- 0.7.0: strings of the new Home (quick settings + «how you're doing») ----------------
   var QT={
-    it:{quick:'Le tue impostazioni rapide · si salvano da sole', how:'Come stai andando', allStyles:'Tutti i {n} stili →', change:'Cambia stile', recent:'Stili usati di recente', vol:'Volume', pos:'Posizione', dur:'Durata', saved:'Salvato',
+    it:{quick:'Le tue impostazioni rapide · si salvano da sole', how:'Come stai andando', allStyles:'Tutti i {n} stili →', change:'Cambia fanfara', changeS:'{n} fanfare, {m} in 3D', recent:'Stili usati di recente', vol:'Volume', pos:'Posizione', dur:'Durata', saved:'Salvato',
         openColl:'Apri la Collezione →', t100:'Al 100%', superT:'Super Fanfara', superS:'Quando completi un gioco', friendT:'Avvisi degli amici', friendS:'Anche mentre giochi', fsndT:'Suono per gli amici', fsndS:'Due rintocchi leggeri',
         tRecent:'Ultimi sblocchi', goHist:'Cronologia →', goRank:'Apri →', tAlmost:'Ci sei quasi', profile:'Il tuo profilo Steam'},
-    en:{quick:'Your quick settings · saved by themselves', how:'How you\'re doing', allStyles:'All {n} styles →', change:'Change style', recent:'Recently used styles', vol:'Volume', pos:'Position', dur:'Duration', saved:'Saved',
+    en:{quick:'Your quick settings · saved by themselves', how:'How you\'re doing', allStyles:'All {n} styles →', change:'Change fanfare', changeS:'{n} fanfares, {m} in 3D', recent:'Recently used styles', vol:'Volume', pos:'Position', dur:'Duration', saved:'Saved',
         openColl:'Open the Collection →', t100:'At 100%', superT:'Super Fanfara', superS:'When you complete a game', friendT:'Friends\' alerts', friendS:'Even while you play', fsndT:'Sound for friends', fsndS:'Two soft chimes',
         tRecent:'Latest unlocks', goHist:'History →', goRank:'Open →', tAlmost:'Almost there', profile:'Your Steam profile'},
-    fr:{quick:'Tes réglages rapides · enregistrés tout seuls', how:'Où tu en es', allStyles:'Les {n} styles →', change:'Changer de style', recent:'Styles utilisés récemment', vol:'Volume', pos:'Position', dur:'Durée', saved:'Enregistré',
+    fr:{quick:'Tes réglages rapides · enregistrés tout seuls', how:'Où tu en es', allStyles:'Les {n} styles →', change:'Changer de fanfare', changeS:'{n} fanfares, dont {m} en 3D', recent:'Styles utilisés récemment', vol:'Volume', pos:'Position', dur:'Durée', saved:'Enregistré',
         openColl:'Ouvrir la Collection →', t100:'À 100 %', superT:'Super Fanfara', superS:'Quand tu termines un jeu', friendT:'Alertes des amis', friendS:'Même pendant que tu joues', fsndT:'Son pour les amis', fsndS:'Deux carillons légers',
         tRecent:'Derniers déblocages', goHist:'Historique →', goRank:'Ouvrir →', tAlmost:'Presque', profile:'Ton profil Steam'},
-    de:{quick:'Deine Schnelleinstellungen · speichern sich selbst', how:'So läuft es', allStyles:'Alle {n} Stile →', change:'Stil ändern', recent:'Zuletzt genutzte Stile', vol:'Lautstärke', pos:'Position', dur:'Dauer', saved:'Gespeichert',
+    de:{quick:'Deine Schnelleinstellungen · speichern sich selbst', how:'So läuft es', allStyles:'Alle {n} Stile →', change:'Fanfare ändern', changeS:'{n} Fanfaren, {m} in 3D', recent:'Zuletzt genutzte Stile', vol:'Lautstärke', pos:'Position', dur:'Dauer', saved:'Gespeichert',
         openColl:'Sammlung öffnen →', t100:'Bei 100 %', superT:'Super-Fanfara', superS:'Wenn du ein Spiel abschließt', friendT:'Freunde-Hinweise', friendS:'Auch während du spielst', fsndT:'Ton für Freunde', fsndS:'Zwei leise Glockentöne',
         tRecent:'Letzte Freischaltungen', goHist:'Verlauf →', goRank:'Öffnen →', tAlmost:'Fast geschafft', profile:'Dein Steam-Profil'},
-    es:{quick:'Tus ajustes rápidos · se guardan solos', how:'Cómo vas', allStyles:'Los {n} estilos →', change:'Cambiar estilo', recent:'Estilos usados recientemente', vol:'Volumen', pos:'Posición', dur:'Duración', saved:'Guardado',
+    es:{quick:'Tus ajustes rápidos · se guardan solos', how:'Cómo vas', allStyles:'Los {n} estilos →', change:'Cambiar fanfarria', changeS:'{n} fanfarrias, {m} en 3D', recent:'Estilos usados recientemente', vol:'Volumen', pos:'Posición', dur:'Duración', saved:'Guardado',
         openColl:'Abrir la Colección →', t100:'Al 100 %', superT:'Super Fanfara', superS:'Cuando completas un juego', friendT:'Avisos de amigos', friendS:'Incluso mientras juegas', fsndT:'Sonido para amigos', fsndS:'Dos campanadas suaves',
         tRecent:'Últimos desbloqueos', goHist:'Historial →', goRank:'Abrir →', tAlmost:'Casi lo tienes', profile:'Tu perfil de Steam'}
   };
@@ -470,13 +506,12 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
     var q=Q();
     document.querySelectorAll('.ct[data-i]').forEach(function(h){ if(!h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', svg(h.dataset.i)); });
     $('secQuick').textContent=q.quick; $('secHow').textContent=q.how;
-    $('tFanfara').textContent=H.tFanfara; $('goStyles').textContent=fmt(q.allStyles,{n:(window.FAN_STYLES||[]).length});
-    $('prova').innerHTML=svg('sound')+esc(H.test); $('cambia').textContent=q.change;
+    $('tFanfara').textContent=H.tFanfara;
+    $('prova').innerHTML=svg('sound')+esc(H.test); $('cambiaT').textContent=q.change;
+    $('cambiaS').textContent=fmt(q.changeS,{n:(window.FAN_STYLES||[]).length, m:(window.FAN_3D||[]).length});
     $('lRecent').textContent=q.recent; $('lVol').textContent=q.vol; $('lPos').textContent=q.pos; $('lDur').textContent=q.dur; $('saved').textContent=q.saved;
     $('tAlb').textContent=U.albT||'Album'; $('goColl').textContent=q.openColl;
-    [].forEach.call($('fx').children,function(b){ b.textContent=U['albFx_'+b.dataset.v]||b.dataset.v; });
-    $('t100').textContent=q.t100; $('superT').textContent=q.superT; $('superS').textContent=q.superS; $('friendT').textContent=q.friendT; $('friendS').textContent=q.friendS;
-    $('fsndT').textContent=q.fsndT; $('fsndS').textContent=q.fsndS; $('trySuper').textContent='▶ '+H.test; $('tryFriend').textContent='▶ '+H.test;
+    renderThemes();
     $('tHistory').textContent=q.tRecent; $('goHist').textContent=q.goHist; $('tLeaderboard').textContent=H.tLeaderboard; $('goRank').textContent=q.goRank;
     $('tAlmost').textContent=q.tAlmost; $('tWeek').textContent=H.tWeek; $('weekUnit').textContent=H.weekUnit;
     $('seg').children[0].textContent=H.world; $('seg').children[1].textContent=H.friends;
@@ -524,10 +559,8 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
     $('pos').innerHTML=POSGRID.map(function(p){ return p? '<i data-p="'+p+'" title="'+esc(POS[p]||p)+'"'+(p===D.position?' class="on"':'')+'></i>' : '<i class="x"></i>'; }).join('');
     var a=D.albumStyle||'classic';
     $('albs').innerHTML=ALB.map(function(k){
-      var bg=k==='classic'?'':' style="background-image:url(img/album/'+k+'/sfondo.webp)"', cv=k==='classic'?'':' style="background-image:url(img/album/'+k+'/copertina.webp)"';
+      var bg='', cv=k==='classic'?'':' style="background-image:url(img/album/'+k+'/copertina.webp)"';
       return '<button class="alt '+k+(k===a?' on':'')+'" data-k="'+k+'"'+bg+' title="'+esc(U['alb_'+k]||k)+'"><span class="cv"'+cv+'></span><span class="n">'+esc(U['alb_'+k]||k)+'</span></button>'; }).join('');
-    [].forEach.call($('fx').children,function(b){ b.classList.toggle('on', b.dataset.v===(D.albumFx||'full')); });
-    $('qSuper').checked=D.superFanfara!==false; $('qFriend').checked=D.friendAlerts!==false; $('qFsnd').checked=D.friendSound!==false;
   }
   // every quick change is saved by itself (the same «save» the Settings use, with only what changed)
   var editAt=0, savedT=null;
@@ -632,12 +665,12 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   window.fanfaraHome=function(d){
     if(!d) return;
     if(d.lang && FAN_I18N.home[d.lang] && d.lang!==LANG){ setLang(d.lang); labels(); frameSrc=''; }
-    if(d.theme && !qp('theme')) document.documentElement.setAttribute('data-theme', d.theme==='light'?'light':'dark');
+    if(d.theme && window.FanTheme) FanTheme.set(d.theme);
     // a quick change made a moment ago wins over a refresh that may have been built before it was saved
     if(D && Date.now()-editAt<2500) ['style','position','duration','volume','albumStyle','albumFx','superFanfara','friendAlerts','friendSound','recentStyles'].forEach(function(k){ d[k]=D[k]; });
     D=d; lastSyncSeen=lastSyncSeen||d.lastSync||'';
     if(d.version) $('ver').textContent=d.version;
-    render(); renderNotif();
+    render(); renderNotif(); verChip();
   };
   window.fanfaraHomeBoard=function(kind, raw){
     BOARD[kind]=raw||{ok:false};
@@ -663,7 +696,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
       updated:'Fanfara è aggiornata alla <b>{ver}</b>', updateds:'Guarda le novità',
       styles:'<b>Nuovi stili per gli album</b>', styless:'Scegline uno nelle Impostazioni',
       upT:'Fanfara {ver} è pronta', upS:'Si installa da sola e Fanfara si riapre in pochi secondi.', upNow:'Aggiorna ora', upLater:'Più tardi',
-      upDl:'Scarico l\'aggiornamento… {p}%', upInst:'Installo… Fanfara si chiude e si riapre da sola.', upWait:'Lo installo appena chiudi il gioco, così non ti disturbo.', upFail:'Aggiornamento non riuscito. Controlla la connessione e riprova.', upRetry:'Riprova',
+      upDl:'Scarico l\'aggiornamento… {p}%', upInst:'Installo… Fanfara si chiude e si riapre da sola.', upWait:'Lo installo appena chiudi il gioco, così non ti disturbo.',upForce:'Aggiorna adesso comunque',upForceS:'Oppure aggiorna adesso: Fanfara si chiude e si riapre in meno di un minuto, il gioco resta aperto.', upFail:'Aggiornamento non riuscito. Controlla la connessione e riprova.', upRetry:'Riprova',
       newsK:'Novità', newsT:'Cosa c\'è di nuovo in Fanfara {ver}', newsOk:'Fantastico!'},
     en:{bell:'Notifications', readAll:'Mark all as read', today:'Today', week:'This week', older:'Earlier', empty:'No notifications yet.<br>Your friends\' 100% games and Fanfara news land here.',
       friend100:'<b>{who}</b> completed <b>{game}</b> 100%', friend100s:'Now at {n} games at 100%', friend100s1:'Now at 1 game at 100%',
@@ -672,7 +705,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
       updated:'Fanfara was updated to <b>{ver}</b>', updateds:'See what\'s new',
       styles:'<b>New album styles</b>', styless:'Pick one in Settings',
       upT:'Fanfara {ver} is ready', upS:'It installs by itself and Fanfara reopens in a few seconds.', upNow:'Update now', upLater:'Later',
-      upDl:'Downloading the update… {p}%', upInst:'Installing… Fanfara closes and reopens by itself.', upWait:'I\'ll install it as soon as you close your game, so I won\'t get in the way.', upFail:'The update didn\'t work. Check your connection and try again.', upRetry:'Try again',
+      upDl:'Downloading the update… {p}%', upInst:'Installing… Fanfara closes and reopens by itself.', upWait:'I\'ll install it as soon as you close your game, so I won\'t get in the way.',upForce:'Update now anyway',upForceS:'Or update now: Fanfara closes and reopens in less than a minute, your game stays open.', upFail:'The update didn\'t work. Check your connection and try again.', upRetry:'Try again',
       newsK:'What\'s new', newsT:'What\'s new in Fanfara {ver}', newsOk:'Awesome!'},
     fr:{bell:'Notifications', readAll:'Tout marquer comme lu', today:'Aujourd\'hui', week:'Cette semaine', older:'Plus tôt', empty:'Aucune notification pour l\'instant.<br>Les 100 % de tes amis et les nouveautés de Fanfara arrivent ici.',
       friend100:'<b>{who}</b> a terminé <b>{game}</b> à 100 %', friend100s:'Maintenant {n} jeux à 100 %', friend100s1:'Maintenant 1 jeu à 100 %',
@@ -681,7 +714,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
       updated:'Fanfara est passé en <b>{ver}</b>', updateds:'Voir les nouveautés',
       styles:'<b>Nouveaux styles d\'album</b>', styless:'Choisis-en un dans Réglages',
       upT:'Fanfara {ver} est prêt', upS:'Il s\'installe tout seul et Fanfara se rouvre en quelques secondes.', upNow:'Mettre à jour', upLater:'Plus tard',
-      upDl:'Téléchargement de la mise à jour… {p} %', upInst:'Installation… Fanfara se ferme et se rouvre tout seul.', upWait:'Je l\'installerai dès que tu fermeras ton jeu, pour ne pas te déranger.', upFail:'La mise à jour a échoué. Vérifie ta connexion et réessaie.', upRetry:'Réessayer',
+      upDl:'Téléchargement de la mise à jour… {p} %', upInst:'Installation… Fanfara se ferme et se rouvre tout seul.', upWait:'Je l\'installerai dès que tu fermeras ton jeu, pour ne pas te déranger.',upForce:'Mettre à jour maintenant',upForceS:'Ou mets à jour maintenant : Fanfara se ferme et se rouvre en moins d’une minute, ton jeu reste ouvert.', upFail:'La mise à jour a échoué. Vérifie ta connexion et réessaie.', upRetry:'Réessayer',
       newsK:'Nouveautés', newsT:'Les nouveautés de Fanfara {ver}', newsOk:'Génial !'},
     de:{bell:'Benachrichtigungen', readAll:'Alle als gelesen markieren', today:'Heute', week:'Diese Woche', older:'Früher', empty:'Noch keine Benachrichtigungen.<br>Hier landen die 100 %-Spiele deiner Freunde und Fanfara-Neuigkeiten.',
       friend100:'<b>{who}</b> hat <b>{game}</b> zu 100 % abgeschlossen', friend100s:'Jetzt {n} Spiele mit 100 %', friend100s1:'Jetzt 1 Spiel mit 100 %',
@@ -690,7 +723,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
       updated:'Fanfara wurde auf <b>{ver}</b> aktualisiert', updateds:'Neuigkeiten ansehen',
       styles:'<b>Neue Album-Stile</b>', styless:'Wähle einen unter Einstellungen',
       upT:'Fanfara {ver} ist bereit', upS:'Es installiert sich selbst und Fanfara öffnet sich in wenigen Sekunden wieder.', upNow:'Jetzt aktualisieren', upLater:'Später',
-      upDl:'Update wird geladen… {p} %', upInst:'Wird installiert… Fanfara schließt sich und startet von selbst neu.', upWait:'Ich installiere es, sobald du dein Spiel schließt, damit ich nicht störe.', upFail:'Das Update hat nicht geklappt. Prüfe die Verbindung und versuche es erneut.', upRetry:'Erneut versuchen',
+      upDl:'Update wird geladen… {p} %', upInst:'Wird installiert… Fanfara schließt sich und startet von selbst neu.', upWait:'Ich installiere es, sobald du dein Spiel schließt, damit ich nicht störe.',upForce:'Trotzdem jetzt aktualisieren',upForceS:'Oder jetzt aktualisieren: Fanfara schließt sich und startet in weniger als einer Minute neu, dein Spiel bleibt offen.', upFail:'Das Update hat nicht geklappt. Prüfe die Verbindung und versuche es erneut.', upRetry:'Erneut versuchen',
       newsK:'Neuigkeiten', newsT:'Neu in Fanfara {ver}', newsOk:'Super!'},
     es:{bell:'Notificaciones', readAll:'Marcar todas como leídas', today:'Hoy', week:'Esta semana', older:'Antes', empty:'Aún no hay notificaciones.<br>Aquí llegan los 100 % de tus amigos y las novedades de Fanfara.',
       friend100:'<b>{who}</b> ha completado <b>{game}</b> al 100 %', friend100s:'Ahora tiene {n} juegos al 100 %', friend100s1:'Ahora tiene 1 juego al 100 %',
@@ -699,9 +732,27 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
       updated:'Fanfara se ha actualizado a la <b>{ver}</b>', updateds:'Ver las novedades',
       styles:'<b>Nuevos estilos de álbum</b>', styless:'Elige uno en Ajustes',
       upT:'Fanfara {ver} está lista', upS:'Se instala sola y Fanfara se vuelve a abrir en unos segundos.', upNow:'Actualizar ahora', upLater:'Más tarde',
-      upDl:'Descargando la actualización… {p} %', upInst:'Instalando… Fanfara se cierra y se vuelve a abrir sola.', upWait:'La instalaré en cuanto cierres el juego, para no molestarte.', upFail:'La actualización ha fallado. Revisa la conexión y vuelve a intentarlo.', upRetry:'Reintentar',
+      upDl:'Descargando la actualización… {p} %', upInst:'Instalando… Fanfara se cierra y se vuelve a abrir sola.', upWait:'La instalaré en cuanto cierres el juego, para no molestarte.',upForce:'Actualizar ahora de todos modos',upForceS:'O actualiza ahora: Fanfara se cierra y se vuelve a abrir en menos de un minuto, el juego sigue abierto.', upFail:'La actualización ha fallado. Revisa la conexión y vuelve a intentarlo.', upRetry:'Reintentar',
       newsK:'Novedades', newsT:'Novedades de Fanfara {ver}', newsOk:'¡Genial!'}
   };
+  // 0.8.1: the big update banner
+  (function(){ var U2={
+    it:{ubK:'Aggiornamento disponibile', ubT:'È uscita Fanfara {ver}!', ubS:'Stai usando la {cur}. Aggiorna con un clic: Fanfara si chiude, si installa e si riapre da sola, senza perdere niente.', ubNews:'Cosa c’è di nuovo',
+        ubKdl:'Aggiornamento in corso', ubTdl:'Scarico Fanfara {ver}… {p}%', ubSdl:'Puoi continuare a usare Fanfara intanto.', ubKin:'Quasi fatto', ubTin:'Installo Fanfara {ver}…',
+        ubKw:'Aggiornamento pronto', ubTw:'Lo installo quando chiudi il gioco', ubKf:'Aggiornamento non riuscito', ubSf:'Controlla la connessione e riprova. Se non va, puoi scaricarla dalla pagina GitHub di Fanfara.', ubTf:'Non sono riuscito a scaricare Fanfara {ver}'},
+    en:{ubK:'Update available', ubT:'Fanfara {ver} is out!', ubS:'You are using {cur}. Update with one click: Fanfara closes, installs and reopens by itself, and you lose nothing.', ubNews:'What’s new',
+        ubKdl:'Updating', ubTdl:'Downloading Fanfara {ver}… {p}%', ubSdl:'You can keep using Fanfara in the meantime.', ubKin:'Almost done', ubTin:'Installing Fanfara {ver}…',
+        ubKw:'Update ready', ubTw:'I’ll install it when you close your game', ubKf:'Update failed', ubSf:'Check your connection and try again. If it still fails, you can download it from Fanfara’s GitHub page.', ubTf:'I couldn’t download Fanfara {ver}'},
+    fr:{ubK:'Mise à jour disponible', ubT:'Fanfara {ver} est sorti !', ubS:'Tu utilises la {cur}. Mets à jour en un clic : Fanfara se ferme, s’installe et se rouvre tout seul, sans rien perdre.', ubNews:'Les nouveautés',
+        ubKdl:'Mise à jour en cours', ubTdl:'Téléchargement de Fanfara {ver}… {p} %', ubSdl:'Tu peux continuer à utiliser Fanfara pendant ce temps.', ubKin:'Presque fini', ubTin:'Installation de Fanfara {ver}…',
+        ubKw:'Mise à jour prête', ubTw:'Je l’installerai quand tu fermeras ton jeu', ubKf:'Mise à jour échouée', ubSf:'Vérifie ta connexion et réessaie. Sinon, tu peux la télécharger depuis la page GitHub de Fanfara.', ubTf:'Impossible de télécharger Fanfara {ver}'},
+    de:{ubK:'Update verfügbar', ubT:'Fanfara {ver} ist da!', ubS:'Du nutzt Version {cur}. Aktualisiere mit einem Klick: Fanfara schließt sich, installiert sich und startet von selbst neu – ohne dass etwas verloren geht.', ubNews:'Was ist neu',
+        ubKdl:'Update läuft', ubTdl:'Lade Fanfara {ver}… {p} %', ubSdl:'Du kannst Fanfara währenddessen weiter nutzen.', ubKin:'Fast fertig', ubTin:'Installiere Fanfara {ver}…',
+        ubKw:'Update bereit', ubTw:'Ich installiere es, wenn du dein Spiel schließt', ubKf:'Update fehlgeschlagen', ubSf:'Prüfe die Verbindung und versuche es erneut. Sonst kannst du es von der GitHub-Seite von Fanfara laden.', ubTf:'Fanfara {ver} konnte nicht geladen werden'},
+    es:{ubK:'Actualización disponible', ubT:'¡Ya está aquí Fanfara {ver}!', ubS:'Estás usando la {cur}. Actualiza con un clic: Fanfara se cierra, se instala y se vuelve a abrir sola, sin perder nada.', ubNews:'Novedades',
+        ubKdl:'Actualizando', ubTdl:'Descargando Fanfara {ver}… {p} %', ubSdl:'Puedes seguir usando Fanfara mientras tanto.', ubKin:'Casi listo', ubTin:'Instalando Fanfara {ver}…',
+        ubKw:'Actualización lista', ubTw:'La instalaré cuando cierres el juego', ubKf:'La actualización ha fallado', ubSf:'Revisa la conexión y vuelve a intentarlo. Si sigue fallando, puedes descargarla desde la página de GitHub de Fanfara.', ubTf:'No he podido descargar Fanfara {ver}'}
+  }; Object.keys(U2).forEach(function(l){ Object.keys(U2[l]).forEach(function(k){ NT[l][k]=U2[l][k]; }); }); })();
   function N(){ return NT[LANG]||NT.en; }
   var BI={
     bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -765,36 +816,55 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   document.addEventListener('click', function(){ if(bellOpen) setBell(false); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(bellOpen) setBell(false); if($('nws').classList.contains('show')) closeNews(); } });
 
-  // update offer (bottom right). «Later» hides it until Fanfara restarts; the bell keeps the entry.
+  // 0.8.1: the update offer is a big banner at the top of the Home. «Later» hides it until Fanfara restarts;
+  // the golden version chip next to the greeting and the bell entry bring it back.
   function later(v){ try{ return sessionStorage.getItem('fan-upd-later')===v; }catch(e){ return false; } }
+  function curVer(){ return ((D&&D.version)||'').replace(/^v/i,''); }
+  function hlights(md){   // the bold headings of the release notes, at most 3
+    var out=[]; String(md||'').split(/\r?\n/).forEach(function(l){ var m=l.trim().match(/^\*\*(.+?)\*\*:?$/); if(m && out.length<3) out.push(m[1].replace(/:$/,'')); });
+    return out;
+  }
+  function verChip(){
+    var v=$('ver'), up=D && D.update && D.update!=='…';
+    if(!D || !D.version){ return; }
+    v.textContent = up ? D.version+' → '+D.update : D.version;
+    v.classList.toggle('new', !!up); v.title = up ? fmt(N().ubT,{ver:D.update}) : '';
+    v.setAttribute('role', up?'button':''); v.tabIndex = up?0:-1;
+    try{ if(up) localStorage.setItem('fan-upd', D.update); else localStorage.removeItem('fan-upd'); }catch(e){}
+    if(window.FanNav && FanNav.updDot) FanNav.updDot(!!up);
+  }
   function showUpd(on, force){
-    var el=$('upd');
-    if(!on || !D || !D.update){ el.classList.remove('show'); return; }
+    var el=$('upd'); verChip();
+    if(!on || !D || !D.update){ if(!UPST) el.hidden=true; return; }
     if(!force && !UPST && later(D.update)) return;
-    if(!UPST) paintUpd();
-    el.classList.add('show');
+    paintUpd(); el.hidden=false;
+    if(force) window.scrollTo({top:0, behavior:'smooth'});
   }
   function paintUpd(){
-    var n=N(), st=UPST&&UPST.state, v=esc((D&&D.update)||''), p=UPST? Math.max(0,Math.min(100,UPST.pct|0)) : 0;
-    $('updT').textContent=fmt(n.upT,{ver:(D&&D.update)||''});
-    var s=n.upS, acts='<button class="gold" id="updGo">'+esc(n.upNow)+'</button><button id="updNo">'+esc(n.upLater)+'</button>', bar='';
-    if(st==='download'){ s=fmt(n.upDl,{p:p}); acts=''; bar='<div class="pb"><i style="width:'+p+'%"></i></div>'; }
-    else if(st==='verify'||st==='install'){ s=n.upInst; acts=''; bar='<div class="pb ind"><i></i></div>'; }
-    else if(st==='wait'){ s=n.upWait; acts='<button id="updNo">'+esc(n.upLater)+'</button>'; }
-    else if(st==='fail'){ s=n.upFail; acts='<button class="gold" id="updGo">'+esc(n.upRetry)+'</button><button id="updNo">'+esc(n.upLater)+'</button>'; }
-    $('updS').textContent=s; $('updA').innerHTML=acts?'<div class="ua">'+acts+'</div>':''; $('updP').innerHTML=bar;
-    $('updX').hidden= st==='download'||st==='install'||st==='verify';
-    var go=$('updGo'), no=$('updNo');
+    var n=N(), st=UPST&&UPST.state, v=(D&&D.update)||'', p=UPST? Math.max(0,Math.min(100,UPST.pct|0)) : 0, el=$('upd');
+    var K=n.ubK, T=fmt(n.ubT,{ver:v}), S=fmt(n.ubS,{cur:curVer()}), hl=hlights(D&&D.updateMd), X=hl.length? '<div class="hl">'+hl.map(function(h){ return '<span title="'+esc(h)+'">'+esc(h)+'</span>'; }).join('')+'</div>' : '';
+    var news=(D&&D.updateMd)? '<button id="updNews">'+esc(n.ubNews)+'</button>' : '';
+    var A='<button class="gold" id="updGo">'+esc(n.upNow)+'</button>'+news+'<button class="lnk" id="updNo">'+esc(n.upLater)+'</button>';
+    if(st==='download'){ K=n.ubKdl; T=fmt(n.ubTdl,{ver:v,p:p}); S=n.ubSdl; X='<div class="pb"><i style="width:'+p+'%"></i></div>'; A=''; }
+    else if(st==='verify'||st==='install'){ K=n.ubKin; T=fmt(n.ubTin,{ver:v}); S=n.upInst; X='<div class="pb ind"><i></i></div>'; A=''; }
+    else if(st==='wait'){ K=n.ubKw; T=n.ubTw; S=n.upWait+' '+(n.upForceS||''); X=''; A='<button class="gold" id="updForce">'+esc(n.upForce||'Update now')+'</button>'+news; }
+    else if(st==='fail'){ K=n.ubKf; T=fmt(n.ubTf,{ver:v}); S=n.ubSf; X=''; A='<button class="gold" id="updGo">'+esc(n.upRetry)+'</button><button class="lnk" id="updNo">'+esc(n.upLater)+'</button>'; }
+    el.classList.toggle('fail', st==='fail'); $('updI').classList.toggle('bounce', !st);
+    $('updK').textContent=K; $('updT').textContent=T; $('updS').textContent=S; $('updP').innerHTML=X; $('updA').innerHTML=A;
+    var go=$('updGo'), no=$('updNo'), nw=$('updNews');
     if(go) go.onclick=function(){ UPST={state:'download',pct:0}; paintUpd(); post({action:'update-now'});
       if(!HOST){ var q=0, t=setInterval(function(){ q+=9; if(q>=100){ clearInterval(t); window.fanfaraUpdate({state:'install',pct:100}); } else window.fanfaraUpdate({state:'download',pct:q}); },180); } };
     if(no) no.onclick=dismissUpd;
+    var fo=$('updForce'); if(fo) fo.onclick=function(){ UPST={state:'download',pct:0}; paintUpd(); post({action:'update-force'}); };   // 0.9.0: even with a game open
+    if(nw) nw.onclick=function(){ showNews({ver:v, md:D.updateMd}); };
   }
-  function dismissUpd(){ try{ sessionStorage.setItem('fan-upd-later', (D&&D.update)||''); }catch(e){} $('upd').classList.remove('show'); if(UPST && UPST.state==='fail') UPST=null; }
-  $('updX').addEventListener('click', dismissUpd);
+  function dismissUpd(){ try{ sessionStorage.setItem('fan-upd-later', (D&&D.update)||''); }catch(e){} $('upd').hidden=true; if(UPST && UPST.state==='fail') UPST=null; }
+  $('ver').addEventListener('click', function(){ if(D && D.update) showUpd(true, true); });
+  $('ver').addEventListener('keydown', function(e){ if((e.key==='Enter'||e.key===' ') && D && D.update){ e.preventDefault(); showUpd(true, true); } });
   window.fanfaraUpdate=function(u){
     if(!u) return; UPST=u; if(!D) return;
     if(!D.update) D.update='…';
-    paintUpd(); $('upd').classList.add('show');
+    paintUpd(); $('upd').hidden=false;
   };
 
   // «What's new» after an update: the release notes in the player's language (simple markdown)
@@ -836,7 +906,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   $('well').addEventListener('mouseenter', function(){ play(true); });
   $('prova').addEventListener('click', function(){ play(false); });
   function toStyles(){ location.href=withCtx('settings.html')+'&tab=n'; }
-  $('cambia').addEventListener('click', toStyles); $('goStyles').addEventListener('click', toStyles);
+  $('cambia').addEventListener('click', toStyles);
   $('goColl').addEventListener('click', function(){ location.href=withCtx('collection.html'); });
   $('goHist').addEventListener('click', function(e){ e.stopPropagation(); location.href=withCtx('history.html'); });
   $('goRank').addEventListener('click', function(e){ e.stopPropagation(); location.href=withCtx('classifica.html'); });
@@ -850,12 +920,32 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
   $('dur').addEventListener('change', function(){ if(!D) return; quickSave({duration:D.duration}); renderStyle(); });
   $('pos').addEventListener('click', function(e){ var c=e.target.closest('i[data-p]'); if(!c||!D) return; D.position=c.dataset.p; quickSave({position:D.position}); renderQuick(); renderStyle(); });
   $('albs').addEventListener('click', function(e){ var b=e.target.closest('.alt'); if(!b||!D||b.dataset.k===D.albumStyle) return; D.albumStyle=b.dataset.k; quickSave({albumStyle:D.albumStyle}); renderQuick(); });
-  $('fx').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b||!D) return; D.albumFx=b.dataset.v; quickSave({albumFx:D.albumFx}); renderQuick(); });
-  $('qSuper').addEventListener('change', function(){ if(!D) return; D.superFanfara=this.checked; quickSave({superFanfara:this.checked}); });
-  $('qFriend').addEventListener('change', function(){ if(!D) return; D.friendAlerts=this.checked; quickSave({friendAlerts:this.checked}); });
-  $('qFsnd').addEventListener('change', function(){ if(!D) return; D.friendSound=this.checked; quickSave({friendSound:this.checked}); });
-  $('trySuper').addEventListener('click', function(){ post({action:'test-super'}); });
-  $('tryFriend').addEventListener('click', function(){ post({action:'test-friend', friendSound:$('qFsnd').checked}); });
+  // 0.9.0: the theme box — the choice applies at once to the whole app
+  var THQ={
+    it:{t:'Tema', all:'Tutti i temi →', more:'Tutti →', full:'Pieno', low:'Leggero', off:'Spento', fxk:'Sfondo animato'},
+    en:{t:'Theme', all:'All themes →', more:'All →', full:'Full', low:'Light', off:'Off', fxk:'Animated background'},
+    fr:{t:'Thème', all:'Tous les thèmes →', more:'Tous →', full:'Complet', low:'Léger', off:'Désactivé', fxk:'Fond animé'},
+    de:{t:'Design', all:'Alle Designs →', more:'Alle →', full:'Voll', low:'Leicht', off:'Aus', fxk:'Animierter Hintergrund'},
+    es:{t:'Tema', all:'Todos los temas →', more:'Todos →', full:'Completo', low:'Ligero', off:'Apagado', fxk:'Fondo animado'}
+  };
+  function renderThemes(){
+    if(!window.FanTheme || !THQ) return;
+    var A=THQ[LANG]||THQ.en, cur=FanTheme.id;
+    $('tTheme').textContent=A.t; $('goThemes').textContent=A.all;
+    $('ths').innerHTML=FanTheme.list(LANG).map(function(t){
+      return '<button class="tht'+(t.id===cur?' on':'')+'" type="button" data-id="'+t.id+'" title="'+esc(t.name+' — '+t.desc)+'" style="background-image:url(\''+t.thumb+'\')">'+(t.is3d?'<i>3D</i>':'')+'<span>'+esc(t.name)+'</span></button>';
+    }).join('')+'<button class="tht more" type="button" data-more="1">'+esc(A.more)+'</button>';
+    [].forEach.call($('thfx').children,function(b){ b.textContent=A[b.dataset.v]; b.title=A.fxk; b.classList.toggle('on', b.dataset.v===FanTheme.fx); });
+  }
+  function openThemes(){ location.href=withCtx('settings.html')+'&tab=t'; }
+  $('goThemes').addEventListener('click', function(e){ e.stopPropagation(); openThemes(); });
+  $('ths').addEventListener('click', function(e){ var b=e.target.closest('.tht'); if(!b||!window.FanTheme) return;
+    if(b.dataset.more){ openThemes(); return; }
+    FanTheme.set(b.dataset.id); post({action:'theme', theme:FanTheme.id}); renderThemes(); });
+  $('thfx').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b||!window.FanTheme) return;
+    FanTheme.setFx(b.dataset.v); post({action:'themefx', fx:FanTheme.fx}); renderThemes(); });
+  window.addEventListener('fantheme', renderThemes);
+  renderThemes();
   $('seg').addEventListener('click', function(e){ e.stopPropagation(); var k=e.target.dataset.k; if(!k||!D) return; TAB=k; renderLead(false);
     if(!BOARD[k]) post({action: k==='world'?'lb-world':'lb-friends'}); });
   function doSync(){ if(!D || D.syncing) return; wantSync=true; D.syncing=true; renderSync(true); post({action:'sync'});
@@ -890,7 +980,7 @@ document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}
 // Sample data, used only when the page is opened outside the app (no WebView2 host).
 window.FAN_HOME_DEMO=function(){
   var now=Math.floor(Date.now()/1000), h=3600, d=86400;
-  window.fanfaraHome({theme:null, lang:null, version:'v0.7.0', style:'fantasy', recentStyles:['fantasy','on','xbox','ff','mh'], albumStyle:'lacca', albumFx:'full', superFanfara:true, friendAlerts:true, friendSound:true, position:'top-center', duration:5000, volume:80, total:1090, perfect:27, gamesPlayed:81, legendary:5,
+  window.fanfaraHome({theme:null, lang:null, version:'v0.7.0', style:'fantasy', recentStyles:['fantasy','on','araldica','drago','ne'], albumStyle:'lacca', albumFx:'full', superFanfara:true, friendAlerts:true, friendSound:true, position:'top-center', duration:5000, volume:80, total:1090, perfect:27, gamesPlayed:81, legendary:5,
     recent:[{name:'Il Completista',game:'Hollow Knight',p:0.4,unlock:now-2*h,icon:'',appid:367520},{name:'Senza una graffiata',game:'Celeste',p:3.2,unlock:now-d-2*h,icon:'',appid:504230},{name:'Cacciatore di segreti',game:'Elden Ring',p:7.1,unlock:now-d-5*h,icon:'',appid:1245620}],
     times:[now-2*h,now-3*h,now-5*h,now-d-2*h,now-d-5*h,now-d-6*h,now-2*d,now-2*d-h,now-3*d,now-3*d-h,now-3*d-2*h,now-3*d-5*h,now-4*d,now-4*d-h,now-5*d,now-6*d,now-6*d-h,now-6*d-3*h],
     rarest:[{name:'Il Completista',game:'Hollow Knight',p:0.4,icon:''},{name:'Leggenda vivente',game:'Elden Ring',p:0.7,icon:''},{name:'Senza una graffiata',game:'Celeste',p:3.2,icon:''}],
@@ -903,4 +993,5 @@ window.FAN_HOME_DEMO=function(){
 };
 </script>
 <script>document.addEventListener('dragstart',function(e){ var t=e.target; if(!(t && t.closest && t.closest('input,textarea,[contenteditable]'))) e.preventDefault(); });</script>
+<script src="restore.js"></script>
 </body></html>

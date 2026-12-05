@@ -15,6 +15,9 @@ mockup-cronologia/
 mockup-amici/
 mockup-3d/
 mockup-impostazioni/
+mockup-pagine/
+mockup-profilo/
+mockup-temi/
 
 # Cloudflare tool cache (contains account details) — never commit
 .wrangler/

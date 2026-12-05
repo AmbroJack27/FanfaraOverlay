@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attività Fanfara</title>
+<script src="themes.js"></script>
+<style>
+  /* Fanfara 0.9.0 — «Attività»: the unlocks of the people you follow, notifications, people to follow */
+  body{-webkit-user-select:none; user-select:none} img,svg,a{-webkit-user-drag:none} input{-webkit-user-select:text; user-select:text}
+  :root{
+    color-scheme: light;
+    --bg:#eef1f7; --bg-2:#ffffff; --panel:#ffffff; --panel-2:#f3f6fb;
+    --fg:#161c2b; --muted:#5b6478; --faint:#9aa3b5; --line:rgba(16,24,40,.12);
+    --glow1:rgba(255,159,69,.12); --glow2:rgba(76,141,255,.08);
+    --acc:#E08A1E; --gold:#c8912a; --ok:#2f9e4f; --bad:#d64545;
+    --common:#6b7487; --uncommon:#2f9e4f; --rare:#3a78e6; --epic:#8f55e8; --legendary:#c8912a;
+    --display:'Oxanium','Segoe UI',ui-sans-serif,system-ui,sans-serif;
+    --body:'Archivo','Segoe UI',ui-sans-serif,system-ui,sans-serif;
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0a0e17; --bg-2:#0d1220; --panel:#161c2b; --panel-2:#1d2437;
+    --fg:#E8EBF3; --muted:#8b93a7; --faint:#5b6478; --line:rgba(255,255,255,.10);
+    --glow1:rgba(255,159,69,.14); --glow2:rgba(76,141,255,.10);
+    --acc:#ff9f45; --gold:#F5C242; --ok:#4ac46a; --bad:#ff6b6b;
+    --common:#8A93A6; --uncommon:#4ac46a; --rare:#4C8DFF; --epic:#B078FF; --legendary:#F5C242;
+  }
+  *{box-sizing:border-box} html,body{min-height:100%} [hidden]{display:none!important}
+  body{ margin:0; background:radial-gradient(1200px 600px at 85% -10%, var(--glow1), transparent 60%), radial-gradient(900px 500px at 0% 0%, var(--glow2), transparent 55%), var(--bg); background-attachment:fixed; color:var(--fg); font-family:var(--body); line-height:1.5; -webkit-font-smoothing:antialiased; padding-bottom:40px }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 24px }
+  button{ font:inherit; color:inherit }
+  h1,h2,h3,h4{ font-family:var(--display); margin:0 }
+  .top{ position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg-2) 92%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line) }
+  .top .wrap{ display:flex; align-items:center; gap:14px; padding:12px 24px }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:18px }
+  .muted{ color:var(--muted) }
+  .ahead{ display:flex; align-items:flex-end; gap:16px; padding:26px 0 18px; flex-wrap:wrap }
+  .ahead h1{ font-size:28px } .ahead p{ margin:2px 0 0; color:var(--muted) } .ahead .sp{ flex:1 }
+  .filters{ display:flex; gap:4px; padding:4px; border-radius:13px; background:var(--panel-2); border:1px solid var(--line) }
+  .filters button{ cursor:pointer; border:0; background:none; padding:8px 14px; border-radius:10px; font:700 13px var(--display); color:var(--muted) }
+  .filters button.on{ background:var(--panel); color:var(--fg); box-shadow:0 1px 4px rgba(0,0,0,.18) }
+  .cols{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:20px; align-items:start }
+  .side{ display:flex; flex-direction:column; gap:16px; position:sticky; top:84px }
+  .side .card{ padding:16px 18px } .side h4{ display:flex; align-items:center; gap:8px; font-size:14.5px; margin-bottom:12px } .side h4 svg{ width:17px; height:17px; color:var(--acc) }
+  .side .sub{ margin:-6px 0 12px; color:var(--muted); font-size:12.5px }
+  .side .speople{ grid-template-columns:1fr }
+  .link{ cursor:pointer; border:0; background:none; padding:0; color:var(--acc); font:700 12.5px var(--display) }
+
+  .post{ padding:16px 18px; margin-bottom:14px }
+  .post .ph{ display:flex; align-items:center; gap:11px; margin-bottom:12px; font-size:13.5px; color:var(--muted) }
+  .post .ph b{ color:var(--fg); font:700 14.5px var(--display); cursor:pointer } .post .ph .sav{ cursor:pointer }
+  .post .ph .when{ margin-left:auto; font-size:12px; color:var(--faint); white-space:nowrap }
+  .post .rchip{ display:inline-flex; align-items:center; height:21px; padding:0 8px; border-radius:99px; border:1px solid currentColor; font:700 10.5px var(--display); letter-spacing:.04em; margin-left:4px; vertical-align:1px }
+  .post .pa{ display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line); border-left:3px solid var(--r) }
+  .post .pa .sai{ width:58px; height:58px; border-radius:13px }
+  .post .pt{ flex:1; min-width:0 } .post .pt b{ display:block; font:700 16px var(--display) } .post .pt span{ display:block; font-size:13px; color:var(--muted) } .post .pt small{ display:block; font-size:12px; color:var(--faint) }
+  .post .pf{ display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap }
+  .post .pg{ position:relative; height:150px; border-radius:14px; overflow:hidden; background:#000 center/cover }
+  .post .pg::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.15) 70%) }
+  .post .pg .pgt{ position:absolute; z-index:1; left:18px; bottom:16px; right:18px; color:#fff }
+  .post .pg .pgt b{ display:block; font:800 22px var(--display); text-shadow:0 2px 10px rgba(0,0,0,.6) } .post .pg .pgt span{ font-size:13px; opacity:.85 }
+  .post .pg .rib{ display:inline-block; font:800 11px var(--display); padding:3px 8px; border-radius:7px; background:linear-gradient(135deg,#ffe28a,#f0b72f); color:#2a1d00; margin-bottom:6px }
+  .post.small{ display:flex; align-items:center; gap:12px; padding:13px 16px; font-size:13.5px; color:var(--muted) }
+  .post.small b{ color:var(--fg); font:700 14px var(--display); cursor:pointer } .post.small .ico{ width:40px; height:40px; border-radius:11px; display:grid; place-items:center; flex:0 0 auto; background:linear-gradient(135deg,#ffe28a,#c27a00); color:#2a1d00 } .post.small .ico svg{ width:20px; height:20px }
+  .post.small .sp{ flex:1 }
+  .notif{ display:flex; gap:10px; align-items:flex-start; padding:9px 8px; border-radius:11px; cursor:pointer; font-size:13px; color:var(--muted) }
+  .notif:hover{ background:var(--panel-2) } .notif.new{ background:color-mix(in srgb,var(--acc) 8%, transparent) }
+  .notif .sav{ width:40px; height:40px; border-radius:10px } .notif b{ color:var(--fg); font-weight:700 } .notif small{ display:block; color:var(--faint); font-size:11.5px }
+  .notif .dot{ width:8px; height:8px; border-radius:50%; background:var(--acc); margin-top:6px; flex:0 0 auto }
+  .find{ display:flex; gap:8px } .find input{ flex:1; min-width:0; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); padding:0 12px; font:600 13.5px var(--body); outline:none }
+  .find input:focus{ border-color:var(--acc) }
+  .found{ margin-top:10px; display:grid; gap:8px } .found .none{ font-size:12.5px; color:var(--muted) }
+  .need{ max-width:640px; margin:30px auto 0; padding:30px 32px; text-align:center }
+  .need .ni{ width:64px; height:64px; margin:0 auto 14px; border-radius:18px; display:grid; place-items:center; background:color-mix(in srgb,var(--acc) 14%, transparent); color:var(--acc) } .need .ni svg{ width:32px; height:32px }
+  .need h2{ font-size:22px; margin-bottom:8px } .need p{ color:var(--muted); margin:0 0 20px }
+  .more{ display:block; margin:6px auto 0 }
+  @media (max-width:980px){ .cols{ grid-template-columns:1fr } .side{ position:static } }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important } }
+</style></head>
+<body>
+<div class="top"><div class="wrap" id="tw"></div></div>
+<main class="wrap" id="main"></main>
+
+<script src="social.js"></script>
+<script>
+var U=FanUI, s=U.T(), ic=U.ic, esc=U.esc, fmt=U.fmt;
+document.documentElement.lang=U.lang;
+var HOST=!!(window.chrome && window.chrome.webview);
+var V={ f:'all', feed:null, feedErr:'', more:true, notes:null, sugg:null, me:null, need:false, found:null };
+
+function call(m,p,b){ return FanSocial.call(m,p,b); }
+function load(){
+  call('GET','/s/profile').then(function(r){
+    if(!r || !r.ok){ if(r && (r.error==='auth'||r.error==='host'||r.error==='other_steam')){ V.need=true; render(); return; } V.feedErr='err'; render(); return; }
+    V.me=r.profile; V.need=false; loadFeed(true); loadNotes(); loadSugg(); render();
+  });
+}
+function loadFeed(reset){
+  if(reset){ V.feed=null; V.more=true; render(); }
+  var before = (!reset && V.feed && V.feed.length) ? V.feed[V.feed.length-1].ts : 0;
+  call('GET','/s/feed?f='+V.f+(before?'&before='+before:'')).then(function(r){
+    if(!r || !r.ok){ V.feedErr='err'; if(reset) V.feed=[]; render(); return; }
+    V.feedErr=''; var list=r.events||[]; V.feed=(reset||!V.feed)? list : V.feed.concat(list); V.more=list.length>=40; render();
+  });
+}
+function loadNotes(){
+  call('GET','/s/notes').then(function(r){
+    V.notes = (r && r.ok) ? r.notes : [];
+    render();
+    if(r && r.ok && r.unseen>0){ call('POST','/s/notes',{seen:true}); if(window.FanNav) FanNav.setCount(0); }
+  });
+}
+function loadSugg(){ call('GET','/s/suggest').then(function(r){ V.sugg=(r && r.ok) ? r.people : []; render(); }); }
+
+/* ---------- feed ---------- */
+function postHtml(e){
+  var w=e.who, head=function(txt, extra){ return '<div class="ph"><span data-open="'+esc(w.id)+'">'+U.av(w.avatar)+'</span><div><b data-open="'+esc(w.id)+'">'+U.tag(w)+'</b> '+txt+(extra||'')+'</div><span class="when">'+U.ago(e.ts)+'</span></div>'; };
+  if(e.k==='perfect') return '<div class="card post">'+head(esc(s.perfect))+
+    '<div class="pg" style="background-image:url(\''+U.hdr(e.appid)+'\')"><div class="pgt"><span class="rib">100%</span><b>'+esc(e.game)+'</b>'+(e.n?'<span>'+esc(fmt(s.nth,{n:e.n}))+'</span>':'')+'</div></div>'+
+    '<div class="pf">'+U.likeBox(e,false)+'</div></div>';
+  if(e.k==='milestone') return '<div class="card post small"><span class="ico">'+ic('medal')+'</span><span data-open="'+esc(w.id)+'">'+U.av(w.avatar)+'</span><div><b data-open="'+esc(w.id)+'">'+U.tag(w)+'</b> '+esc(fmt(s.milestone,{n:e.n}))+'<br><span style="font-size:12px;color:var(--faint)">'+U.ago(e.ts)+'</span></div><span class="sp"></span>'+U.likeBox(e,false)+'</div>';
+  var r=U.rar(e.pct);
+  return '<div class="card post">'+head(esc(s.ach), e.pct!=null?'<span class="rchip" style="color:'+r.c+'">'+esc(r.n)+'</span>':'')+
+    '<div class="pa" style="--r:'+r.c+'">'+U.achIcon(e)+'<div class="pt"><b>'+esc(e.name)+'</b>'+(e.desc?'<span>'+esc(e.desc)+'</span>':'')+'<small>'+esc(e.game)+'</small></div>'+
+      (e.pct!=null?'<div class="srar" style="color:'+r.c+'">'+U.pct(e.pct)+'<small>'+esc(fmt(s.ofPlayers,{p:''}).trim())+'</small></div>':'')+'</div>'+
+    '<div class="pf">'+U.likeBox(e,false)+'</div></div>';
+}
+function feedHtml(){
+  if(V.feed===null) return '<div class="sload"><i></i><i></i><i></i></div>';
+  if(V.feedErr && !V.feed.length) return '<div class="serr">'+esc(s.err)+' <button class="sbtn sm" data-a="retry">'+esc(s.retry)+'</button></div>';
+  if(!V.feed.length) return '<div class="card sempty"><h3 style="margin-bottom:6px">'+esc(s.feedEmptyT)+'</h3>'+esc(s.feedEmptyS)+'</div>';
+  return V.feed.map(postHtml).join('')+(V.more?'<button class="sbtn more" data-a="more">'+esc(s.more)+'</button>':'');
+}
+
+/* ---------- notifications ---------- */
+function notesHtml(){
+  if(V.notes===null) return '<div class="sload"><i style="height:44px"></i><i style="height:44px"></i></div>';
+  var nt=(V.me&&V.me.notify)||{}, list=V.notes.filter(function(n){ return !(n.k==='follow'&&nt.fol===false) && !(n.k==='like'&&nt.like===false); });
+  if(!list.length) return '<div class="muted" style="font-size:13px;padding:4px 2px">'+esc(s.notesNone)+'</div>';
+  var out=[], used={};
+  list.forEach(function(n){
+    if(n.k==='like' && n.ev && nt.dig!==false){                 // «summary»: one line per liked unlock
+      var key='e'+n.ev.ev; if(used[key]) { used[key].count++; if(!n.seen) used[key].fresh=true; return; }
+      used[key]={n:n, count:1, fresh:!n.seen}; out.push(used[key]); return; }
+    out.push({n:n, count:1, fresh:!n.seen});
+  });
+  return out.slice(0,12).map(function(g){ var n=g.n, txt;
+    if(n.k==='follow') txt=esc(s.followedYou);
+    else { var e=n.ev||{}, what = e.k==='perfect' ? fmt(s.likedP,{g:e.game}) : e.k==='milestone' ? fmt(s.likedM,{n:e.n}) : fmt(s.likedA,{a:e.name});
+      txt = g.count>2 ? esc(fmt(s.digest,{a:'',n:g.count-1,x:e.k==='ach'?e.name:(e.game||e.n)})).replace(/^\s+/,'') : g.count===2 ? esc(fmt(s.digest1,{x:e.k==='ach'?e.name:(e.game||e.n)})) : esc(what); }
+    return '<div class="notif'+(g.fresh?' new':'')+'" data-open="'+esc(n.who.id)+'">'+U.av(n.who.avatar)+'<div><b>'+U.tag(n.who)+'</b> '+txt+'<small>'+U.ago(n.ts)+'</small></div>'+(g.fresh?'<span class="dot"></span>':'')+'</div>';
+  }).join('');
+}
+
+function render(){
+  var m=document.getElementById('main'); s=U.T();
+  if(V.need){
+    m.innerHTML='<div class="card need"><div class="ni">'+ic('users')+'</div><h2>'+esc(s.needT)+'</h2><p>'+esc(s.needS)+'</p><button class="sbtn pri" data-a="create">'+ic('steam')+esc(s.needBtn)+'</button></div>';
+    return;
+  }
+  var findOut = V.found===null ? '' : (V.found.length? V.found.map(function(p){ return U.person(p); }).join('') : '<div class="none">'+esc(s.findNone)+'</div>');
+  m.innerHTML='<div class="ahead"><div><h1>'+esc(s.actT)+'</h1><p>'+esc(s.actS)+'</p></div><span class="sp"></span>'+
+    '<div class="filters">'+[['all',s.fAll],['fri',s.fFri],['perf',s.fPerf]].map(function(b){ return '<button data-f="'+b[0]+'" class="'+(V.f===b[0]?'on':'')+'">'+esc(b[1])+'</button>'; }).join('')+'</div></div>'+
+    '<div class="cols"><div class="feed">'+feedHtml()+'</div><div class="side">'+
+      '<div class="card"><h4>'+ic('bell')+esc(s.notesT)+'</h4>'+notesHtml()+'<div style="margin-top:8px"><button class="link" data-a="notifyset">'+esc(s.notesSet)+'</button></div></div>'+
+      '<div class="card"><h4>'+ic('search')+esc(s.findT)+'</h4><form class="find" id="findf"><input id="findq" placeholder="'+esc(s.findPh)+'" maxlength="30" autocomplete="off" spellcheck="false" value="'+esc(V.q||'')+'"><button class="sbtn sm" type="submit">'+esc(s.findGo)+'</button></form><div class="found">'+findOut+'</div></div>'+
+      '<div class="card"><h4>'+ic('userplus')+esc(s.sugT)+'</h4><p class="sub">'+esc(s.sugS)+'</p>'+
+        (V.sugg===null? '<div class="sload"><i style="height:56px"></i></div>' : V.sugg.length? '<div class="speople">'+V.sugg.map(function(p){ return U.person(p,{sub:p.why==='steam'?s.whySteam:p.why==='top'?s.whyTop+' · '+fmt(s.bPerf,{n:p.perfect}):fmt(s.bPerf,{n:p.perfect})}); }).join('')+'</div>' : '<div class="muted" style="font-size:13px">'+esc(s.noPeople)+'</div>')+
+      '</div>'+
+    '</div></div>';
+}
+
+document.addEventListener('click', function(e){
+  var b=e.target.closest('[data-follow]'); if(b){ e.stopPropagation(); b.disabled=true; U.follow(b.dataset.follow, b.dataset.on==='1').then(function(){ b.disabled=false; }); return; }
+  b=e.target.closest('[data-like]'); if(b){ e.stopPropagation(); U.like(b).then(function(r){ if(r&&r.ok){ var ev=(V.feed||[]).find(function(x){ return x.ev===+b.dataset.like; }); if(ev){ ev.liked=r.liked; ev.likes=r.likes; } } }); return; }
+  b=e.target.closest('[data-f]'); if(b){ V.f=b.dataset.f; loadFeed(true); return; }
+  b=e.target.closest('[data-a]');
+  if(b){ var a=b.dataset.a;
+    if(a==='more'){ b.disabled=true; loadFeed(false); }
+    else if(a==='retry'){ load(); }
+    else if(a==='create'){ location.href='profilo.html?lang='+U.lang; }
+    else if(a==='notifyset'){ location.href='profilo.html?view=set&lang='+U.lang; }
+    return; }
+  b=e.target.closest('[data-open]'); if(b){ U.openProfile(b.dataset.open); }
+});
+document.addEventListener('submit', function(e){ if(e.target.id!=='findf') return; e.preventDefault();
+  V.q=document.getElementById('findq').value.trim(); if(V.q.length<2) return;
+  call('GET','/s/find?q='+encodeURIComponent(V.q)).then(function(r){ V.found=(r&&r.ok)?r.people:[]; render(); var i=document.getElementById('findq'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } });
+});
+
+/* ---------- outside the app: a demo with made-up players ---------- */
+if(!HOST){
+  var now=Math.floor(Date.now()/1000);
+  var P={ nova:{id:'nova01',name:'NovaQueen',code:'5512',avatar:'f:1'}, pix:{id:'pix001',name:'Pixel',code:'3307',avatar:'f:11'}, lupo:{id:'lupo01',name:'Lupo',code:'1188',avatar:'f:6'}, sole:{id:'sole01',name:'Solenne',code:'0042',avatar:'f:3'}, mirt:{id:'mirt01',name:'Mirtillo',code:'7781',avatar:'f:5'}, kai:{id:'kai001',name:'Kai',code:'9020',avatar:'f:7'} };
+  var FEED=[
+    {ev:1,k:'ach',appid:1145360,name:'L’ultima fuga',desc:'Fuggi dagli Inferi senza armi potenziate',game:'Hades',pct:0.9,ts:now-35*60,likes:41,liked:false,who:P.nova,likers:[P.sole,P.kai,P.lupo]},
+    {ev:2,k:'perfect',appid:367520,game:'Hollow Knight',n:78,ts:now-3600,likes:63,liked:true,who:P.pix,likers:[P.nova,P.lupo]},
+    {ev:3,k:'ach',appid:620,name:'Ingegnere del caos',desc:'Costruisci una macchina con 50 pezzi',game:'Portal 2',pct:5.5,ts:now-3*3600,likes:12,who:P.lupo,likers:[]},
+    {ev:4,k:'milestone',appid:0,n:200,ts:now-5*3600,likes:96,who:P.sole,likers:[]},
+    {ev:5,k:'ach',appid:1794680,name:'Notte infinita',desc:'Sopravvivi 30 minuti',game:'Vampire Survivors',pct:18,ts:now-26*3600,likes:4,who:P.mirt,likers:[]}
+  ];
+  window.FanSocialDemo=function(m,p,b){
+    if(p.indexOf('/s/profile')===0) return {ok:true,profile:{id:'me',name:'Giacomo',code:'2710',avatar:'f:0',self:true,notify:{}}};
+    if(p.indexOf('/s/feed')===0){ var f=(p.match(/f=(\w+)/)||[])[1]; return {ok:true,events:p.indexOf('before=')>0?[]:FEED.filter(function(x){ return f!=='perf' || x.k!=='ach'; })}; }
+    if(p.indexOf('/s/notes')===0) return m==='POST'?{ok:true}:{ok:true,unseen:2,notes:[{id:1,k:'like',ts:now-600,seen:false,who:P.nova,ev:{ev:9,name:'Senza un graffio',k:'ach'}},{id:2,k:'follow',ts:now-7200,seen:false,who:P.mirt},{id:3,k:'like',ts:now-86000,seen:true,who:P.lupo,ev:{ev:8,name:'Mastro coltivatore',k:'ach'}},{id:4,k:'like',ts:now-86400,seen:true,who:P.kai,ev:{ev:8,name:'Mastro coltivatore',k:'ach'}}]};
+    if(p.indexOf('/s/suggest')===0) return {ok:true,people:[Object.assign({perfect:212,why:'top',following:false},P.sole),Object.assign({perfect:31,why:'steam',following:false},P.kai)]};
+    if(p.indexOf('/s/find')===0) return {ok:true,people:[Object.assign({perfect:143,following:true},P.nova)]};
+    if(p==='/s/follow') return {ok:true,following:!!b.on};
+    if(p==='/s/like') return {ok:true,liked:!!b.on,likes:b.on?42:41};
+    return {ok:false,error:'demo'};
+  };
+}
+// FanSocial comes from nav.js (loaded below): start once every script is in
+document.addEventListener('DOMContentLoaded', function(){ render(); load(); });
+</script>
+<script>document.addEventListener('dragstart',function(e){ var t=e.target; if(!(t && t.closest && t.closest('input'))) e.preventDefault(); });</script>
+<script src="nav.js"></script>
+<script>FanNav.mount('act', document.getElementById('tw'));</script>
+</body></html>

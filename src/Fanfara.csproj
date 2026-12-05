@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Fanfara</AssemblyName>
     <RootNamespace>Fanfara</RootNamespace>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <!-- Single self-contained .exe for end users (see README / GitHub Actions) -->
@@ -25,6 +25,8 @@
     <!-- Steam wrapper. If this package/version is unavailable on your machine, see README for the
          Steamworks.NET alternative; the SteamWatcher API points are marked with TODO(steam). -->
     <PackageReference Include="Facepunch.Steamworks" Version="2.3.3" />
+    <!-- 0.9.0: keeps the Fanfara account token encrypted for the current Windows user (DPAPI) -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -68,8 +70,32 @@
     <None Update="web\welcome.html">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- 0.9.0: the Fanfara profile (sign in with Steam, name#code, avatar, privacy) -->
+    <None Update="web\profilo.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <!-- 0.7.0: the navigation bar at the top of every screen -->
     <None Update="web\nav.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- 0.9.0: the themes of the whole app (colours, picture, video of the 3D themes) and their fonts (SIL OFL) -->
+    <!-- 0.9.0: social — the Activity page and the shared pieces of the social pages -->
+    <None Update="web\attivita.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="web\restore.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="web\social.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="web\themes.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="web\themes\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="web\fonts\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- Fantasy style: real crest images + sampled-orchestra stingers (one per rarity) -->
@@ -78,6 +104,10 @@
     </None>
     <!-- Album styles (0.6.0): cover, pages, frame and backdrop of each picture style -->
     <None Update="web\img\album\**\*.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- 0.9.0: the character avatars (picture; the looping videos are in web\vid\avatar) -->
+    <None Update="web\img\avatar\*.webp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="web\snd\*.ogg">

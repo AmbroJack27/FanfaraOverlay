@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cronologia Fanfara</title>
-<script>(function(){try{var m=location.search.match(/[?&]theme=(dark|light)/);var t=m?m[1]:(localStorage.getItem('fanfara-theme')||'dark');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="themes.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
   /* app feel: no text selection or image dragging when holding the mouse (fields stay editable) */
@@ -291,8 +291,7 @@
   // called by the app with { theme, lang, items:[{name,game,desc,p,unlock,api,appid,icon}], games:[{appid,u,t,n,h}] }
   window.fanfaraInit=function(payload){
     try{
-      if(payload.theme==='dark') document.documentElement.setAttribute('data-theme','dark');
-      else if(payload.theme==='light') document.documentElement.removeAttribute('data-theme');
+      if(payload.theme && window.FanTheme) FanTheme.set(payload.theme);
       setLang(payload.lang||'it');
       DATA=(payload.items||[]).filter(function(r){ return r.unlock; }).map(function(r){
         return { name:(r.name||'').trim(), game:r.game||'', desc:(r.desc||'').trim(), p:(r.p==null?null:r.p), unlock:r.unlock, icon:r.icon||'', appid:r.appid||0, t:tierIdx(r.p) };

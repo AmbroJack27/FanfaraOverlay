@@ -8,7 +8,7 @@ namespace Fanfara;
 /// <summary>User preferences, loaded from config.json next to the .exe.</summary>
 public class Config
 {
-    public string Style { get; set; } = "arcade";     // arcade | neon | loot | terminale | scudo | ...
+    public string Style { get; set; } = "fantasy";    // one of Styles (web\styles.js): Base and 3D Cinematici
     public string Sound { get; set; } = "classic";    // classic | epico | levelup | ...
     // Where the notification appears on screen:
     // bottom-center | top-center | center | top-right | bottom-right | top-left | bottom-left
@@ -17,7 +17,18 @@ public class Config
     public int Volume { get; set; } = 100;             // notification sound volume, 0..100
     public int PollMs { get; set; } = 1000;            // how often to check Steam for new unlocks
     public bool StartWithWindows { get; set; } = false; // launch automatically when Windows starts
-    public string Theme { get; set; } = "dark";        // settings window appearance: "dark" | "light"
+    // 0.9.0: the theme of the whole app (web/themes.js): one id, each theme has its own fixed look.
+    // The old "dark" / "light" become "classico" / "chiaro" when the config is loaded.
+    public string Theme { get; set; } = "classico";
+    public string ThemeFx { get; set; } = "full";      // «Sfondo animato»: full | low | off
+
+    public static readonly string[] Themes = { "biblioteca", "classico", "chiaro", "aurora", "brace", "bosco", "pixel", "nebulosa", "salagiochi", "dungeon", "piattaforme" };
+    private static readonly string[] LightThemes = { "chiaro", "piattaforme" };
+    /// <summary>True for the light themes (light window title bar).</summary>
+    public bool LightTheme => Array.IndexOf(LightThemes, Theme) >= 0;
+    /// <summary>A theme id from the pages, or null if unknown.</summary>
+    public static string? CleanTheme(string? id) => id == "dark" ? "classico" : id == "light" ? "chiaro" : Array.IndexOf(Themes, id) >= 0 ? id : null;
+    public static string CleanThemeFx(string? fx) => fx is "full" or "low" or "off" ? fx : "full";
     public bool CheckUpdates { get; set; } = true;      // check GitHub for a newer version at startup
     // UI/notification language: "auto" (follow Windows) | it | en | fr | de | es
     public string Language { get; set; } = "auto";
@@ -180,6 +191,13 @@ public class Config
     private static string Path_ =>
         System.IO.Path.Combine(AppContext.BaseDirectory, "config.json");
 
+    /// <summary>The notification styles that exist (same keys as FAN_STYLES in web\styles.js).</summary>
+    public static readonly HashSet<string> Styles = new()
+    {
+        "fantasy", "on", "pu", "mo", "nu", "ca", "co", "ne", "tt", "pg", "ob",
+        "araldica", "trionfo", "germoglio", "drago", "generazioni"
+    };
+
     public static Config Load()
     {
         try
@@ -190,6 +208,12 @@ public class Config
                 // Migrate old configs that still carry the pre-deploy placeholder URL.
                 if (string.IsNullOrWhiteSpace(cfg.SyncProxyUrl) || cfg.SyncProxyUrl.Contains("REPLACE-ME"))
                     cfg.SyncProxyUrl = DefaultProxyUrl;
+                // 0.9.0: the styles inspired by real games (and the very old ones) were removed → Fantasy
+                if (!Styles.Contains(cfg.Style ?? "")) cfg.Style = "fantasy";
+                cfg.RecentStyles = (cfg.RecentStyles ?? new()).Where(Styles.Contains).Distinct().ToList();
+                // 0.9.0: dark/light → the Classico themes
+                cfg.Theme = CleanTheme(cfg.Theme) ?? "classico";
+                cfg.ThemeFx = CleanThemeFx(cfg.ThemeFx);
                 return cfg;
             }
         }
@@ -217,5 +241,9 @@ public class Config
             }
         }
         catch { /* ignore */ }
+        try { Saved?.Invoke(); } catch { }
     }
+
+    /// <summary>0.9.0: raised after every save, so the account backup can send the changed settings.</summary>
+    public static event Action? Saved;
 }

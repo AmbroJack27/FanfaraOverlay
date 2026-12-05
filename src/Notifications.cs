@@ -90,6 +90,22 @@ public static class Notifications
         lock (Gate) { Items().RemoveAll(x => x.Kind == "update" && x.Ver != ver); Save(); }
     }
 
+    /// <summary>
+    /// 0.9.0: at start-up, the offers for the version already installed (or an older one) are removed: after updating,
+    /// the bell kept saying «version X is available — update» even though X was already installed.
+    /// </summary>
+    public static void DropInstalledUpdates(Version current)
+    {
+        int n;
+        lock (Gate)
+        {
+            n = Items().RemoveAll(x => x.Kind == "update" && Version.TryParse(Norm(x.Ver), out var v) && v <= current);
+            if (n > 0) Save();
+        }
+        if (n > 0) try { Changed?.Invoke(); } catch { }
+    }
+    private static string Norm(string v) { v = (v ?? "").TrimStart('v', 'V'); return v.Split('.').Length == 2 ? v + ".0" : v; }
+
     public static List<NotificationItem> All() { lock (Gate) return Items().ToList(); }
 
     public static int Unread() { lock (Gate) return Items().Count(x => !x.Read); }
@@ -106,4 +122,6 @@ public static class AppNews
 {
     /// <summary>A newer version ready to install ("" = none).</summary>
     public static string PendingUpdate { get; set; } = "";
+    /// <summary>0.8.1: its release notes in the user's language (the Home shows the highlights and «What's new»).</summary>
+    public static string PendingNotes { get; set; } = "";
 }

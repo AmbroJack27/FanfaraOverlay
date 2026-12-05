@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classifica Fanfara</title>
-<script>(function(){try{var m=location.search.match(/[?&]theme=(dark|light)/);var t=m?m[1]:(localStorage.getItem('fanfara-theme')||'dark');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="themes.js"></script>
 <style>
   /* app feel: no text selection or image dragging when holding the mouse (fields stay editable) */
   body{-webkit-user-select:none; user-select:none} img,svg,a{-webkit-user-drag:none} input,textarea,[contenteditable]{-webkit-user-select:text; user-select:text}
@@ -38,31 +38,15 @@
   .tbtn svg{ width:17px; height:17px } .tbtn .moon{display:none}
   :root[data-theme="dark"] .tbtn .sun{display:none} :root[data-theme="dark"] .tbtn .moon{display:block}
 
-  .tabs{ display:flex; gap:8px; margin:20px 0 18px; flex-wrap:wrap }
-  .tab{ cursor:pointer; font:700 13.5px var(--display); background:var(--panel); border:1px solid var(--line); color:var(--muted); padding:10px 16px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; transition:.15s }
-  .tab svg{ width:16px; height:16px }
-  .tab.on{ color:var(--acc); background:color-mix(in srgb,var(--acc) 15%, transparent); border-color:color-mix(in srgb,var(--acc) 55%, transparent) }
-  .tab .n{ font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums } .tab.on .n{ color:color-mix(in srgb,var(--acc) 80%, var(--fg)) }
-
-  .panel{ padding-bottom:70px }
-  .lead{ margin:0 0 16px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap }
-  .lead h1{ margin:0; font:800 24px var(--display) } .lead p{ margin:0; color:var(--muted); font-size:14px }
-
-  /* ---- 100% game cards ---- */
-  .games{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:22px }
-  .gcard{ position:relative; border-radius:14px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:0 14px 30px -22px rgba(0,0,0,.5); transition:transform .22s, box-shadow .22s }
-  .gcard:hover{ transform:translateY(-4px); box-shadow:0 24px 44px -24px rgba(0,0,0,.6), 0 0 30px -14px var(--ok) }
-  .gcard .art{ position:relative; aspect-ratio:2/3; overflow:hidden; background:linear-gradient(160deg, color-mix(in srgb,var(--acc) 40%, #0a0d16), #0a0d16) }
-  .gcard .art .cap{ width:100%; height:100%; object-fit:cover; display:block }
-  .gcard .art.noimg::after{ content:attr(data-ini); position:absolute; inset:0; display:grid; place-items:center; font:800 44px var(--display); color:rgba(255,255,255,.85) }
-  .gcard .badge{ position:absolute; top:10px; right:10px; z-index:2; display:inline-flex; align-items:center; gap:5px; font:800 12px var(--display); letter-spacing:.04em; color:#07140b; background:var(--ok); border-radius:999px; padding:4px 10px; box-shadow:0 4px 10px rgba(0,0,0,.35) }
-  .gcard .badge svg{ width:12px; height:12px }
-  .gcard .plate{ padding:11px 12px 13px }
-  .gcard .nm{ font:700 14px/1.25 var(--display); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:35px }
-  .gcard .meta{ font-size:12px; color:var(--muted); margin-top:5px }
-
   /* ---- ranking list ---- */
   .board{ display:flex; flex-direction:column; gap:10px; max-width:840px }
+  /* 0.9.0: profiles in the boards, and the «sign in to keep your place» banner */
+  .gate{ display:flex; align-items:center; gap:16px; padding:16px 20px; margin:0 0 18px; border-radius:16px; border:1px solid color-mix(in srgb,var(--acc) 50%, var(--line)); background:color-mix(in srgb,var(--acc) 9%, var(--panel)); flex-wrap:wrap }
+  .gate .gi{ width:46px; height:46px; border-radius:13px; display:grid; place-items:center; background:color-mix(in srgb,var(--acc) 18%, transparent); color:var(--acc); flex:0 0 auto } .gate .gi svg{ width:24px; height:24px }
+  .gate .gt{ flex:1; min-width:240px } .gate h3{ margin:0 0 2px; font:800 16px var(--display) } .gate p{ margin:0; color:var(--muted); font-size:13.5px }
+  .row.hasp{ cursor:pointer } .row.hasp:hover{ border-color:color-mix(in srgb,var(--acc) 45%, var(--line)) }
+  .row .sav{ width:46px; height:46px; border-radius:12px } .row.r1 .sav{ width:54px; height:54px; border-radius:14px }   /* 0.9.0: bigger */
+  .lnk2{ cursor:pointer; border:0; background:none; color:var(--acc); font:700 12.5px var(--display); padding:0 }
   .row{ display:flex; align-items:center; gap:16px; background:var(--panel); border:1px solid var(--line); border-radius:15px; padding:15px 20px }
   .row.you{ border-color:color-mix(in srgb,var(--acc) 60%, var(--line)); background:color-mix(in srgb,var(--acc) 10%, var(--panel)) }
   .row .rk{ flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font:800 17px var(--display); color:var(--faint); background:var(--panel-2); border:1px solid var(--line); font-variant-numeric:tabular-nums }
@@ -116,7 +100,49 @@
   .fhint{display:flex; align-items:center; gap:8px; margin:-4px 0 14px; font:600 12.5px var(--body); color:var(--muted)}
   .fhint i{width:8px; height:8px; border-radius:50%; background:#B078FF}
   @media (max-width:640px){ .row .coll span{display:none} .row .coll{padding:0 11px} }
+
+  /* ===== 0.8.2: two big boxes side by side (World · Friends), no tabs ===== */
+  .wrap{ max-width:1360px }
+  .hero{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin:22px 0 18px }
+  .hero h1{ margin:0; font:800 26px var(--display) } .hero p{ margin:2px 0 0; color:var(--muted); font-size:14px }
+  .hero .sp{ flex:1 }
+  .mine{ display:flex; align-items:center; gap:14px; padding:10px 12px 10px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--line); text-decoration:none; color:var(--fg) }
+  .mine .n{ font:800 26px var(--display); color:var(--ok); font-variant-numeric:tabular-nums; line-height:1 }
+  .mine .t{ font:600 12.5px var(--body); color:var(--muted); line-height:1.3 } .mine .t b{ display:block; color:var(--fg); font:700 13.5px var(--display) }
+  .mine .go{ display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:10px; font:700 12.5px var(--display); background:var(--panel-2); border:1px solid var(--line) }
+  .mine:hover .go{ border-color:color-mix(in srgb,#B078FF 55%, var(--line)) }
+  .boards{ display:grid; grid-template-columns:1fr 1fr; gap:22px; padding-bottom:40px }
+  .box{ --bc:var(--acc); display:flex; flex-direction:column; min-height:0; background:var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden;
+    box-shadow:0 20px 50px -34px rgba(0,0,0,.6) }
+  .box.fr{ --bc:#4C8DFF }
+  .bh{ display:flex; align-items:center; gap:14px; padding:18px 20px 14px; border-bottom:1px solid var(--line);
+    background:linear-gradient(120deg, color-mix(in srgb,var(--bc) 14%, transparent), transparent 70%) }
+  .bh .ic{ flex:0 0 auto; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:var(--bc); background:color-mix(in srgb,var(--bc) 16%, transparent); border:1px solid color-mix(in srgb,var(--bc) 40%, transparent) }
+  .bh .ic svg{ width:24px; height:24px }
+  .bh .tt{ flex:1; min-width:0 } .bh h2{ margin:0; font:800 20px var(--display) } .bh small{ display:block; color:var(--muted); font-size:12.5px; line-height:1.4 }
+  .bh .pos{ flex:0 0 auto; text-align:right } .bh .pos b{ display:block; font:800 28px/1 var(--display); color:var(--bc); font-variant-numeric:tabular-nums }
+  .bh .pos span{ font:700 10.5px var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--faint) }
+  .bb{ flex:1; overflow-y:auto; padding:14px 16px 16px; max-height:calc(100vh - 290px); min-height:360px }
+  .bf{ display:flex; align-items:center; gap:10px; padding:10px 18px; border-top:1px solid var(--line); font:600 12px var(--body); color:var(--faint) }
+  .bf .sp{ flex:1 } .bf .ok{ color:var(--ok); display:inline-flex; align-items:center; gap:6px; font:700 12.5px var(--display) } .bf .ok svg{ width:15px; height:15px }
+  .lnk{ cursor:pointer; border:0; background:none; color:var(--muted); font:600 12px var(--body); text-decoration:underline; padding:4px }
+  .lnk:hover{ color:var(--fg) }
+  /* compact rows inside the boxes */
+  .board{ max-width:none; gap:8px }
+  .row{ padding:11px 14px; gap:13px; border-radius:13px; background:var(--panel-2) }
+  .row.r1, .row.r2, .row.r3{ padding:13px 14px }
+  .row .rk{ width:34px; height:34px; font-size:15px } .row.r1 .rk{ width:38px; height:38px; font-size:17px } .row.r2 .rk,.row.r3 .rk{ width:36px; height:36px }
+  .row .av{ width:40px; height:40px; border-radius:11px } .row.r1 .av{ width:46px; height:46px }
+  .row .av.ini{ display:grid; place-items:center; font:800 14px var(--display); color:#fff; background:linear-gradient(145deg,#4C8DFF,#B078FF) }
+  .row .who{ font-size:15px } .row.r1 .who{ font-size:16px }
+  .row .sc{ font-size:21px } .row.r1 .sc{ font-size:25px } .row .sc small{ font-size:10px }
+  .row .coll{ height:38px; padding:0 11px; font-size:12px }
+  .consent{ max-width:none; border:0; padding:18px 6px 6px; background:none }
+  .info{ max-width:none } .pending-note{ max-width:none }
+  .fhint{ margin:0 0 12px }
+  @media (max-width:1100px){ .boards{ grid-template-columns:1fr } .bb{ max-height:none; min-height:0 } }
 </style></head>
+<body>
 <body>
 <div class="top"><div class="wrap">
   <a class="back" id="back" href="home.html?home=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span id="t-back">Home</span></a>
@@ -128,213 +154,240 @@
 </div></div>
 
 <div class="wrap">
-  <div class="tabs">
-    <button class="tab on" data-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span id="t-tab-mine">I tuoi giochi</span> <span class="n" id="n-mine"></span></button>
-    <button class="tab" data-tab="world"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span id="t-tab-world">Mondiale</span></button>
-    <button class="tab" data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span id="t-tab-friends">Amici</span></button>
+  <div class="hero">
+    <div><h1 id="t-title">Classifica</h1><p id="t-lead"></p></div>
+    <span class="sp"></span>
+    <a class="mine" id="mine" href="collection.html"><span class="n" id="mine-n">0</span><span class="t"><b id="mine-t"></b><span id="mine-s"></span></span><span class="go" id="mine-go"></span></a>
   </div>
-
-  <!-- TAB: your 100% games -->
-  <div class="panel" id="p-mine">
-    <div class="lead"><h1 id="m-title">I tuoi giochi al 100%</h1><p id="m-sub"></p></div>
-    <div class="games" id="games"></div>
-    <div class="empty" id="m-empty" hidden><div class="big" id="m-empty-big"></div><div id="m-empty-sub"></div></div>
+  <div id="gate"></div>
+  <div class="boards">
+    <section class="box" id="b-world">
+      <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+        <div class="tt"><h2 id="w-title"></h2><small id="w-sub"></small></div><div class="pos" id="w-pos" hidden><b></b><span></span></div></div>
+      <div class="bb" id="p-world"></div>
+      <div class="bf" id="w-foot" hidden></div>
+    </section>
+    <section class="box fr" id="b-friends">
+      <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+        <div class="tt"><h2 id="f-title"></h2><small id="f-sub"></small></div><div class="pos" id="f-pos" hidden><b></b><span></span></div></div>
+      <div class="bb" id="p-friends"></div>
+    </section>
   </div>
-
-  <!-- TAB: world -->
-  <div class="panel" id="p-world" hidden></div>
-
-  <!-- TAB: friends -->
-  <div class="panel" id="p-friends" hidden></div>
 </div>
 
 <script>
   var STR={
-    it:{ back:'Home', sub:'Classifica', tabMine:'I tuoi giochi', tabWorld:'Mondiale', tabFriends:'Amici',
-      mTitle:'I tuoi giochi al 100%', mSubOne:'{n} gioco completato — tutti gli obiettivi sbloccati.', mSubMany:'{n} giochi completati — tutti gli obiettivi sbloccati.', mSubZero:'Ancora nessun gioco completato al 100%.',
-      achOne:'{n} obiettivo', achMany:'{n} obiettivi', completed:'completato il',
-      mEmptyBig:'Nessun gioco al 100%… per ora', mEmptySub:'Completa tutti gli obiettivi di un gioco e comparirà qui come carta. Sincronizza lo storico dal menu nella barra delle applicazioni se non vedi i tuoi giochi.',
+    it:{ back:'Home', sub:'Classifica', title:'Classifica', lead:'Chi ha completato più giochi al 100%, nel mondo e tra i tuoi amici.',
+      mineT:'I tuoi giochi al 100%', mineS:'Li trovi nella Collezione', mineGo:'Apri →',
+      wTitle:'Mondiale', wSub:'Tutti gli utenti di Fanfara che hanno scelto di partecipare', fTitle:'Amici', fSub:'Solo tu vedi questa classifica: i tuoi amici di Steam',
+      posLbl:'la tua posizione',
       joinTitle:'Entra nella classifica mondiale', joinBody:'Entrando, il tuo <b>nome Steam</b>, il tuo <b>avatar</b> e il numero di <b>giochi completati al 100%</b> diventano visibili agli altri utenti di Fanfara. Puoi uscire quando vuoi.',
       joinLi1:'Serve un profilo Steam <b>pubblico</b> (dettagli dei giochi).', joinLi2:'Il punteggio è calcolato dal server dai tuoi dati pubblici di Steam — non si può falsificare.',
-      joinBtn:'Entra in classifica', joinNote:'I tuoi giochi al 100% restano comunque visibili solo a te, nella scheda «I tuoi giochi».', joining:'Iscrizione in corso…',
+      joinBtn:'Entra in classifica', joinNote:'La classifica amici a destra funziona anche senza entrare.', joining:'Iscrizione in corso…',
       youIn:'Sei in classifica', leaveBtn:'Esci dalla classifica', leaveConfirm:'Vuoi uscire dalla classifica mondiale? La tua riga verrà cancellata.',
-      rank:'posizione', games100:'giochi 100%', worldEmpty:'La classifica è ancora vuota. Sii il primo!',
-      friendsTitle:'Classifica amici', friendsBody:'Solo tu vedi questa classifica. Confronta i tuoi giochi al 100% con quelli dei tuoi amici Steam.',
-      friendsPrivate:'Per vedere la classifica amici, imposta la tua <b>lista amici</b> di Steam su Pubblico, poi ricarica questa scheda.',
-      friendsEmpty:'Nessun amico trovato.', computing:'In calcolo…', pendingNote:'Calcolo in corso per {n} amici — i punteggi compaiono man mano. Riapri la scheda tra poco per aggiornare.',
-      loading:'Carico la classifica…',
+      games100:'giochi 100%', worldEmpty:'La classifica è ancora vuota. Sii il primo!',
+      friendsPrivate:'Per vedere la classifica amici, imposta la tua <b>lista amici</b> di Steam su Pubblico, poi riapri questa pagina.',
+      friendsEmpty:'Nessun amico trovato.', computing:'In calcolo…', pendingNote:'Calcolo in corso per {n} amici — i punteggi compaiono man mano.',
+      loading:'Carico la classifica…', you:'tu',
       coll:'Collezione', collCards:'{n} carte', collHint:'Clicca un amico per sfogliare la sua collezione e confrontarla con la tua' },
-    en:{ back:'Home', sub:'Leaderboard', tabMine:'Your games', tabWorld:'World', tabFriends:'Friends',
-      mTitle:'Your 100% games', mSubOne:'{n} game completed — every achievement unlocked.', mSubMany:'{n} games completed — every achievement unlocked.', mSubZero:'No 100% games yet.',
-      achOne:'{n} achievement', achMany:'{n} achievements', completed:'completed on',
-      mEmptyBig:'No 100% games… yet', mEmptySub:'Complete every achievement in a game and it shows up here as a card. Sync your history from the tray menu if you don’t see your games.',
+    en:{ back:'Home', sub:'Leaderboard', title:'Leaderboard', lead:'Who completed the most games 100%, worldwide and among your friends.',
+      mineT:'Your 100% games', mineS:'You’ll find them in the Collection', mineGo:'Open →',
+      wTitle:'World', wSub:'Every Fanfara user who chose to take part', fTitle:'Friends', fSub:'Only you can see this leaderboard: your Steam friends',
+      posLbl:'your rank',
       joinTitle:'Join the world leaderboard', joinBody:'If you join, your <b>Steam name</b>, your <b>avatar</b> and your number of <b>games completed 100%</b> become visible to other Fanfara users. You can leave any time.',
       joinLi1:'Needs a <b>public</b> Steam profile (game details).', joinLi2:'The score is computed server-side from your public Steam data — it can’t be faked.',
-      joinBtn:'Join the leaderboard', joinNote:'Your 100% games stay visible only to you, in the “Your games” tab.', joining:'Joining…',
+      joinBtn:'Join the leaderboard', joinNote:'The friends leaderboard on the right works without joining too.', joining:'Joining…',
       youIn:'You’re on the leaderboard', leaveBtn:'Leave the leaderboard', leaveConfirm:'Leave the world leaderboard? Your row will be deleted.',
-      rank:'rank', games100:'100% games', worldEmpty:'The leaderboard is still empty. Be the first!',
-      friendsTitle:'Friends leaderboard', friendsBody:'Only you can see this leaderboard. Compare your 100% games with your Steam friends.',
-      friendsPrivate:'To see the friends leaderboard, set your Steam <b>friends list</b> to Public, then reload this tab.',
-      friendsEmpty:'No friends found.', computing:'Computing…', pendingNote:'Computing {n} friends — scores appear as they finish. Reopen the tab shortly to refresh.',
-      loading:'Loading the leaderboard…',
-      coll:'Collection', collCards:'{n} cards', collHint:'Click a friend to browse their collection and compare it with yours' }
+      games100:'100% games', worldEmpty:'The leaderboard is still empty. Be the first!',
+      friendsPrivate:'To see the friends leaderboard, set your Steam <b>friends list</b> to Public, then reopen this page.',
+      friendsEmpty:'No friends found.', computing:'Computing…', pendingNote:'Computing {n} friends — scores appear as they finish.',
+      loading:'Loading the leaderboard…', you:'you',
+      coll:'Collection', collCards:'{n} cards', collHint:'Click a friend to browse their collection and compare it with yours' },
+    fr:{ back:'Accueil', sub:'Classement', title:'Classement', lead:'Qui a terminé le plus de jeux à 100 %, dans le monde et parmi tes amis.',
+      mineT:'Tes jeux à 100 %', mineS:'Tu les retrouves dans la Collection', mineGo:'Ouvrir →',
+      wTitle:'Mondial', wSub:'Tous les utilisateurs de Fanfara qui ont choisi de participer', fTitle:'Amis', fSub:'Toi seul vois ce classement : tes amis Steam',
+      posLbl:'ta position',
+      joinTitle:'Rejoins le classement mondial', joinBody:'En rejoignant, ton <b>nom Steam</b>, ton <b>avatar</b> et ton nombre de <b>jeux terminés à 100 %</b> deviennent visibles pour les autres utilisateurs de Fanfara. Tu peux partir quand tu veux.',
+      joinLi1:'Il faut un profil Steam <b>public</b> (détails des jeux).', joinLi2:'Le score est calculé par le serveur à partir de tes données Steam publiques — impossible de tricher.',
+      joinBtn:'Rejoindre le classement', joinNote:'Le classement des amis à droite marche aussi sans rejoindre.', joining:'Inscription…',
+      youIn:'Tu es dans le classement', leaveBtn:'Quitter le classement', leaveConfirm:'Quitter le classement mondial ? Ta ligne sera supprimée.',
+      games100:'jeux 100 %', worldEmpty:'Le classement est encore vide. Sois le premier !',
+      friendsPrivate:'Pour voir le classement des amis, mets ta <b>liste d’amis</b> Steam en Public, puis rouvre cette page.',
+      friendsEmpty:'Aucun ami trouvé.', computing:'Calcul…', pendingNote:'Calcul en cours pour {n} amis — les scores apparaissent au fur et à mesure.',
+      loading:'Chargement du classement…', you:'toi',
+      coll:'Collection', collCards:'{n} cartes', collHint:'Clique sur un ami pour feuilleter sa collection et la comparer à la tienne' },
+    de:{ back:'Start', sub:'Rangliste', title:'Rangliste', lead:'Wer die meisten Spiele zu 100 % abgeschlossen hat – weltweit und unter deinen Freunden.',
+      mineT:'Deine 100-%-Spiele', mineS:'Du findest sie in der Sammlung', mineGo:'Öffnen →',
+      wTitle:'Weltweit', wSub:'Alle Fanfara-Nutzer, die mitmachen wollten', fTitle:'Freunde', fSub:'Nur du siehst diese Rangliste: deine Steam-Freunde',
+      posLbl:'dein Platz',
+      joinTitle:'Tritt der Weltrangliste bei', joinBody:'Wenn du beitrittst, werden dein <b>Steam-Name</b>, dein <b>Avatar</b> und die Zahl deiner <b>zu 100 % abgeschlossenen Spiele</b> für andere Fanfara-Nutzer sichtbar. Du kannst jederzeit austreten.',
+      joinLi1:'Ein <b>öffentliches</b> Steam-Profil ist nötig (Spieldetails).', joinLi2:'Die Punktzahl berechnet der Server aus deinen öffentlichen Steam-Daten – sie lässt sich nicht fälschen.',
+      joinBtn:'Der Rangliste beitreten', joinNote:'Die Freunde-Rangliste rechts funktioniert auch ohne Beitritt.', joining:'Beitritt läuft…',
+      youIn:'Du bist in der Rangliste', leaveBtn:'Rangliste verlassen', leaveConfirm:'Die Weltrangliste verlassen? Deine Zeile wird gelöscht.',
+      games100:'100-%-Spiele', worldEmpty:'Die Rangliste ist noch leer. Sei der Erste!',
+      friendsPrivate:'Um die Freunde-Rangliste zu sehen, stelle deine Steam-<b>Freundesliste</b> auf Öffentlich und öffne diese Seite erneut.',
+      friendsEmpty:'Keine Freunde gefunden.', computing:'Wird berechnet…', pendingNote:'{n} Freunde werden berechnet – die Punkte erscheinen nach und nach.',
+      loading:'Rangliste wird geladen…', you:'du',
+      coll:'Sammlung', collCards:'{n} Karten', collHint:'Klicke auf einen Freund, um seine Sammlung anzusehen und mit deiner zu vergleichen' },
+    es:{ back:'Inicio', sub:'Clasificación', title:'Clasificación', lead:'Quién ha completado más juegos al 100 %, en el mundo y entre tus amigos.',
+      mineT:'Tus juegos al 100 %', mineS:'Los encuentras en la Colección', mineGo:'Abrir →',
+      wTitle:'Mundial', wSub:'Todos los usuarios de Fanfara que han elegido participar', fTitle:'Amigos', fSub:'Solo tú ves esta clasificación: tus amigos de Steam',
+      posLbl:'tu posición',
+      joinTitle:'Entra en la clasificación mundial', joinBody:'Al entrar, tu <b>nombre de Steam</b>, tu <b>avatar</b> y tu número de <b>juegos completados al 100 %</b> serán visibles para otros usuarios de Fanfara. Puedes salir cuando quieras.',
+      joinLi1:'Necesitas un perfil de Steam <b>público</b> (detalles de juegos).', joinLi2:'La puntuación la calcula el servidor con tus datos públicos de Steam — no se puede falsificar.',
+      joinBtn:'Entrar en la clasificación', joinNote:'La clasificación de amigos de la derecha funciona también sin entrar.', joining:'Entrando…',
+      youIn:'Estás en la clasificación', leaveBtn:'Salir de la clasificación', leaveConfirm:'¿Salir de la clasificación mundial? Tu fila se borrará.',
+      games100:'juegos 100 %', worldEmpty:'La clasificación aún está vacía. ¡Sé el primero!',
+      friendsPrivate:'Para ver la clasificación de amigos, pon tu <b>lista de amigos</b> de Steam en Público y vuelve a abrir esta página.',
+      friendsEmpty:'No se han encontrado amigos.', computing:'Calculando…', pendingNote:'Calculando {n} amigos — las puntuaciones aparecen poco a poco.',
+      loading:'Cargando la clasificación…', you:'tú',
+      coll:'Colección', collCards:'{n} cartas', collHint:'Haz clic en un amigo para ver su colección y compararla con la tuya' }
   };
   var LOCMAP={it:'it-IT',en:'en-GB',fr:'fr-FR',de:'de-DE',es:'es-ES'};
   var LANG='it', S=STR.it, LOCALE='it-IT';
-  var JOINED=false, READY=true, PERFECT=[], worldLoaded=false, friendsLoaded=false, joinBusy=false, curTab='mine';
+  var JOINED=false, READY=true, PERFECT=[], WORLD=null, FRIENDS=null, joinBusy=false;
+  var $=function(id){ return document.getElementById(id); };
 
   function L(){ try{ var p=location.search.match(/[?&]lang=([a-z]{2})/); if(p)return p[1]; }catch(e){} return 'it'; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function themeNow(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
-  function fmtDate(ep){ if(!ep)return ''; try{ return new Date(ep*1000).toLocaleDateString(LOCALE,{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
-  function plural(n,one,many){ return (n===1?one:many).replace('{n}',n); }
+  function initials(name){ var p=String(name||'?').trim().split(/\s+/); return ((p[0]||'')[0]||'?').toUpperCase()+((p[1]||'')[0]||'').toUpperCase(); }
 
   function setLang(l){
-    LANG=STR[l]?l:'en'; S=STR[LANG]||STR.en; LOCALE=LOCMAP[LANG]||'en-GB'; document.documentElement.lang=LANG;
-    document.getElementById('t-back').textContent=S.back;
-    document.getElementById('t-sub').textContent=S.sub;
-    document.getElementById('t-tab-mine').textContent=S.tabMine;
-    document.getElementById('t-tab-world').textContent=S.tabWorld;
-    document.getElementById('t-tab-friends').textContent=S.tabFriends;
-    document.getElementById('m-title').textContent=S.mTitle;
-    document.getElementById('m-empty-big').textContent=S.mEmptyBig;
-    document.getElementById('m-empty-sub').textContent=S.mEmptySub;
-    updateBack();
+    LANG=STR[l]?l:'en'; S=STR[LANG]; LOCALE=LOCMAP[LANG]||'en-GB'; document.documentElement.lang=LANG;
+    $('t-back').textContent=S.back; $('t-sub').textContent=S.sub;
+    $('t-title').textContent=S.title; $('t-lead').textContent=S.lead;
+    $('mine-t').textContent=S.mineT; $('mine-s').textContent=S.mineS; $('mine-go').textContent=S.mineGo;
+    $('w-title').textContent=S.wTitle; $('w-sub').textContent=S.wSub; $('f-title').textContent=S.fTitle; $('f-sub').textContent=S.fSub;
+    if(window.FanNav && FanNav.relabel) FanNav.relabel(LANG);
+    links();
   }
-  function updateBack(){ document.getElementById('back').setAttribute('href','home.html?home=1&theme='+themeNow()+'&lang='+LANG); }
-
-  // ---------- 100% game cards ----------
-  function initials(name){ var p=String(name||'?').trim().split(/\s+/); return ((p[0]||'')[0]||'?').toUpperCase()+((p[1]||'')[0]||'').toUpperCase(); }
-  function artOf(a,k){ var m=window.FAN_ART, r=m&&m[a]; return r&&r[k]?r[k]:''; }   // 0.6.1: newer games keep their pictures elsewhere
-  window.capErr=function(img){
-    var s=+(img.dataset.step||0), id=img.dataset.appid;
-    if(s===0){ img.dataset.step='1'; img.src=artOf(id,'header')||'https://cdn.cloudflare.steamstatic.com/steam/apps/'+id+'/header.jpg'; }
-    else { img.style.display='none'; img.parentNode.setAttribute('data-ini', img.dataset.ini||'?'); img.parentNode.classList.add('noimg'); }
-  };
-  function gameCard(g){
-    var ach = plural(g.ach||0, S.achOne, S.achMany);
-    var date = g.date? (' · '+S.completed+' '+fmtDate(g.date)) : '';
-    return '<div class="gcard"><div class="art">'
-      +'<img class="cap" src="'+(artOf(g.appid,'cap')||'https://cdn.cloudflare.steamstatic.com/steam/apps/'+g.appid+'/library_600x900.jpg')+'" data-appid="'+g.appid+'" data-step="0" data-ini="'+esc(initials(g.name))+'" alt="" onerror="capErr(this)">'
-      +'<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>100%</span>'
-      +'</div><div class="plate"><div class="nm">'+esc(g.name)+'</div><div class="meta">'+ach+date+'</div></div></div>';
+  function links(){
+    var q='theme='+themeNow()+'&lang='+LANG;
+    $('back').setAttribute('href','home.html?home=1&'+q); $('mine').setAttribute('href','collection.html?'+q);
   }
-  function renderMine(){
-    document.getElementById('n-mine').textContent = PERFECT.length? ('· '+PERFECT.length) : '';
-    var sub = PERFECT.length===0 ? S.mSubZero : plural(PERFECT.length, S.mSubOne, S.mSubMany);
-    document.getElementById('m-sub').textContent = sub;
-    var grid=document.getElementById('games');
-    grid.innerHTML = PERFECT.map(gameCard).join('');
-    document.getElementById('m-empty').hidden = PERFECT.length>0;
-    grid.hidden = PERFECT.length===0;
-  }
+  function renderMine(){ $('mine-n').textContent=PERFECT.length.toLocaleString(LOCALE); }
 
   // ---------- ranking rows ----------
   function rankRow(r){
     var cls='row'+(r.you?' you':'')+(r.rank&&r.rank<=3?' r'+r.rank:'')+(r.ready===false?' pending':'');
-    var av = r.avatar? '<img class="av" src="'+esc(r.avatar)+'" alt="" onerror="this.style.visibility=\'hidden\'">' : '<span class="av"></span>';
-    var tag = r.you? ' <span class="tag">'+(LANG==='it'?'tu':'you')+'</span>' : '';
+    var av = r.avatar? '<img class="av" src="'+esc(r.avatar)+'" alt="" onerror="this.style.visibility=\'hidden\'">' : '<span class="av ini">'+esc(initials(r.name))+'</span>';
+    var tag = r.you? ' <span class="tag">'+esc(S.you)+'</span>' : '';
+    // 0.9.0: a Fanfara profile shows its own name#code and avatar, and opens the profile
+    if(r.id && window.FanUI){ av=FanUI.av(r.fav); }
     var score = (r.ready===false) ? ('<span class="sc">'+S.computing+'</span>')
       : ('<span class="sc">'+(r.perfect==null?0:r.perfect)+'<small>'+S.games100+'</small></span>');
-    var rk = (r.rank? r.rank : '·');
-    // a friend who shares their collection: open it (and compare it with yours) in the Collection page
     var href = (!r.you && r.cards>0 && r.steamid) ? collHref(r) : '';
     var coll = href ? '<a class="coll" href="'+href+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg><span>'+esc(S.coll)+'<small>'+esc(S.collCards.replace('{n}',Number(r.cards).toLocaleString(LOCALE)))+'</small></span></a>' : '';
-    return '<div class="'+cls+(href?' hasc':'')+'"'+(href?' data-href="'+href+'"':'')+'><span class="rk">'+rk+'</span>'+av+'<span class="who">'+esc(r.name||'—')+tag+'</span>'+coll+score+'</div>';
+    var nm = (r.id && r.code) ? esc(r.name)+'<span style="color:var(--faint);font-weight:600">#'+esc(r.code)+'</span>' : esc(r.name||'—');
+    var open = r.id && HASACC ? ' hasp" data-open="'+esc(r.id) : '';
+    return '<div class="'+cls+(href?' hasc':'')+open+'"'+(href?' data-href="'+href+'"':'')+'><span class="rk">'+(r.rank||'·')+'</span>'+av+'<span class="who">'+nm+tag+'</span>'+coll+score+'</div>';
   }
-
   function collHref(r){ return 'collection.html?friend='+encodeURIComponent(r.steamid)+'&name='+encodeURIComponent(r.name||'')+'&theme='+themeNow()+'&lang='+LANG; }
+  function setPos(id, rows){
+    var me=(rows||[]).filter(function(r){ return r.you && r.rank; })[0], el=$(id);
+    el.hidden=!me; if(me){ el.querySelector('b').textContent=me.rank+'°'; el.querySelector('span').textContent=S.posLbl; }
+  }
+  function loading(){ return '<div class="loading"><span class="spin"></span>'+S.loading+'</div>'; }
 
-  // ---------- WORLD tab ----------
-  function renderWorld(data){
-    var el=document.getElementById('p-world');
+  // ---------- WORLD box ----------
+  function renderWorld(){
+    var el=$('p-world'), foot=$('w-foot');
+    if(!JOINED && HASACC){   // a profile that chose not to be on the world board
+      var G2=GATE[LANG]||GATE.en; setPos('w-pos',[]); foot.hidden=true;
+      el.innerHTML='<div class="consent"><p>'+esc(G2.outP)+'</p><button class="btn" id="privBtn">'+esc(G2.man)+'</button></div>';
+      $('privBtn').onclick=function(){ location.href='profilo.html?view=set&lang='+LANG; };
+      return;
+    }
     if(!JOINED){
-      el.innerHTML =
-        '<div class="consent"><div class="cic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>'
-        +'<h2>'+S.joinTitle+'</h2><p>'+S.joinBody+'</p>'
+      setPos('w-pos',[]); foot.hidden=true;
+      el.innerHTML='<div class="consent"><h2>'+S.joinTitle+'</h2><p>'+S.joinBody+'</p>'
         +'<ul><li>'+S.joinLi1+'</li><li>'+S.joinLi2+'</li></ul>'
         +'<button class="btn primary" id="joinBtn"'+(joinBusy||!READY?' disabled':'')+'>'+(joinBusy?S.joining:S.joinBtn)+'</button>'
         +'<div class="note">'+S.joinNote+'</div></div>';
-      var jb=document.getElementById('joinBtn'); if(jb) jb.onclick=doJoin;
+      var jb=$('joinBtn'); if(jb) jb.onclick=doJoin;
       return;
     }
-    // joined view
-    var html='<div class="joined-bar"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+S.youIn+'</span><span class="spacer"></span><button class="btn" id="leaveBtn">'+S.leaveBtn+'</button></div>';
-    if(!data){ html+='<div class="loading"><span class="spin"></span>'+S.loading+'</div>'; }
-    else if(data.ok===false){ html+='<div class="info">'+S.loading+'</div>'; }
-    else {
-      var top=(data.top||[]);
-      if(top.length===0) html+='<div class="info">'+S.worldEmpty+'</div>';
-      else html+='<div class="board">'+top.map(rankRow).join('')+'</div>';
-    }
-    el.innerHTML=html;
-    var lb=document.getElementById('leaveBtn'); if(lb) lb.onclick=doLeave;
+    foot.hidden=false;
+    foot.innerHTML='<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+S.youIn+'</span><span class="sp"></span><button class="lnk" id="leaveBtn">'+S.leaveBtn+'</button>';
+    $('leaveBtn').onclick=doLeave;
+    if(HASACC){ var G=GATE[LANG]||GATE.en; foot.innerHTML='<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+esc(G.inP)+'</span><span class="sp"></span><button class="lnk2" data-a="privacy">'+esc(G.man)+'</button>'; var pb=foot.querySelector('[data-a="privacy"]'); if(pb) pb.onclick=function(){ location.href='profilo.html?view=set&lang='+LANG; }; }
+    var data=WORLD;
+    if(!data || data.ok===false){ el.innerHTML=loading(); setPos('w-pos',[]); return; }
+    var top=(data.top||[]); setPos('w-pos',top);
+    el.innerHTML = top.length? '<div class="board">'+top.map(rankRow).join('')+'</div>' : '<div class="info">'+S.worldEmpty+'</div>';
   }
 
-  // ---------- FRIENDS tab ----------
-  function renderFriends(data){
-    var el=document.getElementById('p-friends');
-    var head='<div class="lead"><h1>'+S.friendsTitle+'</h1></div><div class="info" style="margin-bottom:16px">'+S.friendsBody+'</div>';
-    if(!data){ el.innerHTML=head+'<div class="loading"><span class="spin"></span>'+S.loading+'</div>'; return; }
-    if(data.ok===false){ el.innerHTML=head+'<div class="loading"><span class="spin"></span>'+S.loading+'</div>'; return; }
-    if(data.friendsPrivate){ el.innerHTML=head+'<div class="info">'+S.friendsPrivate+'</div>'; return; }
-    var fr=(data.friends||[]);
-    if(fr.length===0){ el.innerHTML=head+'<div class="empty"><div class="big">'+S.friendsEmpty+'</div></div>'; return; }
+  // ---------- FRIENDS box ----------
+  function renderFriends(){
+    var el=$('p-friends'), data=FRIENDS;
+    if(!data || data.ok===false){ el.innerHTML=loading(); setPos('f-pos',[]); return; }
+    if(data.friendsPrivate){ el.innerHTML='<div class="info">'+S.friendsPrivate+'</div>'; setPos('f-pos',[]); return; }
+    var fr=(data.friends||[]); setPos('f-pos',fr);
+    if(fr.length===0){ el.innerHTML='<div class="empty"><div class="big">'+S.friendsEmpty+'</div></div>'; return; }
     var anyColl=fr.some(function(r){ return !r.you && r.cards>0 && r.steamid; });
-    var html=head+(anyColl?'<div class="fhint"><i></i>'+esc(S.collHint)+'</div>':'')+'<div class="board">'+fr.map(rankRow).join('')+'</div>';
+    var html=(anyColl?'<div class="fhint"><i></i>'+esc(S.collHint)+'</div>':'')+'<div class="board">'+fr.map(rankRow).join('')+'</div>';
     if(data.pending>0) html+='<div class="pending-note">'+S.pendingNote.replace('{n}',data.pending)+'</div>';
     el.innerHTML=html;
   }
 
   // ---------- actions ----------
   function post(obj){ try{ window.chrome.webview.postMessage(JSON.stringify(obj)); }catch(e){} }
-  function doJoin(){ joinBusy=true; renderWorld(null); post({action:'lb-join'}); }
-  function doLeave(){ if(!confirm(S.leaveConfirm)) return; JOINED=false; worldLoaded=false; post({action:'lb-leave'}); renderWorld(null); }
+  function doJoin(){ joinBusy=true; renderWorld(); post({action:'lb-join'}); }
+  function doLeave(){ if(!confirm(S.leaveConfirm)) return; JOINED=false; WORLD=null; post({action:'lb-leave'}); renderWorld(); }
 
-  window.fanfaraJoinState=function(p){ joinBusy=false; JOINED=!!(p&&p.joined); worldLoaded=false; renderWorld(null); };
-  window.fanfaraWorld=function(p){ worldLoaded=true; if(curTab==='world') renderWorld(p); else window._world=p; };
-  window.fanfaraFriends=function(p){ friendsLoaded=true; renderFriends(p); if(p && p.pending===0) stopFriendsPoll(); };
-
+  window.fanfaraJoinState=function(p){ joinBusy=false; if(HASACC) return; JOINED=!!(p&&p.joined); WORLD=null; renderWorld(); if(JOINED) post({action:'lb-world'}); };
+  window.fanfaraWorld=function(p){ WORLD=p; renderWorld(); };
+  window.fanfaraFriends=function(p){ FRIENDS=p; renderFriends(); if(p && p.pending===0) stopFriendsPoll(); };
   window.fanfaraInit=function(p){
     try{
-      if(p.theme==='dark') document.documentElement.setAttribute('data-theme','dark');
-      else if(p.theme==='light') document.documentElement.removeAttribute('data-theme');
+      if(p.theme && window.FanTheme) FanTheme.set(p.theme);
       setLang(p.lang||'it');
-      JOINED=!!p.joined; READY=(p.ready!==false);
-      PERFECT=(p.perfect||[]).map(function(g){ return {appid:g.appid, name:g.name||('App '+g.appid), ach:g.ach||0, date:g.date||0}; });
-      renderMine();
-      if(curTab==='world') renderWorld(worldLoaded?window._world:null);
+      if(!HASACC) JOINED=!!p.joined; READY=(p.ready!==false);
+      if(window.FanUI) FanUI.setLang(LANG); renderGate();
+      PERFECT=(p.perfect||[]);
+      renderMine(); renderWorld(); renderFriends();
     }catch(e){}
   };
 
-  // ---------- tabs ----------
+  // both boards load at once; the friends one refreshes while scores are still being computed
   var friendsTimer=null;
   function stopFriendsPoll(){ if(friendsTimer){ clearInterval(friendsTimer); friendsTimer=null; } }
-  function startFriendsPoll(){ stopFriendsPoll(); friendsTimer=setInterval(function(){ if(curTab==='friends') post({action:'lb-friends'}); else stopFriendsPoll(); }, 25000); }
-  function showTab(t){
-    curTab=t;
-    document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===t); });
-    document.getElementById('p-mine').hidden = t!=='mine';
-    document.getElementById('p-world').hidden = t!=='world';
-    document.getElementById('p-friends').hidden = t!=='friends';
-    if(t!=='friends') stopFriendsPoll();
-    if(t==='world'){ renderWorld(window._world||null); post({action:'lb-world'}); }
-    if(t==='friends'){ if(!friendsLoaded) renderFriends(null); post({action:'lb-friends'}); startFriendsPoll(); }
+  function startFriendsPoll(){ stopFriendsPoll(); friendsTimer=setInterval(function(){ post({action:'lb-friends'}); }, 25000); }
+  $('p-friends').addEventListener('click',function(e){ var r=e.target.closest('.row.hasc'); if(r && !e.target.closest('a') && !r.dataset.open) location.href=r.dataset.href; });
+  // 0.9.0: a row with a Fanfara profile opens it
+  document.addEventListener('click',function(e){ var r=e.target.closest('[data-open]'); if(r && !e.target.closest('a') && window.FanUI) FanUI.openProfile(r.dataset.open);
+    var g=e.target.closest('[data-a="gate"]'); if(g) location.href='profilo.html?lang='+LANG; });
+  // 0.9.0: with a Fanfara profile the world board follows the profile (Privacy); without one, a banner asks to sign in
+  var HASACC=false, MYACC=null;
+  var GATE={ it:{t:'Accedi per mantenere il tuo posto',s:'Le classifiche ora sono fatte di profili Fanfara: crea il tuo con «Accedi con Steam» e mantieni il tuo posto. È gratis e facoltativo.',b:'Accedi con Steam',inP:'Sei in classifica con il tuo profilo Fanfara.',outP:'Il tuo profilo non compare nella classifica mondiale.',man:'Cambia in Profilo › Privacy'},
+    en:{t:'Sign in to keep your place',s:'The leaderboards are now made of Fanfara profiles: create yours with «Sign in with Steam» and keep your place. It’s free and optional.',b:'Sign in with Steam',inP:'You are on the board with your Fanfara profile.',outP:'Your profile is not shown on the world board.',man:'Change it in Profile › Privacy'},
+    fr:{t:'Connecte-toi pour garder ta place',s:'Les classements sont maintenant faits de profils Fanfara : crée le tien avec « Se connecter avec Steam » et garde ta place. C’est gratuit et facultatif.',b:'Se connecter avec Steam',inP:'Tu es au classement avec ton profil Fanfara.',outP:'Ton profil n’apparaît pas au classement mondial.',man:'Modifier dans Profil › Confidentialité'},
+    de:{t:'Melde dich an, um deinen Platz zu behalten',s:'Die Ranglisten bestehen jetzt aus Fanfara-Profilen: Erstelle deins mit «Mit Steam anmelden» und behalte deinen Platz. Kostenlos und freiwillig.',b:'Mit Steam anmelden',inP:'Du bist mit deinem Fanfara-Profil in der Rangliste.',outP:'Dein Profil erscheint nicht in der Weltrangliste.',man:'Ändern unter Profil › Privatsphäre'},
+    es:{t:'Inicia sesión para mantener tu puesto',s:'Las clasificaciones ahora son de perfiles Fanfara: crea el tuyo con «Iniciar sesión con Steam» y mantén tu puesto. Es gratis y opcional.',b:'Iniciar sesión con Steam',inP:'Estás en la clasificación con tu perfil Fanfara.',outP:'Tu perfil no aparece en la clasificación mundial.',man:'Cámbialo en Perfil › Privacidad'} };
+  function renderGate(){ var G=GATE[LANG]||GATE.en, el=$('gate'); if(!el) return;
+    el.innerHTML = HASACC ? '' : '<div class="gate"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><div class="gt"><h3>'+esc(G.t)+'</h3><p>'+esc(G.s)+'</p></div><button class="btn primary" data-a="gate">'+esc(G.b)+'</button></div>'; }
+  function checkAccount(){
+    if(!window.FanSocial) return;
+    FanSocial.call('GET','/s/profile').then(function(r){
+      HASACC=!!(r && r.ok); MYACC= HASACC ? r.profile : null;
+      if(HASACC){ JOINED = !!(MYACC.world && MYACC.vis!=='pri'); }
+      renderGate(); renderWorld(); renderFriends();
+      if(HASACC && JOINED) post({action:'lb-world'});
+    });
   }
-  document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click',function(){ showTab(b.dataset.tab); }); });
-  document.getElementById('p-friends').addEventListener('click',function(e){ var r=e.target.closest('.row.hasc'); if(r && !e.target.closest('a')) location.href=r.dataset.href; });
+  document.addEventListener('DOMContentLoaded', function(){ renderGate(); checkAccount(); });
 
-  document.getElementById('theme').addEventListener('click',function(){
+  $('theme').addEventListener('click',function(){
     var dark=themeNow()==='dark';
     if(dark){ document.documentElement.removeAttribute('data-theme'); try{localStorage.setItem('fanfara-theme','light');}catch(e){} }
     else { document.documentElement.setAttribute('data-theme','dark'); try{localStorage.setItem('fanfara-theme','dark');}catch(e){} }
-    try{ window.chrome.webview.postMessage(JSON.stringify({action:'theme', theme:themeNow()})); }catch(e){}
-    updateBack();
+    post({action:'theme', theme:themeNow()}); links();
   });
 
-  // initial paint from URL (C# then calls fanfaraInit with real data)
-  (function(){ setLang(L()); renderMine(); if(/[?&]tab=friends/.test(location.search)) showTab('friends'); })();
+  (function(){ setLang(L()); renderMine(); renderWorld(); renderFriends(); post({action:'lb-world'}); post({action:'lb-friends'}); startFriendsPoll(); })();
 </script>
+<script src="social.js"></script>
 <script>document.addEventListener('dragstart',function(e){ var t=e.target; if(!(t && t.closest && t.closest('input,textarea,[contenteditable]'))) e.preventDefault(); });</script>
 <script src="nav.js"></script><script>FanNav.mount('rank')</script>
 </body></html>

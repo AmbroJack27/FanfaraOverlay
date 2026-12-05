@@ -64,7 +64,9 @@ public class CollectionShare
 
             string data = Convert.ToBase64String(Gzip(json));
             var body = JsonSerializer.Serialize(new { steamid = _config.ResolvedSteamId().ToString(), cards = all.Count, data });
-            using var resp = await Http.PostAsync($"{Base}/coll/put", new StringContent(body, Encoding.UTF8, "application/json"), ct);
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{Base}/coll/put") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+            Account.Apply(req);   // 0.9.0
+            using var resp = await Http.SendAsync(req, ct);
             var txt = await resp.Content.ReadAsStringAsync(ct);
             if (resp.IsSuccessStatusCode && txt.Contains("\"ok\":true") && !txt.Contains("throttled"))
             {
@@ -86,7 +88,9 @@ public class CollectionShare
         try
         {
             var body = JsonSerializer.Serialize(new { steamid = _config.ResolvedSteamId().ToString() });
-            using var resp = await Http.PostAsync($"{Base}/coll/del", new StringContent(body, Encoding.UTF8, "application/json"), ct);
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{Base}/coll/del") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+            Account.Apply(req);   // 0.9.0
+            using var resp = await Http.SendAsync(req, ct);
             _config.CollShareHash = "";
             _config.Save();
             Log($"condivisione disattivata ({(int)resp.StatusCode})");
@@ -102,10 +106,24 @@ public class CollectionShare
     public async Task<string> FriendAsync(string friendId, CancellationToken ct = default)
     {
         if (!Ready) return "{\"ok\":false,\"error\":\"net\"}";
-        if (!ulong.TryParse(friendId, out _)) return "{\"ok\":false,\"error\":\"friend\"}";
+        // 0.9.0: «acc:<id>» = the album of a Fanfara profile (opened from a profile), read with my account
+        bool byAccount = friendId.StartsWith("acc:") && System.Text.RegularExpressions.Regex.IsMatch(friendId.Substring(4), "^[A-Za-z0-9_-]{6,40}$");
+        if (!byAccount && !ulong.TryParse(friendId, out _)) return "{\"ok\":false,\"error\":\"friend\"}";
         try
         {
-            var raw = await Http.GetStringAsync($"{Base}/coll/get?steamid={_config.ResolvedSteamId()}&friend={friendId}", ct);
+            string raw;
+            if (byAccount)
+            {
+                if (Account.Current == null) return "{\"ok\":false,\"error\":\"auth\"}";
+                raw = await Account.Current.CallAsync("GET", "/s/coll?id=" + friendId.Substring(4), null);
+            }
+            else
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, $"{Base}/coll/get?steamid={_config.ResolvedSteamId()}&friend={friendId}");
+                Account.Apply(req);   // 0.9.0
+                using var resp = await Http.SendAsync(req, ct);
+                raw = await resp.Content.ReadAsStringAsync(ct);
+            }
             using var doc = JsonDocument.Parse(raw);
             var root = doc.RootElement;
             if (!root.TryGetProperty("ok", out var ok) || ok.ValueKind != JsonValueKind.True)
@@ -115,9 +133,11 @@ public class CollectionShare
             }
             string data = root.GetProperty("data").GetString() ?? "";
             string compact = Gunzip(Convert.FromBase64String(data));
+            string fname = root.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+            if (byAccount && root.TryGetProperty("code", out var cd)) fname += "#" + cd.GetString();
             return Expand(compact,
-                root.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "",
-                root.TryGetProperty("avatar", out var av) ? av.GetString() ?? "" : "",
+                fname,
+                byAccount ? "" : root.TryGetProperty("avatar", out var av) ? av.GetString() ?? "" : "",
                 root.TryGetProperty("ts", out var ts) ? ts.GetInt64() : 0);
         }
         catch (OperationCanceledException) { throw; }

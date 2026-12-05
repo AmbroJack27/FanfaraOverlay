@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collezione Fanfara</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Shippori+Mincho+B1:wght@700;800&family=IM+Fell+English+SC&display=swap">
-<script>(function(){try{var m=location.search.match(/[?&]theme=(dark|light)/);var t=m?m[1]:(localStorage.getItem('fanfara-theme')||'dark');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="themes.js"></script>
 <style>
   /* app feel: no text selection or image dragging when holding the mouse (fields stay editable) */
   body{-webkit-user-select:none; user-select:none} img,svg,a{-webkit-user-drag:none} input,textarea,[contenteditable]{-webkit-user-select:text; user-select:text}
@@ -191,14 +191,14 @@
 .gs b{font:800 15px var(--display)} .gs small{font:600 9.5px var(--display); color:var(--muted); letter-spacing:.04em; text-transform:uppercase}
 
 /* ===================== B · VETRINA ===================== */
-.show{position:relative; border-radius:24px; overflow:hidden; padding:30px 20px 0; margin-bottom:26px; background:linear-gradient(180deg, #0b0f1c, #141b2e 70%, #1b2236); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-:root:not([data-theme="dark"]) .show{background:linear-gradient(180deg,#26304a,#3a4566 70%,#46527a)}
-.show h2{position:relative; z-index:2; margin:0 0 4px; text-align:center; font:800 22px var(--display); color:#fff} .show .sh-sub{position:relative; z-index:2; text-align:center; color:rgba(255,255,255,.65); font-size:13px; margin-bottom:22px}
+.show{--sh:var(--fan-acc,var(--gold)); position:relative; border-radius:18px; overflow:hidden; padding:30px 20px 0; margin-bottom:26px; border:1px solid var(--line);
+  background:radial-gradient(70% 60% at 50% 0%, color-mix(in srgb,var(--sh) 14%,transparent), transparent 70%), var(--panel)}   /* 0.9.0: the theme's panel, like the showcase in the Profile */
+.show h2{position:relative; z-index:2; margin:0 0 4px; text-align:center; font:800 22px var(--display); color:var(--fg)} .show .sh-sub{position:relative; z-index:2; text-align:center; color:var(--muted); font-size:13px; margin-bottom:22px}
 .spots{position:absolute; inset:0; pointer-events:none}
-.spots i{position:absolute; top:-10%; width:26%; height:120%; transform-origin:top center; background:linear-gradient(180deg, rgba(255,236,170,.30), rgba(255,236,170,0) 75%); filter:blur(6px); clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.spots i{position:absolute; top:-10%; width:26%; height:120%; transform-origin:top center; background:linear-gradient(180deg, color-mix(in srgb,var(--sh) 30%,transparent), transparent 75%); filter:blur(6px); clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
 .shelf{position:relative; z-index:2; display:flex; justify-content:center; align-items:flex-end; gap:26px; padding:0 10px 40px}
-.plank{position:relative; z-index:1; height:26px; margin:0 -20px; background:linear-gradient(180deg, rgba(255,255,255,.34), rgba(200,220,255,.12) 35%, rgba(200,220,255,.05)); border-top:1px solid rgba(255,255,255,.55); box-shadow:0 -12px 34px rgba(150,185,255,.16)}
-.plank::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent)}
+.plank{position:relative; z-index:1; height:26px; margin:0 -20px; background:linear-gradient(180deg, color-mix(in srgb,var(--fg) 26%,transparent), color-mix(in srgb,var(--fg) 9%,transparent) 35%, color-mix(in srgb,var(--fg) 3%,transparent)); border-top:1px solid color-mix(in srgb,var(--fg) 45%,transparent); box-shadow:0 -12px 34px color-mix(in srgb,var(--sh) 18%,transparent)}
+.plank::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, transparent, color-mix(in srgb,var(--fg) 60%,transparent), transparent)}
 /* ===================== C · BUSTINE ===================== */
 .pack-area{position:relative; display:grid; grid-template-columns:auto 1fr; gap:30px; align-items:center; padding:26px 30px; border-radius:24px; margin-bottom:24px; overflow:hidden; min-height:330px;
   background:radial-gradient(60% 90% at 20% 50%, color-mix(in srgb,var(--gold) 22%,transparent), transparent 70%), var(--panel); border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line))}
@@ -251,9 +251,9 @@
 }
 :root[data-theme="dark"]{ --desk1:#151b2b; --desk2:#090c15; --lamp:rgba(150,175,255,.13); --vign:rgba(0,0,0,.6); --lea:#1b2346; --lea2:#0e1430; --lea-hi:#2d3b74; --stitch:rgba(255,226,170,.40); --lining:#1a1f33; --lining-fg:#c9bfa8; --sheetbg:#08090c; --veil:rgba(40,26,14,.25); }
 
-.alb{position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; opacity:0; visibility:hidden; transition:opacity .35s, visibility 0s .35s;
-  background:radial-gradient(ellipse 60% 55% at 50% 38%, var(--lamp), transparent 70%), radial-gradient(ellipse at center, transparent 45%, var(--vign) 100%), var(--suede-img), linear-gradient(160deg, var(--desk1), var(--desk2));
-  background-size:auto, auto, 160px 160px, auto}
+/* 0.9.0: no desk or background behind the albums — the app theme shows through (rule: new album styles have no background) */
+.alb{position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; opacity:0; visibility:hidden; transition:opacity .35s, visibility 0s .35s; background:transparent}
+body.albopen > .top, body.albopen > .wrap{visibility:hidden}
 .alb.on{opacity:1; visibility:visible; transition:opacity .35s}
 .alb-bar{display:flex; align-items:center; gap:12px; padding:10px 18px; background:var(--bg-2); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); position:relative; z-index:5}
 .ab-btn{cursor:pointer; font:700 13px var(--display); padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--fg)}
@@ -623,24 +623,21 @@ body.sk-lacca .as-l .sheet{background:url(img/album/lacca/album.webp) 4.10% 50.0
 body.sk-ottone .as-l .sheet,body.sk-ottone .as-l .stk{left:4.92%; right:6.27%} body.sk-ottone .as-r .sheet,body.sk-ottone .as-r .stk{left:8.36%; right:5.54%}
 body.sk-ottone .as-l .sheet{background:url(img/album/ottone/album.webp) 7.83% 50.00%/235.29% 107.42% no-repeat} body.sk-ottone .as-r .sheet{background:url(img/album/ottone/album.webp) 91.84% 50.00%/242.72% 107.42% no-repeat}
 /* shared look of the picture styles */
-body.sk-ferro{--sk-cop:url(img/album/ferro/copertina.webp); --sk-alb:url(img/album/ferro/album.webp); --sk-cor:url(img/album/ferro/cornice.webp); --sk-bg:url(img/album/ferro/sfondo.webp);
+body.sk-ferro{--sk-cop:url(img/album/ferro/copertina.webp); --sk-alb:url(img/album/ferro/album.webp); --sk-cor:url(img/album/ferro/cornice.webp);
   --sk-f1:#e8d3a4; --sk-f2:#b8935a; --sk-f3:#7d5d32; --sk-zl:20%; --sk-zr:13%; --sk-hole:12.8% 6.9% 13.3% 6.9%; --sk-fr:1200/608;
   --sk-inkL:#3a2410; --sk-ink2L:#5a3e1e; --sk-inkHL:#2e1a08; --sk-qL:rgba(58,36,16,.35); --sk-qR:rgba(255,255,255,.28); --sk-pc:#1b1b1d; --sk-font:'Cinzel',var(--serif)}
-body.sk-reale{--sk-cop:url(img/album/reale/copertina.webp); --sk-alb:url(img/album/reale/album.webp); --sk-cor:url(img/album/reale/cornice.webp); --sk-bg:url(img/album/reale/sfondo.webp);
+body.sk-reale{--sk-cop:url(img/album/reale/copertina.webp); --sk-alb:url(img/album/reale/album.webp); --sk-cor:url(img/album/reale/cornice.webp);
   --sk-f1:#f3e2b0; --sk-f2:#c9a55a; --sk-f3:#8a6a2a; --sk-zl:17%; --sk-zr:13%; --sk-hole:14.2% 7.8% 14.5% 7.8%; --sk-fr:1200/653;
   --sk-inkL:#3b2a12; --sk-ink2L:#6b5230; --sk-inkHL:#2a1c06; --sk-qL:rgba(59,42,18,.35); --sk-qR:rgba(59,42,18,.35); --sk-pc:#b8892a; --sk-font:'Cinzel',var(--serif)}
-body.sk-olografico{--sk-cop:url(img/album/olografico/copertina.webp); --sk-alb:url(img/album/olografico/album.webp); --sk-cor:url(img/album/olografico/cornice.webp); --sk-bg:url(img/album/olografico/sfondo.webp);
+body.sk-olografico{--sk-cop:url(img/album/olografico/copertina.webp); --sk-alb:url(img/album/olografico/album.webp); --sk-cor:url(img/album/olografico/cornice.webp);
   --sk-f1:#d8fbff; --sk-f2:#7fe6ff; --sk-f3:#2aa8c8; --sk-zl:13%; --sk-zr:12%; --sk-hole:6.9% 3.4% 6.7% 3.4%; --sk-fr:1200/593;
   --sk-inkL:#cfefff; --sk-ink2L:#7fb6c8; --sk-inkHL:#eafcff; --sk-qL:rgba(120,235,255,.35); --sk-qR:rgba(120,235,255,.35); --sk-pc:#36d6ff; --sk-font:var(--display)}
-body.sk-lacca{--sk-cop:url(img/album/lacca/copertina.webp); --sk-alb:url(img/album/lacca/album.webp); --sk-cor:url(img/album/lacca/cornice.webp); --sk-bg:url(img/album/lacca/sfondo.webp);
+body.sk-lacca{--sk-cop:url(img/album/lacca/copertina.webp); --sk-alb:url(img/album/lacca/album.webp); --sk-cor:url(img/album/lacca/cornice.webp);
   --sk-f1:#f8e7b0; --sk-f2:#d6a943; --sk-f3:#8c6620; --sk-zl:15%; --sk-zr:11%; --sk-hole:6.3% 2.7% 5.7% 2.8%; --sk-fr:1200/528;
   --sk-inkL:#2b1a12; --sk-ink2L:#7a3b2a; --sk-inkHL:#1a0f0a; --sk-qL:rgba(43,26,18,.32); --sk-qR:rgba(43,26,18,.32); --sk-pc:#b3262a; --sk-font:'Shippori Mincho B1',var(--serif)}
-body.sk-ottone{--sk-cop:url(img/album/ottone/copertina.webp); --sk-alb:url(img/album/ottone/album.webp); --sk-cor:url(img/album/ottone/cornice.webp); --sk-bg:url(img/album/ottone/sfondo.webp);
+body.sk-ottone{--sk-cop:url(img/album/ottone/copertina.webp); --sk-alb:url(img/album/ottone/album.webp); --sk-cor:url(img/album/ottone/cornice.webp);
   --sk-f1:#f3dfa2; --sk-f2:#c99b47; --sk-f3:#7a5822; --sk-zl:17%; --sk-zr:13%; --sk-hole:9.6% 5.3% 10.2% 5.1%; --sk-fr:1200/593;
   --sk-inkL:#3a2814; --sk-ink2L:#6e5330; --sk-inkHL:#24180a; --sk-qL:rgba(58,40,20,.32); --sk-qR:rgba(58,40,20,.32); --sk-pc:#9a7432; --sk-font:'IM Fell English SC',var(--serif)}
-/* the desk */
-body.sk .alb{background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%), var(--sk-bg) left top/cover no-repeat}
-:root:not([data-theme="dark"]) body.sk .alb{background:radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.35) 100%), var(--sk-bg) left top/cover no-repeat}
 /* everything the picture already shows is hidden */
 body.sk .spine,body.sk .gutter,body.sk .hb,body.sk .ribbon,body.sk .mech,body.sk .ring,body.sk .clasp,body.sk .tool,body.sk .corner,body.sk .stitch,body.sk .stk,body.sk .curl{display:none}
 body.sk .board{left:50%; background:var(--sk-alb) 100% 0/200% 100% no-repeat; box-shadow:none; border-radius:0}
@@ -692,8 +689,6 @@ body.sk-ottone .wax{background:radial-gradient(circle at 38% 32%,#fff1c2,#d6a94e
 body.sk-ottone .wax span,body.sk-ottone .wax svg{color:#3a2604; text-shadow:none}
 body.sk .wax{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); bottom:6%; width:calc(var(--sw)*.17); transform:translateX(-50%) rotate(-8deg)}
 body.sk-olografico .wax,body.sk-lacca .wax{transform:translateX(-50%)}
-/* library: the covers lie on the style's desk */
-body.sk .covers{padding:28px 26px 30px; border-radius:16px; background:radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45)), var(--sk-bg) center/cover no-repeat; box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
 body.sk .acv{aspect-ratio:3/4; padding:10% var(--sk-zr) 9% var(--sk-zl); gap:7px; border-radius:3px 8px 8px 3px; background:var(--sk-cop) 0 0/100% 100% no-repeat; box-shadow:0 14px 22px -10px rgba(0,0,0,.85)}
 body.sk .acv:hover{box-shadow:0 0 0 1.5px var(--sk-f2), 0 20px 28px -12px rgba(0,0,0,.9)}
 body.sk .acv::before,body.sk .acv::after{display:none}
@@ -704,27 +699,6 @@ body.sk .acv.done .pg i b{background:linear-gradient(90deg,#c48a14,#ffe08a)}
 body.sk-lacca .acv,body.sk-ottone .acv{padding-top:15%}
 body.sk-lacca .gold-t{filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 4px rgba(0,0,0,.95))}
 body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); margin-left:-22px; bottom:8px}
-/* ambience: candle, magic mist, neon — and a canvas for dust / motes / sparks */
-.alb-amb{position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden; display:none}
-body.sk .alb-amb{display:block}
-.alb-amb i{position:absolute; display:none; mix-blend-mode:screen}
-body.sk-ferro .alb-amb .cdl{display:block; left:var(--cx,10%); top:var(--cy,14%); width:900px; height:900px; margin:-450px 0 0 -450px; background:radial-gradient(closest-side, rgba(255,196,110,.36), rgba(255,150,60,.13) 40%, transparent 72%); animation:skflick 3.2s infinite}
-body.sk-ferro .alb-amb .flm{display:block; left:var(--cx,10%); top:var(--fy,10%); width:70px; height:90px; margin:-45px 0 0 -35px; background:radial-gradient(closest-side, rgba(255,235,170,.95), rgba(255,170,60,.4) 50%, transparent); animation:skflick 1.3s infinite}
-@keyframes skflick{0%{opacity:.9; transform:scale(1)} 12%{opacity:.75; transform:scale(.97)} 25%{opacity:1; transform:scale(1.02)} 40%{opacity:.82} 55%{opacity:.95; transform:scale(.99)} 70%{opacity:.78; transform:scale(1.01)} 85%{opacity:1} 100%{opacity:.9; transform:scale(1)}}
-body.sk-reale .alb-amb .mst{display:block; inset:-20%; background:radial-gradient(30% 25% at 20% 30%,rgba(120,140,255,.2),transparent 70%),radial-gradient(28% 24% at 80% 70%,rgba(190,110,255,.18),transparent 70%); animation:skmist 18s ease-in-out infinite alternate}
-@keyframes skmist{to{transform:translate(4%,-3%) rotate(4deg)}}
-body.sk-olografico .alb-amb .neo{display:block; inset:0; background:radial-gradient(40% 60% at 0% 50%,rgba(40,220,255,.2),transparent 70%),radial-gradient(40% 60% at 100% 50%,rgba(255,60,200,.18),transparent 70%); animation:skneon 4s ease-in-out infinite}
-body.sk-olografico .alb-amb .scn{display:block; left:0; right:0; height:140px; top:-140px; background:linear-gradient(transparent,rgba(120,240,255,.07),transparent); animation:skscan 6s linear infinite}
-@keyframes skneon{50%{opacity:.55}} @keyframes skscan{to{top:100%}}
-body.sk-lacca .alb-amb .cdl{display:block; left:var(--cx,10%); top:var(--cy,15%); width:1000px; height:1000px; margin:-500px 0 0 -500px; background:radial-gradient(closest-side, rgba(255,214,150,.32), rgba(255,170,90,.11) 42%, transparent 72%); animation:skflick 5s infinite}
-body.sk-ottone .alb-amb .cdl{display:block; left:var(--cx,8%); top:var(--cy,8%); width:900px; height:900px; margin:-450px 0 0 -450px; background:radial-gradient(closest-side, rgba(255,200,120,.34), rgba(255,150,60,.12) 40%, transparent 72%); animation:skflick 3.6s infinite}
-body.sk-ottone .alb-amb .flm{display:block; left:var(--cx,8%); top:var(--cy,8%); width:60px; height:80px; margin:-40px 0 0 -30px; background:radial-gradient(closest-side, rgba(255,235,170,.9), rgba(255,170,60,.35) 50%, transparent); animation:skflick 1.2s infinite}
-.alb-amb canvas{position:absolute; inset:0; width:100%; height:100%}
-body.skfx-lite .alb-amb i{animation-duration:16s}
-body.skfx-off .alb-amb{display:none}
-body.sk .alb-bar,body.sk .alb-stage,body.sk .alb-hint{position:relative; z-index:1}
-body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
-@media (prefers-reduced-motion: reduce){ .alb-amb i{animation:none!important} }
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sharpen"><feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.45 0 -0.45 2.8 -0.45 0 -0.45 0"/></filter></svg>
@@ -945,6 +919,9 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
   // Same page, read-only, with a comparison against your own cards (which still arrive through fanfaraInit).
   var OPEN_APP=+((location.search.match(/[?&]open=(\d+)/)||[])[1]||0);
   var FRIEND=(location.search.match(/[?&]friend=(\d{17})(?:&|$)/)||[])[1]||'';
+  // 0.9.0: the album of a Fanfara profile (opened from its profile): collection.html?acc=<account id>
+  var ACC=(location.search.match(/[?&]acc=([A-Za-z0-9_-]{6,40})(?:&|$)/)||[])[1]||'';
+  if(ACC && !FRIEND) FRIEND='acc:'+ACC;
   var FNAME=''; try{ FNAME=decodeURIComponent((location.search.match(/[?&]name=([^&]*)/)||[])[1]||''); }catch(e){}
   var MINE=null, MYG={}, FSTATE='wait', FTS=0, ONLYC=false;
   var FSTR={
@@ -979,6 +956,12 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
         fErrNotFriend:'Solo puedes ver las colecciones de tus amigos de Steam.',fErrPriv:'Para ver las colecciones de tus amigos, tu lista de amigos de Steam debe ser pública.',
         fErrNet:'No se pudo cargar la colección. Revisa tu conexión e inténtalo de nuevo.',fRetry:'Reintentar'}
   };
+  var FSTR2={ it:{fProf:'Profilo',fErrHidden:'Questa collezione non è visibile: il profilo è privato o non la mostra.'},
+    en:{fProf:'Profile',fErrHidden:'This collection is not visible: the profile is private or doesn’t show it.'},
+    fr:{fProf:'Profil',fErrHidden:'Cette collection n’est pas visible : le profil est privé ou ne la montre pas.'},
+    de:{fProf:'Profil',fErrHidden:'Diese Sammlung ist nicht sichtbar: Das Profil ist privat oder zeigt sie nicht.'},
+    es:{fProf:'Perfil',fErrHidden:'Esta colección no es visible: el perfil es privado o no la muestra.'} };
+  Object.keys(FSTR).forEach(function(l){ Object.assign(FSTR[l], FSTR2[l]); });
   function friendStrings(){ var f=FSTR[LANG]||FSTR.en, o={}; Object.keys(f).forEach(function(k){ o[k]=f[k].replace('{f}',FNAME||'?').replace('{n}', k==='showT'?(FNAME||'?'):'{n}'); }); return o; }
   function requestFriend(){ FSTATE='wait'; renderAll(); try{ window.chrome.webview.postMessage(JSON.stringify({action:'coll-friend', friend:FRIEND})); }catch(e){} }
   // The app answers with the friend's collection: { ok, name, avatar, ts, items, games } or { ok:false, error }.
@@ -1260,18 +1243,17 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
   function updateBack(){
     var t=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
     byId('back').setAttribute('href','home.html?home=1&theme='+t+'&lang='+LANG);
-    if(FRIEND){   // back to the friends leaderboard
-      byId('back').setAttribute('href','classifica.html?tab=friends&theme='+t+'&lang='+LANG);
-      byId('back').innerHTML='‹ '+esc(S.fBack||'');
+    if(FRIEND){   // back to the friends leaderboard (or to the profile it was opened from)
+      byId('back').setAttribute('href', ACC ? 'profilo.html?id='+ACC+'&lang='+LANG : 'classifica.html?tab=friends&theme='+t+'&lang='+LANG);
+      byId('back').innerHTML='‹ '+esc((ACC?S.fProf:S.fBack)||'');
     }
   }
 
   window.fanfaraInit=function(payload){
     try{
-      if(payload.theme==='dark') document.documentElement.setAttribute('data-theme','dark');
-      else if(payload.theme==='light') document.documentElement.removeAttribute('data-theme');
+      if(payload.theme && window.FanTheme) FanTheme.set(payload.theme);
       setLang(payload.lang||'it');
-      applySkin(payload.albumStyle, payload.albumFx);
+      applySkin(payload.albumStyle);
       if(typeof payload.volume==='number') VOL=Math.max(0,Math.min(100,payload.volume))/100;
       if(FRIEND){   // friend mode: this is MY data, used only for the comparison
         MINE={}; (payload.items||[]).forEach(function(r){ MINE[(r.appid||0)+'|'+(r.api||r.name||'')]=r.unlock||0; });
@@ -1286,46 +1268,13 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
     }catch(e){}
   };
   // ---- album styles (0.6.0): picture skins over the same book engine ----
-  var SKINS={ferro:1, reale:1, olografico:1, lacca:1, ottone:1}, SKIN='', SKFX='full';
-  function applySkin(st, fx){
+  var SKINS={ferro:1, reale:1, olografico:1, lacca:1, ottone:1}, SKIN='';
+  function applySkin(st){
     var q=location.search.match(/[?&]alb=(\w+)/); if(q) st=q[1];
-    SKIN=SKINS[st]?st:''; SKFX=(fx==='lite'||fx==='off')?fx:'full'; if(REDUCE) SKFX='off';
+    SKIN=SKINS[st]?st:'';
     var b=document.body; b.className=b.className.replace(/\b(sk|sk-\w+|skfx-\w+)\b/g,'').trim();
-    if(SKIN){ b.classList.add('sk','sk-'+SKIN,'skfx-'+SKFX); }
+    if(SKIN){ b.classList.add('sk','sk-'+SKIN); }
   }
-  var AMB={stop:null};
-  function ambStart(){
-    ambStop(); var host=byId('alb').querySelector('.alb-amb'); if(!SKIN||!host||SKFX==='off') return;
-    var cv=host.querySelector('canvas'), cx=cv.getContext('2d'), P=[], run=true, d=Math.min(2,devicePixelRatio||1), W=0, H=0, img={w:2400,h:1321};
-    function size(){ W=host.clientWidth; H=host.clientHeight; cv.width=W*d; cv.height=H*d; cx.setTransform(d,0,0,d,0,0);
-      // the candle of "Ferro e cuoio" is painted in the desk picture: follow it as the picture is scaled to cover the window
-      // the lamp of each desk (ferro: candle, lacca: paper lantern, ottone: oil lamp)
-      var L=SKIN==='lacca'?[.108,.152,.152]:SKIN==='ottone'?[.08,.082,.082]:[.106,.145,.106];
-      var sc=Math.max(W/img.w,H/img.h); host.style.setProperty('--cx',(L[0]*img.w*sc)+'px'); host.style.setProperty('--cy',(L[1]*img.h*sc)+'px'); host.style.setProperty('--fy',(L[2]*img.h*sc)+'px'); }
-    size(); window.addEventListener('resize',size);
-    var N=SKFX==='full'?60:18, col=SKIN==='ferro'||SKIN==='ottone'?'255,224,170':SKIN==='reale'?'190,170,255':SKIN==='lacca'?'255,190,205':'120,235,255';
-    if(SKIN==='lacca') N=SKFX==='full'?26:9;   // cherry petals drifting down
-    function spawn(){ var p={l:0,m:400+Math.random()*500,s:.6+Math.random()*1.4,ph:Math.random()*6};
-      if(SKIN==='lacca'){ p.x=Math.random()*W*1.1-W*.05; p.y=-20-Math.random()*H*.3; p.vx=.25+Math.random()*.35; p.vy=.35+Math.random()*.4; p.s=4+Math.random()*4; p.r=Math.random()*6.28; p.vr=(Math.random()-.5)*.04; p.m=700+Math.random()*500; return p; }
-      if(SKIN==='ottone' && Math.random()<.18){ p.steam=1; p.x=(Math.random()<.5?Math.random()*W*.18:W*.82+Math.random()*W*.18); p.y=H+30; p.vx=(Math.random()-.5)*.2; p.vy=-.35-Math.random()*.3; p.s=18+Math.random()*22; p.m=500+Math.random()*300; return p; }
-      if(SKIN==='ferro'||SKIN==='ottone'){ var cxp=parseFloat(host.style.getPropertyValue('--cx'))||W*.1, cyp=parseFloat(host.style.getPropertyValue('--cy'))||H*.14, a=Math.random()*Math.PI*2, r=Math.pow(Math.random(),.6)*Math.max(W,H)*.45;
-        p.x=cxp+Math.cos(a)*r*1.3; p.y=cyp+Math.abs(Math.sin(a))*r; p.vx=(Math.random()-.5)*.12; p.vy=-.03-Math.random()*.08; p.cx=cxp; p.cy=cyp; }
-      else if(SKIN==='reale'){ p.x=Math.random()*W; p.y=H*.2+Math.random()*H*.8; p.vx=(Math.random()-.5)*.15; p.vy=-.08-Math.random()*.15; p.s=.8+Math.random()*1.6; }
-      else { var side=Math.random()<.5; p.x=side?Math.random()*W*.12:W*.88+Math.random()*W*.12; p.y=Math.random()*H; p.vx=0; p.vy=-(.2+Math.random()*.4); p.s=.7+Math.random(); p.m=250+Math.random()*250; }
-      return p; }
-    (function tick(){ if(!run) return; cx.clearRect(0,0,W,H);
-      while(P.length<N) P.push(spawn());
-      for(var i=P.length-1;i>=0;i--){ var p=P[i]; p.l++; p.x+=p.vx+Math.sin((p.l/60)+p.ph)*.08; p.y+=p.vy; if(p.l>p.m){ P.splice(i,1); continue; }
-        var k=p.l/p.m, al=(k<.15?k/.15:k>.8?(1-k)/.2:1);
-        if(SKIN==='lacca'){ p.r+=p.vr; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle='rgba('+col+','+(al*.75).toFixed(3)+')'; cx.beginPath(); cx.ellipse(0,0,p.s,p.s*.55,0,0,6.283); cx.fill(); cx.restore(); continue; }
-        if(p.steam){ var gs=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*(1+k)); gs.addColorStop(0,'rgba(235,230,220,'+(al*.09).toFixed(3)+')'); gs.addColorStop(1,'rgba(235,230,220,0)'); cx.fillStyle=gs; cx.beginPath(); cx.arc(p.x,p.y,p.s*(1+k),0,6.283); cx.fill(); continue; }
-        if(SKIN==='ferro'||SKIN==='ottone'){ al*=Math.max(.12,1-Math.hypot(p.x-p.cx,p.y-p.cy)/(Math.max(W,H)*.55))*.75; cx.fillStyle='rgba('+col+','+al.toFixed(3)+')'; cx.beginPath(); cx.arc(p.x,p.y,p.s,0,6.283); cx.fill(); }
-        else if(SKIN==='reale'){ al*=.8; var g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*4); g.addColorStop(0,'rgba('+col+','+al+')'); g.addColorStop(1,'rgba('+col+',0)'); cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.s*4,0,6.283); cx.fill(); }
-        else { cx.fillStyle='rgba('+col+','+(al*.7)+')'; cx.fillRect(p.x,p.y,p.s*1.4,p.s*5); } }
-      requestAnimationFrame(tick); })();
-    AMB.stop=function(){ run=false; window.removeEventListener('resize',size); };
-  }
-  function ambStop(){ if(AMB.stop){ AMB.stop(); AMB.stop=null; } }
   function loadCards(payload){
       CARDS=(payload.items||[]).map(function(r){
         var col=colorFor(r.game); var ti=tierIdx(r.p==null?null:r.p);
@@ -1376,7 +1325,7 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
     var bar=byId('fbar'), ini=esc(((FNAME||'?').trim()[0]||'?').toUpperCase());
     if(FSTATE!=='ok'){
       ['hd','pack','show','lib','foot'].forEach(function(id){ byId(id).style.display='none'; }); byId('empty').className='empty'; byId('count').style.display='none';
-      var msg = FSTATE==='wait' ? S.fWait : FSTATE==='none' ? S.fErrNone : FSTATE==='notfriend' ? S.fErrNotFriend : FSTATE==='friendsPrivate' ? S.fErrPriv : S.fErrNet;
+      var msg = FSTATE==='wait' ? S.fWait : FSTATE==='none' ? S.fErrNone : FSTATE==='notfriend' ? S.fErrNotFriend : FSTATE==='friendsPrivate' ? S.fErrPriv : (FSTATE==='not_found'||FSTATE==='auth') ? S.fErrHidden : S.fErrNet;
       bar.innerHTML='<div class="fbar"><span class="fav">'+ini+'</span><div class="fwho"><small>'+esc(S.fOf)+'</small><b>'+esc(FNAME||'—')+'</b></div></div>'
         +'<div class="fstate">'+(FSTATE==='wait'?'<span class="spin"></span>':'')+'<p>'+esc(msg)+'</p>'+(FSTATE!=='wait'?'<button class="btn-gold" id="fRetry">'+esc(S.fRetry)+'</button>':'')+'</div>';
       var rb=byId('fRetry'); if(rb) rb.onclick=requestFriend;
@@ -1420,10 +1369,21 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
   function getSeen(){ try{ var v=localStorage.getItem(SEEN_KEY); return v==null?null:+v; }catch(e){ return null; } }
   function setSeen(v){ try{ localStorage.setItem(SEEN_KEY,String(v)); }catch(e){} }
   function maxUnlock(){ var m=0; CARDS.forEach(function(c){ if(c.unlock>m) m=c.unlock; }); return m; }
+  // 0.9.0: cards already shown in a pack are also remembered by name. Steam's unlock time can arrive later than
+  // the one Fanfara wrote live (a few seconds or minutes): with only the time, those cards came back in a new pack.
+  var SEENK='fanfara-coll-seen-keys';
+  function seenKeys(){ try{ return JSON.parse(localStorage.getItem(SEENK)||'{}')||{}; }catch(e){ return {}; } }
+  function cardKeys(c){ return [String(c.key), (c.appid||0)+'|n|'+String(c.name||'').toLowerCase()]; }
+  function markSeen(list){
+    var sk=seenKeys(), w=Math.max(getSeen()||0, maxUnlock()), now=Math.floor(Date.now()/1000);
+    (list||[]).forEach(function(c){ cardKeys(c).forEach(function(k){ sk[k]=now; }); });
+    Object.keys(sk).forEach(function(k){ if(sk[k] < now-60*86400) delete sk[k]; });   // a short memory is enough
+    setSeen(w); try{ localStorage.setItem(SEENK, JSON.stringify(sk)); }catch(e){}
+  }
   function renderPack(){
-    var box=byId('pack'), seen=getSeen();
+    var box=byId('pack'), seen=getSeen(), sk=seenKeys();
     if(seen==null){ setSeen(maxUnlock()); box.innerHTML=''; NEWC=[]; return; }   // first visit: nothing is "new"
-    NEWC=CARDS.filter(function(c){ return c.unlock>seen; });                      // already rarest first
+    NEWC=CARDS.filter(function(c){ return c.unlock>seen && !cardKeys(c).some(function(k){ return sk[k]; }); });   // already rarest first
     if(!NEWC.length){ box.innerHTML=''; return; }
     var n=NEWC.length, show=NEWC.slice(0,7), ww=(document.querySelector('.wrap')||document.body).clientWidth||1100;
     var w=Math.round(Math.max(96, Math.min(176, (ww-90)/(show.length+(n>7?1:0)) - 22)));
@@ -1436,6 +1396,7 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
     markLowRes(box);
     var opened=false;
     function open(){ if(opened) return; opened=true; PACKBUSY=true; byId('ptxt').style.opacity='0'; sfx('pack');
+      markSeen(NEWC);   // opened = seen, even if the page is left before «put them in the album»
       var p=byId('packEl'); p.classList.add('shake');
       setTimeout(function(){ p.classList.add('torn'); sfx('tear'); }, 520); setTimeout(function(){ p.classList.add('gone'); }, 900);
       var fc=box.querySelectorAll('.flipc'), step=REDUCE?0:Math.max(260, 650-fc.length*40);
@@ -1444,7 +1405,7 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
     byId('packOpen').onclick=open; byId('packEl').onclick=open;
     byId('packStore').onclick=function(){
       Array.prototype.forEach.call(box.querySelectorAll('.flipc,.more-n'),function(el,k){ el.style.transition='transform .7s cubic-bezier(.5,0,.75,0) '+(k*.08)+'s, opacity .7s '+(k*.08)+'s'; el.style.transform='translateY(320px) scale(.4)'; el.style.opacity='0'; });
-      byId('after').classList.remove('on'); setSeen(maxUnlock());
+      byId('after').classList.remove('on'); markSeen(NEWC);
       setTimeout(function(){ var pa=byId('pa'); if(pa) pa.classList.add('bye'); mtoast(n===1?S.packDone1:fmt(S.packDone,{n:fmtN(n)})); }, 900);
       setTimeout(function(){ box.innerHTML=''; PACKBUSY=false; flush(); }, 1700);
     };
@@ -1454,7 +1415,7 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
   // ---- showcase: the 5 rarest cards on a glass shelf ----
   function renderShow(){
     var top=CARDS.slice(0,5), ord=[3,1,0,2,4].filter(function(k){ return k<top.length; }), SZ=[172,146,146,128,128];
-    byId('show').innerHTML='<div class="show"><div class="spots"><i style="left:12%;transform:rotate(14deg)"></i><i style="left:37%"></i><i style="left:62%;transform:rotate(-14deg)"></i></div>'
+    byId('show').innerHTML='<div class="show card"><div class="spots"><i style="left:12%;transform:rotate(14deg)"></i><i style="left:37%"></i><i style="left:62%;transform:rotate(-14deg)"></i></div>'
       +'<h2>🏆 '+esc(S.showT)+'</h2><div class="sh-sub">'+esc(S.showS)+'</div>'
       +'<div class="shelf">'+ord.map(function(k){ var c=top[k]; return mini(c,'v'+c.idx,SZ[k],' s'+k); }).join('')+'</div><div class="plank"></div></div>';
     markLowRes(byId('show'));
@@ -1572,7 +1533,7 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
     A={set:s, slots:slots, spread:0, busy:true, closed:true, focus:focusCard||null};
     A.sides=Math.max(1,Math.ceil(s.t/9)); A.kmax=Math.floor(A.sides/2);
     var el=byId('alb'), L=leather(s); el.style.setProperty('--lea-hi',L[0]); el.style.setProperty('--lea',L[1]); el.style.setProperty('--lea2',L[2]);
-    el.innerHTML='<div class="alb-amb"><i class="cdl"></i><i class="flm"></i><i class="mst"></i><i class="neo"></i><i class="scn"></i><canvas></canvas></div><div class="alb-bar"><button class="ab-btn" id="abClose">‹ '+esc(S.sub)+'</button><img class="ab-th" src="'+hdrOf(s.appid)+'" alt="" onerror="this.style.visibility=\'hidden\'">'
+    el.innerHTML='<div class="alb-bar"><button class="ab-btn" id="abClose">‹ '+esc(S.sub)+'</button><img class="ab-th" src="'+hdrOf(s.appid)+'" alt="" onerror="this.style.visibility=\'hidden\'">'
       +'<div class="ab-tt"><b>'+esc(s.name)+'</b><span'+(s.done?' class="gold">'+esc(S.setDone)+' · ':'>')+esc(fmt(S.cardsOf,{u:fmtN(s.u),t:fmtN(s.t)}))+'</span></div><div class="sp"></div>'
       +'<div class="ab-pg"><button id="abPrev">‹</button><span id="abPgTxt"></span><button id="abNext">›</button></div><button class="ab-btn ab-ico" id="abTheme" aria-label="'+esc(S.theme)+'">'+SUNMOON+'</button></div>'
       +'<div class="alb-stage"><div class="book-in"><div class="book" id="book"><div class="board"></div><div class="spine"></div><div class="gutter"></div><div class="hb t"></div><div class="hb b"></div><div class="ribbon"></div>'
@@ -1587,7 +1548,6 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
     el.querySelector('.cover').onclick=function(){ if(A.closed) openCover(); };
     byId('sideR').onclick=sideClick(1); byId('sideL').onclick=sideClick(-1);
     setTimeout(function(){ A.busy=false; }, 450);
-    ambStart();
   }
   function setHint(){ var h=byId('abHint');
     h.innerHTML=A.closed?'<button class="btn-gold" id="abOpen">'+BOOK+esc(S.openAlb)+'</button><div>'+esc(S.orCover)+'</div>':esc(S.albHint);
@@ -1605,7 +1565,7 @@ body.sk .alb-hint{color:#e8dcc4; text-shadow:0 1px 3px #000}
   function pulse(n){ var p=document.querySelector('#book .side .pk[data-n="'+n+'"]'); if(p) p.classList.add('focus'); }
   function closeAlbum(){ if(A.busy||!A.set) return; A.busy=true; var wasOpen=!A.closed, b=byId('book');
     if(wasOpen){ b.classList.add('closing'); b.classList.remove('open'); sfx('cover'); setTimeout(function(){ b.classList.remove('unclasp'); }, 1100); }
-    setTimeout(function(){ ambStop(); byId('alb').classList.remove('on'); document.body.classList.remove('albopen'); A={}; byId('alb').innerHTML=''; flush(); }, wasOpen?1250:250); }
+    setTimeout(function(){ byId('alb').classList.remove('on'); document.body.classList.remove('albopen'); A={}; byId('alb').innerHTML=''; flush(); }, wasOpen?1250:250); }
   function turnTo(k,cb){ if(A.busy||A.closed||k<0||k>A.kmax||k===A.spread) return; A.busy=true; sfx('page');
     var fw=k>A.spread, t=document.createElement('div'), sh='<div class="shade"></div>';
     if(fw){ t.className='turner fw';
