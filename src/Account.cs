@@ -91,6 +91,9 @@ public sealed class Account
     /// Opens Steam's login page in the browser and waits (max 10 minutes) for the proxy to hand over the token.
     /// Returns { ok, fresh, account } or { ok:false, error } — error: cancelled | expired | network | browser.
     /// </summary>
+    /// <summary>0.9.1: raised after a successful sign-in (the app then sends the recent unlocks to the Activity).</summary>
+    public static event Action? SignedInNow;
+
     public async Task<string> LoginAsync()
     {
         _login?.Cancel();
@@ -118,6 +121,7 @@ public sealed class Account
                 {
                     SaveToken(r.GetProperty("token").GetString() ?? "");
                     SaveInfo(r.GetProperty("account").GetRawText());
+                    try { SignedInNow?.Invoke(); } catch { }
                     bool fresh = r.TryGetProperty("fresh", out var f) && f.ValueKind == JsonValueKind.True;
                     return "{\"ok\":true,\"fresh\":" + (fresh ? "true" : "false") + ",\"account\":" + InfoJson + "}";
                 }

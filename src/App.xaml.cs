@@ -62,6 +62,10 @@ public partial class App : System.Windows.Application
 
         // Local store of unlocked achievements (feeds the History + Collection windows).
         _ = new Account(_config);   // 0.9.0: the optional Fanfara account (reads the saved token, if any)
+        // 0.9.1: the recent unlocks reach the Activity also a minute after start and right after signing in
+        // (before, only after a live unlock, a game closing or a full sync — so a fresh profile looked empty)
+        Account.SignedInNow += () => _ = PushSocialAfter(TimeSpan.FromSeconds(5));
+        _ = PushSocialAfter(TimeSpan.FromSeconds(60));
         // 0.9.0: settings saved with the account; what another PC changed arrives here (and the pages follow)
         Backup.Init(_config);
         Backup.Changed += () => Dispatcher.BeginInvoke(new Action(() => _settings?.PushBackup()));
@@ -237,6 +241,11 @@ public partial class App : System.Windows.Application
     /// up-to-date total, so a game finished 100% shows up in Classifica straight away.
     /// </summary>
     /// <summary>0.9.0: a few seconds after a live unlock (more may follow), send it to the profile's Activity.</summary>
+    private async Task PushSocialAfter(TimeSpan wait)
+    {
+        try { await Task.Delay(wait); await (Account.Current?.PushRecentAsync(_store, _games) ?? Task.CompletedTask); } catch { }
+    }
+
     private async Task PushSocialSoon()
     {
         try { await Task.Delay(TimeSpan.FromSeconds(8)); await (Account.Current?.PushRecentAsync(_store, _games) ?? Task.CompletedTask); } catch { }

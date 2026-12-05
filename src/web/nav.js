@@ -49,6 +49,11 @@
   function go(key){ var u=PAGES[key]+'?theme='+theme()+'&lang='+lang(); if(key==='home') u+='&home=1'; location.href=u; }
 
   var CSS=
+    /* 0.9.1: the bar sits in the same place on every page (each page's header had its own width and padding,
+       so the menu jumped when changing page) and the scroll bar always keeps its space */
+    'html{scrollbar-gutter:stable}'+
+    '.fnav-on{max-width:none!important; width:auto!important; margin-left:0!important; margin-right:0!important; padding:0 20px!important; height:60px!important; min-height:0!important; box-sizing:border-box!important; display:flex!important; align-items:center!important}'+
+    '.app > .top.fnav-on{margin-left:-30px!important; margin-right:-30px!important}'+   /* the Home's page has 30 px of side padding */
     '.fnav{display:flex; align-items:center; gap:4px; min-width:0}'+
     '.fnav .fb{display:flex; align-items:center; gap:9px; margin-right:14px; font:800 18px var(--display,"Oxanium","Segoe UI",sans-serif); white-space:nowrap}'+
     '.fnav .fb svg{width:24px; height:24px; color:#F5C242; filter:drop-shadow(0 0 8px rgba(245,194,66,.35))}'+
@@ -62,7 +67,7 @@
     '.fnav a{position:relative} .fnav a .udot{position:absolute; top:3px; right:3px; width:8px; height:8px; border-radius:50%; background:#F5C242; box-shadow:0 0 8px #F5C242}'+
     '.fnav i.sp{width:1px; height:22px; background:currentColor; opacity:.15; margin:0 6px}'+
     '.fnav-on > #back, .fnav-on > .back, .fnav-on > .brand, .fnav-on > #homeBtn, .fnav-on > .badge, .fnav-on > .htitle{display:none!important}'+
-    '@media (max-width:1240px){ .fnav a span{display:none} .fnav a{padding:9px} .fnav a.on span{display:inline} }'+
+    '@media (max-width:1240px){ .fnav a span{display:none} .fnav a{padding:9px} }'+   /* 0.9.1: only icons (the active one stays highlighted), so nothing moves between pages */
     '@media (max-width:900px){ .fnav a.on span{display:none} .fnav .fb b{display:none} }';
 
   window.FanNav={

@@ -152,6 +152,9 @@ function notesHtml(){
 
 function render(){
   var m=document.getElementById('main'); s=U.T();
+  // 0.9.1: switching tab or liking keeps the page where it is (it used to jump back to the top)
+  var y0=window.scrollY; m.style.minHeight=Math.max(0, Math.round(innerHeight - m.getBoundingClientRect().top))+'px';
+  setTimeout(function(){ if(window.scrollY!==y0) window.scrollTo(0,y0); },0);
   if(V.need){
     m.innerHTML='<div class="card need"><div class="ni">'+ic('users')+'</div><h2>'+esc(s.needT)+'</h2><p>'+esc(s.needS)+'</p><button class="sbtn pri" data-a="create">'+ic('steam')+esc(s.needBtn)+'</button></div>';
     return;

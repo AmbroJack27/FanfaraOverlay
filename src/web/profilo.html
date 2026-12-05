@@ -666,8 +666,12 @@ VIEWS.set=function(){
 var LASTVIEW='';
 function render(){
   if(window.FanUI && window.FanSocial) socialLoad();
-  var m=document.getElementById('main'); m.innerHTML=(VIEWS[V.view]||VIEWS.intro)();
-  var key=V.view+'|'+(V.view==='user'?QID:''), sc=m.querySelector('.screen');
+  var m=document.getElementById('main'), key=V.view+'|'+(V.view==='user'?QID:''), same=(key===LASTVIEW), y=window.scrollY;
+  // 0.9.1: same screen (a tab, a follow, a like…): the page keeps its place instead of jumping back to the top
+  if(same) m.style.minHeight=Math.max(0, Math.round(innerHeight - m.getBoundingClientRect().top))+'px'; else m.style.minHeight='';
+  m.innerHTML=(VIEWS[V.view]||VIEWS.intro)();
+  if(same && window.scrollY!==y) window.scrollTo(0,y);
+  var sc=m.querySelector('.screen');
   if(sc && key!==LASTVIEW) sc.classList.add('enter');
   LASTVIEW=key;
   var nm=document.getElementById('nm');

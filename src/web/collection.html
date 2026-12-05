@@ -1255,6 +1255,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
       setLang(payload.lang||'it');
       applySkin(payload.albumStyle);
       if(typeof payload.volume==='number') VOL=Math.max(0,Math.min(100,payload.volume))/100;
+      if(payload.collSeen && typeof payload.collSeen==='object') HOSTSEEN=payload.collSeen;   // 0.9.1
       if(FRIEND){   // friend mode: this is MY data, used only for the comparison
         MINE={}; (payload.items||[]).forEach(function(r){ MINE[(r.appid||0)+'|'+(r.api||r.name||'')]=r.unlock||0; });
         MYG={}; (payload.games||[]).forEach(function(g){ if(g && g.appid) MYG[g.appid]={u:g.u||0,t:g.t||0}; });
@@ -1366,25 +1367,35 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
 
   // ---- the pack: cards unlocked since the last visit ----
   var SEEN_KEY='fanfara-coll-seen';
-  function getSeen(){ try{ var v=localStorage.getItem(SEEN_KEY); return v==null?null:+v; }catch(e){ return null; } }
+  // 0.9.1: the app keeps this memory too (HOSTSEEN, from %AppData%\Fanfara\coll-seen.json): on some PCs the page's own
+  // storage was lost when Fanfara closed, and the same cards came back in a pack every time.
+  var HOSTSEEN=null;
+  function getSeen(){ var v=null; try{ var l=localStorage.getItem(SEEN_KEY); if(l!=null && !isNaN(+l)) v=+l; }catch(e){}
+    if(HOSTSEEN && HOSTSEEN.seen>0) v=Math.max(v||0, HOSTSEEN.seen); return v; }
   function setSeen(v){ try{ localStorage.setItem(SEEN_KEY,String(v)); }catch(e){} }
   function maxUnlock(){ var m=0; CARDS.forEach(function(c){ if(c.unlock>m) m=c.unlock; }); return m; }
   // 0.9.0: cards already shown in a pack are also remembered by name. Steam's unlock time can arrive later than
   // the one Fanfara wrote live (a few seconds or minutes): with only the time, those cards came back in a new pack.
   var SEENK='fanfara-coll-seen-keys';
-  function seenKeys(){ try{ return JSON.parse(localStorage.getItem(SEENK)||'{}')||{}; }catch(e){ return {}; } }
+  function seenKeys(){ var sk={}; try{ sk=JSON.parse(localStorage.getItem(SEENK)||'{}')||{}; }catch(e){}
+    if(HOSTSEEN && HOSTSEEN.keys) Object.keys(HOSTSEEN.keys).forEach(function(k){ sk[k]=Math.max(sk[k]||0, HOSTSEEN.keys[k]||0); });
+    return sk; }
   function cardKeys(c){ return [String(c.key), (c.appid||0)+'|n|'+String(c.name||'').toLowerCase()]; }
   function markSeen(list){
     var sk=seenKeys(), w=Math.max(getSeen()||0, maxUnlock()), now=Math.floor(Date.now()/1000);
     (list||[]).forEach(function(c){ cardKeys(c).forEach(function(k){ sk[k]=now; }); });
     Object.keys(sk).forEach(function(k){ if(sk[k] < now-60*86400) delete sk[k]; });   // a short memory is enough
     setSeen(w); try{ localStorage.setItem(SEENK, JSON.stringify(sk)); }catch(e){}
+    HOSTSEEN={seen:w, keys:sk};
+    try{ window.chrome.webview.postMessage(JSON.stringify({action:'coll-seen', body:{seen:w, keys:sk}})); }catch(e){}
   }
   function renderPack(){
     var box=byId('pack'), seen=getSeen(), sk=seenKeys();
-    if(seen==null){ setSeen(maxUnlock()); box.innerHTML=''; NEWC=[]; return; }   // first visit: nothing is "new"
+    if(seen==null){ markSeen([]); box.innerHTML=''; NEWC=[]; return; }   // first visit: nothing is "new" (0.9.1: the app remembers it too)
     NEWC=CARDS.filter(function(c){ return c.unlock>seen && !cardKeys(c).some(function(k){ return sk[k]; }); });   // already rarest first
     if(!NEWC.length){ box.innerHTML=''; return; }
+    // 0.9.1: a line in the technical log, so a «the pack keeps coming back» report shows why
+    try{ var f0=NEWC[0]; window.chrome.webview.postMessage(JSON.stringify({action:'log', text:'[bustina] '+NEWC.length+' carte nuove · visto fino a '+seen+' · app '+(HOSTSEEN?HOSTSEEN.seen:'-')+' · chiavi '+Object.keys(sk).length+' · prima: '+f0.key+' «'+f0.name+'» '+f0.unlock})); }catch(e){}
     var n=NEWC.length, show=NEWC.slice(0,7), ww=(document.querySelector('.wrap')||document.body).clientWidth||1100;
     var w=Math.round(Math.max(96, Math.min(176, (ww-90)/(show.length+(n>7?1:0)) - 22)));
     box.innerHTML='<div class="pack-area" id="pa" style="min-height:'+Math.max(300,Math.round(w*1.46+70))+'px">'

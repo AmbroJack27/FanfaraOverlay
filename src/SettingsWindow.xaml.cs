@@ -544,7 +544,7 @@ public partial class SettingsWindow : Window
         // Per-game progress (unlocked / total), name and minutes played: card backs and the Collection albums.
         var games = (_games?.All() ?? new System.Collections.Generic.List<GameRecord>())
             .Select(g => new { appid = g.Appid, u = g.Unlocked, t = g.Total, n = g.Name, h = g.Playtime });
-        return JsonSerializer.Serialize(new { theme = _config.Theme, lang = _config.EffectiveLanguage, volume = _config.Volume, albumStyle = _config.AlbumStyle, albumFx = _config.AlbumFx, items, games });
+        return JsonSerializer.Serialize(new { theme = _config.Theme, lang = _config.EffectiveLanguage, volume = _config.Volume, albumStyle = _config.AlbumStyle, albumFx = _config.AlbumFx, items, games, collSeen = CollSeen.Load() });   // 0.9.1: collSeen
     }
 
     /// <summary>Re-send data if the History/Collection screen is currently showing (after a live unlock or sync).</summary>
@@ -737,6 +737,21 @@ public partial class SettingsWindow : Window
             else if (msg.action == "lb-friends")
             {
                 _ = PushFriends();
+            }
+            else if (msg.action == "log" && !string.IsNullOrEmpty(msg.text))
+            {
+                // 0.9.1: a short line from a page into the technical log (fanfara-log.txt), for problem reports
+                try
+                {
+                    var line = msg.text.Length > 400 ? msg.text[..400] : msg.text;
+                    File.AppendAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "fanfara-log.txt"),
+                        $"{DateTime.Now:HH:mm:ss}  {line.Replace('\r', ' ').Replace('\n', ' ')}{Environment.NewLine}");
+                }
+                catch { }
+            }
+            else if (msg.action == "coll-seen" && msg.body is JsonElement seenBody)
+            {
+                CollSeen.Save(seenBody);   // 0.9.1: the pack's memory is kept by the app, not only by the page
             }
             else if (msg.action == "coll-friend" && !string.IsNullOrEmpty(msg.friend))
             {
