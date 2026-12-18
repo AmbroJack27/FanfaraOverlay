@@ -1,6 +1,6 @@
 # Fanfara — Informativa sulla privacy
 
-*Ultimo aggiornamento: dicembre 2026 (Fanfara 0.9.0)* · [English](PRIVACY.md)
+*Ultimo aggiornamento: dicembre 2026 (Fanfara 0.10.0)* · [English](PRIVACY.md)
 
 Fanfara è un progetto amatoriale, gratuito e open source. Questa pagina spiega, in parole semplici,
 quali dati usa Fanfara, dove vanno e come li controlli. Il codice di tutto quello che è descritto qui è
@@ -31,6 +31,7 @@ segreta la chiave della Steam Web API, così tu non ne hai mai bisogno.
 | Una copia leggera della tua **collezione** | Dopo una sincronizzazione, se «Condividi la mia collezione» è acceso | Collezioni degli amici e album nel profilo | Secondo la tua privacy; cancellata se spegni la condivisione |
 | **Profilo Fanfara**: SteamID, nome#codice, avatar, scelte di privacy, vetrina, preferenze mostrate nel profilo (fanfara, tema), data di creazione, badge «Pioniere» | Se crei il profilo | Il tuo profilo, le classifiche, le funzioni social | Gli altri vedono solo quello che la tua privacy permette (Pubblico / Solo amici / Privato) |
 | **Social**: chi segui, chi blocchi, i tuoi mi piace, i tuoi sblocchi e 100% degli **ultimi 14 giorni** (al massimo 300), le tue notifiche | Se li usi | Segui, mi piace, Attività | Seguiti e sblocchi secondo la tua privacy; blocchi e notifiche solo tu |
+| **Stagioni** (dal 1° gennaio 2027): per ogni gioco che completi al 100% durante una stagione, il servizio chiede a Steam i suoi obiettivi (con gli orari di sblocco) e il tuo tempo di gioco, e conserva quando è arrivato il 100%, quanti obiettivi ha il gioco e se conta (o perché è stato messo da parte); una fotografia settimanale della tua posizione; le medaglie vinte; il segno di «sospetto» o di «asino» messo dai controlli o dallo staff | Quando viene inviato il punteggio, con il profilo | La gara della stagione e i controlli contro i programmi che sbloccano gli obiettivi | Classifiche della stagione, medaglie e asino sono pubblici come la classifica mondiale; i giochi messi da parte e i motivi li vedi solo tu e lo staff |
 | **Backup delle impostazioni**: solo le preferenze dell'app (fanfara, tema, album, suoni, lingua, posizione, durata, volume) | Con il profilo | Ripristinare le impostazioni e tenere allineati due PC | Solo tu |
 | Sessioni di accesso: un'impronta SHA-256 del token, date | Con il profilo | Riconoscere la tua app | Nessuno |
 | **Feedback**, post nella **bacheca** e **segnalazioni** | Solo quando li invii | Migliorare Fanfara, la bacheca su Discord, la moderazione | Chi gestisce Fanfara (su Discord); per il feedback lo SteamID solo come codice anonimo |
@@ -48,6 +49,7 @@ di pagamento, né le cose legate a un solo PC (avvio con Windows, correzioni per
 ## Per quanto tempo
 - Profilo, dati social, backup e copia della collezione: finché non li cambi o li cancelli, o elimini l'account.
 - Attività: si aggiungono solo gli sblocchi degli ultimi 14 giorni; se ne tengono al massimo 300 per giocatore.
+- Stagioni: giochi, posizioni settimanali, medaglie e segni restano come storia delle stagioni, finché non elimini l'account.
 - Notifiche: tolte dopo circa 60 giorni. Contatori anti-spam giornalieri: circa 2 giorni.
 - Accessi non completati: 10 minuti. Sessioni di accesso: finché non esci da quel PC o elimini l'account.
 - Feedback, post nella bacheca e segnalazioni: finché servono a risolvere problemi e a moderare.

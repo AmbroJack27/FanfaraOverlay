@@ -3,7 +3,7 @@
    «mi piace», time ago, rarity. The data comes from FanSocial.call (nav.js), through the app. */
 (function(){
   var SS={
-    it:{blockedOk:'{n} è bloccato.',digest1:'e un’altra persona hanno messo mi piace a «{x}»',follow:'Segui',following:'Segui già',followBack:'Segui anche tu',followers:'follower',followingN:'seguiti',likesN:'mi piace ricevuti',worldN:'nel mondo',
+    it:{blockedOk:'{n} è bloccato.',asinoT:'Ha barato con gli obiettivi: l’asino lo mette lo staff di Fanfara dopo un controllo',medal1:'Oro',medal2:'Argento',medal3:'Bronzo',seaName:'Stagione {n} · {a}–{b} {y}',digest1:'e un’altra persona hanno messo mi piace a «{x}»',follow:'Segui',following:'Segui già',followBack:'Segui anche tu',followers:'follower',followingN:'seguiti',likesN:'mi piace ricevuti',worldN:'nel mondo',
       mutual:'Vi seguite a vicenda · Amici',followsYou:'Ti segue',private:'Profilo privato',privT:'Questo profilo è privato',privS:'{n} ha scelto di non mostrare il suo profilo.',
       friOnlyT:'Visibile solo agli amici',friOnlyS:'{n} mostra il profilo solo agli amici di Steam e a chi vi seguite a vicenda.',
       tAct:'Attività recente',tLast:'Ultimi sblocchi',tSeg:'Seguiti',tFol:'Follower',tColl:'Collezione',
@@ -22,7 +22,7 @@
       steamOpen:'Apri profilo Steam',report:'Segnala profilo',block:'Blocca {n}',unblock:'Sblocca',blockQ:'Bloccare {n}? Non vedrà più il tuo profilo, non potrà seguirti né metterti mi piace, e smetterete di seguirvi. Non riceve nessun avviso.',blockGo:'Blocca',
       reportT:'Perché segnali {n}?',rName:'Nome offensivo',rAvatar:'Avatar inadatto',rSpam:'Spam o abuso',rOther:'Altro',reportGo:'Invia segnalazione',reportOk:'Grazie: la segnalazione è arrivata a chi gestisce Fanfara.',
       browse:'Sfoglia l’album',browseO:'Sfoglia l’album di {n}',compare:'Confronta con il mio',browseS:'L’album completo con i libri e tutte le carte: è lo stesso del menu Collezione.',browseSO:'Sfoglia i suoi libri carta per carta, o mettili a confronto con i tuoi.',
-      collCards:'{n} carte',collSync:'aggiornata il {d}',collNone:'La collezione non è ancora stata caricata: si carica da sola dopo la sincronizzazione, se «Condividi la mia collezione» è acceso nelle Impostazioni.',collHidden:'La collezione di questo profilo non è visibile.',
+      lvlN:'livello collezione',lvlShort:'Liv.',collLvl:'collezionista di livello {n}',collCards:'{n} carte',collSync:'aggiornata il {d}',collNone:'La collezione non è ancora stata caricata: si carica da sola dopo la sincronizzazione, se «Condividi la mia collezione» è acceso nelle Impostazioni.',collHidden:'La collezione di questo profilo non è visibile.',
       cmpT:'Confronto con te',cmpBoth:'giochi al 100% in comune',cmpTheirs:'suoi giochi al 100% che tu non hai',cmpMine:'tuoi giochi al 100% che non ha',shelfT:'Giochi al 100%',shelfMore:'+{n} altri',rareT:'I suoi sblocchi più rari di recente',rareTMine:'I tuoi sblocchi più rari di recente',
       edit:'Modifica profilo',privacy:'Privacy e account',back:'Indietro',toMe:'Il tuo profilo',
       err:'Non riesco a caricare. Controlla la connessione e riprova.',retry:'Riprova',notFound:'Profilo non trovato: forse è stato eliminato, oppure non puoi vederlo.',limit:'Troppe azioni per oggi: riprova domani.',
@@ -36,7 +36,7 @@
       nT:'Notifiche',nS:'Arrivano nell’Attività: il numero rosso sulla voce «Attività» ti dice quante sono nuove.',nFol:'Nuovi follower',nFolS:'«Mirtillo#7781 ha iniziato a seguirti»',nLike:'Mi piace',nLikeS:'«NovaQueen#5512 ha messo mi piace al tuo obiettivo»',nDig:'Riassunto',nDigS:'Raggruppa i mi piace: «5 persone hanno messo mi piace…»',
       blT:'Utenti bloccati',blS:'Chi blocchi non vede il tuo profilo, non può seguirti e non può metterti mi piace. Non riceve nessun avviso.',blNone:'Nessun utente bloccato.',
       digest:'{a} e altri {n} hanno messo mi piace a «{x}»',vetOf:'Vetrina'},
-    en:{blockedOk:'{n} is blocked.',digest1:'and 1 other liked «{x}»',follow:'Follow',following:'Following',followBack:'Follow back',followers:'followers',followingN:'following',likesN:'likes received',worldN:'in the world',
+    en:{blockedOk:'{n} is blocked.',asinoT:'Cheated with achievements: the donkey is set by the Fanfara staff after a check',medal1:'Gold',medal2:'Silver',medal3:'Bronze',seaName:'Season {n} · {a}–{b} {y}',digest1:'and 1 other liked «{x}»',follow:'Follow',following:'Following',followBack:'Follow back',followers:'followers',followingN:'following',likesN:'likes received',worldN:'in the world',
       mutual:'You follow each other · Friends',followsYou:'Follows you',private:'Private profile',privT:'This profile is private',privS:'{n} chose not to show their profile.',
       friOnlyT:'Visible to friends only',friOnlyS:'{n} shows the profile only to Steam friends and people who follow each other.',
       tAct:'Recent activity',tLast:'Latest unlocks',tSeg:'Following',tFol:'Followers',tColl:'Collection',
@@ -55,7 +55,7 @@
       steamOpen:'Open Steam profile',report:'Report profile',block:'Block {n}',unblock:'Unblock',blockQ:'Block {n}? They won’t see your profile, can’t follow you or like your unlocks, and you’ll stop following each other. They get no notice.',blockGo:'Block',
       reportT:'Why are you reporting {n}?',rName:'Offensive name',rAvatar:'Inappropriate avatar',rSpam:'Spam or abuse',rOther:'Other',reportGo:'Send report',reportOk:'Thanks: the report reached the people who run Fanfara.',
       browse:'Browse the album',browseO:'Browse {n}’s album',compare:'Compare with mine',browseS:'The full album with the books and every card: the same as the Collection menu.',browseSO:'Browse their books card by card, or compare them with yours.',
-      collCards:'{n} cards',collSync:'updated {d}',collNone:'The collection hasn’t been uploaded yet: it uploads by itself after syncing, if «Share my collection» is on in Settings.',collHidden:'This profile’s collection is not visible.',
+      lvlN:'collection level',lvlShort:'Lv',collLvl:'level {n} collector',collCards:'{n} cards',collSync:'updated {d}',collNone:'The collection hasn’t been uploaded yet: it uploads by itself after syncing, if «Share my collection» is on in Settings.',collHidden:'This profile’s collection is not visible.',
       cmpT:'Compared with you',cmpBoth:'games at 100% in common',cmpTheirs:'of their 100% games you don’t have',cmpMine:'of your 100% games they don’t have',shelfT:'Games at 100%',shelfMore:'+{n} more',rareT:'Their rarest recent unlocks',rareTMine:'Your rarest recent unlocks',
       edit:'Edit profile',privacy:'Privacy and account',back:'Back',toMe:'Your profile',
       err:'Couldn’t load. Check your connection and try again.',retry:'Try again',notFound:'Profile not found: it may have been deleted, or you can’t see it.',limit:'Too many actions today: try again tomorrow.',
@@ -69,7 +69,7 @@
       nT:'Notifications',nS:'They arrive in Activity: the red number on «Activity» tells you how many are new.',nFol:'New followers',nFolS:'«Mirtillo#7781 started following you»',nLike:'Likes',nLikeS:'«NovaQueen#5512 liked your achievement»',nDig:'Summary',nDigS:'Groups likes: «5 people liked…»',
       blT:'Blocked players',blS:'Players you block can’t see your profile, follow you or like your unlocks. They get no notice.',blNone:'No blocked players.',
       digest:'{a} and {n} others liked «{x}»',vetOf:'Showcase'},
-    fr:{blockedOk:'{n} est bloqué.',digest1:'et 1 autre personne ont aimé « {x} »',follow:'Suivre',following:'Abonné',followBack:'Suivre en retour',followers:'abonnés',followingN:'abonnements',likesN:'j’aime reçus',worldN:'dans le monde',
+    fr:{blockedOk:'{n} est bloqué.',asinoT:'A triché avec les succès : l’âne est mis par l’équipe Fanfara après vérification',medal1:'Or',medal2:'Argent',medal3:'Bronze',seaName:'Saison {n} · {a}–{b} {y}',digest1:'et 1 autre personne ont aimé « {x} »',follow:'Suivre',following:'Abonné',followBack:'Suivre en retour',followers:'abonnés',followingN:'abonnements',likesN:'j’aime reçus',worldN:'dans le monde',
       mutual:'Vous vous suivez · Amis',followsYou:'Te suit',private:'Profil privé',privT:'Ce profil est privé',privS:'{n} a choisi de ne pas montrer son profil.',
       friOnlyT:'Visible seulement par les amis',friOnlyS:'{n} montre son profil seulement aux amis Steam et à ceux qui se suivent mutuellement.',
       tAct:'Activité récente',tLast:'Derniers succès',tSeg:'Abonnements',tFol:'Abonnés',tColl:'Collection',
@@ -88,7 +88,7 @@
       steamOpen:'Ouvrir le profil Steam',report:'Signaler le profil',block:'Bloquer {n}',unblock:'Débloquer',blockQ:'Bloquer {n} ? Il ne verra plus ton profil, ne pourra ni te suivre ni aimer tes succès, et vous ne vous suivrez plus. Il ne reçoit aucun avis.',blockGo:'Bloquer',
       reportT:'Pourquoi signales-tu {n} ?',rName:'Nom offensant',rAvatar:'Avatar inapproprié',rSpam:'Spam ou abus',rOther:'Autre',reportGo:'Envoyer le signalement',reportOk:'Merci : le signalement est arrivé à l’équipe de Fanfara.',
       browse:'Feuilleter l’album',browseO:'Feuilleter l’album de {n}',compare:'Comparer avec le mien',browseS:'L’album complet avec les livres et toutes les cartes : le même que le menu Collection.',browseSO:'Feuillette ses livres carte par carte, ou compare-les avec les tiens.',
-      collCards:'{n} cartes',collSync:'mise à jour le {d}',collNone:'La collection n’est pas encore envoyée : elle s’envoie toute seule après la synchronisation, si « Partager ma collection » est activé dans les Réglages.',collHidden:'La collection de ce profil n’est pas visible.',
+      lvlN:'niveau de collection',lvlShort:'Niv.',collLvl:'collectionneur niveau {n}',collCards:'{n} cartes',collSync:'mise à jour le {d}',collNone:'La collection n’est pas encore envoyée : elle s’envoie toute seule après la synchronisation, si « Partager ma collection » est activé dans les Réglages.',collHidden:'La collection de ce profil n’est pas visible.',
       cmpT:'Comparé à toi',cmpBoth:'jeux à 100 % en commun',cmpTheirs:'de ses jeux à 100 % que tu n’as pas',cmpMine:'de tes jeux à 100 % qu’il n’a pas',shelfT:'Jeux à 100 %',shelfMore:'+{n} autres',rareT:'Ses succès récents les plus rares',rareTMine:'Tes succès récents les plus rares',
       edit:'Modifier le profil',privacy:'Confidentialité et compte',back:'Retour',toMe:'Ton profil',
       err:'Chargement impossible. Vérifie ta connexion et réessaie.',retry:'Réessayer',notFound:'Profil introuvable : il a peut-être été supprimé, ou tu ne peux pas le voir.',limit:'Trop d’actions aujourd’hui : réessaie demain.',
@@ -102,7 +102,7 @@
       nT:'Notifications',nS:'Elles arrivent dans l’Activité : le nombre rouge sur « Activité » indique combien sont nouvelles.',nFol:'Nouveaux abonnés',nFolS:'« Mirtillo#7781 a commencé à te suivre »',nLike:'J’aime',nLikeS:'« NovaQueen#5512 a aimé ton succès »',nDig:'Résumé',nDigS:'Regroupe les j’aime : « 5 personnes ont aimé… »',
       blT:'Joueurs bloqués',blS:'Les joueurs bloqués ne voient pas ton profil, ne peuvent pas te suivre ni aimer tes succès. Ils ne reçoivent aucun avis.',blNone:'Aucun joueur bloqué.',
       digest:'{a} et {n} autres ont aimé « {x} »',vetOf:'Vitrine'},
-    de:{blockedOk:'{n} ist blockiert.',digest1:'und 1 weiteren Person gefällt «{x}»',follow:'Folgen',following:'Gefolgt',followBack:'Zurückfolgen',followers:'Follower',followingN:'folgt',likesN:'erhaltene Likes',worldN:'weltweit',
+    de:{blockedOk:'{n} ist blockiert.',asinoT:'Hat bei Erfolgen geschummelt: den Esel vergibt das Fanfara-Team nach einer Prüfung',medal1:'Gold',medal2:'Silber',medal3:'Bronze',seaName:'Saison {n} · {a}–{b} {y}',digest1:'und 1 weiteren Person gefällt «{x}»',follow:'Folgen',following:'Gefolgt',followBack:'Zurückfolgen',followers:'Follower',followingN:'folgt',likesN:'erhaltene Likes',worldN:'weltweit',
       mutual:'Ihr folgt euch gegenseitig · Freunde',followsYou:'Folgt dir',private:'Privates Profil',privT:'Dieses Profil ist privat',privS:'{n} zeigt das Profil nicht.',
       friOnlyT:'Nur für Freunde sichtbar',friOnlyS:'{n} zeigt das Profil nur Steam-Freunden und Leuten, die sich gegenseitig folgen.',
       tAct:'Letzte Aktivität',tLast:'Letzte Erfolge',tSeg:'Folgt',tFol:'Follower',tColl:'Sammlung',
@@ -121,7 +121,7 @@
       steamOpen:'Steam-Profil öffnen',report:'Profil melden',block:'{n} blockieren',unblock:'Entsperren',blockQ:'{n} blockieren? Die Person sieht dein Profil nicht mehr, kann dir nicht folgen und nichts liken, und ihr folgt euch nicht mehr. Sie wird nicht benachrichtigt.',blockGo:'Blockieren',
       reportT:'Warum meldest du {n}?',rName:'Beleidigender Name',rAvatar:'Unpassender Avatar',rSpam:'Spam oder Missbrauch',rOther:'Anderes',reportGo:'Meldung senden',reportOk:'Danke: Die Meldung ist beim Fanfara-Team angekommen.',
       browse:'Album durchblättern',browseO:'Album von {n} durchblättern',compare:'Mit meinem vergleichen',browseS:'Das ganze Album mit den Büchern und allen Karten: dasselbe wie im Menü Sammlung.',browseSO:'Blättere die Bücher Karte für Karte durch oder vergleiche sie mit deinen.',
-      collCards:'{n} Karten',collSync:'aktualisiert am {d}',collNone:'Die Sammlung wurde noch nicht hochgeladen: Das passiert von selbst nach der Synchronisierung, wenn «Meine Sammlung teilen» in den Einstellungen an ist.',collHidden:'Die Sammlung dieses Profils ist nicht sichtbar.',
+      lvlN:'Sammlerstufe',lvlShort:'Stufe',collLvl:'Sammler Stufe {n}',collCards:'{n} Karten',collSync:'aktualisiert am {d}',collNone:'Die Sammlung wurde noch nicht hochgeladen: Das passiert von selbst nach der Synchronisierung, wenn «Meine Sammlung teilen» in den Einstellungen an ist.',collHidden:'Die Sammlung dieses Profils ist nicht sichtbar.',
       cmpT:'Im Vergleich mit dir',cmpBoth:'gemeinsame Spiele auf 100 %',cmpTheirs:'Spiele auf 100 %, die du nicht hast',cmpMine:'deiner Spiele auf 100 %, die die Person nicht hat',shelfT:'Spiele auf 100 %',shelfMore:'+{n} weitere',rareT:'Die seltensten Erfolge der letzten Zeit',rareTMine:'Deine seltensten Erfolge der letzten Zeit',
       edit:'Profil bearbeiten',privacy:'Privatsphäre und Konto',back:'Zurück',toMe:'Dein Profil',
       err:'Laden nicht möglich. Prüfe deine Verbindung und versuche es erneut.',retry:'Erneut versuchen',notFound:'Profil nicht gefunden: Vielleicht wurde es gelöscht, oder du kannst es nicht sehen.',limit:'Zu viele Aktionen heute: Versuch es morgen erneut.',
@@ -135,7 +135,7 @@
       nT:'Benachrichtigungen',nS:'Sie erscheinen in der Aktivität: Die rote Zahl bei «Aktivität» zeigt, wie viele neu sind.',nFol:'Neue Follower',nFolS:'«Mirtillo#7781 folgt dir jetzt»',nLike:'Likes',nLikeS:'«NovaQueen#5512 gefällt dein Erfolg»',nDig:'Zusammenfassung',nDigS:'Fasst Likes zusammen: «5 Leuten gefällt…»',
       blT:'Blockierte Spieler',blS:'Blockierte Spieler sehen dein Profil nicht, können dir nicht folgen und nichts liken. Sie werden nicht benachrichtigt.',blNone:'Keine blockierten Spieler.',
       digest:'{a} und {n} weiteren gefällt «{x}»',vetOf:'Vitrine'},
-    es:{blockedOk:'{n} está bloqueado.',digest1:'y otra persona dieron me gusta a «{x}»',follow:'Seguir',following:'Siguiendo',followBack:'Seguir también',followers:'seguidores',followingN:'siguiendo',likesN:'me gusta recibidos',worldN:'en el mundo',
+    es:{blockedOk:'{n} está bloqueado.',asinoT:'Hizo trampa con los logros: el burro lo pone el equipo de Fanfara tras una revisión',medal1:'Oro',medal2:'Plata',medal3:'Bronce',seaName:'Temporada {n} · {a}–{b} {y}',digest1:'y otra persona dieron me gusta a «{x}»',follow:'Seguir',following:'Siguiendo',followBack:'Seguir también',followers:'seguidores',followingN:'siguiendo',likesN:'me gusta recibidos',worldN:'en el mundo',
       mutual:'Os seguís mutuamente · Amigos',followsYou:'Te sigue',private:'Perfil privado',privT:'Este perfil es privado',privS:'{n} eligió no mostrar su perfil.',
       friOnlyT:'Visible solo para amigos',friOnlyS:'{n} muestra el perfil solo a amigos de Steam y a quienes se siguen mutuamente.',
       tAct:'Actividad reciente',tLast:'Últimos logros',tSeg:'Siguiendo',tFol:'Seguidores',tColl:'Colección',
@@ -154,7 +154,7 @@
       steamOpen:'Abrir perfil de Steam',report:'Denunciar perfil',block:'Bloquear a {n}',unblock:'Desbloquear',blockQ:'¿Bloquear a {n}? No verá tu perfil, no podrá seguirte ni darte me gusta, y dejaréis de seguiros. No recibe ningún aviso.',blockGo:'Bloquear',
       reportT:'¿Por qué denuncias a {n}?',rName:'Nombre ofensivo',rAvatar:'Avatar inapropiado',rSpam:'Spam o abuso',rOther:'Otro',reportGo:'Enviar denuncia',reportOk:'Gracias: la denuncia ha llegado al equipo de Fanfara.',
       browse:'Hojear el álbum',browseO:'Hojear el álbum de {n}',compare:'Comparar con el mío',browseS:'El álbum completo con los libros y todas las cartas: el mismo del menú Colección.',browseSO:'Hojea sus libros carta por carta, o compáralos con los tuyos.',
-      collCards:'{n} cartas',collSync:'actualizada el {d}',collNone:'La colección aún no se ha subido: se sube sola tras la sincronización, si «Compartir mi colección» está activado en Ajustes.',collHidden:'La colección de este perfil no es visible.',
+      lvlN:'nivel de colección',lvlShort:'Nv.',collLvl:'coleccionista de nivel {n}',collCards:'{n} cartas',collSync:'actualizada el {d}',collNone:'La colección aún no se ha subido: se sube sola tras la sincronización, si «Compartir mi colección» está activado en Ajustes.',collHidden:'La colección de este perfil no es visible.',
       cmpT:'Comparado contigo',cmpBoth:'juegos al 100 % en común',cmpTheirs:'de sus juegos al 100 % que tú no tienes',cmpMine:'de tus juegos al 100 % que no tiene',shelfT:'Juegos al 100 %',shelfMore:'+{n} más',rareT:'Sus logros recientes más raros',rareTMine:'Tus logros recientes más raros',
       edit:'Editar perfil',privacy:'Privacidad y cuenta',back:'Atrás',toMe:'Tu perfil',
       err:'No se pudo cargar. Revisa tu conexión e inténtalo de nuevo.',retry:'Reintentar',notFound:'Perfil no encontrado: quizá se eliminó, o no puedes verlo.',limit:'Demasiadas acciones hoy: inténtalo mañana.',
@@ -213,7 +213,15 @@
     ['astronauta',{it:'Astronauta',en:'Astronaut',fr:'Astronaute',de:'Astronautin',es:'Astronauta'}],
     ['volpespirito',{it:'Volpe spirito',en:'Spirit fox',fr:'Renard esprit',de:'Geisterfuchs',es:'Zorro espíritu'}],
     ['slime',{it:'Slime',en:'Slime',fr:'Slime',de:'Schleimi',es:'Slime'}],
-    ['gattocyber',{it:'Gatto cyber',en:'Cyber cat',fr:'Chat cyber',de:'Cyberkatze',es:'Gato cíber'}]
+    ['gattocyber',{it:'Gatto cyber',en:'Cyber cat',fr:'Chat cyber',de:'Cyberkatze',es:'Gato cíber'}],
+    // 0.10.0: seven more (always add at the end: a:N is the position in this list)
+    ['piratadeicieli',{it:'Pirata dei cieli',en:'Sky pirate',fr:'Pirate du ciel',de:'Himmelspirat',es:'Pirata del cielo'}],
+    ['monacodelvento',{it:'Monaco del vento',en:'Wind monk',fr:'Moine du vent',de:'Windmönch',es:'Monje del viento'}],
+    ['mercantegoblin',{it:'Mercante goblin',en:'Goblin merchant',fr:'Marchand gobelin',de:'Goblin-Händler',es:'Mercader goblin'}],
+    ['cavalieredellaluna',{it:'Cavaliere lunare',en:'Lunar knight',fr:'Chevalier lunaire',de:'Mondritter',es:'Caballero lunar'}],
+    ['bardoelettrico',{it:'Bardo elettrico',en:'Electric bard',fr:'Barde électrique',de:'E-Barde',es:'Bardo eléctrico'}],
+    ['pistoleradeldeserto',{it:'Pistolera del deserto',en:'Desert gunslinger',fr:'Pistolera du désert',de:'Wüstenschützin',es:'Pistolera del desierto'}],
+    ['samurai',{it:'Samurai',en:'Samurai',fr:'Samouraï',de:'Samurai',es:'Samurái'}]
   ];
   function charOf(code){ var m=/^a:(\d{1,2})$/.exec(code||''); return m && CHARS[+m[1]-1] ? CHARS[+m[1]-1][0] : ''; }
   // live: the video plays by itself in a loop (profile header); otherwise it plays while the mouse is over it
@@ -251,7 +259,16 @@
   function achIcon(e){ var r=rar(e.pct);
     if(e.icon) return '<span class="sai" style="--r:'+r.c+'"><img src="https://shared.fastly.steamstatic.com/community_assets/images/apps/'+(+e.appid)+'/'+esc(e.icon)+'" alt="" loading="lazy" onerror="this.remove()"></span>';
     return '<span class="sai" style="--r:'+r.c+'">'+ic('trophy')+'</span>'; }
-  function tag(p){ return esc(p.name)+'<span class="scode">#'+esc(p.code)+'</span>'; }
+  function tag(p){ return esc(p.name)+'<span class="scode">#'+esc(p.code)+'</span>'+asino(p); }
+  // 0.10.0: the donkey next to the name of a confirmed cheater, and the season medals
+  function asino(p){ return p && p.asino ? '<img class="sasino" src="img/asino/asino-32.png" alt="" title="'+esc(T().asinoT)+'">' : ''; }
+  var MEDF={1:'oro',2:'argento',3:'bronzo'};
+  function medal(place, big){ return MEDF[place] ? '<img class="smed'+(big?' big':'')+'" src="img/medaglie/'+MEDF[place]+'-'+(big?128:48)+'.png" alt="">' : ''; }
+  // Season n: January–June (odd) or July–December (even), from 2027
+  function seasonInfo(id){ var y=2027+Math.floor((id-1)/2), h=((id-1)%2)+1, m=function(i){ try{ var s=new Date(2027,i,15).toLocaleDateString(FanUI.lang,{month:'long'}); return s.charAt(0).toUpperCase()+s.slice(1); }catch(e){ return String(i+1); } };
+    return { id:id, year:y, half:h, from:m(h===1?0:6), to:m(h===1?5:11) }; }
+  function seasonName(id){ var i=seasonInfo(id); return fmt(T().seaName,{n:id,a:i.from,b:i.to,y:i.year}); }
+  function medals(list){ return (list||[]).slice(-3).map(function(m){ return '<span title="'+esc(T()['medal'+m.place]+' · '+seasonName(m.season))+'">'+medal(m.place)+'</span>'; }).join(''); }
 
   /* ---- reusable rows ---- */
   // a person with a «Segui» button (own row: no button)
@@ -276,6 +293,7 @@
     '.sav{display:block;flex:0 0 auto;width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--panel-2)} .sav svg,.sav img,.sav video{width:100%;height:100%;display:block;object-fit:cover}'+
     'video.fan-avv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit}'+
     '.scode{color:var(--faint);font-weight:600}'+
+    '.sasino{width:20px;height:20px;vertical-align:-4px;margin-left:6px;border-radius:50%;cursor:help} .smed{width:20px;height:20px;vertical-align:-4px;margin-left:3px} .smed.big{width:64px;height:64px;margin:0}'+
     '.sbtn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:11px;padding:9px 14px;font:700 13px var(--display);white-space:nowrap;transition:.15s}'+
     '.sbtn svg{width:15px;height:15px} .sbtn.sm{padding:7px 11px;font-size:12px;border-radius:10px} .sbtn.pri{background:var(--acc);color:var(--on-acc,#1a1205);border-color:transparent} .sbtn.on{color:var(--ok,#4ac46a);border-color:color-mix(in srgb,var(--ok,#4ac46a) 45%,var(--line))}'+
     '.sbtn:hover{filter:brightness(1.06)} .sbtn[disabled]{opacity:.5;cursor:default}'+
@@ -299,7 +317,7 @@
     '.stoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:999;padding:11px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 40px -12px rgba(0,0,0,.6);font:600 13.5px var(--body);color:var(--fg);animation:fade .25s}';
 
   var FanUI={ SS:SS, lang:lang(), T:T, ic:ic, av:av, avInner:avInner, CHARS:CHARS, charOf:charOf, canMove:canMove, tag:tag, esc:esc, fmt:fmt, ago:ago, date:date, rar:rar, pct:pct, achIcon:achIcon, cap:cap, hdr:hdr,
-    person:person, likeBox:likeBox, eventRow:eventRow,
+    person:person, likeBox:likeBox, eventRow:eventRow, asino:asino, medal:medal, medals:medals, seasonName:seasonName, seasonInfo:seasonInfo,
     setLang:function(l){ if(SS[l]) FanUI.lang=l; },
     toast:function(msg){ var d=document.createElement('div'); d.className='stoast'; d.textContent=msg; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); },
     // open a profile (mine when id is empty)

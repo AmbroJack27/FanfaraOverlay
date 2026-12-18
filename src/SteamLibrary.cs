@@ -59,6 +59,7 @@ public static class SteamLibrary
                     }
                     foreach (var exe in exes)
                     {
+                        if (config.IsKeepFso(exe)) continue;   // 0.10.0: this game works better with the Windows default
                         if (FsOpt.Apply(exe)) applied++;
                         config.AddOptimizedGame(exe);       // thread-safe add + dedupe
                     }

@@ -21,8 +21,8 @@ namespace Fanfara;
 /// </summary>
 public static class Backup
 {
-    private static readonly string[] Keys = { "Style", "Sound", "Position", "DurationMs", "Volume", "Theme", "ThemeFx", "Language",
-        "CheckUpdates", "ShareCollection", "AlbumStyle", "AlbumFx", "SuperFanfara", "FriendAlerts", "FriendSound", "RecentStyles" };
+    private static readonly string[] Keys = { "Style", "Sound", "Position", "DurationMs", "NotifSize", "Volume", "Theme", "ThemeFx", "Language",
+        "CheckUpdates", "ShareCollection", "AlbumStyle", "AlbumFx", "SuperFanfara", "SuperStyle", "FriendAlerts", "FriendSound", "RecentStyles" };
     private static readonly string StatePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fanfara", "backup-state.json");
 
     private class State
@@ -103,6 +103,8 @@ public static class Backup
                 case "Language": if (v is not string l || !new[] { "auto", "it", "en", "fr", "de", "es" }.Contains(l)) v = null; break;
                 case "Volume": if (v is int vol) v = Math.Clamp(vol, 0, 100); break;
                 case "DurationMs": if (v is int du) v = Math.Clamp(du, 2000, 12000); break;
+                case "NotifSize": v = Config.CleanNotifSize(v as string); break;
+                case "SuperStyle": v = Config.CleanSuperStyle(v as string); break;
                 case "RecentStyles": if (v is List<string> rs) v = rs.Where(Config.Styles.Contains).Distinct().Take(8).ToList(); break;
             }
             if (v == null) continue;

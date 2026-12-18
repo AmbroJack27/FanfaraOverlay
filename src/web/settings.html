@@ -156,6 +156,8 @@
   .pos.sel{border:1px solid var(--accent); background:color-mix(in srgb,var(--accent) 18%, transparent)}
   .poslab{font:700 11px var(--display); color:var(--muted); margin-top:7px}
   .poslab b{color:var(--accent)}
+  .sfpick{margin:-4px 0 14px}
+  .nszseg{display:flex; width:100%} .nszseg button{flex:1; white-space:nowrap; padding:6px 4px}
 
   .range{display:flex; align-items:center; gap:12px}
   input[type=range]{flex:1; accent-color:var(--accent)}
@@ -309,6 +311,7 @@
         <div class="rar" id="rar"></div>
         <button class="pvplay" id="pvScreen" type="button"></button></div>
       <div data-t="n"><div class="panel-title" id="pt-pos">Posizione sullo schermo</div><div class="screen" id="screen"></div><div class="poslab" id="poslab"></div></div>
+      <div data-t="n"><div class="panel-title" id="nszT">Grandezza</div><div class="seg3 nszseg" id="nszSeg"><button data-v="s"></button><button data-v="m"></button><button data-v="l"></button><button data-v="xl"></button></div><div class="poslab" id="nszH"></div></div>
       <div data-t="n"><div class="panel-title" id="durtitle">Durata</div><div class="range" id="durRange">
         <input type="range" id="dur" min="2" max="12" step="0.5" value="4.2"><span class="durv" id="durv">4.2s</span></div><div class="fixed6" id="dur3d" hidden></div></div>
       <div data-t="n"><div class="panel-title" id="voltitle">Volume</div><div class="range">
@@ -329,6 +332,7 @@
         <label class="switch"><input type="checkbox" id="share"><span class="slider"></span></label></div>
       <div class="toggle" data-t="f"><div><b id="superT">Super Fanfara al 100%</b><small id="superS">Una grande celebrazione dorata quando completi un gioco al 100%.</small></div>
         <button class="trybtn" id="tryS" type="button">▶</button><label class="switch"><input type="checkbox" id="superfan"><span class="slider"></span></label></div>
+      <div data-t="f" class="sfpick"><div class="panel-title" id="sfStyleT">Stile della Super Fanfara</div><div class="seg3 nszseg" id="sfSeg"><button data-v="fuochi"></button><button data-v="fantasy"></button><button data-v="fantascienza"></button><button data-v="retro"></button></div></div>
       <div class="toggle" data-t="f"><div><b id="friendT">Avvisami quando un amico arriva al 100%</b><small id="friendS">Una notifica in basso a destra, anche mentre giochi, quando un amico di Steam che usa Fanfara completa un gioco.</small></div>
         <button class="trybtn" id="tryF" type="button">▶</button><label class="switch"><input type="checkbox" id="friendal"><span class="slider"></span></label></div>
       <div class="toggle" data-t="f"><div><b id="friendSndT">Suono per gli amici al 100%</b><small id="friendSndS">Due rintocchi leggeri insieme alla notifica.</small></div>
@@ -377,7 +381,7 @@ let LANG='it';
 let U=FAN_I18N.ui.it;        // current UI strings
 let POSLAB=FAN_I18N.pos.it;  // current position labels
 
-const S={style:'on', sound:'classic', position:'bottom-center', duration:4200, volume:100, startup:false, updates:true, share:true, gamefix:true, framegen:false, album:'classic', albumFx:'full', superfan:true, friendal:true, friendsnd:true, theme:'dark', view:'', rar:4, q:'', language:'auto', osLang:''};
+const S={style:'on', sound:'classic', position:'bottom-center', duration:4200, notifSize:'m', volume:100, startup:false, updates:true, share:true, gamefix:true, framegen:false, album:'classic', albumFx:'full', superfan:true, superStyle:'fuochi', friendal:true, friendsnd:true, theme:'dark', view:'', rar:4, q:'', language:'auto', osLang:''};
 let savedStyle=null;   // style last saved (from the host config or the Save button)
 const $=s=>document.querySelector(s);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -394,6 +398,7 @@ function applyI18n(){
   document.documentElement.lang = LANG;
   $('#subtitle').textContent=U.subtitle;
   $('#pt-pos').textContent=U.position;
+  if(U.nszT){ $('#nszT').textContent=U.nszT; $('#nszH').textContent=U.nszH; const nb=$('#nszSeg').querySelectorAll('button'); nb[0].textContent=U.nszS; nb[1].textContent=U.nszM; nb[2].textContent=U.nszL; nb[3].textContent=U.nszXL; }
   $('#pt-lang').textContent=U.language;
   $('#startupT').textContent=U.startupT;
   $('#startupS').textContent=U.startupS;
@@ -401,7 +406,8 @@ function applyI18n(){
   $('#updatesS').textContent=U.updatesS;
   if(U.shareT){ $('#shareT').textContent=U.shareT; $('#shareS').textContent=U.shareS; }
   if(U.albT){ $('#pt-alb').textContent=U.albT;
-    ['superT','superS','friendT','friendS','friendSndT','friendSndS'].forEach(k=>{ $('#'+k).textContent=U[k]; }); }
+    ['superT','superS','friendT','friendS','friendSndT','friendSndS'].forEach(k=>{ $('#'+k).textContent=U[k]; });
+    if(U.sfStyleT){ $('#sfStyleT').textContent=U.sfStyleT; const sb=$('#sfSeg').querySelectorAll('button'); sb[0].textContent=U.sfFuochi; sb[1].textContent=U.sfFantasy; sb[2].textContent=U.sfScifi; sb[3].textContent=U.sfRetro; } }
   if(U.updChk) $('#chkUpd').textContent=U.updChk;
   renderAlbs();
   $('#gamefixT').textContent=U.gamefixT;
@@ -471,9 +477,11 @@ function renderMenu(){
   const act=activeStyle(), q=S.q.trim();
   $('#catmenu').innerHTML=CATS.map((c,i)=>(i===1&&CATS[0].id==='cine'?'<div class="cmsep"></div>':'')
     +`<button type="button" class="cmi${!q&&c.id===S.view?' on':''}" data-cat="${c.id}" style="--c:${c.c}"><span class="dt"></span><b>${esc(catName(c))}</b>`
-    +(c.list.includes(act)?`<span class="use">${esc(U.inUseTag)}</span>`:(c.isNew?`<span class="nw">${esc(U.newTag||'Nuovo')}</span>`:`<small>${c.list.length}</small>`))
+    +(c.id==='cine'&&window.FanNav&&FanNav.isNew&&FanNav.isNew('v010-fan3d')?FanNav.tag('v010-fan3d'):'')
+    +(c.list.includes(act)?`<span class="use">${esc(U.inUseTag)}</span>`:(c.isNew&&!(c.id==='cine'&&window.FanNav&&FanNav.isNew)?`<span class="nw">${esc(U.newTag||'Nuovo')}</span>`:`<small>${c.list.length}</small>`))
     +`</button>`).join('');
 }
+const NEW3D=['consoleblu','consoleverde','upgrade','scrigno','alchimia'];   // 0.10.0: shown with «Nuovo» until you look at them
 function cardsHtml(list, showCat){
   const act=activeStyle();
   return `<div class="styles">`+list.map(v=>{
@@ -482,7 +490,7 @@ function cardsHtml(list, showCat){
       +`<span class="tk">✓</span>`
       +(v==='fantasy'?`<span class="feat">★ ${esc(U.orchestral)}</span>`:'')
       +`<div class="well">${frame(v)}</div>`
-      +`<div class="lb"><b>${esc(NAME[v])}</b><small class="cn">${showCat?esc(catName(k)):''}</small><small class="use">${esc(U.inUseTag)}</small></div></div>`;
+      +`<div class="lb"><b>${esc(NAME[v])}${NEW3D.includes(v)&&window.FanNav&&FanNav.tag?FanNav.tag('v010-fan3d'):''}</b><small class="cn">${showCat?esc(catName(k)):''}</small><small class="use">${esc(U.inUseTag)}</small></div></div>`;
   }).join('')+`</div>`;
 }
 function bindCards(){
@@ -521,6 +529,7 @@ function renderStyles(){
     +(k.id==='cine'?`<span class="hint3d">${esc(U.hint3d||'')}</span>`:'')+`</div>`;
   $('#stile').innerHTML=cardsHtml(k.list,false);
   bindCards();
+  if(k.id==='cine' && window.FanNav && FanNav.isNew && FanNav.isNew('v010-fan3d')){ clearTimeout(window.__new3d); window.__new3d=setTimeout(function(){ FanNav.seen('v010-fan3d'); renderMenu(); }, 6000); }
 }
 function renderPos(){
   $('#screen').innerHTML = POSGRID.flat().map(p=>p?`<div class="pos ${S.position===p?'sel':''}" data-pos="${p}" title="${POSLAB[p]}"></div>`:`<div class="pos empty"></div>`).join('');
@@ -577,6 +586,7 @@ const GUIDE_ICONS={
   profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
   social:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   privacy:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  seasons:'<circle cx="12" cy="9" r="6"/><path d="M9 14.5 7.5 22l4.5-2.5 4.5 2.5-1.5-7.5"/>',
   backup:'<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="m9 15 3-3 3 3M12 12v7"/>'
 };
 const GUIDE_AC=['#4C8DFF','#B078FF','#F5C242','#4ac46a','#ff6b8b','#2fd0c6'];
@@ -604,6 +614,7 @@ window.initSettings = cfg => {
   if(cfg.albumStyle) S.album=cfg.albumStyle;
   if(cfg.albumFx) S.albumFx=cfg.albumFx;
   if(typeof cfg.superFanfara==='boolean') S.superfan=cfg.superFanfara;
+  if(cfg.superStyle) S.superStyle=cfg.superStyle;
   if(typeof cfg.friendAlerts==='boolean') S.friendal=cfg.friendAlerts;
   if(typeof cfg.friendSound==='boolean') S.friendsnd=cfg.friendSound;
   if(cfg.style) S.style=cfg.style;
@@ -611,6 +622,7 @@ window.initSettings = cfg => {
   if(cfg.sound) S.sound=cfg.sound;
   if(cfg.position) S.position=cfg.position;
   if(cfg.duration) S.duration=cfg.duration;
+  if(cfg.notifSize) S.notifSize=cfg.notifSize;
   if(typeof cfg.volume==='number') S.volume=cfg.volume;
   if(typeof cfg.startup==='boolean') S.startup=cfg.startup;
   if(typeof cfg.checkUpdates==='boolean') S.updates=cfg.checkUpdates;
@@ -625,6 +637,7 @@ window.initSettings = cfg => {
   savedStyle=S.style; S.view=catOf(S.style).id;
   $('#dur').value=(S.duration/1000).toString(); $('#durv').textContent=(S.duration/1000).toFixed(1)+'s';
   $('#vol').value=S.volume; $('#volv').textContent=S.volume+'%';
+  nszPaint(); sfPaint();
   $('#startup').checked=S.startup;
   $('#updates').checked=S.updates;
   $('#share').checked=S.share;
@@ -637,11 +650,17 @@ window.initSettings = cfg => {
 
 $('#dur').oninput=()=>{ S.duration=Math.round(parseFloat($('#dur').value||'4.2')*1000);
   $('#durv').textContent=(S.duration/1000).toFixed(1)+'s'; $('#durtitle').textContent=durLabel(); };
+function nszPaint(){ $('#nszSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.notifSize)); }
+$('#nszSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.notifSize=b.dataset.v; nszPaint(); };
+nszPaint();
 $('#vol').oninput=()=>{ S.volume=parseInt($('#vol').value||'100',10); $('#volv').textContent=S.volume+'%'; };
 $('#startup').onchange=()=>{ S.startup=$('#startup').checked; };
 $('#updates').onchange=()=>{ S.updates=$('#updates').checked; };
 $('#share').onchange=()=>{ S.share=$('#share').checked; };
 $('#superfan').onchange=()=>{ S.superfan=$('#superfan').checked; };
+function sfPaint(){ $('#sfSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.superStyle)); }
+$('#sfSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.superStyle=b.dataset.v; sfPaint(); };
+sfPaint();
 $('#friendal').onchange=()=>{ S.friendal=$('#friendal').checked; };
 $('#friendsnd').onchange=()=>{ S.friendsnd=$('#friendsnd').checked; };
 $('#gamefix').onchange=()=>{ S.gamefix=$('#gamefix').checked; };
@@ -653,10 +672,10 @@ $('#lang').onchange=()=>{ S.language=$('#lang').value;
   setUILang(window.resolveLang(S.language, S.osLang));
   send({action:'language', language:S.language}); };
 
-function vals(){ return {style:S.style, position:S.position, duration:S.duration, volume:S.volume, startup:S.startup, checkUpdates:S.updates, shareCollection:S.share, albumStyle:S.album, albumFx:S.albumFx, superFanfara:S.superfan, friendAlerts:S.friendal, friendSound:S.friendsnd, gameOverlayFix:S.gamefix, language:S.language}; }
+function vals(){ return {style:S.style, position:S.position, duration:S.duration, notifSize:S.notifSize, volume:S.volume, startup:S.startup, checkUpdates:S.updates, shareCollection:S.share, albumStyle:S.album, albumFx:S.albumFx, superFanfara:S.superfan, superStyle:S.superStyle, friendAlerts:S.friendal, friendSound:S.friendsnd, gameOverlayFix:S.gamefix, language:S.language}; }
 $('#btnTest').onclick=()=> testNow();
 // 0.6.0: try the Super Fanfara and the «friend at 100%» card (same label as the main Test button)
-$('#tryS').onclick=()=> send({action:'test-super'});
+$('#tryS').onclick=()=> send({action:'test-super', superStyle:S.superStyle});
 $('#tryF').onclick=()=> send({action:'test-friend', friendSound:$('#friendsnd').checked});
 // 0.6.2: look for an update by hand; if there is one, install it with one click
 function updMsg(html){ const e=$('#updSt'); e.hidden=!html; e.innerHTML=html||''; const b=$('#updGo'); if(b) b.onclick=()=>{ b.disabled=true; send({action:'update-now'}); };
@@ -716,6 +735,6 @@ $('#wzGo').onclick=()=>{ location.href='welcome.html?theme='+(window.FanTheme?Fa
 setUILang(window.resolveLang(S.language, (navigator.language||'it')));
 </script>
 <script>document.addEventListener('dragstart',function(e){ var t=e.target; if(!(t && t.closest && t.closest('input,textarea,[contenteditable]'))) e.preventDefault(); });</script>
-<script src="nav.js"></script><script>FanNav.mount('set', document.querySelector('.head'))</script>
+<script src="nav.js"></script><script>FanNav.mount('set', document.querySelector('.head')); if(typeof renderMenu==='function') renderMenu();   /* 0.10.0: redraw the «Nuovo» labels now that the menu code is here */</script>
 </body>
 </html>

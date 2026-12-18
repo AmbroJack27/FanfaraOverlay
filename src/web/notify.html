@@ -952,21 +952,31 @@
     transform:translate(-50%,-50%) scale(var(--fit,.5)) !important; transform-origin:50% 50%}
   html.embed.freeze *, html.embed.freeze *::before, html.embed.freeze *::after{animation-play-state:paused !important}
   /* ===== 0.8.0 · 3D Cinematici: a short video per rarity (Araldica) ===== */
-  #zone.wide{width:min(540px,calc(100% - 32px))}
-  html.embed #zone.wide{width:540px !important}
-  .cine{position:relative; width:540px; height:255px; color:#f7ebd2; background:rgba(6,4,3,.9);
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);
-    -webkit-mask-composite:source-in; mask-composite:intersect}
-  .cine video{position:absolute; left:12px; top:0; width:255px; height:255px; mix-blend-mode:screen; pointer-events:none;
-    -webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent); mask-image:radial-gradient(closest-side,#000 78%,transparent)}
-  .cine .cx{position:absolute; left:272px; right:28px; top:50%; transform:translateY(-50%)}
-  .cine .ck{font:700 10px "Cinzel",Georgia,serif; letter-spacing:.04em; line-height:1.5; text-transform:uppercase; color:#cbb894}
+  #zone.wide{width:min(600px,calc(100% - 32px))}
+  html.embed #zone.wide{width:600px !important}
+  /* 0.10.0: the 3D styles sit in the Fanfara box (frame drawn with Gemini, one tinted copy per rarity in img/box/) */
+  .cine{position:relative; width:600px; height:260px; color:#f7ebd2; isolation:isolate}
+  .cine .cbg{position:absolute; inset:3px; border-radius:15px;
+    background:radial-gradient(ellipse 270px 205px at 132px 50%, color-mix(in srgb,var(--tier) 20%,transparent), transparent 70%), linear-gradient(135deg,#16110c,#060504 72%);
+    box-shadow:0 16px 26px rgba(0,0,0,.55)}
+  .cine video{position:absolute; left:14px; top:12px; width:236px; height:236px; mix-blend-mode:screen; pointer-events:none;
+    -webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent); mask-image:radial-gradient(closest-side,#000 80%,transparent)}
+  .cine .csep{position:absolute; left:260px; top:40px; bottom:40px; width:1px; background:linear-gradient(transparent,var(--tier),transparent); opacity:.55}
+  .cine .cfr{position:absolute; inset:0; pointer-events:none; border-style:solid; border-color:transparent; border-width:60px; border-image-slice:135; border-image-repeat:stretch;
+    border-image-source:url(img/box/box-comune.png); filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tier) 70%,transparent))}
+  .cine.tier-uncommon .cfr{border-image-source:url(img/box/box-noncomune.png)}
+  .cine.tier-rare .cfr{border-image-source:url(img/box/box-raro.png)}
+  .cine.tier-epic .cfr{border-image-source:url(img/box/box-epico.png)}
+  .cine.tier-legendary .cfr{border-image-source:url(img/box/box-leggendario.png)}
+  /* texts kept big: they must be readable in 6 seconds, even from the sofa on a TV */
+  .cine .cx{position:absolute; left:280px; right:40px; top:50%; transform:translateY(-50%)}
+  .cine .ck{font:700 12px "Cinzel",Georgia,serif; letter-spacing:.04em; line-height:1.45; text-transform:uppercase; color:#dccaa2}
   .cine .ck b{color:var(--tier); text-shadow:0 0 12px var(--tier)}
-  .cine .cn{margin:7px 0 5px; font:700 18px/1.2 "Cinzel",Georgia,serif; text-shadow:0 2px 6px #000;
+  .cine .cn{margin:7px 0 6px; font:700 23px/1.18 "Cinzel",Georgia,serif; text-shadow:0 2px 6px #000;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word}
-  .cine .cd{margin:0 0 7px; font:400 14px/1.35 Georgia,serif; color:#e2d4b8; text-shadow:0 1px 3px #000;
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-  .cine .cpc{font:italic 12px Georgia,serif; color:#c9b48c}
+  .cine .cd{margin:0 0 8px; font:400 16px/1.32 Georgia,serif; color:#ecdfc4; text-shadow:0 1px 3px #000;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .cine .cpc{font:italic 13.5px Georgia,serif; color:#d2bf98}
   .cine.enter{animation:cine-in .35s ease both} .cine.enter .cx{animation:cine-tx .5s .8s ease both}
   .cine.leave{animation:cine-out .5s ease forwards}
   @keyframes cine-in{from{opacity:0}to{opacity:1}} @keyframes cine-out{to{opacity:0}}
@@ -974,23 +984,41 @@
   @media (prefers-reduced-motion:reduce){ .cine.enter,.cine.enter .cx{animation:none} }
 /* ===== 0.6.0 · Super Fanfara + friend at 100% ===== */
 #sfLayer{position:fixed; inset:0; pointer-events:none; z-index:50}
-.ssf{position:absolute; inset:0}
-.sf-rays{position:absolute; left:50%; top:28%; width:200vmax; height:200vmax; margin:-100vmax 0 0 -100vmax; background:repeating-conic-gradient(from 0deg, rgba(255,214,110,.16) 0 6deg, transparent 6deg 18deg);
-  -webkit-mask:radial-gradient(closest-side,#000 10%,transparent 45%); mask:radial-gradient(closest-side,#000 10%,transparent 45%); animation:sfspin 30s linear infinite}
-@keyframes sfspin{to{transform:rotate(360deg)}}
-.sf-ban{position:absolute; left:50%; top:6vh; width:min(760px,80vw); transform-origin:50% 0; margin-left:calc(min(760px,80vw)/-2); text-align:center}
-.sf-hero{position:relative; height:min(180px,20vh); border-radius:12px; overflow:hidden; padding:4px; background:linear-gradient(135deg,#fff3c4,#f5c242 30%,#a8741a 58%,#ffe08a 80%,#c48a14); box-shadow:0 0 50px rgba(245,194,66,.55), 0 20px 40px -10px #000}
-.sf-hero img{width:100%; height:100%; object-fit:cover; border-radius:9px; display:block}
-.sf-hero::after{content:""; position:absolute; inset:4px; border-radius:9px; background:linear-gradient(180deg,transparent 40%,rgba(10,8,2,.85))}
-.sf-pct{position:relative; margin-top:-38px; z-index:2; font:900 108px/1 'Cinzel','Book Antiqua',Georgia,serif; background:linear-gradient(180deg,#fffbe6 0%,#ffd65e 40%,#b07a1c 72%,#ffe9a6 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 0 #5a3a08) drop-shadow(0 0 24px rgba(255,200,80,.7))}
-.sf-t1{margin-top:6px; font:800 15px 'Segoe UI',system-ui,sans-serif; letter-spacing:.4em; color:#ffe7a8; text-shadow:0 2px 6px #000}
-.sf-t2{margin-top:4px; font:800 34px/1.1 'Cinzel','Book Antiqua',Georgia,serif; color:#fff; text-shadow:0 3px 10px #000, 0 0 20px rgba(245,194,66,.6)}
-.sf-t3{margin-top:8px; display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:7px 16px; border-radius:999px; background:rgba(10,8,2,.72); border:1px solid rgba(245,194,66,.6); font:700 14px 'Segoe UI',system-ui,sans-serif; color:#ffe7a8}
-.sf-t3 i{font-style:normal; opacity:.6}
-.sf-lau{position:absolute; top:calc(6vh + min(180px,20vh) + 10px); width:120px; height:150px}
-.sf-lau.l{left:calc(50% - min(760px,80vw)/2 - 40px)} .sf-lau.r{right:calc(50% - min(760px,80vw)/2 - 40px)}
-.sf-lau svg{width:100%; height:100%}
-.sf-cf{position:absolute; inset:0; width:100%; height:100%}
+/* 0.10.0: the Super Fanfara is a full-screen 3D video (transparent background) with the game card on top; 4 styles */
+.ssf{position:absolute; inset:0; --acc:#F5C242; --acc2:#fff3c4; --dark:#a8741a}
+.ssf.fantasy{--acc:#ffd36b; --acc2:#d9ffe9; --dark:#2f8a5b}
+.ssf.fantascienza{--acc:#4fe3ff; --acc2:#e8fbff; --dark:#b03cff}
+.ssf.retro{--acc:#ffd23f; --acc2:#ffffff; --dark:#ff3fa4}
+.ssf .sf-zone{position:absolute; left:50%; top:2vh; width:min(1280px,56vw); aspect-ratio:16/9; transform:translateX(-50%); container-type:inline-size}
+/* 0.10.0: not full screen any more — at the top centre, about as big as the video really is, so it stays sharp; soft edges */
+.ssf video{position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);
+  -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent); mask-composite:intersect}
+.sf-stage{position:absolute; left:50%; top:50%; width:88%; transform:translate(-50%,-50%); text-align:center; perspective:1300px}
+.sf-hero{position:relative; width:44cqw; margin:0 auto; aspect-ratio:460/215; border-radius:14px; padding:5px; transform-style:preserve-3d;
+  background:linear-gradient(135deg,var(--acc2),var(--acc) 32%,var(--dark) 60%,var(--acc) 82%,var(--acc2));
+  box-shadow:0 0 60px color-mix(in srgb,var(--acc) 60%,transparent), 0 30px 50px -12px #000}
+.sf-hero img{width:100%; height:100%; object-fit:cover; border-radius:10px; display:block}
+.sf-hero .sf-sh{position:absolute; inset:5px; border-radius:10px; overflow:hidden}
+.sf-hero .sf-sh::after{content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation:sfsh 2.6s 2.3s ease-in-out infinite}
+@keyframes sfsh{0%{left:-60%}55%,100%{left:130%}}
+.sf-fl{animation:sffl 5s 2.6s ease-in-out infinite}
+@keyframes sffl{0%,100%{transform:rotateX(4deg) rotateY(-7deg)}50%{transform:rotateX(-3deg) rotateY(7deg)}}
+.sf-pct{position:relative; margin-top:-4.4cqw; font:900 max(64px,10.5cqw)/1 'Cinzel','Book Antiqua',Georgia,serif; letter-spacing:.02em;
+  background:linear-gradient(180deg,var(--acc2) 0%,var(--acc) 42%,var(--dark) 74%,var(--acc2) 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 28px color-mix(in srgb,var(--acc) 70%,transparent))}
+.sf-t1{margin-top:.5cqw; font:800 max(13px,1.5cqw) 'Segoe UI',system-ui,sans-serif; letter-spacing:.42em; color:var(--acc2); text-shadow:0 2px 8px #000, 0 0 14px color-mix(in srgb,var(--acc) 60%,transparent)}
+.sf-t2{margin-top:.5cqw; font:700 max(24px,3.6cqw)/1.1 'Cinzel','Book Antiqua',Georgia,serif; color:#fff; text-shadow:0 3px 12px #000, 0 0 24px color-mix(in srgb,var(--acc) 55%,transparent)}
+.sf-t3{margin-top:1.1cqw; display:inline-flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:.7cqw 1.6cqw; border-radius:999px;
+  background:rgba(8,6,3,.74); border:1px solid color-mix(in srgb,var(--acc) 65%,transparent); font:700 max(13px,1.45cqw) 'Segoe UI',system-ui,sans-serif; color:var(--acc2)}
+.sf-t3 i{font-style:normal; opacity:.55}
+.ssf.fantascienza .sf-pct,.ssf.fantascienza .sf-t2{font-family:'Oxanium','Segoe UI',sans-serif}
+.ssf.retro .sf-pct{font:400 max(44px,7.2cqw)/1.1 'Press Start 2P',monospace; margin-top:-3cqw}
+.ssf.retro .sf-t1{font:400 max(11px,1.2cqw) 'Press Start 2P',monospace; letter-spacing:.12em}
+.ssf.retro .sf-t2{font:400 max(16px,2.1cqw)/1.45 'Press Start 2P',monospace}
+.ssf.retro .sf-hero,.ssf.retro .sf-hero img,.ssf.retro .sf-hero .sf-sh{border-radius:0}
+.ssf.retro .sf-hero{box-shadow:0 0 0 6px #000, 0 0 0 10px var(--acc), 0 0 0 14px var(--dark), 0 30px 50px -12px #000}
 .sfr{position:absolute; right:24px; bottom:24px; width:430px; border-radius:14px; overflow:hidden; background:rgba(12,16,30,.94); border:1px solid rgba(245,194,66,.55); box-shadow:0 20px 40px -12px #000, 0 0 24px rgba(245,194,66,.25); color:#e9edf7; font-family:'Segoe UI',system-ui,sans-serif}
 .fr-hd{position:relative; height:86px} .fr-bg{width:100%; height:100%; object-fit:cover; display:block; filter:brightness(.8)}
 .fr-hd::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(12,16,30,.95) 0%,rgba(12,16,30,.35) 60%,transparent)}
@@ -1223,7 +1251,11 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
   }
 
   // 0.8.0 · 3D Cinematici: the video of the rarity plays (with its own music); the texts sit on the right
-  const CINE = { araldica:"vid/araldica/", trionfo:"vid/trionfo/", germoglio:"vid/germoglio/", drago:"vid/drago/", generazioni:"vid/generazioni/" };
+  const CINE = { araldica:"vid/araldica/", trionfo:"vid/trionfo/", germoglio:"vid/germoglio/", drago:"vid/drago/", generazioni:"vid/generazioni/",
+                 consoleblu:"vid/consoleblu/", consoleverde:"vid/consoleverde/", upgrade:"vid/upgrade/",
+                 scrigno:"vid/scrigno/", alchimia:"vid/alchimia/" };
+  // 0.10.0: the «Console» styles have only two videos: base (Common → Rare) and top (Epic, Legendary)
+  const CINE_TWO = new Set(["consoleblu","consoleverde"]);
   const CINE_FILE = { common:"comune", uncommon:"noncomune", rare:"raro", epic:"epico", legendary:"leggendario" };
   const CINE_MS = 6000;
   const CINE_L = { it:["Obiettivo sbloccato","dei giocatori"], en:["Achievement unlocked","of players"], fr:["Succès débloqué","des joueurs"],
@@ -1231,12 +1263,13 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
   function buildCine(t){
     const L = CINE_L[LANG] || CINE_L.en;
     const el = document.createElement("div"); el.className = "cine tier-"+t.id;
-    el.innerHTML = '<video playsinline preload="auto"></video><div class="cx"><div class="ck">'+esc(L[0])+' · <b>'+esc(t.label)+'</b></div>'
+    el.innerHTML = '<div class="cbg"></div><video playsinline preload="auto"></video><i class="csep"></i><div class="cfr"></div><div class="cx"><div class="ck">'+esc(L[0])+' · <b>'+esc(t.label)+'</b></div>'
       +'<div class="cn">'+t.name+'</div>'+(t.desc?'<div class="cd">'+esc(t.desc)+'</div>':'')
       +'<div class="cpc">'+esc(t.pct.replace('.', LANG==='en'?'.':','))+' '+esc(L[1])+'</div></div>';
     const v = el.querySelector("video");
-    v.src = CINE[style] + CINE_FILE[t.id] + ".webm";
+    v.src = CINE[style] + (CINE_TWO.has(style) ? ((t.id==="epic"||t.id==="legendary") ? "top" : "base") : CINE_FILE[t.id]) + ".webm";
     v.muted = embedSilent || notifVol <= 0; v.volume = Math.max(0, Math.min(1, notifVol));
+    if(CINE_TWO.has(style)) v.addEventListener("error", ()=>{ if(!/base\.webm$/.test(v.src)){ v.src = CINE[style] + "base.webm"; v.play().catch(()=>{}); } }, { once:true });
     if(EMBED){ v.addEventListener("ended", ()=>{ v.currentTime = 2.6; }); }
     const p = v.play(); if(p && p.catch) p.catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
     return el;
@@ -1325,6 +1358,8 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
     t.desc = (o.desc || "").toString().trim();
     t.pct  = Number(pct).toFixed(1) + "%";
     zone.className = "pos-" + (o.position || "bottom-center");
+    // 0.10.0: the size chosen in the settings (s / m / l / xl); l is the old fixed size
+    zone.style.setProperty("--ui-scale", ({s:0.9, m:1.1, l:1.32, xl:1.6})[o.size] || 1.1);
     const cine = !!CINE[style];
     if(cine) zone.classList.add("wide");
     const el = build(t); zone.appendChild(el); current = el;
@@ -1486,28 +1521,33 @@ function syn(c,t0,f,g){const o=c.createOscillator(),o2=c.createOscillator(),gg=c
       requestAnimationFrame(tick); })();
     return { burst, stop(){ run=false; } };
   }
+  const SF_STYLES = { fuochi:1, fantasy:1, fantascienza:1, retro:1 };
   function presentSuper(o){
     clearCurrent(); currentIsPreview=!!o.preview;
     notifVol=(o.volume==null?100:Number(o.volume))/100;
-    const S=sfS(), L=sfLayerEl(), hrs=Math.round((o.minutes||0)/60);
+    const S=sfS(), L=sfLayerEl(), hrs=Math.round((o.minutes||0)/60), st=SF_STYLES[o.style]?o.style:"fuochi";
     const stats=[sfFmt(S.ach,{u:o.u||o.t||0,t:o.t||0})]; if(hrs>0) stats.push(hrs===1?S.hr1:sfFmt(S.hrs,{n:hrs})); if(o.nth>0) stats.push(sfFmt(S.nth,{n:sfOrd(o.nth)}));
-    L.innerHTML='<div class="ssf"><div class="sf-rays"></div><div class="sf-ban"><div class="sf-hero"><img alt=""></div><div class="sf-pct">100%</div>'
-      +'<div class="sf-t1">'+esc(S.done)+'</div><div class="sf-t2">'+esc(o.game||"")+'</div><div class="sf-t3">'+stats.map(x=>'<span>'+esc(x)+'</span>').join('<i>·</i>')+'</div></div>'
-      +'<div class="sf-lau l">'+SF_LAUREL+'</div><div class="sf-lau r">'+SF_LAUREL+'</div><canvas class="sf-cf"></canvas></div>';
+    const still=reduce;
+    L.innerHTML='<div class="ssf '+st+'"><div class="sf-zone">'+(still?'':'<video playsinline preload="auto"></video>')
+      +'<div class="sf-stage"><div class="sf-hero"><div class="sf-fl"><img alt=""></div><div class="sf-sh"></div></div><div class="sf-pct">100%</div>'
+      +'<div class="sf-t1">'+esc(S.done)+'</div><div class="sf-t2">'+esc(o.game||"")+'</div><div class="sf-t3">'+stats.map(x=>'<span>'+esc(x)+'</span>').join('<i>·</i>')+'</div></div></div></div>';
     const root=L.firstChild; current=root;
     const img=root.querySelector(".sf-hero img"); img.onerror=function(){ if(o.header && this.src!==o.header) this.src=o.header; else this.style.visibility="hidden"; }; img.src=o.hero||o.header||"";
-    // sound: the recorded orchestral "Epica" fanfare (the big chord lands at 1.82 s, with the "100%")
-    if(!embedSilent){ try{ let a=fanAudio.__super; if(!a){ a=fanAudio.__super=new Audio("snd/superfanfara.ogg"); }
+    // music: «Fuochi d'oro» keeps the recorded orchestral fanfare (big chord at 1.82 s); the other styles use their video's own music
+    const v=root.querySelector("video");
+    if(v){ v.src="vid/super/"+st+".webm"; v.volume=Math.max(0,Math.min(1,notifVol)); v.muted=embedSilent || st==="fuochi" || notifVol<=0;
+      const p=v.play(); if(p && p.catch) p.catch(()=>{ v.muted=true; v.play().catch(()=>{}); }); }
+    if(!embedSilent && (st==="fuochi" || !v)){ try{ let a=fanAudio.__super; if(!a){ a=fanAudio.__super=new Audio("snd/superfanfara.ogg"); }
       a.pause(); a.currentTime=0; a.volume=Math.max(0,Math.min(1,notifVol)); a.play().catch(()=>{}); }catch(e){} }
     const ease="cubic-bezier(.2,.8,.2,1)", A=(el,k,o2)=>el && el.animate(k,Object.assign({fill:"both",easing:ease},o2));
-    const HIT=1820, still=reduce;
-    A(root.querySelector(".sf-rays"),[{opacity:0},{opacity:1}],{duration:still?1:900,delay:still?0:200});
-    A(root.querySelector(".sf-ban"),[{opacity:0,transform:"translateY(-40px) scale(.92)"},{opacity:1,transform:"none"}],{duration:still?1:700});
-    A(root.querySelector(".sf-pct"),[{opacity:0,transform:"scale(2.4)"},{opacity:1,transform:"scale(1)"}],{duration:still?1:450,delay:still?0:HIT-300});
-    root.querySelectorAll(".sf-lau").forEach((l,i)=>A(l,[{opacity:0,transform:(i?"scaleX(-1) ":"")+"translateY(30px) rotate("+(i?"":"-")+"20deg)"},{opacity:1,transform:i?"scaleX(-1)":"none"}],{duration:still?1:700,delay:still?0:HIT-200}));
-    let cf=null; if(!still){ cf=sfConfetti(root.querySelector(".sf-cf")); setTimeout(()=>{ if(current!==root) return; cf.burst(innerWidth/2,innerHeight*.42,170,2.2); setTimeout(()=>{ cf.burst(innerWidth*.23,innerHeight*.58,70,1.4); cf.burst(innerWidth*.77,innerHeight*.58,70,1.4); },300); },HIT-120); }
+    const HIT=1820, q=x=>root.querySelector(x);
+    A(q(".sf-hero"),[{opacity:0,transform:"rotateX(78deg) rotateZ(-6deg) scale(.55) translateY(60px)"},{opacity:1,transform:"rotateX(-8deg) scale(1.06)",offset:.7},{opacity:1,transform:"none"}],{duration:still?1:900,delay:still?0:HIT-420});
+    A(q(".sf-pct"),[{opacity:0,transform:"scale(2.6)"},{opacity:1,transform:"scale(.94)",offset:.75},{opacity:1,transform:"scale(1)"}],{duration:still?1:520,delay:still?0:HIT-120});
+    A(q(".sf-t1"),[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:still?1:500,delay:still?0:HIT+300});
+    A(q(".sf-t2"),[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:still?1:560,delay:still?0:HIT+480});
+    A(q(".sf-t3"),[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:still?1:500,delay:still?0:HIT+720});
     const mine=++seqTok;
-    sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1},{opacity:0}],{duration:700,fill:"forwards"}); a.onfinish=()=>{ if(cf) cf.stop(); if(seqTok===mine) sfEnd(); }; }, 7600);
+    sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1},{opacity:0}],{duration:800,fill:"forwards"}); a.onfinish=()=>{ if(seqTok===mine) sfEnd(); }; }, 7300);
   }
   // a Steam friend completed a game: small card in the bottom-right corner, with two soft chimes
   function sfChime(c,t,f,g){ [[1,1],[2.76,.45],[5.4,.22],[8.93,.1]].forEach(([m,a])=>{ const o=c.createOscillator(), e=c.createGain(); o.type="sine"; o.frequency.value=f*m;

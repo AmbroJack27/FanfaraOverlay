@@ -111,7 +111,7 @@ details.why[open] summary{color:var(--fg)} details.why p{margin:0; padding:0 14p
 .pferr{padding:11px 14px; border-radius:12px; margin-bottom:14px; font-size:13.5px; color:var(--bad); background:color-mix(in srgb,var(--bad) 9%,var(--panel)); border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line))}
 .pfname{display:flex; gap:8px} .pfname input{flex:1; min-width:0; height:46px; border-radius:12px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); padding:0 14px; font:700 17px var(--display); outline:none} .pfname input:focus{border-color:var(--gold)}
 .pfname span{display:grid; place-items:center; padding:0 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--line); font:700 17px var(--display); color:var(--faint)}
-.pfgrid{display:grid; grid-template-columns:repeat(12,1fr); gap:6px} .pfgrid:has(.ch){grid-template-columns:repeat(9,1fr); gap:8px} .pfpick{cursor:pointer; padding:2px; border-radius:12px; border:2px solid transparent; background:none} .pfpick.on{border-color:var(--gold)}
+.pfgrid{display:grid; grid-template-columns:repeat(12,1fr); gap:6px} .pfgrid:has(.ch){grid-template-columns:repeat(8,1fr); gap:8px} .pfpick{cursor:pointer; padding:2px; border-radius:12px; border:2px solid transparent; background:none} .pfpick.on{border-color:var(--gold)}
 .pfav{display:block; aspect-ratio:1; border-radius:9px; overflow:hidden} .pfav svg,.pfav img{width:100%; height:100%; display:block; object-fit:cover} .pfav.big{width:84px; height:84px; border-radius:20px; flex:0 0 auto}
 .pfok{display:flex; gap:18px; align-items:center; padding:18px; border-radius:16px; background:var(--panel-2); border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line))} .pfok b{display:block; font:800 16px var(--display); color:var(--ok)}
 .pfn{font:800 22px var(--display); margin:2px 0 6px} .pfn span{color:var(--faint); font-weight:600; font-size:17px} .pfok small{display:block; color:var(--muted); font-size:13px; margin-top:6px}
@@ -456,8 +456,8 @@ var AC={ signedIn:false, account:null, asked:false }, PF={ view:'', err:'', busy
 var PGL=['<path d="M6 30h10l14-9v22l-14-9H6z"/><path d="M30 26c4 0 6 2 6 6s-2 6-6 6M16 34l3 9h5l-2-9"/>','<path d="m24 6 5.5 11.2 12.3 1.8-8.9 8.7 2.1 12.3L24 34.2 13 40l2.1-12.3-8.9-8.7 12.3-1.8z"/>','<path d="M24 6c6 8 12 12 12 22a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-1-6 0-11 2-16z"/>','<path d="M8 36h32l3-20-10 8-9-14-9 14-10-8z"/><path d="M8 42h32"/>','<path d="M24 6 39 11v12c0 10-7 16-15 19-8-3-15-9-15-19V11z"/><path d="m17 24 5 5 9-10"/>','<path d="M24 5c7 5 10 13 10 22l-5 7H19l-5-7c0-9 3-17 10-22z"/><circle cx="24" cy="20" r="4"/><path d="M19 34l-6 8M29 34l6 8M24 34v9"/>','<path d="M24 42V22M24 30c-9 0-14-6-14-16 10 0 14 6 14 16zM24 24c0-9 5-14 14-14 0 9-5 14-14 14z"/>','<path d="M14 8h20l8 12-18 22L6 20z"/><path d="M6 20h36M18 8l6 34 6-34M14 8l4 12M34 8l-4 12"/>','<rect x="6" y="16" width="36" height="20" rx="10"/><path d="M15 22v8M11 26h8"/><circle cx="31" cy="24" r="1.6"/><circle cx="35" cy="28" r="1.6"/>','<path d="M27 4 10 28h13l-3 16 18-26H25z"/>','<path d="M36 30A15 15 0 1 1 22 8a12 12 0 0 0 14 22z"/><path d="m34 8 1.2 2.8L38 12l-2.8 1.2L34 16l-1.2-2.8L30 12l2.8-1.2z"/>','<path d="M4 28c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 10 5M4 37c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 10 5"/><circle cx="33" cy="12" r="5"/>'];
 var PGC=[['#ffb24a','#e2541f'],['#7a5cff','#2b1f7a'],['#ff6a3d','#8a1a1a'],['#ffd34d','#c27a00'],['#3fa9ff','#173d8a'],['#9a7bff','#3a1f6e'],['#6ee07a','#1e7a3a'],['#4fe3d6','#13706a'],['#ff6fb0','#7a1f55'],['#ffe14d','#b06b00'],['#8aa4ff','#252e66'],['#35c7ff','#0b4f77']];
 var pgid=0;
-// 0.9.0: the character avatars a:1…a:9 (same list and order as social.js)
-var PCH=['cavaliera','draghetto','robot','ninja','maga','astronauta','volpespirito','slime','gattocyber'];
+// 0.9.0: the character avatars a:1…a:16 (same list and order as social.js)
+var PCH=['cavaliera','draghetto','robot','ninja','maga','astronauta','volpespirito','slime','gattocyber','piratadeicieli','monacodelvento','mercantegoblin','cavalieredellaluna','bardoelettrico','pistoleradeldeserto','samurai'];
 function pfAvatar(code){ var ch=/^a:(\d{1,2})$/.exec(code||''); if(ch && PCH[+ch[1]-1]) return '<img src="img/avatar/'+PCH[+ch[1]-1]+'.webp" alt="">';
   var g=/^g:(\d+)$/.exec(code||''); if(g) return '<img src="https://cdn.cloudflare.steamstatic.com/steam/apps/'+g[1]+'/library_600x900.jpg" alt="">';
   var i=+((/^f:(\d+)$/.exec(code||'')||[0,0])[1]), c=PGC[i%12], id='pg'+(pgid++);
@@ -501,7 +501,7 @@ window.fanfaraAccount=function(st){ st=st||{}; AC.signedIn=!!st.signedIn; AC.acc
 window.fanfaraAccountLogin=function(r){ if(!r) return; if(r.state==='waiting'){ PF.view='wait'; if(cur===5) render(); return; }
   PF.view=''; if(r.ok){ AC.signedIn=true; AC.account=r.account; PF.name=(r.account&&r.account.name)||''; } else PF.err=pfErr(r.error); if(cur===5) render(); };
 window.fanfaraAccountSaved=function(r){ PF.busy=false; if(r && r.ok){ AC.account=r.account; } else PF.err=pfErr(r&&r.error); if(cur===5) render(); };
-function finish(p){ if(HOST) post({action:'wz-done', page:p}); else location.href=page(p); }
+function finish(p){ try{ localStorage.setItem('fan-new-fresh','1'); }catch(e){} if(HOST) post({action:'wz-done', page:p}); else location.href=page(p); }
 
 window.fanfaraWizard=function(d){
   try{

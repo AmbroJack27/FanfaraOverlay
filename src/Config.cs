@@ -14,6 +14,10 @@ public class Config
     // bottom-center | top-center | center | top-right | bottom-right | top-left | bottom-left
     public string Position { get; set; } = "bottom-center";
     public int DurationMs { get; set; } = 4200;
+    // 0.10.0: how big the notification is on screen: s | m | l | xl (xl is meant for playing on a TV)
+    public string NotifSize { get; set; } = "m";
+    // 0.10.0: which Super Fanfara plays at 100%: fuochi | fantasy | fantascienza | retro
+    public string SuperStyle { get; set; } = "fuochi";
     public int Volume { get; set; } = 100;             // notification sound volume, 0..100
     public int PollMs { get; set; } = 1000;            // how often to check Steam for new unlocks
     public bool StartWithWindows { get; set; } = false; // launch automatically when Windows starts
@@ -29,6 +33,8 @@ public class Config
     /// <summary>A theme id from the pages, or null if unknown.</summary>
     public static string? CleanTheme(string? id) => id == "dark" ? "classico" : id == "light" ? "chiaro" : Array.IndexOf(Themes, id) >= 0 ? id : null;
     public static string CleanThemeFx(string? fx) => fx is "full" or "low" or "off" ? fx : "full";
+    public static string CleanNotifSize(string? s) => s is "s" or "m" or "l" or "xl" ? s : "m";
+    public static string CleanSuperStyle(string? s) => s is "fuochi" or "fantasy" or "fantascienza" or "retro" ? s : "fuochi";
     public bool CheckUpdates { get; set; } = true;      // check GitHub for a newer version at startup
     // UI/notification language: "auto" (follow Windows) | it | en | fr | de | es
     public string Language { get; set; } = "auto";
@@ -94,6 +100,9 @@ public class Config
 
     // Game .exe paths we've applied the fix to (so we don't re-notify, and can undo on disable).
     public List<string> OptimizedGames { get; set; } = new();
+    // 0.10.0: games where turning off «fullscreen optimizations» made things worse (they ran in true
+    // exclusive fullscreen and hid the overlay): Fanfara gave them back the Windows default and never touches them again.
+    public List<string> KeepFsoGames { get; set; } = new();
     // Game install folders already pre-scanned, so we don't re-scan the whole library every boot.
     public List<string> ScannedDirs { get; set; } = new();
 
@@ -127,6 +136,32 @@ public class Config
                 if (string.Equals(s, dir, StringComparison.OrdinalIgnoreCase)) return false;
             ScannedDirs.Add(dir);
             return true;
+        }
+    }
+
+    /// <summary>Thread-safe (0.10.0): remember a game whose fullscreen fix was undone. Returns true if newly added.</summary>
+    public bool AddKeepFso(string exe)
+    {
+        if (string.IsNullOrEmpty(exe)) return false;
+        lock (_gate)
+        {
+            foreach (var s in KeepFsoGames)
+                if (string.Equals(s, exe, StringComparison.OrdinalIgnoreCase)) return false;
+            KeepFsoGames.Add(exe);
+            OptimizedGames.RemoveAll(s => string.Equals(s, exe, StringComparison.OrdinalIgnoreCase));
+            return true;
+        }
+    }
+
+    /// <summary>Thread-safe (0.10.0): must Fanfara leave this game's fullscreen setting alone?</summary>
+    public bool IsKeepFso(string exe)
+    {
+        if (string.IsNullOrEmpty(exe)) return false;
+        lock (_gate)
+        {
+            foreach (var s in KeepFsoGames)
+                if (string.Equals(s, exe, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
     }
 
@@ -195,7 +230,7 @@ public class Config
     public static readonly HashSet<string> Styles = new()
     {
         "fantasy", "on", "pu", "mo", "nu", "ca", "co", "ne", "tt", "pg", "ob",
-        "araldica", "trionfo", "germoglio", "drago", "generazioni"
+        "araldica", "trionfo", "germoglio", "drago", "generazioni", "consoleblu", "consoleverde", "upgrade", "scrigno", "alchimia"
     };
 
     public static Config Load()
@@ -214,6 +249,8 @@ public class Config
                 // 0.9.0: dark/light → the Classico themes
                 cfg.Theme = CleanTheme(cfg.Theme) ?? "classico";
                 cfg.ThemeFx = CleanThemeFx(cfg.ThemeFx);
+                cfg.NotifSize = CleanNotifSize(cfg.NotifSize);
+                cfg.SuperStyle = CleanSuperStyle(cfg.SuperStyle);
                 return cfg;
             }
         }

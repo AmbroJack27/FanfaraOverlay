@@ -143,7 +143,21 @@ public partial class App : System.Windows.Application
         {
             if (_installAfterGame) { _installAfterGame = false; _ = InstallUpdateAsync(); }
             if (_exclusiveMissed.TryRemove(appid, out var missed) && missed > 0)
-                Balloon(Loc.S(_config.EffectiveLanguage, "exclusiveTip"));
+            {
+                // 0.10.0: if Fanfara itself had turned off this game's «fullscreen optimizations», that is what pushed it
+                // into true exclusive fullscreen: give it back the Windows default (Windows then lets the overlay
+                // draw on top), never touch it again, and say so. Otherwise explain how to change the game's video options.
+                string exe = _steam?.LastGameExe ?? "";
+                bool hadFix = false;
+                try { hadFix = exe.Length > 0 && !_config.IsKeepFso(exe) && FsOpt.Has(exe); } catch { }
+                if (hadFix)
+                {
+                    FsOpt.Remove(exe);
+                    if (_config.AddKeepFso(exe)) _config.Save();
+                    Balloon(Loc.S(_config.EffectiveLanguage, "exclusiveFixed"));
+                }
+                else Balloon(Loc.S(_config.EffectiveLanguage, "exclusiveTip"));
+            }
             _ = SyncClosedGameAsync(appid);
         };
         _steam.Start();

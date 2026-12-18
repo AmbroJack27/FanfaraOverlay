@@ -43,6 +43,14 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.10.0** — the 3D fanfares now sit in the **Fanfara box**, a frame of our own with a star and a trumpet
+in the corners, in the colour of the rarity, with bigger texts you can read from the sofa. Choose the **size**
+of the notification (Small, Medium, Large, Very large). Five new 3D fanfares: **Console Blu**, **Console Verde**,
+**Upgrade**, **Scrigno** and **Alchimia**. The **Super Fanfara** at 100% is now a 3D party at the top of the
+screen in **4 styles** to choose from: Golden fireworks, Fantasy, Sci-fi and Retro. **Seasons** start on
+1 January 2027: a race every six months, checked directly on Steam, with medals for the top three. Your
+**collector level** now shows under your avatar, also for friends.
+
 **0.9.0** — **Themes** for the whole app: 10 base themes with a background picture and light particles,
 and the first **3D theme**, «Arcane Library», with an animated video (Settings → Appearance or the
 «Theme» box in the Home). Your **Fanfara profile**, optional, with «Sign in with Steam» (the password
@@ -140,8 +148,8 @@ A **guided setup** opens the first time (and once after an update). Step by step
 You can reopen it any time from **Settings → App**, the Guide or the menu of Fanfara's icon next to
 the clock.
 
-Fanfara then lives in **one window** with a bar at the top — Home, Collection, History, Leaderboard,
-Settings, Guide and Feedback — and keeps running with an icon near the clock when you close it. Start a game and the
+Fanfara then lives in **one window** with a menu on the left — Home, Collection, History, Leaderboard,
+Activity, Profile, Settings, Guide and Feedback — and keeps running with an icon near the clock when you close it. Start a game and the
 fanfare appears at your first unlock. 🎮
 
 > **Tip:** to avoid two notifications, turn off Steam's own:
@@ -152,7 +160,7 @@ fanfare appears at your first unlock. 🎮
 ## ✨ Features
 
 ### 🎺 Notifications
-- **16 styles in 2 categories** with live animated previews and search: **3D Cinematics** and **Base**
+- **19 styles in 2 categories** with live animated previews and search: **3D Cinematics** and **Base**
   (incl. Fantasy). All original: no styles copied from real games.
 - Every style has its **own box**, a **different emblem for each rarity** and a **built-in sound** —
   all animated. No separate sound picker: the sound is part of the style.
@@ -161,8 +169,12 @@ fanfare appears at your first unlock. 🎮
 - **3D Cinematics**: styles made from a real 3D video with their own music, one clip per rarity
   (always 6 seconds): **Araldica** (a coat of arms), **Trionfo** (a trophy), **Germoglio** (a cartoon tree that
   grows), **Drago** (a dragon that hatches and grows up, with roars instead of music) and **Generazioni** (a
-  spaceship travelling from 8-bit pixel art to photorealism).
-- **7 positions**, adjustable duration (up to 12 s), volume, and **Test** to try it any time (pressing
+  spaceship travelling from 8-bit pixel art to photorealism), **Console Blu** and **Console Verde** (a crystal
+  goblet and a green-ring medallion that recall console notifications, in two versions), **Upgrade** (a
+  computer that grows from a beige 90s PC to a gaming setup), **Scrigno** (a treasure chest, from wood to
+  gold and rubies) and **Alchimia** (a bubbling flask that ends in a golden phoenix). They all appear in the **Fanfara box**, a frame
+  that takes the colour of the rarity, with big texts that are easy to read even on a TV.
+- **7 positions**, **4 sizes** (Small, Medium, Large, Very large — handy on a TV), adjustable duration (up to 12 s), volume, and **Test** to try it any time (pressing
   it again restarts the test).
 - Shows over **fullscreen and borderless** games and on the **screen where you're playing**.
 
@@ -210,8 +222,10 @@ the real icon over the game artwork, and effects that grow with rarity.
   Games completed 100% wear a «100%» ribbon across the corner of their album.
 
 ### 🏅 Super Fanfara and friends at 100%
-- **Super Fanfara**: when you unlock a game's last achievement, a golden «100%» takes the screen with
-  the game's artwork, hours played, which 100% it is for you, confetti and an orchestral fanfare.
+- **Super Fanfara**: when you unlock a game's last achievement, a 3D party appears at the top centre of
+  the screen with the game's artwork, a big «100%», hours played and which 100% it is for you. Pick one of **4 styles**:
+  Golden fireworks (with the orchestra), Fantasy (wings of light, orchestra and choir), Sci-fi (lasers and
+  holograms, synths) and Retro (pixel fireworks and coins, 8-bit music).
 - **Friends at 100%**: when a Steam friend who uses Fanfara completes a game 100%, a card appears at
   the bottom right — even in game — with their 100% count against yours and two soft chimes. Both can
   be turned off (the friends' one also just muted) in Settings.
@@ -222,6 +236,15 @@ the real icon over the game artwork, and effects that grow with rarity.
   other with. The boards show **Fanfara profiles**: you appear on the World board if your profile allows
   it (Profile → Privacy). Click a player to open their profile. Each copy of Fanfara computes its own
   score on your PC.
+- **🏅 Seasons** (from 1 January 2027): two a year, January–June and July–December. Only games completed
+  100% during the season count, with at least 10 achievements, and Fanfara's service checks each one
+  directly on Steam. At the top of the page: the season podium, your place with ▲▼ since last week, your
+  «rival» (how many games to overtake the player ahead) and the prizes. The World board switches between
+  «This season» and «All time»; the page refreshes by itself every minute. The top three win a **gold,
+  silver or bronze medal** that stays next to their name and around their avatar; the **Hall of fame**
+  keeps every past podium. Suspicious 100%s (almost everything unlocked in the same minutes, or very few
+  minutes played) don't count, and a player caught using an achievement unlocker gets a **donkey** 🫏 next
+  to their name after a check by the staff.
 - **📚 Friends' collections** — from a profile («Browse the album») or in the Friends board, **Collection** opens a player's collection
   (showcase, albums, cards) and **compares it with yours**: cards in common, cards you're missing,
   cards only you have, a «You have it / Missing» badge on every card, your progress under each album
@@ -280,6 +303,7 @@ everything again every 12 hours, even while it stays open.
 | Notifications (bell) | **Only on your PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
 | Fanfara profile (optional) | Fanfara's database | Your public SteamID, the name#code and avatar you choose, your privacy choices. The sign-in happens on Steam's page: Fanfara never sees your password. On your PC the sign-in is kept encrypted by Windows (`account.dat`) |
 | Follow, likes, Activity | Fanfara's database | Who you follow, your likes, your unlocks of the last 14 days — shown according to your privacy (Public / Friends only / Private) |
+| Seasons | Fanfara's service → Steam + database | For your games completed during a season: when the 100% happened, how many achievements, unlock times and play time (read from Steam to check it), and whether it counts. Medals and the donkey are public |
 | Settings backup | Fanfara's database | Only app preferences (fanfare, theme, albums, sounds, language) — never the Steam key |
 
 Full details in [PRIVACY.md](PRIVACY.md). **Download my data** (Profile → Privacy and account) gives

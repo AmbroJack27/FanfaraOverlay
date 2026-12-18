@@ -11,5 +11,7 @@ binding = "DB"
 database_name = "fanfara-lb"
 database_id = "ae581806-111c-4434-83cc-310561114073"
 
-# No cron needed: scores are computed by each user's own app and registered here on demand.
+# 0.10.0: every hour — weekly season positions and closing a season that has ended.
+[triggers]
+crons = ["0 * * * *"]
 # No account_id needed: `wrangler login` handles authentication.

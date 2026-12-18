@@ -141,6 +141,69 @@
   .info{ max-width:none } .pending-note{ max-width:none }
   .fhint{ margin:0 0 12px }
   @media (max-width:1100px){ .boards{ grid-template-columns:1fr } .bb{ max-height:none; min-height:0 } }
+
+  /* ===== 0.10.0: seasons — chips with the 6-month bar, the race, the period switch, the hall of fame ===== */
+  .sea2{ display:flex; flex-direction:column; gap:6px; min-width:300px }
+  .sea{ display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+  .chip{ display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font:700 12.5px var(--display); color:var(--muted) }
+  .chip b{ color:var(--fg) } .chip.hot{ color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); border-color:transparent }
+  .sbar{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; width:100% }
+  .sbar i{ display:block; height:7px; border-radius:4px; background:color-mix(in srgb,var(--fg) 12%,transparent) }
+  .sbar i.done{ background:linear-gradient(90deg,#c8912a,#F5C242) }
+  .slab{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; font:700 10.5px var(--display); color:var(--faint); text-align:center; letter-spacing:.04em; text-transform:uppercase } .slab b{ color:var(--fg) }
+  .race{ position:relative; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:22px; padding:22px; margin-bottom:22px; border-radius:22px; overflow:hidden;
+    background:radial-gradient(700px 300px at 20% 0%, color-mix(in srgb,#F5C242 18%,transparent), transparent 70%), var(--panel); border:1px solid color-mix(in srgb,#F5C242 40%,var(--line)) }
+  .race h2{ margin:2px 0 0; font:800 22px var(--display) } .race .k{ font:800 11px var(--display); letter-spacing:.14em; text-transform:uppercase; color:#c78d12 }
+  :root[data-theme="dark"] .race .k{ color:#F5C242 }
+  .race .up{ grid-column:1/-1; display:flex; align-items:center; gap:18px } .race .up img{ width:96px; height:96px; flex:0 0 auto } .race .up p{ margin:6px 0 0; color:var(--muted); font-size:14.5px; max-width:760px }
+  .podium{ display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:12px; margin-top:40px }
+  .pd{ display:flex; flex-direction:column; align-items:center; text-align:center; min-width:0 }
+  .pd .pav{ position:relative } .pd .sav{ width:64px; height:64px; border-radius:18px; box-shadow:0 0 0 3px var(--pc) }
+  .pd.p1 .sav{ width:84px; height:84px; border-radius:22px; box-shadow:0 0 0 3px var(--pc), 0 0 34px -4px var(--pc) }
+  .pd.p1{ --pc:#F5C242 } .pd.p2{ --pc:#c6cde0 } .pd.p3{ --pc:#d58a52 }
+  .pd .pm{ position:absolute; right:-14px; bottom:-10px; width:36px; height:36px } .pd.p1 .pm{ width:44px; height:44px }
+  .pd .nm{ margin-top:12px; font:800 15px var(--display); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .pd .sc{ font:600 12px var(--body); color:var(--muted) } .pd .sc b{ font:800 16px var(--display); color:var(--fg) }
+  .pd .step{ width:100%; margin-top:10px; border-radius:12px 12px 4px 4px; display:grid; place-items:center; font:800 28px var(--display); color:rgba(0,0,0,.55); transform-origin:bottom; animation:stepUp .7s cubic-bezier(.2,.9,.3,1.15) both }
+  .p1 .step{ height:96px; background:linear-gradient(180deg,#ffe58a,#e0a81e) } .p2 .step{ height:70px; background:linear-gradient(180deg,#eef2fa,#aab3c6) } .p3 .step{ height:54px; background:linear-gradient(180deg,#e7b483,#b76f38) }
+  .pd.empty .step{ opacity:.35 } .pd.empty .sav{ opacity:.25 }
+  .pd .pav,.pd .nm,.pd .sc{ animation:popIn .5s cubic-bezier(.2,.9,.3,1.4) both }
+  .pd.p3 .step{ animation-delay:.1s } .pd.p3 .pav,.pd.p3 .nm,.pd.p3 .sc{ animation-delay:.5s }
+  .pd.p2 .step{ animation-delay:.25s } .pd.p2 .pav,.pd.p2 .nm,.pd.p2 .sc{ animation-delay:.65s }
+  .pd.p1 .step{ animation-delay:.4s } .pd.p1 .pav,.pd.p1 .nm,.pd.p1 .sc{ animation-delay:.85s }
+  .race.still .pd *{ animation:none!important }
+  @keyframes stepUp{ from{ transform:scaleY(0) } to{ transform:scaleY(1) } }
+  @keyframes popIn{ from{ opacity:0; transform:translateY(16px) scale(.7) } to{ opacity:1; transform:none } }
+  .podnote{ text-align:center; color:var(--muted); font:600 13px var(--body); margin-top:10px }
+  .me{ display:flex; flex-direction:column; gap:12px }
+  .mecard{ display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; background:var(--panel-2); border:1px solid var(--line) }
+  .mecard .big{ flex:0 0 auto; font:800 34px/1 var(--display); color:#c78d12; font-variant-numeric:tabular-nums } :root[data-theme="dark"] .mecard .big{ color:#F5C242 }
+  .mecard .t{ font:600 13.5px var(--body); color:var(--muted) } .mecard .t b{ display:block; font:800 16px var(--display); color:var(--fg) }
+  .mecard .t .mv{ display:block; margin-top:2px; font:700 12.5px var(--display) } .mv.up{ color:#2f9e4f } .mv.dn{ color:#e0486a } .mv.eq{ color:var(--faint) }
+  :root[data-theme="dark"] .mv.up{ color:#4ac46a } :root[data-theme="dark"] .mv.dn{ color:#ff6b8b }
+  .mecard.warn{ border-color:color-mix(in srgb,#ff6b8b 50%,var(--line)) }
+  .rival{ padding:12px 16px; border-radius:14px; border:1px dashed color-mix(in srgb,#ff6b8b 55%,var(--line)); background:color-mix(in srgb,#ff6b8b 8%,transparent); font:600 14px var(--body) }
+  .rival b{ color:#e0486a } :root[data-theme="dark"] .rival b{ color:#ff6b8b } .rival.lead{ border-color:color-mix(in srgb,#F5C242 55%,var(--line)); background:color-mix(in srgb,#F5C242 10%,transparent) }
+  .prizes{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+  .prz{ padding:10px 11px; border-radius:13px; background:var(--panel-2); border:1px solid var(--line); font:600 12px/1.4 var(--body); color:var(--muted) }
+  .prz b{ display:flex; align-items:center; gap:7px; font:800 13.5px var(--display); color:var(--fg); margin-bottom:3px } .prz b img{ width:26px; height:26px }
+  .chk{ font:600 12px var(--body); color:var(--faint) }
+  .segw{ padding:12px 16px 0 } .seg{ display:inline-flex; padding:3px; border-radius:11px; background:var(--panel-2); border:1px solid var(--line) }
+  .seg button{ cursor:pointer; border:0; background:none; color:var(--muted); font:700 12.5px var(--display); padding:7px 12px; border-radius:8px }
+  .seg button.on{ background:var(--panel); color:var(--fg); box-shadow:0 2px 8px -4px rgba(0,0,0,.4) }
+  .row .who .sasino,.row .who .smed{ margin-left:6px; vertical-align:-4px }
+  .hof{ margin:4px 0 40px } .hof h2{ margin:0 0 4px; font:800 22px var(--display) } .hof p.s{ margin:0 0 14px; color:var(--muted); font-size:14px }
+  .hofrow{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px }
+  .hsea{ padding:14px; border-radius:16px; background:var(--panel); border:1px solid var(--line) }
+  .hsea .mt{ font:800 14px var(--display); margin-bottom:10px }
+  .hsea .w{ display:flex; align-items:center; gap:9px; padding:5px 0; font:700 14px var(--display); cursor:pointer } .hsea .w img.smed{ width:28px; height:28px }
+  .hsea .w .n{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .hsea .w small{ color:var(--muted); font:600 12px var(--body) }
+  .mine2{ display:flex; gap:14px; flex-wrap:wrap; margin-top:16px }
+  .trophy{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; background:var(--panel); border:1px solid var(--line) }
+  .trophy img{ width:46px; height:46px } .trophy b{ display:block; font:800 14px var(--display) } .trophy small{ color:var(--muted); font-size:12.5px }
+  @media (max-width:1100px){ .race{ grid-template-columns:1fr } }
+  @media (max-width:640px){ .prizes{ grid-template-columns:1fr } .sea2{ min-width:0; width:100% } }
+  @media (prefers-reduced-motion:reduce){ .pd *{ animation:none!important } }
 </style></head>
 <body>
 <body>
@@ -157,13 +220,16 @@
   <div class="hero">
     <div><h1 id="t-title">Classifica</h1><p id="t-lead"></p></div>
     <span class="sp"></span>
+    <div class="sea2" id="seaChips" hidden></div>
     <a class="mine" id="mine" href="collection.html"><span class="n" id="mine-n">0</span><span class="t"><b id="mine-t"></b><span id="mine-s"></span></span><span class="go" id="mine-go"></span></a>
   </div>
   <div id="gate"></div>
+  <section class="race" id="race" hidden></section>
   <div class="boards">
     <section class="box" id="b-world">
       <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
         <div class="tt"><h2 id="w-title"></h2><small id="w-sub"></small></div><div class="pos" id="w-pos" hidden><b></b><span></span></div></div>
+      <div class="segw" id="w-seg" hidden><div class="seg"><button data-wm="s" id="segS"></button><button data-wm="a" id="segA"></button></div></div>
       <div class="bb" id="p-world"></div>
       <div class="bf" id="w-foot" hidden></div>
     </section>
@@ -173,6 +239,7 @@
       <div class="bb" id="p-friends"></div>
     </section>
   </div>
+  <section class="hof" id="hof" hidden></section>
 </div>
 
 <script>
@@ -261,6 +328,7 @@
     $('w-title').textContent=S.wTitle; $('w-sub').textContent=S.wSub; $('f-title').textContent=S.fTitle; $('f-sub').textContent=S.fSub;
     if(window.FanNav && FanNav.relabel) FanNav.relabel(LANG);
     links();
+    if(typeof renderSeason==='function' && SEA){ renderSeason(); renderHof(); }
   }
   function links(){
     var q='theme='+themeNow()+'&lang='+LANG;
@@ -272,7 +340,7 @@
   function rankRow(r){
     var cls='row'+(r.you?' you':'')+(r.rank&&r.rank<=3?' r'+r.rank:'')+(r.ready===false?' pending':'');
     var av = r.avatar? '<img class="av" src="'+esc(r.avatar)+'" alt="" onerror="this.style.visibility=\'hidden\'">' : '<span class="av ini">'+esc(initials(r.name))+'</span>';
-    var tag = r.you? ' <span class="tag">'+esc(S.you)+'</span>' : '';
+    var tag = (r.you? ' <span class="tag">'+esc(S.you)+'</span>' : '') + (window.FanUI && FanUI.asino ? FanUI.medals(r.medals)+FanUI.asino(r) : '');
     // 0.9.0: a Fanfara profile shows its own name#code and avatar, and opens the profile
     if(r.id && window.FanUI){ av=FanUI.av(r.fav); }
     var score = (r.ready===false) ? ('<span class="sc">'+S.computing+'</span>')
@@ -312,6 +380,11 @@
     foot.innerHTML='<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+S.youIn+'</span><span class="sp"></span><button class="lnk" id="leaveBtn">'+S.leaveBtn+'</button>';
     $('leaveBtn').onclick=doLeave;
     if(HASACC){ var G=GATE[LANG]||GATE.en; foot.innerHTML='<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+esc(G.inP)+'</span><span class="sp"></span><button class="lnk2" data-a="privacy">'+esc(G.man)+'</button>'; var pb=foot.querySelector('[data-a="privacy"]'); if(pb) pb.onclick=function(){ location.href='profilo.html?view=set&lang='+LANG; }; }
+    if(seaOn()){   // 0.10.0: «Questa stagione» — the season board from the server
+      var st=(SEA.top||[]).map(seaRow); setPos('w-pos',st);
+      el.innerHTML = st.length? '<div class="board">'+st.map(rankRow).join('')+'</div>' : '<div class="info">'+esc(E().seaEmpty)+'</div>';
+      return;
+    }
     var data=WORLD;
     if(!data || data.ok===false){ el.innerHTML=loading(); setPos('w-pos',[]); return; }
     var top=(data.top||[]); setPos('w-pos',top);
@@ -367,6 +440,164 @@
     es:{t:'Inicia sesión para mantener tu puesto',s:'Las clasificaciones ahora son de perfiles Fanfara: crea el tuyo con «Iniciar sesión con Steam» y mantén tu puesto. Es gratis y opcional.',b:'Iniciar sesión con Steam',inP:'Estás en la clasificación con tu perfil Fanfara.',outP:'Tu perfil no aparece en la clasificación mundial.',man:'Cámbialo en Perfil › Privacidad'} };
   function renderGate(){ var G=GATE[LANG]||GATE.en, el=$('gate'); if(!el) return;
     el.innerHTML = HASACC ? '' : '<div class="gate"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><div class="gt"><h3>'+esc(G.t)+'</h3><p>'+esc(G.s)+'</p></div><button class="btn primary" data-a="gate">'+esc(G.b)+'</button></div>'; }
+
+  // ================= 0.10.0: SEASONS =================
+  var SE={
+    it:{ seaK:'Gara della stagione · Mondiale', seaH:'Chi completa più giochi al 100% da {a} a {b}', ends:'Finisce tra {t}', starts:'Parte tra {t}', d1:'1 giorno', dN:'{n} giorni', m1:'1 mese e {d}', mN:'{m} mesi e {d}', hrs:'poche ore',
+      upT:'La Stagione 1 parte il 1° gennaio 2027', upP:'Da quel giorno conta ogni gioco che completi al 100% (con almeno 10 obiettivi). Il 30 giugno i primi tre vincono le medaglie.',
+      meT:'Tu, in questa stagione', meN:'{n} giochi al 100% in questa stagione', me1:'1 gioco al 100% in questa stagione', me0:'Ancora nessun gioco al 100% in questa stagione: il primo ti mette in gara.',
+      up:'▲ {n} rispetto alla settimana scorsa', down:'▼ {n} rispetto alla settimana scorsa', same:'stessa posizione della settimana scorsa',
+      rivalN:'Ti mancano <b>{n} giochi</b> per superare <b>{who}</b> ({r}°)', rival1:'Ti manca <b>1 gioco</b> per superare <b>{who}</b> ({r}°)', lead:'Sei in testa: tieni duro fino alla fine!',
+      notWorld:'Il tuo profilo non è nella classifica mondiale: per entrare nella gara attivala in Profilo › Privacy.',
+      suspect:'Alcuni tuoi giochi sono stati messi da parte dai controlli automatici, quindi per ora non sei in gara. Se è un errore, scrivici su Discord.',
+      pr1T:'Campione', pr1:'Medaglia d’oro accanto al nome e cornice d’oro dell’avatar', pr2T:'Argento', pr2:'Medaglia d’argento e cornice dell’avatar', pr3T:'Bronzo', pr3:'Medaglia di bronzo e cornice dell’avatar',
+      check:'Ogni gioco viene controllato direttamente su Steam: contano solo i 100% veri, con almeno 10 obiettivi.',
+      games:'giochi', segS:'Questa stagione', segA:'Di sempre', seaEmpty:'Nessuno ha ancora completato un gioco in questa stagione. Puoi essere il primo!', podEmpty:'Il podio è ancora libero',
+      hofT:'Albo d’oro', hofS:'I podi delle stagioni passate. Le medaglie restano per sempre e si vedono accanto al nome.', hofEmpty:'La prima stagione si chiude il 30 giugno 2027: qui compariranno i primi campioni.', myMed:'Le tue medaglie', noMed:'Nessuna medaglia, per ora.' },
+    en:{ seaK:'Season race · World', seaH:'Who completes the most games 100% from {a} to {b}', ends:'Ends in {t}', starts:'Starts in {t}', d1:'1 day', dN:'{n} days', m1:'1 month and {d}', mN:'{m} months and {d}', hrs:'a few hours',
+      upT:'Season 1 starts on 1 January 2027', upP:'From that day every game you complete 100% (with at least 10 achievements) counts. On 30 June the top three win the medals.',
+      meT:'You, this season', meN:'{n} games at 100% this season', me1:'1 game at 100% this season', me0:'No game at 100% yet this season: the first one puts you in the race.',
+      up:'▲ {n} since last week', down:'▼ {n} since last week', same:'same place as last week',
+      rivalN:'<b>{n} games</b> to overtake <b>{who}</b> (#{r})', rival1:'<b>1 game</b> to overtake <b>{who}</b> (#{r})', lead:'You are in the lead: hold on until the end!',
+      notWorld:'Your profile is not on the world board: to join the race turn it on in Profile › Privacy.',
+      suspect:'Some of your games were set aside by the automatic checks, so for now you are not in the race. If it is a mistake, write to us on Discord.',
+      pr1T:'Champion', pr1:'Gold medal next to your name and a gold avatar frame', pr2T:'Silver', pr2:'Silver medal and avatar frame', pr3T:'Bronze', pr3:'Bronze medal and avatar frame',
+      check:'Every game is checked directly on Steam: only real 100%s count, with at least 10 achievements.',
+      games:'games', segS:'This season', segA:'All time', seaEmpty:'Nobody has completed a game this season yet. You can be the first!', podEmpty:'The podium is still free',
+      hofT:'Hall of fame', hofS:'The podiums of past seasons. Medals stay forever and show next to the name.', hofEmpty:'The first season ends on 30 June 2027: the first champions will appear here.', myMed:'Your medals', noMed:'No medals yet.' },
+    fr:{ seaK:'Course de la saison · Mondial', seaH:'Qui termine le plus de jeux à 100 % de {a} à {b}', ends:'Se termine dans {t}', starts:'Commence dans {t}', d1:'1 jour', dN:'{n} jours', m1:'1 mois et {d}', mN:'{m} mois et {d}', hrs:'quelques heures',
+      upT:'La Saison 1 commence le 1er janvier 2027', upP:'À partir de ce jour, chaque jeu terminé à 100 % (avec au moins 10 succès) compte. Le 30 juin, les trois premiers gagnent les médailles.',
+      meT:'Toi, cette saison', meN:'{n} jeux à 100 % cette saison', me1:'1 jeu à 100 % cette saison', me0:'Aucun jeu à 100 % cette saison : le premier te met dans la course.',
+      up:'▲ {n} depuis la semaine dernière', down:'▼ {n} depuis la semaine dernière', same:'même place que la semaine dernière',
+      rivalN:'Il te manque <b>{n} jeux</b> pour dépasser <b>{who}</b> ({r}e)', rival1:'Il te manque <b>1 jeu</b> pour dépasser <b>{who}</b> ({r}e)', lead:'Tu es en tête : tiens bon jusqu’à la fin !',
+      notWorld:'Ton profil n’est pas au classement mondial : pour entrer dans la course, active-le dans Profil › Confidentialité.',
+      suspect:'Certains de tes jeux ont été mis de côté par les contrôles automatiques, donc pour l’instant tu n’es pas dans la course. Si c’est une erreur, écris-nous sur Discord.',
+      pr1T:'Champion', pr1:'Médaille d’or à côté du nom et cadre d’avatar en or', pr2T:'Argent', pr2:'Médaille d’argent et cadre d’avatar', pr3T:'Bronze', pr3:'Médaille de bronze et cadre d’avatar',
+      check:'Chaque jeu est vérifié directement sur Steam : seuls les vrais 100 % comptent, avec au moins 10 succès.',
+      games:'jeux', segS:'Cette saison', segA:'Depuis toujours', seaEmpty:'Personne n’a encore terminé de jeu cette saison. Tu peux être le premier !', podEmpty:'Le podium est encore libre',
+      hofT:'Palmarès', hofS:'Les podiums des saisons passées. Les médailles restent pour toujours et s’affichent à côté du nom.', hofEmpty:'La première saison se termine le 30 juin 2027 : les premiers champions apparaîtront ici.', myMed:'Tes médailles', noMed:'Pas encore de médaille.' },
+    de:{ seaK:'Saisonrennen · Weltweit', seaH:'Wer von {a} bis {b} die meisten Spiele zu 100 % abschließt', ends:'Endet in {t}', starts:'Beginnt in {t}', d1:'1 Tag', dN:'{n} Tagen', m1:'1 Monat und {d}', mN:'{m} Monaten und {d}', hrs:'wenigen Stunden',
+      upT:'Saison 1 beginnt am 1. Januar 2027', upP:'Ab diesem Tag zählt jedes Spiel, das du zu 100 % abschließt (mit mindestens 10 Erfolgen). Am 30. Juni gewinnen die ersten drei die Medaillen.',
+      meT:'Du, in dieser Saison', meN:'{n} Spiele zu 100 % in dieser Saison', me1:'1 Spiel zu 100 % in dieser Saison', me0:'Noch kein Spiel zu 100 % in dieser Saison: das erste bringt dich ins Rennen.',
+      up:'▲ {n} seit letzter Woche', down:'▼ {n} seit letzter Woche', same:'gleicher Platz wie letzte Woche',
+      rivalN:'Dir fehlen <b>{n} Spiele</b>, um <b>{who}</b> ({r}.) zu überholen', rival1:'Dir fehlt <b>1 Spiel</b>, um <b>{who}</b> ({r}.) zu überholen', lead:'Du liegst vorne: halte bis zum Ende durch!',
+      notWorld:'Dein Profil ist nicht in der Weltrangliste: um am Rennen teilzunehmen, schalte sie unter Profil › Privatsphäre ein.',
+      suspect:'Einige deiner Spiele wurden von den automatischen Prüfungen beiseitegelegt, daher bist du vorerst nicht im Rennen. Wenn das ein Fehler ist, schreib uns auf Discord.',
+      pr1T:'Champion', pr1:'Goldmedaille neben dem Namen und goldener Avatar-Rahmen', pr2T:'Silber', pr2:'Silbermedaille und Avatar-Rahmen', pr3T:'Bronze', pr3:'Bronzemedaille und Avatar-Rahmen',
+      check:'Jedes Spiel wird direkt bei Steam geprüft: Nur echte 100 % zählen, mit mindestens 10 Erfolgen.',
+      games:'Spiele', segS:'Diese Saison', segA:'Allzeit', seaEmpty:'In dieser Saison hat noch niemand ein Spiel abgeschlossen. Du kannst der Erste sein!', podEmpty:'Das Podium ist noch frei',
+      hofT:'Ruhmeshalle', hofS:'Die Podien vergangener Saisons. Medaillen bleiben für immer und erscheinen neben dem Namen.', hofEmpty:'Die erste Saison endet am 30. Juni 2027: hier erscheinen die ersten Champions.', myMed:'Deine Medaillen', noMed:'Noch keine Medaillen.' },
+    es:{ seaK:'Carrera de la temporada · Mundial', seaH:'Quién completa más juegos al 100 % de {a} a {b}', ends:'Termina en {t}', starts:'Empieza en {t}', d1:'1 día', dN:'{n} días', m1:'1 mes y {d}', mN:'{m} meses y {d}', hrs:'pocas horas',
+      upT:'La Temporada 1 empieza el 1 de enero de 2027', upP:'Desde ese día cuenta cada juego que completes al 100 % (con al menos 10 logros). El 30 de junio los tres primeros ganan las medallas.',
+      meT:'Tú, en esta temporada', meN:'{n} juegos al 100 % en esta temporada', me1:'1 juego al 100 % en esta temporada', me0:'Aún ningún juego al 100 % en esta temporada: el primero te pone en carrera.',
+      up:'▲ {n} desde la semana pasada', down:'▼ {n} desde la semana pasada', same:'mismo puesto que la semana pasada',
+      rivalN:'Te faltan <b>{n} juegos</b> para superar a <b>{who}</b> ({r}.º)', rival1:'Te falta <b>1 juego</b> para superar a <b>{who}</b> ({r}.º)', lead:'¡Vas en cabeza: aguanta hasta el final!',
+      notWorld:'Tu perfil no está en la clasificación mundial: para entrar en la carrera actívala en Perfil › Privacidad.',
+      suspect:'Algunos de tus juegos han sido apartados por los controles automáticos, así que por ahora no estás en la carrera. Si es un error, escríbenos en Discord.',
+      pr1T:'Campeón', pr1:'Medalla de oro junto al nombre y marco de avatar dorado', pr2T:'Plata', pr2:'Medalla de plata y marco de avatar', pr3T:'Bronce', pr3:'Medalla de bronce y marco de avatar',
+      check:'Cada juego se comprueba directamente en Steam: solo cuentan los 100 % reales, con al menos 10 logros.',
+      games:'juegos', segS:'Esta temporada', segA:'De siempre', seaEmpty:'Nadie ha completado aún un juego esta temporada. ¡Puedes ser el primero!', podEmpty:'El podio aún está libre',
+      hofT:'Salón de la fama', hofS:'Los podios de las temporadas pasadas. Las medallas se quedan para siempre y se ven junto al nombre.', hofEmpty:'La primera temporada termina el 30 de junio de 2027: aquí aparecerán los primeros campeones.', myMed:'Tus medallas', noMed:'Aún no tienes medallas.' }
+  };
+
+  function E(){ return SE[LANG]||SE.en; }
+  function fm(t,o){ return String(t).replace(/\{(\w+)\}/g,function(_,k){ return o[k]!=null?o[k]:''; }); }
+  var SEA=null, HOF=null, WMODE='s', SEA_DRAWN=false;
+  function seaOn(){ return WMODE==='s' && SEA && SEA.ok && SEA.season; }
+  function seaRow(r){ return { rank:r.rank, id:r.id, fav:r.avatar, name:r.name, code:r.code, perfect:r.score, medals:r.medals, you: !!(MYACC && r.id===MYACC.id) }; }
+  function left(from, to){   // «2 mesi e 9 giorni»
+    var d=Math.floor((to-from)/86400), e=E();
+    if(d<1) return e.hrs;
+    var ds=function(n){ return n===1? e.d1 : fm(e.dN,{n:n}); };
+    if(d<31) return ds(d);
+    var m=Math.floor(d/30.44), r=Math.round(d-m*30.44);
+    return fm(m===1? e.m1 : e.mN, {m:m, d:ds(Math.max(r,0))}).replace(/ (e|and|et|und|y) 0 \S+$/,'');
+  }
+  function monthsBar(se, now){
+    var y=se.year, m0=se.half===1?0:6, nowD=new Date(now*1000), lab='', bar='';
+    for(var i=0;i<6;i++){
+      var a=new Date(y,m0+i,1), b=new Date(y,m0+i+1,1), nm;
+      try{ nm=a.toLocaleDateString(LOCALE,{month:'short'}).replace('.',''); }catch(e){ nm=String(m0+i+1); }
+      var cur = nowD>=a && nowD<b;
+      if(nowD>=b) bar+='<i class="done"></i>';
+      else if(cur){ var f=Math.round(100*(nowD-a)/(b-a)); bar+='<i style="background:linear-gradient(90deg,#F5C242 0 '+f+'%, color-mix(in srgb,var(--fg) 12%,transparent) '+f+'%)"></i>'; }
+      else bar+='<i></i>';
+      lab+= cur? '<b>'+esc(nm)+'</b>' : '<span>'+esc(nm)+'</span>';
+    }
+    return '<div class="sbar">'+bar+'</div><div class="slab">'+lab+'</div>';
+  }
+  function podium(top){
+    var e=E(), html='', order=[2,1,3];
+    order.forEach(function(pl){
+      var r=top[pl-1];
+      if(!r){ html+='<div class="pd p'+pl+' empty"><span class="pav">'+(window.FanUI?FanUI.av(''):'')+'</span><div class="nm">—</div><div class="sc">&nbsp;</div><div class="step">'+pl+'</div></div>'; return; }
+      html+='<div class="pd p'+pl+'" data-open="'+esc(r.id)+'" style="cursor:pointer"><span class="pav">'+FanUI.av(r.avatar)+FanUI.medal(pl,true).replace('class="smed big"','class="pm"')+'</span>'
+        +'<div class="nm">'+esc(r.name)+'</div><div class="sc"><b>'+r.score+'</b> '+esc(e.games)+'</div><div class="step">'+pl+'</div></div>';
+    });
+    return '<div class="podium">'+html+'</div>'+(top.length? '' : '<div class="podnote">'+esc(e.podEmpty)+'</div>');
+  }
+  function renderSeason(){
+    var chips=$('seaChips'), race=$('race'), seg=$('w-seg'), e=E();
+    if(!HASACC || !SEA || !SEA.ok || !window.FanUI){ chips.hidden=true; race.hidden=true; seg.hidden=true; return; }
+    FanUI.setLang(LANG);
+    $('segS').textContent=e.segS; $('segA').textContent=e.segA;
+    if(SEA.upcoming){   // before 1 January 2027
+      var u=SEA.upcoming; chips.hidden=false; seg.hidden=true; WMODE='a';
+      chips.innerHTML='<div class="sea"><span class="chip hot">🏆 '+esc(FanUI.seasonName(u.id))+'</span><span class="chip">'+fm(esc(e.starts),{t:'<b>'+esc(left(SEA.now,u.start))+'</b>'})+'</span></div>';
+      race.hidden=false;
+      race.innerHTML='<div class="up">'+FanUI.medal(1,true)+'<div><div class="k">'+esc(e.seaK)+'</div><h2>'+esc(e.upT)+'</h2><p>'+esc(e.upP)+'</p><p class="chk">'+esc(e.check)+'</p></div></div>';
+      return;
+    }
+    var se=SEA.season, info=FanUI.seasonInfo(se.id), me=SEA.me||{};
+    chips.hidden=false; seg.hidden=!JOINED;
+    chips.innerHTML='<div class="sea"><span class="chip hot">🏆 '+esc(FanUI.seasonName(se.id))+'</span><span class="chip">'+fm(esc(e.ends),{t:'<b>'+esc(left(SEA.now,se.end))+'</b>'})+'</span></div>'+monthsBar(se, SEA.now);
+    seg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.wm===WMODE); });
+    // you
+    var mc;
+    if(me.rank){
+      var games = me.score===1? e.me1 : fm(e.meN,{n:me.score});
+      var mv = me.delta==null? '' : me.delta>0? '<span class="mv up">'+fm(esc(e.up),{n:me.delta})+'</span>' : me.delta<0? '<span class="mv dn">'+fm(esc(e.down),{n:-me.delta})+'</span>' : '<span class="mv eq">'+esc(e.same)+'</span>';
+      mc='<div class="mecard"><span class="big">'+me.rank+'°</span><span class="t"><b>'+esc(e.meT)+'</b>'+esc(games)+mv+'</span></div>';
+    } else if(me.cheat===1){
+      mc='<div class="mecard warn"><span class="t"><b>'+esc(e.meT)+'</b>'+esc(e.suspect)+'</span></div>';
+    } else if(me.world===false){
+      mc='<div class="mecard warn"><span class="t"><b>'+esc(e.meT)+'</b>'+(me.score? esc(me.score===1? e.me1 : fm(e.meN,{n:me.score}))+'<br>' : '')+esc(e.notWorld)+'</span></div>';
+    } else {
+      mc='<div class="mecard"><span class="big">–</span><span class="t"><b>'+esc(e.meT)+'</b>'+esc(e.me0)+'</span></div>';
+    }
+    var rv='';
+    if(SEA.rival){ var R=SEA.rival; rv='<div class="rival">⚔️ '+fm(R.gap===1? e.rival1 : e.rivalN, {n:R.gap, who:esc(R.name), r:R.rank})+'</div>'; }
+    else if(me.rank===1) rv='<div class="rival lead">👑 '+esc(e.lead)+'</div>';
+    var pz='<div class="prizes">'+[1,2,3].map(function(i){ return '<div class="prz"><b>'+FanUI.medal(i)+esc(e['pr'+i+'T'])+'</b>'+esc(e['pr'+i])+'</div>'; }).join('')+'</div>';
+    var lc=function(x){ return /^(it|fr|es)$/.test(LANG)? x.toLowerCase() : x; };
+    var h=fm(esc(e.seaH),{a:esc(lc(info.from)),b:esc(lc(info.to))});
+    race.hidden=false;
+    race.classList.toggle('still', SEA_DRAWN);
+    race.innerHTML='<div><div class="k">'+esc(e.seaK)+'</div><h2>'+h+'</h2>'+podium(SEA.top||[])+'</div><div class="me">'+mc+rv+pz+'<div class="chk">'+esc(e.check)+'</div></div>';
+    SEA_DRAWN=true;
+  }
+  function renderHof(){
+    var el=$('hof'), e=E();
+    if(!HASACC || !HOF || !HOF.ok || !window.FanUI){ el.hidden=true; return; }
+    el.hidden=false;
+    var cards=(HOF.seasons||[]).map(function(s){
+      return '<div class="hsea"><div class="mt">'+esc(FanUI.seasonName(s.id))+'</div>'+(s.podium||[]).map(function(p){
+        return '<div class="w" data-open="'+esc(p.id)+'">'+FanUI.medal(p.place)+'<span class="n">'+esc(p.name)+(FanUI.asino(p))+'</span><small>'+p.score+' '+esc(e.games)+'</small></div>'; }).join('')+'</div>';
+    }).join('');
+    var mine=(HOF.mine||[]).map(function(m){ return '<div class="trophy">'+FanUI.medal(m.place,true)+'<span><b>'+esc((SS_MED[LANG]||SS_MED.en)[m.place])+' · '+esc(FanUI.seasonName(m.season))+'</b><small>'+m.score+' '+esc(e.games)+'</small></span></div>'; }).join('');
+    el.innerHTML='<h2>'+esc(e.hofT)+'</h2><p class="s">'+esc(e.hofS)+'</p>'
+      +(cards? '<div class="hofrow">'+cards+'</div>' : '<div class="info">'+esc(e.hofEmpty)+'</div>')
+      +(mine? '<div class="mine2">'+mine+'</div>' : '');
+  }
+  var SS_MED={ it:{1:'Oro',2:'Argento',3:'Bronzo'}, en:{1:'Gold',2:'Silver',3:'Bronze'}, fr:{1:'Or',2:'Argent',3:'Bronze'}, de:{1:'Gold',2:'Silber',3:'Bronze'}, es:{1:'Oro',2:'Plata',3:'Bronce'} };
+  function loadSeason(){
+    if(!HASACC || !window.FanSocial) return;
+    FanSocial.call('GET','/s/season').then(function(r){ if(r && r.ok){ SEA=r; renderSeason(); renderWorld(); } });
+    FanSocial.call('GET','/s/hof').then(function(r){ if(r && r.ok){ HOF=r; renderHof(); } });
+  }
+  $('w-seg').addEventListener('click',function(e){ var b=e.target.closest('[data-wm]'); if(!b) return; WMODE=b.dataset.wm; renderSeason(); renderWorld(); if(WMODE==='a') post({action:'lb-world'}); });
+  // live: while the page is open and visible, the season and the boards refresh every minute
+  setInterval(function(){ if(document.visibilityState!=='visible' || !HASACC) return; loadSeason(); if(JOINED && !seaOn()) post({action:'lb-world'}); }, 60000);
   function checkAccount(){
     if(!window.FanSocial) return;
     FanSocial.call('GET','/s/profile').then(function(r){
@@ -374,6 +605,7 @@
       if(HASACC){ JOINED = !!(MYACC.world && MYACC.vis!=='pri'); }
       renderGate(); renderWorld(); renderFriends();
       if(HASACC && JOINED) post({action:'lb-world'});
+      loadSeason();
     });
   }
   document.addEventListener('DOMContentLoaded', function(){ renderGate(); checkAccount(); });

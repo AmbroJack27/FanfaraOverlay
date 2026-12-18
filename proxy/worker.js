@@ -57,11 +57,21 @@ const WORLD_DEFAULT = 100;
 const WORLD_MAX = 200;
 
 export default {
+  // 0.10.0: Cron Trigger (set «0 * * * *» in Cloudflare → Settings → Triggers): weekly positions and season closing
+  async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+    ctx.waitUntil(seasonCron(env).catch(() => {}));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/auth/') || url.pathname === '/me' || url.pathname.startsWith('/me/')) {
       if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
       try { return await accountRoute(url, request, env); }
+      catch (e) { return json({ ok: false, error: 'server' }, 500); }
+    }
+    if (url.pathname.startsWith('/admin/')) {   // 0.10.0: Giacomo's own tools (key in the secret ADMIN_KEY)
+      if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
+      try { return await adminRoute(url, request, env, ctx); }
       catch (e) { return json({ ok: false, error: 'server' }, 500); }
     }
     if (url.pathname.startsWith('/s/')) {   // 0.9.0: social (follow, likes, activity…)
@@ -140,7 +150,7 @@ export default {
       // ---- leaderboard ----
       if (url.pathname.startsWith('/lb/')) {
         if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
-        if (url.pathname === '/lb/submit')  return await lbSubmit(steamid, url, env, request);
+        if (url.pathname === '/lb/submit')  return await lbSubmit(steamid, url, env, request, ctx);
         if (url.pathname === '/lb/join')    return await lbJoin(steamid, url, env);
         if (url.pathname === '/lb/leave')   return await lbLeave(steamid, env);
         if (url.pathname === '/lb/world')   return await lbWorld(steamid, url, env);
@@ -388,6 +398,9 @@ async function owned(steamid, env) {
   const u = `${STEAM}/IPlayerService/GetOwnedGames/v1/?key=${env.STEAM_KEY}`
     + `&steamid=${steamid}&include_appinfo=1&include_played_free_games=1&format=json`;
   const r = await fetch(u);
+  // 0.10.0: an error from Steam (key refused 401/403, rate limit 429, Steam down 5xx) is NOT a private profile:
+  // say so, so the app doesn't tell the player to fix privacy settings that are already fine
+  if (!r.ok) return json({ ok: false, error: r.status === 401 || r.status === 403 ? 'steamkey' : 'steam', status: r.status }, 502);
   const j = await r.json().catch(() => ({}));
   const resp = j && j.response;
   if (!resp || !('games' in resp)) {
@@ -510,7 +523,7 @@ async function registerScore(steamid, perfect, total, member, env) {
   }
 }
 
-async function lbSubmit(steamid, url, env, request) {
+async function lbSubmit(steamid, url, env, request, ctx) {
   const perfect = clampInt(url.searchParams.get('perfect'), 0, 100000);
   const total = clampInt(url.searchParams.get('total'), 0, 10000000);
   let before = null;
@@ -531,6 +544,11 @@ async function lbSubmit(steamid, url, env, request) {
   }
   // 0.9.0: a new game at 100% (or a milestone) becomes activity for the people who follow this player
   if (before) await scoreEvents(steamid, before.perf ? jparse(before.perf, null) : null, newPerf || [], before.perfect, perfect, env);
+  // 0.10.0: games finished during a season are checked with Steam by the server (they count only if real)
+  if (newPerf && newPerf.length) {
+    const job = seasonQueue(steamid, newPerf, env).catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+  }
   return json({ ok: true, perfect, total });
 }
 
@@ -559,15 +577,15 @@ async function lbLeave(steamid, env) {
 // 0.9.0: who is on the world board. With a Fanfara profile your profile decides (world switch, not private);
 // players without a profile count only while ACCOUNT_LB is not "1" (older app versions), as before.
 function worldWhere(env) {
-  const acct = "(a.id IS NOT NULL AND a.banned=0 AND a.setup=1 AND a.world=1 AND a.vis!='pri')";
+  const acct = "(a.id IS NOT NULL AND a.banned=0 AND a.setup=1 AND a.world=1 AND a.vis!='pri' AND a.cheat=0)";
   return env.ACCOUNT_LB === '1' ? acct : '(' + acct + " OR ((a.id IS NULL OR (a.setup=0 AND a.banned=0)) AND s.member=1))";
 }
 function lbRow(r, steamid) {
   const o = { you: r.steamid === steamid, name: r.name, avatar: r.avatar, perfect: r.perfect, total: r.total, ready: true };
-  if (r.a_id && r.a_setup) Object.assign(o, { id: r.a_id, name: r.a_name, code: r.a_code, fav: r.a_avatar, pioneer: !!r.a_pioneer });
+  if (r.a_id && r.a_setup) Object.assign(o, { id: r.a_id, name: r.a_name, code: r.a_code, fav: r.a_avatar, pioneer: !!r.a_pioneer, asino: r.a_cheat === 2 });
   return o;
 }
-const LB_COLS = 's.steamid, s.name, s.avatar, s.perfect, s.total, s.member, a.id AS a_id, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, a.setup AS a_setup, a.pioneer AS a_pioneer, a.banned AS a_banned, a.world AS a_world, a.vis AS a_vis';
+const LB_COLS = 's.steamid, s.name, s.avatar, s.perfect, s.total, s.member, a.id AS a_id, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, a.setup AS a_setup, a.pioneer AS a_pioneer, a.banned AS a_banned, a.world AS a_world, a.vis AS a_vis, a.cheat AS a_cheat';
 
 async function lbWorld(steamid, url, env) {
   const limit = clampInt(url.searchParams.get('limit'), 1, WORLD_MAX) || WORLD_DEFAULT;
@@ -685,7 +703,7 @@ async function lbFriends(steamid, env, request) {
     if (a && a.banned && id !== steamid) continue;
     let perf = []; try { perf = k.perf ? JSON.parse(k.perf) : []; } catch (e) { perf = []; }
     const row = { you: id === steamid, steamid: id, name: k.name, avatar: k.avatar, perfect: k.perfect, total: k.total, cards: cards[id] || 0, perf, ready: true, account: hasAcc };
-    if (hasAcc) Object.assign(row, { id: a.id, name: a.name, code: a.code, fav: a.avatar, pioneer: !!a.pioneer });
+    if (hasAcc) Object.assign(row, { id: a.id, name: a.name, code: a.code, fav: a.avatar, pioneer: !!a.pioneer, asino: a.cheat === 2 });
     friends.push(row);
   }
   friends.sort((a, b) => (b.perfect - a.perfect) || (b.total - a.total));
@@ -703,9 +721,33 @@ async function lbFriends(steamid, env, request) {
 const COLL_MAX = 3000000;      // characters of base64 (~2.2 MB gzipped): far more than any real collection
 const COLL_MIN_GAP = 60;       // seconds between two uploads from the same player
 
+let COLL_OK = false;
 async function ensureColl(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS collections (
       steamid TEXT PRIMARY KEY, ts INTEGER NOT NULL, cards INTEGER NOT NULL, data TEXT NOT NULL)`).run();
+  if (COLL_OK) return;
+  // 0.10.0: collector level and rarest card, worked out once from the uploaded data (shown on the profile)
+  for (const c of ['lvl INTEGER', 'rare TEXT']) { try { await env.DB.prepare('ALTER TABLE collections ADD COLUMN ' + c).run(); } catch (e) { /* already there */ } }
+  COLL_OK = true;
+}
+
+// Same rule as the Collection page: points per card by rarity (1, 2, 5, 15, 50), level = floor(sqrt(points / 5)).
+function collTier(p) { if (p == null) return 0; if (p < 1) return 4; if (p < 5) return 3; if (p < 10) return 2; if (p < 40) return 1; return 0; }
+async function collSummary(data) {
+  try {
+    const bin = Uint8Array.from(atob(data), ch => ch.charCodeAt(0));
+    const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const j = JSON.parse(txt), W = [1, 2, 5, 15, 50], names = {};
+    (j.g || []).forEach(g => { if (Array.isArray(g)) names[g[0]] = g[1]; });
+    let pts = 0, rare = null;
+    for (const a of (j.a || [])) {
+      if (!Array.isArray(a)) continue;
+      const pct = typeof a[5] === 'number' ? a[5] : null;
+      pts += W[collTier(pct)];
+      if (pct != null && pct > 0 && (!rare || pct < rare.pct)) rare = { name: clip(a[2], 120), game: clip(names[a[0]] || '', 120), pct };
+    }
+    return { lvl: Math.floor(Math.sqrt(pts / 5)), rare };
+  } catch (e) { return null; }
 }
 
 async function collPut(request, env) {
@@ -722,9 +764,10 @@ async function collPut(request, env) {
   const t = now();
   const row = await env.DB.prepare('SELECT ts FROM collections WHERE steamid = ?').bind(String(b.steamid)).first();
   if (row && t - row.ts < COLL_MIN_GAP) return json({ ok: true, throttled: true });
-  await env.DB.prepare('INSERT INTO collections (steamid, ts, cards, data) VALUES (?,?,?,?) ' +
-      'ON CONFLICT(steamid) DO UPDATE SET ts = excluded.ts, cards = excluded.cards, data = excluded.data')
-    .bind(String(b.steamid), t, cards, data).run();
+  const sum = await collSummary(data);
+  await env.DB.prepare('INSERT INTO collections (steamid, ts, cards, data, lvl, rare) VALUES (?,?,?,?,?,?) ' +
+      'ON CONFLICT(steamid) DO UPDATE SET ts = excluded.ts, cards = excluded.cards, data = excluded.data, lvl = excluded.lvl, rare = excluded.rare')
+    .bind(String(b.steamid), t, cards, data, sum ? sum.lvl : null, sum && sum.rare ? JSON.stringify(sum.rare) : null).run();
   return json({ ok: true });
 }
 
@@ -797,6 +840,8 @@ async function ensureAccounts(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS logins (
       state TEXT PRIMARY KEY, created INTEGER NOT NULL, token TEXT, account TEXT, fresh INTEGER NOT NULL DEFAULT 0)`)
   ]);
+  // 0.10.0: cheat = 0 nothing, 1 suspected by the checks (out of world and seasons), 2 confirmed by Giacomo (the donkey)
+  try { await env.DB.prepare('ALTER TABLE accounts ADD COLUMN cheat INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* already there */ }
   ACC_OK = true;
 }
 
@@ -1055,6 +1100,13 @@ async function meDelete(request, acc, env) {
       env.DB.prepare('DELETE FROM blocks WHERE blocker=? OR blocked=?').bind(acc.id, acc.id),
       env.DB.prepare('DELETE FROM ratelim WHERE account=?').bind(acc.id));
   } catch (e) {}
+  try {   // 0.10.0 seasons: checked games, weekly ranks, medals
+    await ensureSeasons(env);
+    stmts.push(
+      env.DB.prepare('DELETE FROM season_games WHERE steamid=?').bind(acc.steamid),
+      env.DB.prepare('DELETE FROM season_week WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM awards WHERE account=?').bind(acc.id));
+  } catch (e) {}
   await env.DB.batch(stmts);
   return json({ ok: true });
 }
@@ -1205,7 +1257,7 @@ function seeLevel(owner, rel) {
   if (owner.vis === 'fri' && rel.friends) return 'full';
   return 'basic';
 }
-function personOut(a) { return { id: a.id, name: a.name, code: a.code, avatar: a.avatar, pioneer: !!a.pioneer }; }
+function personOut(a) { const o = { id: a.id, name: a.name, code: a.code, avatar: a.avatar, pioneer: !!a.pioneer }; if (a.cheat === 2) o.asino = true; return o; }
 
 async function accById(env, id) { return okId(id) ? await env.DB.prepare('SELECT * FROM accounts WHERE id=?').bind(id).first() : null; }
 
@@ -1237,10 +1289,25 @@ async function sProfile(viewer, url, env, ctx) {
     o.perf = sc ? jparse(sc.perf, []) : [];
   }
   if (rel.self || show.coll) {
-    try { await ensureColl(env); const c = await env.DB.prepare('SELECT ts, cards FROM collections WHERE steamid=?').bind(a.steamid).first(); o.coll = c ? { cards: c.cards, ts: c.ts } : null; } catch (e) { o.coll = null; }
+    try {
+      await ensureColl(env);
+      const c = await env.DB.prepare('SELECT ts, cards, lvl, rare FROM collections WHERE steamid=?').bind(a.steamid).first();
+      let lvl = c ? c.lvl : null, crare = c && c.rare ? jparse(c.rare, null) : null;
+      if (c && lvl == null) {   // uploaded before 0.10.0: work it out once now and keep it
+        const d = await env.DB.prepare('SELECT data FROM collections WHERE steamid=?').bind(a.steamid).first();
+        const sum = d ? await collSummary(d.data) : null;
+        if (sum) { lvl = sum.lvl; crare = sum.rare;
+          await env.DB.prepare('UPDATE collections SET lvl=?, rare=? WHERE steamid=?').bind(sum.lvl, sum.rare ? JSON.stringify(sum.rare) : null, a.steamid).run(); }
+      }
+      o.coll = c ? { cards: c.cards, ts: c.ts, lvl } : null;
+      // «Il più raro»: the rarest card ever (from the collection), not only the last 14 days of Activity
+      if (o.stats && crare && (!o.stats.rarest || crare.pct < o.stats.rarest.pct)) o.stats.rarest = crare;
+    } catch (e) { o.coll = null; }
   }
   if (rel.self || show.steam) o.steamid = a.steamid;
   o.act = rel.self || show.act;
+  // 0.10.0: season medals (public, like the leaderboards)
+  try { await ensureSeasons(env); const m = await env.DB.prepare('SELECT season, place, score FROM awards WHERE account=? ORDER BY season').bind(a.id).all(); o.medals = m.results || []; } catch (e) { o.medals = []; }
   return json({ ok: true, profile: o });
 }
 
@@ -1444,12 +1511,23 @@ async function sBlocked(viewer, env) {
   return json({ ok: true, people: rows.map(personOut) });
 }
 
+// 0.9.1: the red number counts only the notifications the player wants (follows / likes can be switched off)
+// and not those from banned accounts — the same ones the list shows
+async function unseenNotes(viewer, env) {
+  const nt = jparse(viewer.notify, {}), off = [];
+  if (nt.fol === false) off.push('follow');
+  if (nt.like === false) off.push('like');
+  const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notes n JOIN accounts a ON a.id=n.actor WHERE n.account=? AND n.seen=0 AND a.banned=0' +
+    (off.length ? ' AND n.kind NOT IN (' + off.map(() => '?').join(',') + ')' : '')).bind(viewer.id, ...off).first();
+  return un ? un.n : 0;
+}
+
 async function sNotes(viewer, env) {
   const rows = ((await env.DB.prepare(
     'SELECT n.*, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, e.name AS e_name, e.game AS e_game, e.kind AS e_kind, e.n AS e_n FROM notes n ' +
     'JOIN accounts a ON a.id=n.actor LEFT JOIN events e ON e.id=n.event WHERE n.account=? AND a.banned=0 ORDER BY n.ts DESC LIMIT 50'
   ).bind(viewer.id).all()).results) || [];
-  const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notes WHERE account=? AND seen=0').bind(viewer.id).first();
+  const un = { n: await unseenNotes(viewer, env) };
   if (Math.random() < 0.05) { try { await env.DB.prepare('DELETE FROM notes WHERE account=? AND ts<?').bind(viewer.id, now() - 60 * 86400).run(); } catch (e) {} }
   return json({ ok: true, unseen: un ? un.n : 0, notes: rows.map(n => ({ id: n.id, k: n.kind, ts: n.ts, seen: !!n.seen,
     who: { id: n.actor, name: n.a_name, code: n.a_code, avatar: n.a_avatar }, ev: n.event ? { ev: n.event, name: n.e_name || '', game: n.e_game || '', k: n.e_kind || '', n: n.e_n || 0 } : null })) });
@@ -1526,8 +1604,7 @@ async function socialRoute(url, request, env, ctx) {
   if (p === '/s/block' && post) return sBlock(viewer, request, env);
   if (p === '/s/blocked' && get) return sBlocked(viewer, env);
   if (p === '/s/notes' && get && url.searchParams.get('c') === '1') {   // just the number, for the badge in the bar
-    const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notes WHERE account=? AND seen=0').bind(viewer.id).first();
-    return json({ ok: true, unseen: un ? un.n : 0 });
+    return json({ ok: true, unseen: await unseenNotes(viewer, env) });
   }
   if (p === '/s/notes' && get) return sNotes(viewer, env);
   if (p === '/s/notes' && post) { await env.DB.prepare('UPDATE notes SET seen=1 WHERE account=? AND seen=0').bind(viewer.id).run(); return json({ ok: true }); }
@@ -1535,6 +1612,8 @@ async function socialRoute(url, request, env, ctx) {
   if (p === '/s/suggest' && get) return sSuggest(viewer, env, c);
   if (p === '/s/find' && get) return sFind(viewer, url, env);
   if (p === '/s/coll' && get) return sColl(viewer, url, env, c);
+  if (p === '/s/season' && get) return sSeason(viewer, url, env);
+  if (p === '/s/hof' && get) return sHof(viewer, env);
   return json({ ok: false, error: 'not_found' }, 404);
 }
 
@@ -1607,8 +1686,275 @@ async function meExport(acc, env) {
     activity: await all('SELECT kind, appid, api, name, game, descr, pct, n, ts, likes FROM events WHERE account=? ORDER BY ts DESC', acc.id),
     likesGiven: await all('SELECT e.name, e.game, e.kind, l.ts FROM likes l JOIN events e ON e.id=l.event WHERE l.account=?', acc.id),
     notifications: await all('SELECT kind, ts, seen FROM notes WHERE account=? ORDER BY ts DESC', acc.id),
-    sessions: (await all('SELECT created, last FROM sessions WHERE account=?', acc.id))
+    sessions: (await all('SELECT created, last FROM sessions WHERE account=?', acc.id)),
+    seasons: {   // 0.10.0
+      games: await all('SELECT appid, done, n, status, why, checked FROM season_games WHERE steamid=? ORDER BY done', acc.steamid),
+      weeklyRanks: await all('SELECT season, week, rank, score FROM season_week WHERE account=? ORDER BY week', acc.id),
+      medals: await all('SELECT season, place, score FROM awards WHERE account=? ORDER BY season', acc.id),
+      mark: acc.cheat === 2 ? 'donkey' : acc.cheat === 1 ? 'suspected' : null
+    }
   };
   if (out.leaderboard && out.leaderboard.perf) out.leaderboard.perf = jparse(out.leaderboard.perf, []);
   return json({ ok: true, data: out });
+}
+
+// ---------------------------------------------------------------------------
+// SEASONS (0.10.0): two a year, January–June and July–December (Italian time). Season 1 = January–June 2027.
+// Score = games completed 100% inside the season (date = the last achievement, as Steam says), with at
+// least 10 achievements, each one CHECKED BY THE SERVER with Steam. Ties: who got there first wins.
+// Anti-cheat (see fanfara-anti-trucchi.md): a game unlocked in a burst, or finished with almost no time
+// played, is set aside («flag»); 2 set-aside games = account suspected (cheat=1, out of world and seasons).
+// The donkey (cheat=2) is only ever set by hand by Giacomo through /admin/.
+// The numbers of the checks live in the secret ANTICHEAT (JSON), not here: the defaults below are only a fallback.
+// ---------------------------------------------------------------------------
+const SEASON_MIN_ACH = 10;
+function acCfg(env) {
+  const d = { burstWindow: 120, burstShare: 0.8, burstMin: 10, minMinutes: 15, suspectAt: 2 };
+  try { return Object.assign(d, JSON.parse(env.ANTICHEAT || '{}')); } catch (e) { return d; }
+}
+// Midnight in Italy at the start of a half-year: CET (UTC+1) on 1 January, CEST (UTC+2) on 1 July.
+function seasonEdge(year, half) { return half === 1 ? Date.UTC(year, 0, 1) / 1000 - 3600 : Date.UTC(year, 6, 1) / 1000 - 7200; }
+function seasonById(id) {
+  const year = 2027 + Math.floor((id - 1) / 2), half = ((id - 1) % 2) + 1;
+  const start = seasonEdge(year, half), end = half === 1 ? seasonEdge(year, 2) - 1 : seasonEdge(year + 1, 1) - 1;
+  return { id, year, half, start, end };
+}
+function seasonAt(ts) {   // the season running at ts (id 0 = before Season 1)
+  if (ts < seasonEdge(2027, 1)) return null;
+  let id = 1; while (seasonById(id + 1).start <= ts) id++;
+  return seasonById(id);
+}
+function weekStart(ts) {   // Monday 00:00 UTC of the week of ts
+  const d = Math.floor(ts / 86400), dow = (d + 3) % 7;   // 1 Jan 1970 was a Thursday
+  return (d - dow) * 86400;
+}
+
+let SEA_OK = false;
+async function ensureSeasons(env) {
+  if (SEA_OK) return;
+  await ensureAccounts(env);
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS season_games (steamid TEXT NOT NULL, appid INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+      n INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL, why TEXT NOT NULL DEFAULT '', checked INTEGER NOT NULL, PRIMARY KEY (steamid, appid))`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS season_games_done ON season_games(status, done)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS season_week (season INTEGER NOT NULL, week INTEGER NOT NULL, account TEXT NOT NULL,
+      rank INTEGER NOT NULL, score INTEGER NOT NULL, PRIMARY KEY (season, week, account))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS seasons (id INTEGER PRIMARY KEY, closed INTEGER NOT NULL, players INTEGER NOT NULL DEFAULT 0)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS awards (account TEXT NOT NULL, season INTEGER NOT NULL, place INTEGER NOT NULL,
+      score INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, season))`)
+  ]);
+  SEA_OK = true;
+}
+
+// Check one game with Steam. Returns {status, done, n, why}: ok | flag | small | notdone | private | err.
+async function seasonCheck(steamid, appid, env) {
+  const cfg = acCfg(env);
+  const r = await fetch(`${STEAM}/ISteamUserStats/GetPlayerAchievements/v1/?key=${env.STEAM_KEY}&steamid=${steamid}&appid=${appid}&format=json`);
+  if (r.status === 403) return { status: 'private', done: 0, n: 0, why: '' };
+  if (!r.ok) return { status: 'err', done: 0, n: 0, why: 'steam ' + r.status };
+  const ps = ((await r.json().catch(() => ({}))).playerstats) || {};
+  if (!ps.success) return { status: /not public|private/i.test(String(ps.error || '')) ? 'private' : 'err', done: 0, n: 0, why: '' };
+  const list = Array.isArray(ps.achievements) ? ps.achievements : [];
+  const n = list.length;
+  if (n < SEASON_MIN_ACH) return { status: 'small', done: 0, n, why: '' };
+  if (list.some(a => a.achieved !== 1)) return { status: 'notdone', done: 0, n, why: '' };
+  const times = list.map(a => a.unlocktime || 0).sort((x, y) => x - y);
+  const done = times[times.length - 1];
+  // burst: most of the game unlocked inside the same short window (unlocker programs write them in the same second)
+  let best = 0;
+  for (let i = 0, j = 0; j < times.length; j++) { while (times[j] - times[i] > cfg.burstWindow) i++; best = Math.max(best, j - i + 1); }
+  if (best >= Math.max(cfg.burstMin, Math.ceil(n * cfg.burstShare))) return { status: 'flag', done, n, why: 'burst:' + best + '/' + n };
+  // time played: 100% with almost no time in the game
+  try {
+    const o = await fetch(`${STEAM}/IPlayerService/GetOwnedGames/v1/?key=${env.STEAM_KEY}&steamid=${steamid}&include_played_free_games=1&appids_filter%5B0%5D=${appid}&format=json`);
+    const g = (((await o.json().catch(() => ({}))).response || {}).games || []).find(x => x.appid === Number(appid));
+    if (g && typeof g.playtime_forever === 'number' && g.playtime_forever < cfg.minMinutes) return { status: 'flag', done, n, why: 'time:' + g.playtime_forever + 'min' };
+  } catch (e) { /* playtime unknown: the burst check is enough */ }
+  return { status: 'ok', done, n, why: '' };
+}
+
+async function seasonStore(steamid, appid, res, env) {
+  await env.DB.prepare('INSERT INTO season_games (steamid, appid, done, n, status, why, checked) VALUES (?,?,?,?,?,?,?) ' +
+    'ON CONFLICT(steamid, appid) DO UPDATE SET done=excluded.done, n=excluded.n, status=excluded.status, why=excluded.why, checked=excluded.checked')
+    .bind(steamid, Number(appid), res.done || 0, res.n || 0, res.status, res.why || '', now()).run();
+}
+
+// After a score upload: check the newly finished games that may fall inside a season (at most 6 Steam checks per upload).
+async function seasonQueue(steamid, perf, env) {
+  if (!env.STEAM_KEY) return;
+  await ensureSeasons(env);
+  const t = now(), first = seasonEdge(2027, 1) - 7 * 86400;   // a week of margin: the app's date can be a little off
+  const recent = perf.filter(g => (g[2] || 0) >= first).slice(-60);
+  if (!recent.length) return;
+  const known = {};
+  const rows = await env.DB.prepare('SELECT appid, status, checked FROM season_games WHERE steamid=?').bind(steamid).all();
+  for (const r of (rows.results || [])) known[r.appid] = r;
+  let calls = 0;
+  for (const g of recent) {
+    if (calls >= 6) break;
+    const k = known[g[0]];
+    // already decided, or tried less than 6 hours ago
+    if (k && !(['private', 'err', 'notdone'].includes(k.status) && t - k.checked > 6 * 3600)) continue;
+    const res = await seasonCheck(steamid, g[0], env); calls++;
+    await seasonStore(steamid, g[0], res, env);
+  }
+  await seasonSuspect(steamid, env);
+}
+
+// 2 set-aside games (configurable) = account suspected. Never lowers what Giacomo decided.
+async function seasonSuspect(steamid, env) {
+  const cfg = acCfg(env);
+  const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM season_games WHERE steamid=? AND status='flag'").bind(steamid).first();
+  if (c && c.n >= cfg.suspectAt) await env.DB.prepare('UPDATE accounts SET cheat=1 WHERE steamid=? AND cheat=0').bind(steamid).run();
+}
+
+// The ranking of a season: Fanfara profiles in the world leaderboard, not private, not suspected.
+async function seasonBoard(env, se, limit = 100000) {
+  const res = await env.DB.prepare(
+    "SELECT a.id, a.name, a.code, a.avatar, a.pioneer, a.steamid, COUNT(*) AS score, MAX(g.done) AS last " +
+    "FROM season_games g JOIN accounts a ON a.steamid = g.steamid " +
+    "WHERE g.status='ok' AND g.done BETWEEN ? AND ? AND a.banned=0 AND a.setup=1 AND a.world=1 AND a.vis!='pri' AND a.cheat=0 " +
+    "GROUP BY a.id ORDER BY score DESC, last ASC LIMIT ?").bind(se.start, se.end, limit).all();
+  return (res.results || []).map((r, i) => ({ rank: i + 1, id: r.id, name: r.name, code: r.code, avatar: r.avatar, pioneer: !!r.pioneer, steamid: r.steamid, score: r.score, last: r.last }));
+}
+
+async function medalsOf(env, ids) {
+  const out = {};
+  if (!ids.length) return out;
+  for (let i = 0; i < ids.length; i += 90) {
+    const b = ids.slice(i, i + 90);
+    const res = await env.DB.prepare('SELECT account, season, place FROM awards WHERE account IN (' + b.map(() => '?').join(',') + ') ORDER BY season').bind(...b).all();
+    for (const r of (res.results || [])) (out[r.account] = out[r.account] || []).push({ season: r.season, place: r.place });
+  }
+  return out;
+}
+
+// GET /s/season[?id=] -> the season, its podium and top list, my place (and how it moved this week), my rival
+async function sSeason(viewer, url, env) {
+  await ensureSeasons(env);
+  const t = now(), qid = clampInt(url.searchParams.get('id'), 0, 1000);
+  const cur = seasonAt(t);
+  const se = qid ? seasonById(qid) : cur;
+  if (!se) return json({ ok: true, upcoming: seasonById(1), now: t });
+  const board = await seasonBoard(env, se);
+  const top = board.slice(0, 50);
+  const mine = board.find(r => r.id === viewer.id) || null;
+  let delta = null;
+  if (mine) {
+    const prev = await env.DB.prepare('SELECT rank FROM season_week WHERE season=? AND account=? AND week<? ORDER BY week DESC LIMIT 1')
+      .bind(se.id, viewer.id, weekStart(t)).first();
+    if (prev) delta = prev.rank - mine.rank;   // + = climbed
+  }
+  const rival = mine && mine.rank > 1 ? board[mine.rank - 2] : null;
+  const med = await medalsOf(env, top.map(r => r.id).concat(viewer.id));
+  const strip = r => ({ rank: r.rank, id: r.id, name: r.name, code: r.code, avatar: r.avatar, pioneer: r.pioneer, score: r.score, medals: med[r.id] || [] });
+  const closed = await env.DB.prepare('SELECT closed FROM seasons WHERE id=?').bind(se.id).first();
+  let own = 0;   // not on the world board (privacy or checks): still tell them how many of their games count
+  if (!mine && viewer.steamid) {
+    const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM season_games WHERE steamid=? AND status='ok' AND done BETWEEN ? AND ?").bind(viewer.steamid, se.start, se.end).first();
+    own = (c && c.n) || 0;
+  }
+  return json({ ok: true, now: t, season: { id: se.id, year: se.year, half: se.half, start: se.start, end: se.end, closed: !!closed },
+    players: board.length, top: top.map(strip),
+    me: mine ? Object.assign(strip(mine), { delta }) : { rank: null, score: own, medals: med[viewer.id] || [], cheat: viewer.cheat || 0, world: !!(viewer.world && viewer.vis !== 'pri') },
+    rival: rival ? Object.assign(strip(rival), { gap: rival.score - mine.score + 1 }) : null });   // a new game always comes after theirs, so a tie is not enough
+}
+
+// GET /s/hof -> the closed seasons with their podium, and my medals
+async function sHof(viewer, env) {
+  await ensureSeasons(env);
+  const res = await env.DB.prepare('SELECT w.season, w.place, w.score, a.id, a.name, a.code, a.avatar, a.pioneer, a.cheat FROM awards w JOIN accounts a ON a.id = w.account ORDER BY w.season DESC, w.place').all();
+  const seasons = {};
+  for (const r of (res.results || [])) {
+    const s = seasons[r.season] = seasons[r.season] || Object.assign({ podium: [] }, seasonById(r.season));
+    s.podium.push(Object.assign(personOut(r), { place: r.place, score: r.score }));
+  }
+  const mine = await env.DB.prepare('SELECT season, place, score FROM awards WHERE account=? ORDER BY season DESC').bind(viewer.id).all();
+  return json({ ok: true, seasons: Object.values(seasons).sort((x, y) => y.id - x.id), mine: mine.results || [] });
+}
+
+// Cron (every hour): save the weekly positions once a week; close the season that just ended.
+async function seasonCron(env, at) {
+  await ensureSeasons(env);
+  const t = at || now(), cur = seasonAt(t);
+  if (cur) {
+    const wk = weekStart(t);
+    const done = await env.DB.prepare('SELECT 1 AS x FROM season_week WHERE season=? AND week=? LIMIT 1').bind(cur.id, wk).first();
+    if (!done) {
+      const board = await seasonBoard(env, cur);
+      if (board.length) await env.DB.batch(board.map(r => env.DB.prepare('INSERT OR IGNORE INTO season_week (season, week, account, rank, score) VALUES (?,?,?,?,?)').bind(cur.id, wk, r.id, r.rank, r.score)));
+    }
+  }
+  const prevId = cur ? cur.id - 1 : 0;
+  if (prevId >= 1) await seasonClose(env, seasonById(prevId), t);
+}
+
+async function seasonClose(env, se, t) {
+  const was = await env.DB.prepare('SELECT closed FROM seasons WHERE id=?').bind(se.id).first();
+  if (was) return false;
+  // check the top 10 again with Steam before giving the medals
+  let board = await seasonBoard(env, se, 10);
+  if (env.STEAM_KEY) {
+    for (const r of board) {
+      const gs = await env.DB.prepare("SELECT appid FROM season_games WHERE steamid=? AND status='ok' AND done BETWEEN ? AND ?").bind(r.steamid, se.start, se.end).all();
+      for (const g of (gs.results || [])) { const res = await seasonCheck(r.steamid, g.appid, env); if (res.status !== 'err') await seasonStore(r.steamid, g.appid, res, env); }
+      await seasonSuspect(r.steamid, env);
+    }
+  }
+  board = await seasonBoard(env, se);
+  const podium = board.slice(0, 3).filter(r => r.score > 0);
+  const stmts = podium.map(r => env.DB.prepare('INSERT OR IGNORE INTO awards (account, season, place, score, ts) VALUES (?,?,?,?,?)').bind(r.id, se.id, r.rank, r.score, t));
+  stmts.push(env.DB.prepare('INSERT OR IGNORE INTO seasons (id, closed, players) VALUES (?,?,?)').bind(se.id, t, board.length));
+  await env.DB.batch(stmts);
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// ADMIN (0.10.0): only with the secret ADMIN_KEY (header x-admin-key). Used by Giacomo's own page on his PC.
+//   GET  /admin/flags                      -> suspected accounts and set-aside games
+//   GET  /admin/podium?season=             -> the top 10 of a season with all their games
+//   POST /admin/cheat {account, cheat}     -> 0 nothing, 1 suspected, 2 confirmed (the donkey)
+//   POST /admin/game  {steamid, appid}     -> a set-aside game was fine after all: it counts
+// ---------------------------------------------------------------------------
+const ADMIN_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'x-admin-key, content-type', 'access-control-max-age': '600' };
+async function adminRoute(url, request, env, ctx) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: ADMIN_CORS });
+  const res = await adminInner(url, request, env, ctx);
+  const h = new Headers(res.headers); for (const [k, v] of Object.entries(ADMIN_CORS)) h.set(k, v);
+  return new Response(res.body, { status: res.status, headers: h });
+}
+async function adminInner(url, request, env, ctx) {
+  // invisible spaces or line breaks copied by mistake don't count; on a wrong key say only the LENGTHS (never the key),
+  // so the admin page can tell «the secret is missing on Cloudflare» from «the two keys are different»
+  const key = (request.headers.get('x-admin-key') || '').trim(), want = String(env.ADMIN_KEY || '').trim();
+  if (want.length < 16 || key !== want) return json({ ok: false, error: 'auth', got: key.length, set: want.length }, 401);
+  await ensureSeasons(env);
+  const p = url.pathname;
+  if (p === '/admin/flags' && request.method === 'GET') {
+    const acc = await env.DB.prepare('SELECT id, name, code, steamid, cheat FROM accounts WHERE cheat>0 ORDER BY cheat DESC, name').all();
+    const fl = await env.DB.prepare("SELECT g.steamid, g.appid, g.done, g.n, g.why, g.checked, a.id, a.name, a.code, a.cheat FROM season_games g LEFT JOIN accounts a ON a.steamid=g.steamid WHERE g.status='flag' ORDER BY g.checked DESC LIMIT 300").all();
+    return json({ ok: true, accounts: acc.results || [], games: fl.results || [] });
+  }
+  if (p === '/admin/podium' && request.method === 'GET') {
+    const sid = clampInt(url.searchParams.get('season'), 1, 1000) || (seasonAt(now()) || seasonById(1)).id;
+    const se = seasonById(sid), board = await seasonBoard(env, se, 10);
+    for (const r of board) {
+      const gs = await env.DB.prepare('SELECT appid, done, n, status, why FROM season_games WHERE steamid=? AND done BETWEEN ? AND ? ORDER BY done').bind(r.steamid, se.start, se.end).all();
+      r.games = gs.results || [];
+    }
+    return json({ ok: true, season: se, top: board });
+  }
+  if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+  const b = await request.json().catch(() => ({}));
+  if (p === '/admin/cheat') {
+    const v = clampInt(b.cheat, 0, 2);
+    const r = await env.DB.prepare('UPDATE accounts SET cheat=? WHERE id=?').bind(v, String(b.account || '')).run();
+    return json({ ok: true, changed: (r.meta && r.meta.changes) || 0 });
+  }
+  if (p === '/admin/game') {
+    if (!isId(String(b.steamid || '')) || !(Number(b.appid) > 0)) return json({ ok: false, error: 'args' }, 400);
+    await env.DB.prepare("UPDATE season_games SET status='ok', why='admin' WHERE steamid=? AND appid=?").bind(String(b.steamid), Number(b.appid)).run();
+    return json({ ok: true });
+  }
+  return json({ ok: false, error: 'not_found' }, 404);
 }

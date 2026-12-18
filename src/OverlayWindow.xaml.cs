@@ -76,7 +76,7 @@ public partial class OverlayWindow : Window
 
     /// <summary>While the FG fix is on, keep the overlay on top for one notification's lifetime, then stop.</summary>
     // 0.8.0: the 3D cinematic styles are a 6-second video, whatever duration is set
-    private static readonly HashSet<string> Styles3D = new(StringComparer.OrdinalIgnoreCase) { "araldica", "trionfo", "germoglio", "drago", "generazioni" };
+    private static readonly HashSet<string> Styles3D = new(StringComparer.OrdinalIgnoreCase) { "araldica", "trionfo", "germoglio", "drago", "generazioni", "consoleblu", "consoleverde", "upgrade", "scrigno", "alchimia" };
     private static int VisibleMs(string? style, int durationMs) => style != null && Styles3D.Contains(style) ? Math.Max(durationMs, 6000) : durationMs;
 
     private void PulseKeepTop(int durationMs)
@@ -122,7 +122,8 @@ public partial class OverlayWindow : Window
             sound = config.Sound,        // "classic" | "epico" | "levelup" | ...
             position = config.Position,  // bottom-center | top-center | center | top-right | ...
             durationMs = config.DurationMs,
-            volume = config.Volume       // 0..100 notification sound volume
+            volume = config.Volume,      // 0..100 notification sound volume
+            size = config.NotifSize      // s | m | l | xl
         };
         var json = JsonSerializer.Serialize(payload);
         RunShow($"window.fanfara.show({json})", moved);
@@ -139,7 +140,7 @@ public partial class OverlayWindow : Window
         ForceTopmost();
         PulseKeepTop(config.DurationMs + 9000);
         LogShown("100% " + game);
-        var json = JsonSerializer.Serialize(new { kind = "super", game, appid, hero = HeroUrl(appid), header = HeaderUrl(appid), u = total, t = total, minutes, nth, volume = config.Volume, preview });
+        var json = JsonSerializer.Serialize(new { kind = "super", game, appid, hero = HeroUrl(appid), header = HeaderUrl(appid), u = total, t = total, minutes, nth, volume = config.Volume, style = Config.CleanSuperStyle(config.SuperStyle), preview });
         RunShow($"window.fanfara.show({json})", moved);
     }
 
@@ -282,14 +283,14 @@ public partial class OverlayWindow : Window
     }
 
     /// <summary>Preview with explicit settings (used by the settings window's "Prova" button).</summary>
-    public void ShowPreview(string style, string sound, string position, double percent, string name, int volume = 100, string desc = "")
+    public void ShowPreview(string style, string sound, string position, double percent, string name, int volume = 100, string desc = "", string? size = null)
     {
         if (!_ready) return;
         bool moved = PlaceOn(TargetMonitor());   // "auto" = the screen with Fanfara's own window, when testing from it
         ForceTopmost();
         PulseKeepTop(VisibleMs(style, _config.DurationMs));   // keep on top only while this preview is visible
         // preview = true: pressing "Test" again replaces the running test instead of queueing another one
-        var payload = new { name, desc, percent, style, sound, position, durationMs = _config.DurationMs, volume, preview = true };
+        var payload = new { name, desc, percent, style, sound, position, durationMs = _config.DurationMs, volume, size = Config.CleanNotifSize(size ?? _config.NotifSize), preview = true };
         RunShow($"window.fanfara.show({JsonSerializer.Serialize(payload)})", moved);
     }
 

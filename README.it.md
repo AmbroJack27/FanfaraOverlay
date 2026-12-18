@@ -43,6 +43,14 @@ configurare.
 
 ## 🆕 Novità
 
+**0.10.0** — le fanfare 3D ora stanno nel **box Fanfara**, una cornice tutta nostra con una stella e una
+tromba negli angoli, nel colore della rarità, con testi più grandi che si leggono anche dal divano. Scegli la
+**grandezza** della notifica (Piccola, Media, Grande, Molto grande). Cinque nuove fanfare 3D: **Console Blu**,
+**Console Verde**, **Upgrade**, **Scrigno** e **Alchimia**. La **Super Fanfara** al 100% è ora una festa in 3D in
+alto al centro, in **4 stili** da scegliere: Fuochi d'oro, Fantasy, Fantascienza e Retro. Dal 1° gennaio 2027
+partono le **stagioni**: una gara ogni sei mesi, controllata direttamente su Steam, con le medaglie per i primi
+tre. Il tuo **livello di collezionista** ora si vede sotto l'avatar, anche per gli amici.
+
 **0.9.0** — I **temi** per tutta l'app: 10 temi base con un'immagine di sfondo e particelle leggere,
 e il primo **tema 3D**, «Biblioteca arcana», con un video animato (Impostazioni → Aspetto o il riquadro
 «Tema» nella Home). Il tuo **profilo Fanfara**, facoltativo, con «Accedi con Steam» (la password resta
@@ -148,8 +156,8 @@ passo:
 Puoi riaprirla quando vuoi da **Impostazioni → App**, dalla Guida o dal menu dell'icona di Fanfara
 vicino all'orologio.
 
-Poi Fanfara vive in **una sola finestra** con una barra in alto — Home, Collezione, Cronologia,
-Classifica, Impostazioni, Guida e Feedback — e resta attiva con un'icona vicino all'orologio quando la chiudi. Avvia un gioco e la fanfara
+Poi Fanfara vive in **una sola finestra** con un menu a sinistra — Home, Collezione, Cronologia,
+Classifica, Attività, Profilo, Impostazioni, Guida e Feedback — e resta attiva con un'icona vicino all'orologio quando la chiudi. Avvia un gioco e la fanfara
 comparirà al primo obiettivo. 🎮
 
 > **Consiglio:** per non avere due notifiche, spegni quella di Steam:
@@ -160,7 +168,7 @@ comparirà al primo obiettivo. 🎮
 ## ✨ Funzioni
 
 ### 🎺 Notifiche
-- **16 stili in 2 categorie** con anteprime animate e ricerca: **3D Cinematici** e **Base** (con Fantasy).
+- **19 stili in 2 categorie** con anteprime animate e ricerca: **3D Cinematici** e **Base** (con Fantasy).
   Tutti originali: nessuno stile copiato da giochi veri.
 - Ogni stile ha il **suo riquadro**, un **emblema diverso per ogni rarità** e un **suono incluso** —
   tutti animati. Niente scelta separata del suono: il suono fa parte dello stile.
@@ -169,8 +177,14 @@ comparirà al primo obiettivo. 🎮
 - **3D Cinematici**: stili fatti da un vero video 3D con la loro musica, un filmato per ogni rarità
   (sempre 6 secondi): **Araldica** (uno stemma), **Trionfo** (un trofeo), **Germoglio** (un albero in stile
   cartone che cresce), **Drago** (un drago che nasce e cresce, con i suoi versi al posto della musica) e
-  **Generazioni** (una navicella che va dalla pixel art 8-bit al fotorealismo).
-- **7 posizioni**, durata regolabile (fino a 12 s), volume e **Prova** per provarla quando vuoi
+  **Generazioni** (una navicella che va dalla pixel art 8-bit al fotorealismo), **Console Blu** e **Console
+  Verde** (un calice di cristallo e un medaglione con l'anello verde che ricordano le notifiche delle console,
+  in due versioni), **Upgrade** (un computer che cresce dal PC beige anni '90 a una postazione da gaming),
+  **Scrigno** (uno scrigno del tesoro, dal legno all'oro con i rubini) e **Alchimia** (un'ampolla che ribolle
+  e finisce con una fenice d'oro).
+  Compaiono tutti nel **box Fanfara**, una cornice che prende il colore della rarità, con testi grandi che si
+  leggono bene anche sul televisore.
+- **7 posizioni**, **4 grandezze** (Piccola, Media, Grande, Molto grande — comoda sul televisore), durata regolabile (fino a 12 s), volume e **Prova** per provarla quando vuoi
   (premendolo di nuovo la prova riparte).
 - Compare sui giochi **a schermo intero e in finestra senza bordi**, sullo **schermo dove stai
   giocando**.
@@ -222,9 +236,10 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   sull'angolo del loro album.
 
 ### 🏅 Super Fanfara e amici al 100%
-- **Super Fanfara**: quando sblocchi l'ultimo obiettivo di un gioco, un «100%» dorato riempie lo
-  schermo con l'immagine del gioco, le ore giocate, il numero di quel 100% per te, coriandoli e una
-  fanfara orchestrale.
+- **Super Fanfara**: quando sblocchi l'ultimo obiettivo di un gioco, una festa in 3D compare in alto al
+  centro dello schermo con l'immagine del gioco, un grande «100%», le ore giocate e il numero di quel 100% per te. Scegli fra
+  **4 stili**: Fuochi d'oro (con l'orchestra), Fantasy (ali di luce, orchestra e coro), Fantascienza (laser e
+  ologrammi, synth) e Retro (fuochi a pixel e monete, musica a 8 bit).
 - **Amici al 100%**: quando un amico di Steam che usa Fanfara completa un gioco al 100%, compare una
   scheda in basso a destra — anche in gioco — con i suoi 100% contro i tuoi e due rintocchi leggeri.
   Si possono spegnere entrambe (quella degli amici anche solo nel suono) nelle Impostazioni.
@@ -235,6 +250,16 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   le persone che vi seguite a vicenda. Le classifiche mostrano i **profili Fanfara**: compari in quella
   mondiale se il tuo profilo lo permette (Profilo → Privacy). Clicca un giocatore per aprire il suo
   profilo. Ogni Fanfara calcola il proprio punteggio sul tuo PC.
+- **🏅 Stagioni** (dal 1° gennaio 2027): due all'anno, gennaio–giugno e luglio–dicembre. Contano solo i
+  giochi completati al 100% durante la stagione, con almeno 10 obiettivi, e il servizio di Fanfara controlla
+  ognuno direttamente su Steam. In cima alla pagina: il podio della stagione, la tua posizione con ▲▼
+  rispetto alla settimana scorsa, il tuo «rivale» (quanti giochi ti mancano per superare chi ti sta
+  davanti) e i premi. La classifica Mondiale passa da «Questa stagione» a «Di sempre»; la pagina si
+  aggiorna da sola ogni minuto. I primi tre vincono una **medaglia d'oro, d'argento o di bronzo** che resta
+  accanto al nome e intorno all'avatar; l'**Albo d'oro** conserva tutti i podi passati. I 100% sospetti
+  (quasi tutto sbloccato negli stessi minuti, o pochissimi minuti di gioco) non contano, e chi viene
+  scoperto a usare un programma che sblocca gli obiettivi ha un **asino** 🫏 accanto al nome, dopo un
+  controllo dello staff.
 - **📚 Collezioni degli amici** — da un profilo («Sfoglia l'album») o nella classifica Amici, **Collezione** apre la collezione di un giocatore
   (vetrina, album, carte) e la **confronta con la tua**: carte in comune, carte che ti mancano, carte
   solo tue, il bollino «Ce l'hai / Ti manca» su ogni carta, il tuo progresso sotto ogni album e un
@@ -296,6 +321,7 @@ tutto ogni 12 ore, anche se resta aperta.
 | Notifiche (campanella) | **Solo sul tuo PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
 | Profilo Fanfara (facoltativo) | Database di Fanfara | Il tuo SteamID pubblico, il nome#codice e l'avatar che scegli, le tue scelte di privacy. L'accesso avviene sulla pagina di Steam: Fanfara non vede mai la password. Sul tuo PC l'accesso è conservato cifrato da Windows (`account.dat`) |
 | Segui, mi piace, Attività | Database di Fanfara | Chi segui, i tuoi mi piace, i tuoi sblocchi degli ultimi 14 giorni — mostrati secondo la tua privacy (Pubblico / Solo amici / Privato) |
+| Stagioni | Servizio di Fanfara → Steam + database | Per i tuoi giochi completati durante una stagione: quando è arrivato il 100%, quanti obiettivi, gli orari di sblocco e il tempo di gioco (letti da Steam per il controllo) e se il gioco conta. Medaglie e asino sono pubblici |
 | Backup delle impostazioni | Database di Fanfara | Solo le preferenze dell'app (fanfara, tema, album, suoni, lingua) — mai la chiave di Steam |
 
 Tutti i dettagli in [PRIVACY.it.md](PRIVACY.it.md). **Scarica i miei dati** (Profilo → Privacy e

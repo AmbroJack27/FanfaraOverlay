@@ -47,6 +47,8 @@ wrangler deploy
 wrangler secret put STEAM_KEY                  # the Steam Web API key
 wrangler secret put DISCORD_WEBHOOK            # optional: feedback → a private Discord channel
 wrangler secret put DISCORD_SHOWCASE_WEBHOOK   # optional: "Post to showcase" → the showcase channel
+wrangler secret put ADMIN_KEY                  # 0.10.0: a long random key for the /admin/ tools (at least 16 characters)
+wrangler secret put ANTICHEAT                  # 0.10.0: optional, the numbers of the anti-cheat checks as JSON
 ```
 Paste each value when asked — never in a file, never in chat.
 
@@ -99,6 +101,24 @@ player's own Fanfara** and registered here; names and avatars are refreshed from
 | `POST /feedback` | Stores a feedback and forwards it to `DISCORD_WEBHOOK`; max 10 a day per player |
 | `POST /share` | Checks on Steam that the achievement is really yours, then posts the card to `DISCORD_SHOWCASE_WEBHOOK`; max 10 a day, no duplicates |
 
+### Seasons (0.10.0)
+Two seasons a year, January–June and July–December (Italian time); Season 1 = January–June 2027. A season's
+score is the number of games completed 100% inside it, with **at least 10 achievements**, each one
+**checked by the Worker with Steam** (not taken from the app). Games unlocked in a burst or finished with
+almost no time played are set aside; two of them make the account «suspected» (out of the World board and
+the seasons). Only Giacomo can confirm a cheater by hand (`cheat=2`, shown with a donkey). The thresholds
+are in the secret `ANTICHEAT`, not in the code.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /s/season[?id=]` (signed in) | The season, players, top 50 with medals, my place and weekly change, my rival and how many games I need |
+| `GET /s/hof` (signed in) | Closed seasons with their podium, and my medals |
+| `GET /admin/flags`, `GET /admin/podium?season=`, `POST /admin/cheat`, `POST /admin/game` | Header `x-admin-key` = the secret `ADMIN_KEY`: suspected accounts, the top 10 to check before the medals, set or remove the donkey, let a set-aside game count |
+
+**Cron Trigger:** in Cloudflare → the Worker → Settings → Triggers → Cron Triggers, add `0 * * * *`
+(every hour). It saves the weekly positions (for the ▲▼ arrows) and, after the last day of a season,
+checks the top 10 again with Steam and gives gold, silver and bronze.
+
 ### Health
 `GET /health` → `{ ok:true, service:"fanfara-steam", leaderboard:true }`
 
@@ -125,8 +145,10 @@ player's own Fanfara** and registered here; names and avatars are refreshed from
 - L'app invia solo lo **SteamID** (pubblico). Chiave Steam e webhook di Discord sono **segreti di
   Cloudflare** (`STEAM_KEY`, `DISCORD_WEBHOOK`, `DISCORD_SHOWCASE_WEBHOOK`); l'annuncio delle
   versioni usa il segreto di GitHub `DISCORD_RELEASE_WEBHOOK`. Mai nel codice, mai in chat.
-- I punteggi sono **calcolati da ogni Fanfara sul proprio PC** e registrati qui; non c'è nessun
-  processo pianificato.
+- I punteggi sono **calcolati da ogni Fanfara sul proprio PC** e registrati qui. Dalla 0.10.0 i giochi
+  delle **stagioni** li controlla invece il Worker direttamente con Steam, e un **Cron** ogni ora salva le
+  posizioni della settimana e chiude le stagioni (vedi «Seasons» sopra). Segreti nuovi: `ADMIN_KEY` e,
+  se vuoi, `ANTICHEAT`.
 - La collezione di un giocatore si legge **solo se siete amici su Steam**; spegnendo la condivisione
   viene cancellata. La classifica Mondiale mostra solo chi entra.
 - Le notifiche dal vivo sono tutte locali: funzionano anche se il servizio è spento.

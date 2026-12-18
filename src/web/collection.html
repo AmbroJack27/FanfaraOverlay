@@ -426,7 +426,7 @@ body.albopen > .top, body.albopen > .wrap{visibility:hidden}
 .acv .nm{position:relative; font:800 14px/1.2 var(--display); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-height:2.45em}
 .acv .pg{margin-top:auto}
 .acv .pg{position:relative; width:100%; display:flex; align-items:center; gap:8px; font:800 11px var(--display); color:#f3d27a}
-.acv .pg i{flex:1; height:4px; border-radius:2px; background:rgba(0,0,0,.35); overflow:hidden} .acv .pg i b{display:block; height:100%; background:linear-gradient(90deg,#ffe58a,#d9a838)}
+.acv .pg i{flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,.14); box-shadow:inset 0 0 0 1px rgba(0,0,0,.35); overflow:hidden}   /* 0.10.0: the empty part of the bar is visible too */ .acv .pg i b{display:block; height:100%; background:linear-gradient(90deg,#ffe58a,#d9a838)}
 .acv .ws{position:absolute; right:-8px; bottom:30px; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; transform:rotate(-12deg);
   background:radial-gradient(circle at 38% 32%, #fff0b8, #e6b23e 38%, #9b6b10 70%, #6e4a08); box-shadow:0 6px 12px -4px rgba(0,0,0,.7), inset 0 0 0 3px rgba(255,255,255,.18)}
 .acv .ws svg{width:20px; height:20px; color:#4a3005}
@@ -1330,6 +1330,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
       bar.innerHTML='<div class="fbar"><span class="fav">'+ini+'</span><div class="fwho"><small>'+esc(S.fOf)+'</small><b>'+esc(FNAME||'—')+'</b></div></div>'
         +'<div class="fstate">'+(FSTATE==='wait'?'<span class="spin"></span>':'')+'<p>'+esc(msg)+'</p>'+(FSTATE!=='wait'?'<button class="btn-gold" id="fRetry">'+esc(S.fRetry)+'</button>':'')+'</div>';
       var rb=byId('fRetry'); if(rb) rb.onclick=requestFriend;
+      friendBack();
       return true;
     }
     byId('count').style.display='';
@@ -1340,8 +1341,14 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
       +(MINE?'<span class="cs yes"><b>'+fmtN(both)+'</b>'+esc(S.fBoth)+'</span><span class="cs no"><b>'+fmtN(CARDS.length-both)+'</b>'+esc(S.fMiss)+'</span><span class="cs own"><b>'+fmtN(own)+'</b>'+esc(S.fOwn)+'</span>'
         +'<label class="onlyc"><input type="checkbox" id="onlyC"'+(ONLYC?' checked':'')+'> '+esc(S.fOnly)+'</label>':'')+'</div>';
     var oc=byId('onlyC'); if(oc) oc.onchange=function(){ ONLYC=this.checked; renderList(); };
+    friendBack();
     return false;
   }
+  // 0.10.0: «‹ Profilo» / «‹ Classifica»: back to where you opened this collection from
+  function friendBack(){ var bar=byId('fbar'); if(!bar || !window.FanNav || !FanNav.backLink) return;
+    bar.insertBefore(FanNav.backLink(ACC ? 'profilo.html?id='+encodeURIComponent(ACC)+'&lang='+LANG : ''), bar.firstChild); }
+  // 0.10.0: with few achievements (2 of 81) the bar was too thin to see: a started game always shows a bit of it
+  function barW(u,t){ if(!(t>0) || !(u>0)) return 0; return Math.max(4, Math.min(100, Math.round(u/t*100))); }
   function fmtDay(ep){ try{ return new Date(ep*1000).toLocaleDateString(LOCALE,{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
 
   // A small card is the real card (224 px wide) scaled down to the size it needs.
@@ -1460,8 +1467,8 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
     list=list.slice(PAGE*per,(PAGE+1)*per);
       box.innerHTML='<div class="covers sz-'+SIZE+'" style="--cols:'+cols+'">'+list.map(function(s){
         return '<div class="acv'+(s.done?' done':'')+'" data-a="'+s.appid+'" style="'+lvars(s)+'"><div class="br gold-t">FANFARA</div><div class="im">'+gart(s.appid,true)+'</div>'
-          +'<div class="nm gold-t">'+esc(s.name)+'</div><div class="pg"><i><b style="width:'+Math.round(s.u/s.t*100)+'%"></b></i>'+fmtN(s.u)+'/'+fmtN(s.t)+'</div>'
-          +(FRIEND && MINE ? (MYG[s.appid] ? '<div class="pg me">'+esc(S.fYou)+' <i><b style="width:'+Math.round(MYG[s.appid].u/Math.max(1,MYG[s.appid].t)*100)+'%"></b></i>'+fmtN(MYG[s.appid].u)+'/'+fmtN(MYG[s.appid].t)+'</div>' : '<div class="pg me none">'+esc(S.fNoGame)+'</div>') : '')
+          +'<div class="nm gold-t">'+esc(s.name)+'</div><div class="pg"><i><b style="width:'+barW(s.u,s.t)+'%"></b></i>'+fmtN(s.u)+'/'+fmtN(s.t)+'</div>'
+          +(FRIEND && MINE ? (MYG[s.appid] ? '<div class="pg me">'+esc(S.fYou)+' <i><b style="width:'+barW(MYG[s.appid].u,MYG[s.appid].t)+'%"></b></i>'+fmtN(MYG[s.appid].u)+'/'+fmtN(MYG[s.appid].t)+'</div>' : '<div class="pg me none">'+esc(S.fNoGame)+'</div>') : '')
           +(s.done?'<div class="rb100"><span>'+TROPHY+'100%</span></div>':'')+'</div>'; }).join('')+'</div>'
         +(pages>1?'<div class="lpg bottom">'+pagerBtns(pages)+'</div><div class="pgdots">'+Array.from({length:pages},function(_,i){ return '<i data-pg="'+i+'"'+(i===PAGE?' class="on"':'')+' title="'+esc(fmt(S.pgOf,{n:i+1,m:pages}))+'"></i>'; }).join('')+'</div>':'');
   }

@@ -69,6 +69,7 @@ public static class HomeData
             albumStyle = config.AlbumStyle,
             albumFx = config.AlbumFx,
             superFanfara = config.SuperFanfara,
+            superStyle = config.SuperStyle,
             friendAlerts = config.FriendAlerts,
             friendSound = config.FriendSound,
             total = all.Count,

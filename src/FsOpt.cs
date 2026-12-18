@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Win32;
 
 namespace Fanfara;
@@ -40,6 +41,18 @@ public static class FsOpt
 
             key.SetValue(exePath, string.Join(" ", tokens), RegistryValueKind.String);
             return !alreadyHad;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>0.10.0: is our flag set on this exe?</summary>
+    public static bool Has(string exePath)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(exePath)) return false;
+            using var key = Registry.CurrentUser.OpenSubKey(LayersKey);
+            return key?.GetValue(exePath) is string cur && cur.Split(' ').Contains(Flag);
         }
         catch { return false; }
     }

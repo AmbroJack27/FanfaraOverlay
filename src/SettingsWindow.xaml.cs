@@ -569,6 +569,8 @@ public partial class SettingsWindow : Window
             sound = _config.Sound,
             position = _config.Position,
             duration = _config.DurationMs,
+            notifSize = _config.NotifSize,
+            superStyle = _config.SuperStyle,
             volume = _config.Volume,
             startup = _config.StartWithWindows,
             checkUpdates = _config.CheckUpdates,
@@ -796,7 +798,7 @@ public partial class SettingsWindow : Window
                     msg.sound ?? _config.Sound,
                     msg.position ?? _config.Position,
                     msg.percent ?? 0.6, Loc.S(_config.EffectiveLanguage, "preview"),   // 0.8.0: the rarity picked in the preview
-                    msg.volume ?? _config.Volume, Loc.S(_config.EffectiveLanguage, "previewDesc"));
+                    msg.volume ?? _config.Volume, Loc.S(_config.EffectiveLanguage, "previewDesc"), msg.notifSize);
             }
             else if (msg.action == "test-super" || msg.action == "test-friend")
             {
@@ -805,7 +807,12 @@ public partial class SettingsWindow : Window
                 uint appid = g?.Appid ?? 1145360; string name = g?.Name ?? "Hades"; int total = g?.Total ?? 49;
                 int mine = _games.PerfectCount;
                 if (msg.action == "test-super")
+                {
+                    string keepS = _config.SuperStyle;
+                    if (msg.superStyle != null) _config.SuperStyle = Config.CleanSuperStyle(msg.superStyle);   // the style picked on the page, even before Save
                     _overlay.ShowSuper(appid, name, total, g?.Playtime ?? 0, Math.Max(1, mine), _config, preview: true);
+                    _config.SuperStyle = keepS;
+                }
                 else
                 {
                     bool keep = _config.FriendSound;
@@ -875,6 +882,8 @@ public partial class SettingsWindow : Window
                 if (msg.sound != null) _config.Sound = msg.sound;
                 if (msg.position != null) _config.Position = msg.position;
                 if (msg.duration is int d && d > 0) _config.DurationMs = d;
+                if (msg.notifSize != null) _config.NotifSize = Config.CleanNotifSize(msg.notifSize);
+                if (msg.superStyle != null) _config.SuperStyle = Config.CleanSuperStyle(msg.superStyle);
                 if (msg.volume is int vol && vol >= 0 && vol <= 100) _config.Volume = vol;
                 // 0.7.0: the page saves by itself after every change, so only act on what really changed
                 if (msg.startup is bool s && s != _config.StartWithWindows)
@@ -931,6 +940,8 @@ public partial class SettingsWindow : Window
         public string? sound { get; set; }
         public string? position { get; set; }
         public int? duration { get; set; }
+        public string? notifSize { get; set; }
+        public string? superStyle { get; set; }
         public int? volume { get; set; }
         public double? percent { get; set; }
         public bool? startup { get; set; }

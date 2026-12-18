@@ -196,7 +196,8 @@ public class SteamWatcher
         if (parts.Length >= 2 && parts[0] == "GAMEEXE")
         {
             string exe = parts[1];
-            if (!_config.GameOverlayFix) return;
+            LastGameExe = exe;   // 0.10.0: the app needs it if the game turns out to be in exclusive fullscreen
+            if (!_config.GameOverlayFix || _config.IsKeepFso(exe)) return;
             try
             {
                 bool added = FsOpt.Apply(exe);
@@ -211,6 +212,9 @@ public class SteamWatcher
             catch (Exception ex) { Log($"fix overlay fallito: {ex.Message}"); }
         }
     }
+
+    /// <summary>0.10.0: the .exe of the game that is (or was last) running, as Steam reported it.</summary>
+    public string LastGameExe { get; private set; } = "";
 
     private static uint ReadRunningAppId()
     {
