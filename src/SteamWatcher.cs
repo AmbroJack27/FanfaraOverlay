@@ -216,7 +216,7 @@ public class SteamWatcher
     /// <summary>0.10.0: the .exe of the game that is (or was last) running, as Steam reported it.</summary>
     public string LastGameExe { get; private set; } = "";
 
-    private static uint ReadRunningAppId()
+    internal static uint ReadRunningAppId()   // 0.11: also Hunter («Stai giocando ora»)
     {
         try
         {

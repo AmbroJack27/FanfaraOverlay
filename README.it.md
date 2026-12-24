@@ -43,6 +43,11 @@ configurare.
 
 ## 🆕 Novità
 
+**0.11.0** — **Hunter**: consigli e discussioni per ogni obiettivo, scritti da chi gioca (con il profilo
+Fanfara). Il consiglio lo scrive solo chi ha sbloccato l'obiettivo; la discussione è aperta a chi ha il gioco, con
+«Cerco gruppo» (adesso o in un giorno e un'ora scelti) per gli obiettivi online. Mentre giochi, **Ctrl+F1** apre
+Hunter in un pannello sopra il gioco. E la finestra delle novità è più grande, con immagini e video.
+
 **0.10.2** — piccole correzioni: dopo aver visto le Cronache il riquadro sparisce dalla Home (restano nel Profilo
 e in Progressi › Statistiche), e le scritte «Nuovo» se ne vanno appena guardi la novità.
 
@@ -171,7 +176,7 @@ Puoi riaprirla quando vuoi da **Impostazioni → Generale**, dalla Guida o dal m
 vicino all'orologio.
 
 Poi Fanfara vive in **una sola finestra** con un menu a sinistra — Home, Collezione, Cronologia,
-Progressi, Classifica, Attività, Profilo, Fanfare, Super Fanfara, Temi, Impostazioni, Guida e Feedback — e resta attiva con un'icona vicino all'orologio quando la chiudi. Avvia un gioco e la fanfara
+Progressi, Classifica, Attività, Hunter, Profilo, Fanfare, Super Fanfara, Temi, Impostazioni, Guida e Feedback — e resta attiva con un'icona vicino all'orologio quando la chiudi. Avvia un gioco e la fanfara
 comparirà al primo obiettivo. 🎮
 
 > **Consiglio:** per non avere due notifiche, spegni quella di Steam:
@@ -288,6 +293,19 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
 - **Sfondo animato**: Pieno, Leggero (metà delle particelle) o Spento (niente particelle). Si ferma quando
   la finestra è nascosta o non è in primo piano. Le notifiche degli obiettivi e gli album tengono il loro stile.
 
+### 🏹 Hunter
+- **Consigli e discussioni per ogni obiettivo** (serve il profilo Fanfara). Apri un gioco: prima gli obiettivi che
+  ti mancano; ognuno ha i **Consigli** (li scrive solo chi l'ha sbloccato — controllato su Steam — uno a testa, i più
+  utili in cima) e una **Discussione** per chi ha il gioco, con risposte, spoiler nascosti dietro un clic e schede
+  per lingua.
+- **🤝 Cerco gruppo** per gli obiettivi online: adesso oppure un giorno e un'ora fino a 14 giorni avanti, quante
+  persone servono; chi risponde «Ci sto» ti arriva in Attività.
+- **Ctrl+F1 sopra il gioco**: un pannello sul lato del gioco con gli obiettivi del gioco in corso e i loro consigli,
+  da usare con mouse o tastiera. Scorciatoia, dove si apre (sopra il gioco, sull'altro schermo, in Fanfara) e
+  trasparenza si cambiano. Solo con un gioco di Steam avviato.
+- **Moderazione**: segnala, nascosto da solo dopo alcune segnalazioni, moderatori fidati; niente link, massimo 600
+  caratteri.
+
 ### 👤 Profilo, Attività e backup
 - **Profilo Fanfara facoltativo** con «Accedi con Steam»: la password la scrivi solo sulla pagina di
   Steam, Fanfara riceve soltanto il tuo SteamID pubblico. Un nome come **Nome#1234** (unico) e come
@@ -335,6 +353,7 @@ tutto ogni 12 ore, anche se resta aperta.
 | Aggiornamenti | GitHub | Controllo di una nuova versione e lettura delle sue note |
 | Notifiche (campanella) | **Solo sul tuo PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
 | Profilo Fanfara (facoltativo) | Database di Fanfara | Il tuo SteamID pubblico, il nome#codice e l'avatar che scegli, le tue scelte di privacy. L'accesso avviene sulla pagina di Steam: Fanfara non vede mai la password. Sul tuo PC l'accesso è conservato cifrato da Windows (`account.dat`) |
+| Hunter | Database di Fanfara | I tuoi consigli, messaggi, voti, «Ci sto» e segnalazioni, con il gioco e l'obiettivo a cui si riferiscono; se hai il gioco e quali suoi obiettivi hai sbloccato (letto da Steam, tenuto 6 ore) — consigli e messaggi sono pubblici per i profili Fanfara |
 | Segui, mi piace, Attività | Database di Fanfara | Chi segui, i tuoi mi piace, i tuoi sblocchi degli ultimi 14 giorni — mostrati secondo la tua privacy (Pubblico / Solo amici / Privato) |
 | Stagioni | Servizio di Fanfara → Steam + database | Per i tuoi giochi completati durante una stagione: quando è arrivato il 100%, quanti obiettivi, gli orari di sblocco e il tempo di gioco (letti da Steam per il controllo) e se il gioco conta. Medaglie e asino sono pubblici |
 | Backup delle impostazioni | Database di Fanfara | Solo le preferenze dell'app (fanfara, tema, album, suoni, lingua) — mai la chiave di Steam |

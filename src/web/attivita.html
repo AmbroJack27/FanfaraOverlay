@@ -131,6 +131,12 @@ function feedHtml(){
 }
 
 /* ---------- notifications ---------- */
+var HN=({it:{h_reply:'ha risposto al tuo messaggio',h_seat:'ha risposto «Ci sto» alla tua richiesta di gruppo'},
+  en:{h_reply:'replied to your message',h_seat:'said «Count me in» to your group request'},
+  fr:{h_reply:'a répondu à ton message',h_seat:'a dit «Je viens» à ta demande de groupe'},
+  de:{h_reply:'hat auf deine Nachricht geantwortet',h_seat:'hat bei deiner Gruppenanfrage «Bin dabei» gesagt'},
+  es:{h_reply:'respondió a tu mensaje',h_seat:'dijo «Me apunto» a tu petición de grupo'}})[U.lang]||null;
+if(!HN) HN={h_reply:'replied to your message',h_seat:'said «Count me in» to your group request'};
 function notesHtml(){
   if(V.notes===null) return '<div class="sload"><i style="height:44px"></i><i style="height:44px"></i></div>';
   var nt=(V.me&&V.me.notify)||{}, list=V.notes.filter(function(n){ return !(n.k==='follow'&&nt.fol===false) && !(n.k==='like'&&nt.like===false); });
@@ -144,6 +150,8 @@ function notesHtml(){
   });
   return out.slice(0,12).map(function(g){ var n=g.n, txt;
     if(n.k==='follow') txt=esc(s.followedYou);
+    else if(n.k==='h_reply' || n.k==='h_seat'){ var hr=n.ref||{};   // 0.11: Hunter — a reply to my message, someone joined my «Cerco gruppo»
+      txt=esc(HN[n.k]); if(hr.appid) return '<div class="notif'+(g.fresh?' new':'')+'" data-hunt="'+hr.appid+'|'+esc(hr.api||'')+'">'+U.av(n.who.avatar)+'<div><b>'+U.tag(n.who)+'</b> '+txt+'<small>🏹 Hunter · '+U.ago(n.ts)+'</small></div>'+(g.fresh?'<span class="dot"></span>':'')+'</div>'; }
     else { var e=n.ev||{}, what = e.k==='perfect' ? fmt(s.likedP,{g:e.game}) : e.k==='milestone' ? fmt(s.likedM,{n:e.n}) : fmt(s.likedA,{a:e.name});
       txt = g.count>2 ? esc(fmt(s.digest,{a:'',n:g.count-1,x:e.k==='ach'?e.name:(e.game||e.n)})).replace(/^\s+/,'') : g.count===2 ? esc(fmt(s.digest1,{x:e.k==='ach'?e.name:(e.game||e.n)})) : esc(what); }
     return '<div class="notif'+(g.fresh?' new':'')+'" data-open="'+esc(n.who.id)+'">'+U.av(n.who.avatar)+'<div><b>'+U.tag(n.who)+'</b> '+txt+'<small>'+U.ago(n.ts)+'</small></div>'+(g.fresh?'<span class="dot"></span>':'')+'</div>';
@@ -182,6 +190,7 @@ document.addEventListener('click', function(e){
     else if(a==='create'){ location.href='profilo.html?lang='+U.lang; }
     else if(a==='notifyset'){ location.href='profilo.html?view=set&lang='+U.lang; }
     return; }
+  b=e.target.closest('[data-hunt]'); if(b){ var hp=b.dataset.hunt.split('|'); location.href='hunter.html?g='+hp[0]+(hp[1]?'&a='+encodeURIComponent(hp[1]):'')+'&t=talk&lang='+U.lang; return; }
   b=e.target.closest('[data-open]'); if(b){ U.openProfile(b.dataset.open); }
 });
 document.addEventListener('submit', function(e){ if(e.target.id!=='findf') return; e.preventDefault();

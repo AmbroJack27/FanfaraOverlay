@@ -22,6 +22,7 @@ public partial class SettingsWindow : Window
 
     /// <summary>The Home asked for a Steam sync (the app owns the sync, so it handles this).</summary>
     public event Action? SyncRequested;
+    public event Action? HunterTestRequested;   // 0.11: «Prova il pannello» (Impostazioni di Hunter)
     private string? _artScriptId;
     /// <summary>
     /// 0.6.1: give every page the addresses of the games whose pictures moved (window.FAN_ART), from the
@@ -178,7 +179,7 @@ public partial class SettingsWindow : Window
         var ctx = "?theme=" + _config.Theme + "&fx=" + _config.ThemeFx + "&lang=" + _config.EffectiveLanguage
             + "&fs=" + Config.CleanTextSize(_config.TextSize).ToString(System.Globalization.CultureInfo.InvariantCulture);   // 0.10.1
         // 0.10.1: the sections open inside the shell (web/app.html), which keeps the menu and the scene loaded
-        if (Array.IndexOf(ShellPages, page) >= 0)
+        if (Array.IndexOf(ShellPages, page.Split('?')[0]) >= 0)   // 0.11: also «hunter.html?g=…&a=…»
         {
             var shell = new Uri(Path.Combine(AppContext.BaseDirectory, "web", "app.html")).AbsoluteUri;
             return shell + ctx + "&page=" + Uri.EscapeDataString(page);
@@ -201,7 +202,7 @@ public partial class SettingsWindow : Window
     // The window shows web/app.html: the menu and the theme's scene stay loaded, and each section (Home, Collezione…)
     // loads inside it. The shell tells us which section is showing («shell-page») and forwards our scripts to it.
     private static readonly string[] ShellPages = { "home.html", "collection.html", "history.html", "progressi.html",
-        "classifica.html", "attivita.html", "profilo.html", "settings.html", "guide.html", "feedback.html" };
+        "classifica.html", "attivita.html", "profilo.html", "settings.html", "guide.html", "feedback.html", "hunter.html" };
     private string? _shellPage;
     private bool OnShell => (Web.CoreWebView2?.Source ?? "").Contains("app.html");
     /// <summary>The address of what is showing: the section inside the shell, or the page itself.</summary>
@@ -234,6 +235,7 @@ public partial class SettingsWindow : Window
         else if (src.Contains("profilo.html")) { InjectProfile(); _ = RefreshAccount(); }
         else if (src.Contains("riepilogo.html")) { InjectData(); PushAccount(); _ = PushFriends(); }   // 0.10.1: Cronache
         else if (src.Contains("progressi.html")) InjectData();   // 0.10.1: Progressi (Quasi fatti + Statistiche)
+        else if (src.Contains("hunter.html")) { InjectData(); PushAccount(); PushHunterNow(); }   // 0.11: Hunter
         if (src.Contains("home.html") || src.Contains("profilo.html") || src.Contains("welcome.html")) PushBackup();   // 0.9.0
     }
 
@@ -281,25 +283,15 @@ public partial class SettingsWindow : Window
         PushAccount(await a.RefreshAsync());
     }
     // 0.10.1: the locked achievements of one game (name, description, global %), through the proxy (&all=1).
-    private static readonly System.Net.Http.HttpClient MissHttp = new() { Timeout = TimeSpan.FromSeconds(20) };
     private async System.Threading.Tasks.Task PushMissingAsync(uint appid)
     {
-        string json;
-        try
-        {
-            ulong id = _config.ResolvedSteamId();
-            string b = (_config.SyncProxyUrl ?? "").TrimEnd('/');
-            if (id == 0 || b.Length == 0) json = "{\"ok\":false,\"error\":\"nosteam\",\"appid\":" + appid + "}";
-            else
-            {
-                string url = $"{b}/ach?steamid={id}&appid={appid}&l={SteamHistory.SteamLang(_config.EffectiveLanguage)}&all=1";
-                string raw = await MissHttp.GetStringAsync(url);
-                using (JsonDocument.Parse(raw)) { }   // only valid JSON goes into the page
-                json = raw;
-            }
-        }
-        catch { json = "{\"ok\":false,\"error\":\"network\",\"appid\":" + appid + "}"; }
-        PushJs("fanfaraMissing", json);
+        PushJs("fanfaraMissing", await Hunter.MissingJsonAsync(_config, appid));   // 0.11: shared with the Hunter panel
+    }
+
+    /// <summary>0.11: Hunter — the Steam game running now (0 = none), from the registry like SteamWatcher.</summary>
+    private void PushHunterNow()
+    {
+        try { RunJs($"window.fanfaraHunterNow && window.fanfaraHunterNow({SteamWatcher.ReadRunningAppId()})"); } catch { }
     }
 
     private void PushJs(string fn, string json)
@@ -678,7 +670,7 @@ public partial class SettingsWindow : Window
         try
         {
             var src = CurSrc;
-            if (src.Contains("history.html") || src.Contains("collection.html") || src.Contains("progressi.html")) InjectData();
+            if (src.Contains("history.html") || src.Contains("collection.html") || src.Contains("progressi.html") || src.Contains("hunter.html")) InjectData();
             else if (src.Contains("classifica.html")) { InjectClassifica(); _ = PushWorld(); }
             else if (src.Contains("home.html")) InjectHome();
         }
@@ -903,6 +895,36 @@ public partial class SettingsWindow : Window
             {
                 await CaptureChronAsync(msg);
             }
+            else if (msg.action == "hunter-cfg-get")
+            {
+                PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config));   // 0.11: «Impostazioni di Hunter»
+            }
+            else if (msg.action == "hunter-cfg")
+            {
+                if (msg.hkey != null)
+                {
+                    var k = msg.hkey.Trim();
+                    if (k.Length == 0 || Hunter.Parse(k, out _, out _))
+                    {
+                        bool ok = Hunter.Apply(k);
+                        if (ok) _config.HunterKey = k;
+                        else Hunter.Apply(_config.HunterKey);   // taken by another program: keep the old one working
+                        PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config).TrimEnd('}') + ",\"tried\":" + JsonSerializer.Serialize(k) + ",\"ok\":" + (ok ? "true" : "false") + "}");
+                    }
+                }
+                if (msg.where is "over" or "second" or "app") _config.HunterWhere = msg.where;
+                if (msg.opacity is int op) _config.HunterOpacity = Math.Max(0, Math.Min(60, op));
+                _config.Save();
+                if (msg.hkey == null) PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config));
+            }
+            else if (msg.action == "hunter-test")
+            {
+                HunterTestRequested?.Invoke();   // «Prova il pannello»
+            }
+            else if (msg.action == "hunter-now")
+            {
+                PushHunterNow();   // 0.11: Hunter asks every minute which game is running
+            }
             else if (msg.action == "missing" && msg.appid is uint ma && ma != 0)
             {
                 await PushMissingAsync(ma);   // 0.10.1: «Progressi › Quasi fatti» asks which achievements of a game are still locked
@@ -1125,6 +1147,9 @@ public partial class SettingsWindow : Window
         public string? method { get; set; }         //        GET | POST
         public JsonElement? body { get; set; }      //        POST body
         public string? rid { get; set; }            //        request id, echoed back to the page
+        public string? hkey { get; set; }           // 0.11: Hunter — the panel's shortcut
+        public string? where { get; set; }          //       over | second | app
+        public int? opacity { get; set; }           //       0–60 % see-through
     }
 
     private class CardMeta

@@ -206,7 +206,7 @@ public sealed class Account
 
     // ---------------- 0.9.0 social ----------------
     private static readonly System.Text.RegularExpressions.Regex SocialPath =
-        new(@"^/s/[a-z]{3,10}(\?[A-Za-z0-9_\-=&%.]{0,300})?$", System.Text.RegularExpressions.RegexOptions.Compiled);
+        new(@"^/s/(h/)?[a-z]{3,10}(\?[A-Za-z0-9_\-=&%.]{0,300})?$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>
     /// A social call for the pages (/s/profile, /s/follow, /s/feed…): the page never sees the token, the app adds it.

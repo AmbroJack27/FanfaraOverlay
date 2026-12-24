@@ -84,6 +84,10 @@ public partial class App : System.Windows.Application
         _overlay = new OverlayWindow(_config);
         _overlay.Show();
 
+        // 0.11 «Hunter»: the global shortcut (default Ctrl+F1) opens the panel over the game
+        Hunter.Pressed += () => Dispatcher.BeginInvoke(new Action(ToggleHunter));
+        Hunter.Apply(_config.HunterKey);
+
         // Watch Steam for the running game and freshly unlocked achievements.
         _steam = new SteamWatcher(_config);
         // 0.7.0: as soon as a game starts, fetch its achievement names in Fanfara's language
@@ -452,6 +456,23 @@ public partial class App : System.Windows.Application
     }
 
     /// <summary>Show the single app window, optionally jumping straight to a screen (history/collection).</summary>
+    // 0.11: the Hunter panel, created the first time the shortcut is pressed and then kept (hidden) for instant reopening
+    private HunterPanel? _hunter;
+    private void ToggleHunter() => ToggleHunter(false);
+    private void ToggleHunter(bool test)
+    {
+        try
+        {
+            if (_hunter == null)
+            {
+                _hunter = new HunterPanel(_config, _store!, _games!);
+                _hunter.OpenInApp += page => ShowSettings(page);
+            }
+            _hunter.Toggle(test);
+        }
+        catch { }
+    }
+
     private void ShowSettings(string? page = null)
     {
         // 0.6.2: opening the window also looks for a new version (at most every 10 minutes)
@@ -466,6 +487,7 @@ public partial class App : System.Windows.Application
             _settings = new SettingsWindow(_config, _overlay!, _store!, _games!, page);
             // The Home's "Sincronizzato" chip can start a sync; it runs quietly (no message boxes).
             _settings.SyncRequested += () => _ = RunBackfillAsync(manual: false);
+            _settings.HunterTestRequested += () => ToggleHunter(true);   // 0.11: «Prova il pannello»
             _settings.UpdateRequested += () => _ = InstallUpdateAsync();
             _settings.UpdateForceRequested += () => { _installAfterGame = false; _ = InstallUpdateAsync(force: true); };
             _settings.UpdateCheckRequested += async () =>

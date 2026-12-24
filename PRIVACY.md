@@ -1,6 +1,6 @@
 # Fanfara — Privacy policy
 
-*Last updated: December 2026 (Fanfara 0.10.0)* · [Italiano](PRIVACY.it.md)
+*Last updated: December 2026 (Fanfara 0.11.0)* · [Italiano](PRIVACY.it.md)
 
 Fanfara is a free, open-source hobby project. This page explains, in plain words, which data Fanfara
 uses, where it goes and how you control it. The code of everything described here is public in this
@@ -33,6 +33,7 @@ Steam Web API key secret, so you never need one.
 | **Social**: who you follow, your blocks, your likes, your unlocks and 100%s of the **last 14 days** (at most 300), your notifications | If you use them | Follow, likes, Activity | Your follows and unlocks are visible according to your privacy; blocks and notifications only to you |
 | **Seasons** (from 1 January 2027): for each game you complete 100% during a season, the service asks Steam for its achievements (with their unlock times) and your play time, and keeps when the 100% happened, how many achievements the game has and whether it counts (or why it was set aside); a weekly snapshot of your season rank; medals won; a «suspected» or «donkey» mark set by the checks or by the staff | When your score is sent, with a profile | The season race and its checks against achievement unlockers | The season boards, medals and the donkey are public like the world leaderboard; set-aside games and the reasons are seen only by you and the staff |
 | **Settings backup**: app preferences only (fanfare, theme, albums, sounds, language, position, duration, volume) | With a profile | Restore your settings and keep two PCs in step | Only you |
+| **Hunter** (0.11): your tips, messages, «Looking for group» requests, votes, «Count me in» and reports, with the game and achievement; whether you own the game and which of its achievements you unlocked (read from Steam, kept about 6 hours) | If you use Hunter | Tips and discussions, checking who may write, moderation | Tips and messages: everyone with a Fanfara profile; votes, reports and what Steam says: nobody (reports: the moderators) |
 | Sign-in sessions: a SHA-256 fingerprint of the token, dates | With a profile | To recognise your app | Nobody |
 | **Feedback**, **showcase** posts and **reports** | Only when you send them | To improve Fanfara, the Discord showcase, moderation | The Fanfara team (on Discord); your SteamID only as an anonymous hash for feedback |
 
@@ -50,6 +51,7 @@ things tied to one PC (start with Windows, game fixes, screens).
 - Profile, social data, backup and collection copy: until you change or delete them, or delete your account.
 - Activity: only unlocks of the last 14 days are added; at most 300 per player are kept.
 - Seasons: games, weekly ranks, medals and marks are kept as the history of the seasons, until you delete your account.
+- Hunter: tips and messages until you delete them or your account; what Steam says about your games is refreshed every 6 hours.
 - Notifications: removed after about 60 days. Daily anti-spam counters: about 2 days.
 - Unfinished sign-ins: 10 minutes. Sign-in sessions: until you sign out of that PC or delete the account.
 - Feedback, showcase posts and reports: as long as they are useful to fix problems and moderate.

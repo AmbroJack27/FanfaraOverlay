@@ -108,6 +108,12 @@ public class Config
     // Outcome of the last full Steam sync: "" (never) | ok | private | nosteam | noproxy | error.
     // The Home shows a fixed warning while it's "private", and the guided setup reads it.
     public string SyncState { get; set; } = "";
+    // ---- 0.11: Hunter, the panel over the game ----
+    // The global shortcut that opens/closes it ("Ctrl+F1", "Alt+Shift+H"…; "" = off), where it opens
+    // ("over" the game · "second" screen · "app" = in Fanfara's window) and how see-through it is (0–60 %).
+    public string HunterKey { get; set; } = "Ctrl+F1";
+    public string HunterWhere { get; set; } = "over";
+    public int HunterOpacity { get; set; } = 15;
 
     // Game .exe paths we've applied the fix to (so we don't re-notify, and can undo on disable).
     public List<string> OptimizedGames { get; set; } = new();

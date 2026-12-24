@@ -7,7 +7,7 @@
 (function(){
   var stage=document.getElementById('fan-shell-stage');
   var HOST=!!(window.chrome && window.chrome.webview);
-  var SECTIONS=['home','collection','history','progressi','classifica','attivita','profilo','settings','guide','feedback'];
+  var SECTIONS=['home','collection','history','progressi','classifica','attivita','profilo','settings','guide','feedback','hunter'];
   var cur=null, next=null, target=null, waitT=0, curPage='';
   /* sections you have seen stay ready, hidden (the last few): going back to one is immediate, and the app refreshes
      its data as it appears. Hovering a menu entry also starts loading that section ahead. */

@@ -3,11 +3,11 @@
    page's old «Home» button and title, inside its sticky top bar. Theme and language travel in the link. */
 (function(){
   var T={
-    it:{fan:'Fanfare',sup:'Super Fanfara',tem:'Temi',g1:'La tua raccolta',g2:'Insieme agli altri',back:'Indietro',home:'Home',coll:'Collezione',hist:'Cronologia',prog:'Progressi',rank:'Classifica',act:'Attività',prof:'Profilo',set:'Impostazioni',guide:'Guida',fb:'Feedback'},
-    en:{fan:'Fanfares',sup:'Super Fanfara',tem:'Themes',g1:'Your collection',g2:'With others',back:'Back',home:'Home',coll:'Collection',hist:'History',prog:'Progress',rank:'Leaderboard',act:'Activity',prof:'Profile',set:'Settings',guide:'Guide',fb:'Feedback'},
-    fr:{fan:'Fanfares',sup:'Super Fanfara',tem:'Thèmes',g1:'Ta collection',g2:'Avec les autres',back:'Retour',home:'Accueil',coll:'Collection',hist:'Historique',prog:'Progression',rank:'Classement',act:'Activité',prof:'Profil',set:'Réglages',guide:'Guide',fb:'Avis'},
-    de:{fan:'Fanfaren',sup:'Super-Fanfara',tem:'Designs',g1:'Deine Sammlung',g2:'Mit anderen',back:'Zurück',home:'Start',coll:'Sammlung',hist:'Verlauf',prog:'Fortschritt',rank:'Rangliste',act:'Aktivität',prof:'Profil',set:'Einstellungen',guide:'Anleitung',fb:'Feedback'},
-    es:{fan:'Fanfarrias',sup:'Super Fanfara',tem:'Temas',g1:'Tu colección',g2:'Con los demás',back:'Atrás',home:'Inicio',coll:'Colección',hist:'Historial',prog:'Progreso',rank:'Clasificación',act:'Actividad',prof:'Perfil',set:'Ajustes',guide:'Guía',fb:'Opinión'}
+    it:{hunt:'Hunter',fan:'Fanfare',sup:'Super Fanfara',tem:'Temi',g1:'La tua raccolta',g2:'Insieme agli altri',back:'Indietro',home:'Home',coll:'Collezione',hist:'Cronologia',prog:'Progressi',rank:'Classifica',act:'Attività',prof:'Profilo',set:'Impostazioni',guide:'Guida',fb:'Feedback'},
+    en:{hunt:'Hunter',fan:'Fanfares',sup:'Super Fanfara',tem:'Themes',g1:'Your collection',g2:'With others',back:'Back',home:'Home',coll:'Collection',hist:'History',prog:'Progress',rank:'Leaderboard',act:'Activity',prof:'Profile',set:'Settings',guide:'Guide',fb:'Feedback'},
+    fr:{hunt:'Hunter',fan:'Fanfares',sup:'Super Fanfara',tem:'Thèmes',g1:'Ta collection',g2:'Avec les autres',back:'Retour',home:'Accueil',coll:'Collection',hist:'Historique',prog:'Progression',rank:'Classement',act:'Activité',prof:'Profil',set:'Réglages',guide:'Guide',fb:'Avis'},
+    de:{hunt:'Hunter',fan:'Fanfaren',sup:'Super-Fanfara',tem:'Designs',g1:'Deine Sammlung',g2:'Mit anderen',back:'Zurück',home:'Start',coll:'Sammlung',hist:'Verlauf',prog:'Fortschritt',rank:'Rangliste',act:'Aktivität',prof:'Profil',set:'Einstellungen',guide:'Anleitung',fb:'Feedback'},
+    es:{hunt:'Hunter',fan:'Fanfarrias',sup:'Super Fanfara',tem:'Temas',g1:'Tu colección',g2:'Con los demás',back:'Atrás',home:'Inicio',coll:'Colección',hist:'Historial',prog:'Progreso',rank:'Clasificación',act:'Actividad',prof:'Perfil',set:'Ajustes',guide:'Guía',fb:'Opinión'}
   };
   var P='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
   var IC={
@@ -15,6 +15,7 @@
     coll:'<rect x="3" y="4" width="13" height="16" rx="2"/><path d="M8 2.5l10 2.2a2 2 0 0 1 1.5 2.4l-2.3 10.6"/>',
     hist:'<path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/><path d="M12 8v4l3 2"/>',
     prog:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    hunt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',
     rank:'<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5 7 22l5-3 5 3-1.5-9.5"/>',
     act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
@@ -36,13 +37,14 @@
     {k:'v010-seasons',  page:'rank', auto:true},   // seasons, medals (seen: opening the Leaderboard)
     {k:'v0101-chron',   page:'home'},              // 0.10.1: «Cronache» banner (seen: opening it)
     {k:'v0101-prog',    page:'prog', auto:true},   // 0.10.1: the new «Progressi» page (seen: opening it)
-    {k:'v0101-temi',    page:'tem', auto:true}     // 0.10.1: 14 full themes, each with its own Collection book (seen: opening «Temi»)
+    {k:'v0101-temi',    page:'tem', auto:true},    // 0.10.1: 14 full themes, each with its own Collection book (seen: opening «Temi»)
+    {k:'v011-hunter',   page:'hunt', auto:true}    // 0.11: «Hunter», tips and discussions for every achievement (seen: opening it)
   ];
   var NT={it:'Nuovo',en:'New',fr:'Nouveau',de:'Neu',es:'Nuevo'};
   function seenSet(){ try{ return JSON.parse(localStorage.getItem('fan-new-seen')||'{}')||{}; }catch(e){ return {}; } }
   function isNew(k){ var s=seenSet(); return !!NEWS.filter(function(n){ return n.k===k; }).length && !s[k] && !s.__all; }
-  var PAGES={act:'attivita.html',home:'home.html',coll:'collection.html',hist:'history.html',prog:'progressi.html',rank:'classifica.html',prof:'profilo.html',set:'settings.html',fan:'settings.html?view=fan',sup:'settings.html?view=sup',tem:'settings.html?view=tem',guide:'guide.html',fb:'feedback.html'};
-  var ORDER=['home','g1','coll','hist','prog','g2','rank','act','prof','grow','fan','sup','tem','set','g3','guide','fb'];   // 0.10.1: Fanfare · Super Fanfara · Temi have their own pages   // 0.10.0: side bar with groups
+  var PAGES={act:'attivita.html',home:'home.html',coll:'collection.html',hist:'history.html',prog:'progressi.html',rank:'classifica.html',prof:'profilo.html',hunt:'hunter.html',set:'settings.html',fan:'settings.html?view=fan',sup:'settings.html?view=sup',tem:'settings.html?view=tem',guide:'guide.html',fb:'feedback.html'};
+  var ORDER=['home','g1','coll','hist','prog','g2','rank','act','hunt','prof','grow','fan','sup','tem','set','g3','guide','fb'];   // 0.10.1: Fanfare · Super Fanfara · Temi have their own pages   // 0.10.0: side bar with groups
 
   /* 0.9.0: social calls go through the app, which adds the account's token (the page never sees it):
      FanSocial.call('GET','/s/profile?id=…').then(function(r){ … }). Outside the app a page may set FanSocialDemo. */

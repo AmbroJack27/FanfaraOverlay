@@ -1189,6 +1189,19 @@ async function meDelete(request, acc, env) {
       env.DB.prepare('DELETE FROM season_week WHERE account=?').bind(acc.id),
       env.DB.prepare('DELETE FROM awards WHERE account=?').bind(acc.id));
   } catch (e) {}
+  try {   // 0.11 Hunter: my tips (and their votes), my messages, my votes, my seats, my reports, my moderator role
+    await ensureHunter(env);
+    stmts.push(
+      env.DB.prepare('DELETE FROM h_votes WHERE tip IN (SELECT id FROM h_tips WHERE account=?)').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_tips WHERE account=?').bind(acc.id),
+      env.DB.prepare('UPDATE h_tips SET votes = votes - COALESCE((SELECT v FROM h_votes WHERE h_votes.tip=h_tips.id AND h_votes.account=?), 0) WHERE id IN (SELECT tip FROM h_votes WHERE account=?)').bind(acc.id, acc.id),
+      env.DB.prepare('DELETE FROM h_votes WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_seats WHERE account=? OR msg IN (SELECT id FROM h_msgs WHERE account=?)').bind(acc.id, acc.id),
+      env.DB.prepare('DELETE FROM h_msgs WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_reps WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_mods WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_own WHERE account=?').bind(acc.id));
+  } catch (e) {}
   await env.DB.batch(stmts);
   return json({ ok: true });
 }
@@ -1613,7 +1626,7 @@ async function sNotes(viewer, env) {
   const un = { n: await unseenNotes(viewer, env) };
   if (Math.random() < 0.05) { try { await env.DB.prepare('DELETE FROM notes WHERE account=? AND ts<?').bind(viewer.id, now() - 60 * 86400).run(); } catch (e) {} }
   return json({ ok: true, unseen: un ? un.n : 0, notes: rows.map(n => ({ id: n.id, k: n.kind, ts: n.ts, seen: !!n.seen,
-    who: { id: n.actor, name: n.a_name, code: n.a_code, avatar: n.a_avatar }, ev: n.event ? { ev: n.event, name: n.e_name || '', game: n.e_game || '', k: n.e_kind || '', n: n.e_n || 0 } : null })) });
+    who: { id: n.actor, name: n.a_name, code: n.a_code, avatar: n.a_avatar }, ref: n.ref ? jparse(n.ref, null) : null, ev: n.event ? { ev: n.event, name: n.e_name || '', game: n.e_game || '', k: n.e_kind || '', n: n.e_n || 0 } : null })) });
 }
 
 async function sReport(viewer, request, env, ctx) {
@@ -1671,12 +1684,324 @@ async function sColl(viewer, url, env, ctx) {
   return json({ ok: true, ts: row.ts, cards: row.cards, name: see.a.name, code: see.a.code, avatar: see.a.avatar, data: row.data });
 }
 
+// ---------------------------------------------------------------------------
+// 0.11 «Hunter»: tips and discussions for every achievement, written by players.
+// Only with a Fanfara profile (/s/h/…, token added by the app). Tables are created automatically:
+//   h_tips   one tip per player per achievement (only who unlocked it), voted Useful / not
+//   h_votes  the votes on tips
+//   h_msgs   discussion messages (only who owns the game); parent = the message answered; kind 'grp' = «Cerco gruppo»
+//   h_seats  who said «Ci sto» to a «Cerco gruppo»
+//   h_reps   reports; 3 reports hide a post until a moderator looks at it
+//   h_mods   moderators (level 1: hide / restore / mark spoiler; level 2: also delete for good)
+//   h_own    6-hour memory of «does this player own the game / which achievements did they unlock»
+// ---------------------------------------------------------------------------
+const H_MODS = [['alarion', '4257', 1], ['jackpingruz', '2705', 1]];   // name key + code, level
+const H_LANGS = ['it', 'en', 'fr', 'de', 'es'];
+const H_LINK = /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]+\.(com|net|org|it|gg|io|ly|ru|xyz|tv|me)\b)/i;
+const H_BAD = /\b(negr[oi]|frocio|ricchion[ei]|nigg(a|er)s?|faggots?|retard(ed)?|kys|schwuchtel|maricon(es)?|pédé|bougnoule)\b/i;
+Object.assign(LIMITS, { h_tip: 30, h_msg: 80, h_vote: 400, h_seat: 60, h_rep: 20 });
+
+let H_OK = false;
+async function ensureHunter(env) {
+  if (H_OK) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS h_tips (id INTEGER PRIMARY KEY AUTOINCREMENT, appid INTEGER NOT NULL, api TEXT NOT NULL, account TEXT NOT NULL,
+      lang TEXT NOT NULL, txt TEXT NOT NULL, spo TEXT NOT NULL DEFAULT '', votes INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0,
+      reps INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, upd INTEGER NOT NULL, UNIQUE (appid, api, account))`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS h_tips_game ON h_tips(appid, api)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_votes (tip INTEGER NOT NULL, account TEXT NOT NULL, v INTEGER NOT NULL, PRIMARY KEY (tip, account))'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS h_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, appid INTEGER NOT NULL, api TEXT NOT NULL, account TEXT NOT NULL,
+      parent INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'msg', lang TEXT NOT NULL, txt TEXT NOT NULL, spo INTEGER NOT NULL DEFAULT 0,
+      un INTEGER NOT NULL DEFAULT 0, meta TEXT NOT NULL DEFAULT '', hidden INTEGER NOT NULL DEFAULT 0, reps INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS h_msgs_game ON h_msgs(appid, api, parent)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_seats (msg INTEGER NOT NULL, account TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (msg, account))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_reps (k TEXT NOT NULL, id INTEGER NOT NULL, account TEXT NOT NULL, why TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (k, id, account))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_mods (account TEXT PRIMARY KEY, level INTEGER NOT NULL, ts INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_own (account TEXT NOT NULL, appid INTEGER NOT NULL, own INTEGER NOT NULL, unl TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, appid))')
+  ]);
+  try { await env.DB.prepare('ALTER TABLE notes ADD COLUMN ref TEXT').run(); } catch (e) { /* already there */ }
+  // the first moderators (by name#code, as soon as their profiles exist)
+  for (const [k, code, lv] of H_MODS) {
+    try {
+      const a = await env.DB.prepare('SELECT id FROM accounts WHERE name_key=? AND code=?').bind(k, code).first();
+      if (a) await env.DB.prepare('INSERT OR IGNORE INTO h_mods (account, level, ts) VALUES (?,?,?)').bind(a.id, lv, now()).run();
+    } catch (e) {}
+  }
+  H_OK = true;
+}
+
+async function hModLevel(env, acc) {
+  const r = await env.DB.prepare('SELECT level FROM h_mods WHERE account=?').bind(acc.id).first();
+  return r ? r.level : 0;
+}
+
+// Does this player own the game, and which achievements did they unlock? From Steam, remembered 6 hours
+// (fresh = ask again if the memory is older than 2 minutes: right after an unlock the tip box must open).
+async function hOwn(env, acc, appid, fresh) {
+  const t = now();
+  const row = await env.DB.prepare('SELECT own, unl, ts FROM h_own WHERE account=? AND appid=?').bind(acc.id, appid).first();
+  if (row && t - row.ts < (fresh ? 120 : 6 * 3600)) return { own: row.own, unl: jparse(row.unl, []) };
+  const r = await fetch(`${STEAM}/ISteamUserStats/GetPlayerAchievements/v1/?key=${env.STEAM_KEY}&steamid=${acc.steamid}&appid=${appid}&format=json`);
+  let own = 0, unl = [];
+  const j = await r.json().catch(() => ({}));
+  const ps = j && j.playerstats;
+  if (r.status === 403 || /not public|private/i.test(String((ps && ps.error) || ''))) own = -1;   // hidden by Steam privacy
+  else if (r.ok && ps && ps.success !== false && Array.isArray(ps.achievements)) { own = 1; unl = ps.achievements.filter(a => a.achieved === 1).map(a => a.apiname); }
+  else if (!r.ok && r.status !== 400) return row ? { own: row.own, unl: jparse(row.unl, []) } : { own: 0, unl: [], busy: true };   // Steam busy: keep what we knew
+  await env.DB.prepare('INSERT INTO h_own (account, appid, own, unl, ts) VALUES (?,?,?,?,?) ON CONFLICT(account, appid) DO UPDATE SET own=excluded.own, unl=excluded.unl, ts=excluded.ts')
+    .bind(acc.id, appid, own, JSON.stringify(unl), t).run();
+  return { own, unl };
+}
+
+function hText(raw, max) {
+  const s = String(raw == null ? '' : raw).normalize('NFKC').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (s.length < 3) return { error: 'short' };
+  if (s.length > max) return { error: 'long' };
+  if (H_LINK.test(s)) return { error: 'link' };
+  if (H_BAD.test(s)) return { error: 'words' };
+  return { txt: s };
+}
+const hLang = l => H_LANGS.includes(l) ? l : 'en';
+const hApi = s => typeof s === 'string' && s.length > 0 && s.length <= 128 ? s : null;
+const hApp = n => { n = Number(n); return Number.isInteger(n) && n > 0 && n < 1e8 ? n : 0; };
+// a «Cerco gruppo» stays open 24 hours, or until 3 hours after the chosen day and time
+function hGrpEnd(m, ts) { return m && m.at ? Number(m.at) + 3 * 3600 : ts + 86400; }
+function hWho(r, p) { return { id: r[p + 'id'], name: r[p + 'name'], code: r[p + 'code'], avatar: r[p + 'avatar'] }; }
+
+// Steam: how many people are playing right now (public figure), remembered 5 minutes
+async function hNowPlaying(appid, ctx) {
+  const key = new Request('https://cache.fanfara/hnow/' + appid);
+  try { const c = await caches.default.match(key); if (c) return (await c.json()).n; } catch (e) {}
+  let n = null;
+  try {
+    const r = await fetch(`${STEAM}/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${appid}&format=json`);
+    const j = await r.json(); if (j && j.response && j.response.result === 1) n = j.response.player_count;
+  } catch (e) {}
+  try { ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify({ n }), { headers: { 'Cache-Control': 'max-age=300' } }))); } catch (e) {}
+  return n;
+}
+
+// the numbers of a game: tips / messages / open groups per achievement, the best tip of each, players now
+async function hGame(viewer, url, env, ctx) {
+  const appid = hApp(url.searchParams.get('appid')); if (!appid) return json({ ok: false, error: 'appid' }, 400);
+  const t = now();
+  const [tc, mc, gc, best, mod, np] = await Promise.all([
+    env.DB.prepare('SELECT api, COUNT(*) AS n FROM h_tips WHERE appid=? AND hidden=0 GROUP BY api').bind(appid).all(),
+    env.DB.prepare("SELECT api, COUNT(*) AS n FROM h_msgs WHERE appid=? AND hidden=0 AND parent=0 GROUP BY api").bind(appid).all(),
+    env.DB.prepare("SELECT api, meta, ts FROM h_msgs WHERE appid=? AND hidden=0 AND kind='grp' AND parent=0 AND ts>?").bind(appid, t - 15 * 86400).all(),
+    env.DB.prepare(`SELECT * FROM (SELECT t.api, t.txt, t.lang, t.votes, a.name AS a_name, ROW_NUMBER() OVER (PARTITION BY t.api ORDER BY t.votes DESC, t.ts ASC) AS rk
+      FROM h_tips t JOIN accounts a ON a.id=t.account WHERE t.appid=? AND t.hidden=0 AND a.banned=0) WHERE rk=1`).bind(appid).all(),
+    hModLevel(env, viewer),
+    hNowPlaying(appid, ctx)
+  ]);
+  const counts = {};
+  const put = (rows, k) => (rows.results || []).forEach(r => { (counts[r.api] = counts[r.api] || { t: 0, m: 0, g: 0 })[k] = r.n; });
+  put(tc, 't'); put(mc, 'm');
+  (gc.results || []).forEach(r => { if (t < hGrpEnd(jparse(r.meta, {}), r.ts)) (counts[r.api] = counts[r.api] || { t: 0, m: 0, g: 0 }).g++; });   // open groups only
+  const top = {}; (best.results || []).forEach(r => { top[r.api] = { txt: r.txt, lang: r.lang, votes: r.votes, who: r.a_name }; });
+  return json({ ok: true, appid, now: np, counts, best: top, mod });
+}
+
+// one achievement: its tips and its discussion, and what this player may do there
+async function hAch(viewer, url, env) {
+  const appid = hApp(url.searchParams.get('appid')), api = hApi(url.searchParams.get('api'));
+  if (!appid || !api) return json({ ok: false, error: 'args' }, 400);
+  const t = now();
+  const [own, mod, tips, msgs] = await Promise.all([
+    hOwn(env, viewer, appid, false),
+    hModLevel(env, viewer),
+    env.DB.prepare(`SELECT t.*, a.id AS a_id, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, v.v AS my, m.level AS a_mod
+      FROM h_tips t JOIN accounts a ON a.id=t.account LEFT JOIN h_votes v ON v.tip=t.id AND v.account=? LEFT JOIN h_mods m ON m.account=t.account
+      WHERE t.appid=? AND t.api=? AND a.banned=0 ORDER BY t.votes DESC, t.ts ASC LIMIT 200`).bind(viewer.id, appid, api).all(),
+    env.DB.prepare(`SELECT h.*, a.id AS a_id, a.name AS a_name, a.code AS a_code, a.avatar AS a_avatar, m.level AS a_mod
+      FROM h_msgs h JOIN accounts a ON a.id=h.account LEFT JOIN h_mods m ON m.account=h.account
+      WHERE h.appid=? AND h.api=? AND a.banned=0 ORDER BY h.ts DESC LIMIT 400`).bind(appid, api).all()
+  ]);
+  const blocked = new Set(((await env.DB.prepare('SELECT blocked FROM blocks WHERE blocker=?').bind(viewer.id).all()).results || []).map(r => r.blocked));
+  const seeHidden = mod > 0;
+  const T = (tips.results || []).filter(r => !blocked.has(r.account) && (!r.hidden || seeHidden || r.account === viewer.id)).map(r => ({
+    id: r.id, who: hWho(r, 'a_'), lang: r.lang, txt: r.txt, spo: r.spo, votes: r.votes, my: r.my || 0, mine: r.account === viewer.id,
+    mod: !!r.a_mod, hidden: !!r.hidden, ts: r.ts }));
+  const rows = (msgs.results || []).filter(r => !blocked.has(r.account));
+  const groups = rows.filter(r => r.kind === 'grp').map(r => r.id);
+  const seats = {};
+  if (groups.length) {
+    const s = await env.DB.prepare(`SELECT s.msg, a.id, a.name, a.code, a.avatar FROM h_seats s JOIN accounts a ON a.id=s.account WHERE s.msg IN (${groups.map(() => '?').join(',')}) ORDER BY s.ts`).bind(...groups).all();
+    (s.results || []).forEach(r => { (seats[r.msg] = seats[r.msg] || []).push({ id: r.id, name: r.name, code: r.code, avatar: r.avatar }); });
+  }
+  const one = r => {
+    const o = { id: r.id, who: hWho(r, 'a_'), lang: r.lang, txt: (r.hidden && !seeHidden && r.account !== viewer.id) ? '' : r.txt, spo: !!r.spo,
+      un: !!r.un, mod: !!r.a_mod, hidden: !!r.hidden, mine: r.account === viewer.id, ts: r.ts, kind: r.kind };
+    if (r.kind === 'grp') { const m = jparse(r.meta, {}); o.grp = { when: m.when || '', need: m.need || 1, ach: m.ach || '', open: t < hGrpEnd(m, r.ts), at: m.at || 0,
+      seats: seats[r.id] || [], joined: (seats[r.id] || []).some(s => s.id === viewer.id) }; }
+    return o;
+  };
+  const top = rows.filter(r => !r.parent).map(one);
+  const byParent = {}; rows.filter(r => r.parent).forEach(r => { (byParent[r.parent] = byParent[r.parent] || []).push(one(r)); });
+  top.forEach(m => { m.reps = (byParent[m.id] || []).sort((a, b) => a.ts - b.ts); });
+  const unl = own.unl.includes(api);
+  return json({ ok: true, appid, api, tips: T, msgs: top,
+    me: { own: own.own, unlocked: unl, canTip: own.own === 1 && unl, canTalk: own.own === 1, mod, myTip: T.find(x => x.mine) || null } });
+}
+
+async function hTipPut(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid), api = hApi(b && b.api);
+  if (!appid || !api) return json({ ok: false, error: 'args' }, 400);
+  const x = hText(b.txt, 600); if (x.error) return json({ ok: false, error: x.error }, 400);
+  let spo = ''; if (b.spo) { const y = hText(b.spo, 600); if (y.error) return json({ ok: false, error: y.error }, 400); spo = y.txt; }
+  let own = await hOwn(env, viewer, appid, false);
+  if (!own.unl.includes(api)) own = await hOwn(env, viewer, appid, true);   // just unlocked? ask Steam again
+  if (own.own === -1) return json({ ok: false, error: 'private' }, 403);
+  if (!own.unl.includes(api)) return json({ ok: false, error: 'locked' }, 403);
+  if (!(await hit(env, viewer, 'h_tip'))) return json({ ok: false, error: 'limit' }, 429);
+  const t = now();
+  await env.DB.prepare(`INSERT INTO h_tips (appid, api, account, lang, txt, spo, ts, upd) VALUES (?,?,?,?,?,?,?,?)
+    ON CONFLICT(appid, api, account) DO UPDATE SET lang=excluded.lang, txt=excluded.txt, spo=excluded.spo, upd=excluded.upd`)
+    .bind(appid, api, viewer.id, hLang(b.lang), x.txt, spo, t, t).run();
+  return json({ ok: true });
+}
+
+async function hMsgPut(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid), api = hApi(b && b.api);
+  if (!appid || !api) return json({ ok: false, error: 'args' }, 400);
+  const grp = b.grp && typeof b.grp === 'object';
+  const x = hText(b.txt, grp ? 300 : 600); if (x.error) return json({ ok: false, error: x.error }, 400);
+  const own = await hOwn(env, viewer, appid, false);
+  if (own.own === -1) return json({ ok: false, error: 'private' }, 403);
+  if (own.own !== 1) return json({ ok: false, error: 'notowned' }, 403);
+  let parent = 0, pRow = null;
+  if (b.parent) {
+    pRow = await env.DB.prepare('SELECT id, account, appid, api, parent FROM h_msgs WHERE id=?').bind(Number(b.parent) || 0).first();
+    if (!pRow || pRow.appid !== appid || pRow.api !== api || pRow.parent) return json({ ok: false, error: 'parent' }, 400);
+    parent = pRow.id;
+  }
+  if (!(await hit(env, viewer, 'h_msg'))) return json({ ok: false, error: 'limit' }, 429);
+  let meta = '';
+  if (grp && !parent) {
+    const need = Math.max(1, Math.min(8, Number(b.grp.need) || 1));
+    const when = String(b.grp.when || '').slice(0, 40), ach = String(b.grp.ach || '').slice(0, 120);
+    let at = Math.round(Number(b.grp.at) || 0);                       // a chosen day and time (unix seconds), up to 14 days ahead
+    const t0 = now(); if (at && (at < t0 - 900 || at > t0 + 14 * 86400)) return json({ ok: false, error: 'when' }, 400);
+    meta = JSON.stringify(at ? { need, when, ach, at } : { need, when, ach });
+  }
+  const t = now();
+  const r = await env.DB.prepare('INSERT INTO h_msgs (appid, api, account, parent, kind, lang, txt, spo, un, meta, ts) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+    .bind(appid, api, viewer.id, parent, meta ? 'grp' : 'msg', hLang(b.lang), x.txt, b.spo ? 1 : 0, own.unl.includes(api) ? 1 : 0, meta, t).run();
+  if (pRow && pRow.account !== viewer.id) {
+    try { await env.DB.prepare("INSERT INTO notes (account, kind, actor, event, ts, ref) VALUES (?, 'h_reply', ?, 0, ?, ?)")
+      .bind(pRow.account, viewer.id, t, JSON.stringify({ appid, api, msg: parent })).run(); } catch (e) {}
+  }
+  return json({ ok: true, id: r.meta && r.meta.last_row_id });
+}
+
+async function hVote(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const id = Number(b && b.id) || 0, v = [1, -1, 0].includes(b && b.v) ? b.v : 0;
+  const tip = await env.DB.prepare('SELECT id, account FROM h_tips WHERE id=?').bind(id).first();
+  if (!tip) return json({ ok: false, error: 'not_found' }, 404);
+  if (tip.account === viewer.id) return json({ ok: false, error: 'own' }, 400);
+  if (!(await hit(env, viewer, 'h_vote'))) return json({ ok: false, error: 'limit' }, 429);
+  if (v) await env.DB.prepare('INSERT INTO h_votes (tip, account, v) VALUES (?,?,?) ON CONFLICT(tip, account) DO UPDATE SET v=excluded.v').bind(id, viewer.id, v).run();
+  else await env.DB.prepare('DELETE FROM h_votes WHERE tip=? AND account=?').bind(id, viewer.id).run();
+  await env.DB.prepare('UPDATE h_tips SET votes=(SELECT COALESCE(SUM(v),0) FROM h_votes WHERE tip=?) WHERE id=?').bind(id, id).run();
+  const r = await env.DB.prepare('SELECT votes FROM h_tips WHERE id=?').bind(id).first();
+  return json({ ok: true, votes: r ? r.votes : 0 });
+}
+
+async function hSeat(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const id = Number(b && b.id) || 0, on = !!(b && b.on);
+  const m = await env.DB.prepare("SELECT id, account, appid, api, meta, ts, hidden FROM h_msgs WHERE id=? AND kind='grp'").bind(id).first();
+  if (!m || m.hidden) return json({ ok: false, error: 'not_found' }, 404);
+  if (m.account === viewer.id) return json({ ok: false, error: 'own' }, 400);
+  if (on) {
+    if (now() >= hGrpEnd(jparse(m.meta, {}), m.ts)) return json({ ok: false, error: 'closed' }, 400);
+    const own = await hOwn(env, viewer, m.appid, false);
+    if (own.own !== 1) return json({ ok: false, error: own.own === -1 ? 'private' : 'notowned' }, 403);
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM h_seats WHERE msg=?').bind(id).first();
+    if (n && n.n >= (jparse(m.meta, {}).need || 1)) return json({ ok: false, error: 'full' }, 400);
+    if (!(await hit(env, viewer, 'h_seat'))) return json({ ok: false, error: 'limit' }, 429);
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO h_seats (msg, account, ts) VALUES (?,?,?)').bind(id, viewer.id, now()).run();
+    if (r.meta && r.meta.changes) {
+      try { await env.DB.prepare("INSERT INTO notes (account, kind, actor, event, ts, ref) VALUES (?, 'h_seat', ?, 0, ?, ?)")
+        .bind(m.account, viewer.id, now(), JSON.stringify({ appid: m.appid, api: m.api, msg: id })).run(); } catch (e) {}
+    }
+  } else await env.DB.prepare('DELETE FROM h_seats WHERE msg=? AND account=?').bind(id, viewer.id).run();
+  return json({ ok: true });
+}
+
+async function hReport(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const k = b && (b.k === 't' ? 't' : b.k === 'm' ? 'm' : ''), id = Number(b && b.id) || 0;
+  const why = ['rude', 'spoiler', 'spam', 'wrong', 'other'].includes(b && b.why) ? b.why : 'other';
+  if (!k || !id) return json({ ok: false, error: 'args' }, 400);
+  const tbl = k === 't' ? 'h_tips' : 'h_msgs';
+  const row = await env.DB.prepare(`SELECT id, account FROM ${tbl} WHERE id=?`).bind(id).first();
+  if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  if (row.account === viewer.id) return json({ ok: false, error: 'own' }, 400);
+  if (!(await hit(env, viewer, 'h_rep'))) return json({ ok: false, error: 'limit' }, 429);
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO h_reps (k, id, account, why, ts) VALUES (?,?,?,?,?)').bind(k, id, viewer.id, why, now()).run();
+  if (r.meta && r.meta.changes) {
+    await env.DB.prepare(`UPDATE ${tbl} SET reps=reps+1, hidden=CASE WHEN reps+1>=3 THEN 1 ELSE hidden END WHERE id=?`).bind(id).run();   // 3 reports: hidden until a moderator looks
+  }
+  return json({ ok: true });
+}
+
+// delete your own tip or message (a moderator can hide / restore / mark as spoiler; level 2 can delete anything)
+async function hMod(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const k = b && (b.k === 't' ? 't' : b.k === 'm' ? 'm' : ''), id = Number(b && b.id) || 0, act = b && b.act;
+  if (!k || !id || !['del', 'hide', 'show', 'spo'].includes(act)) return json({ ok: false, error: 'args' }, 400);
+  const tbl = k === 't' ? 'h_tips' : 'h_msgs';
+  const row = await env.DB.prepare(`SELECT id, account FROM ${tbl} WHERE id=?`).bind(id).first();
+  if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const lv = await hModLevel(env, viewer), mine = row.account === viewer.id;
+  if (act === 'del' && !(mine || lv >= 2)) return json({ ok: false, error: 'forbidden' }, 403);
+  if (act !== 'del' && lv < 1) return json({ ok: false, error: 'forbidden' }, 403);
+  if (act === 'del') {
+    if (k === 't') await env.DB.batch([env.DB.prepare('DELETE FROM h_tips WHERE id=?').bind(id), env.DB.prepare('DELETE FROM h_votes WHERE tip=?').bind(id)]);
+    else await env.DB.batch([env.DB.prepare('DELETE FROM h_msgs WHERE id=? OR parent=?').bind(id, id), env.DB.prepare('DELETE FROM h_seats WHERE msg=?').bind(id)]);
+  } else if (act === 'hide') await env.DB.prepare(`UPDATE ${tbl} SET hidden=1 WHERE id=?`).bind(id).run();
+  else if (act === 'show') await env.DB.batch([env.DB.prepare(`UPDATE ${tbl} SET hidden=0, reps=0 WHERE id=?`).bind(id), env.DB.prepare('DELETE FROM h_reps WHERE k=? AND id=?').bind(k, id)]);
+  else if (act === 'spo') {
+    if (k === 'm') await env.DB.prepare('UPDATE h_msgs SET spo=1, hidden=0 WHERE id=?').bind(id).run();
+    else await env.DB.prepare("UPDATE h_tips SET spo=CASE WHEN spo='' THEN txt ELSE spo END, txt=CASE WHEN spo='' THEN '' ELSE txt END, hidden=0 WHERE id=?").bind(id).run();   // the whole tip goes behind the spoiler
+  }
+  return json({ ok: true });
+}
+
+// moderators: what was reported or hidden, newest first
+async function hQueue(viewer, env) {
+  const lv = await hModLevel(env, viewer); if (lv < 1) return json({ ok: false, error: 'forbidden' }, 403);
+  const q = async (tbl, k) => (((await env.DB.prepare(`SELECT x.id, x.appid, x.api, x.txt, x.hidden, x.reps, x.ts, a.name, a.code,
+    (SELECT GROUP_CONCAT(why) FROM h_reps r WHERE r.k='${k}' AND r.id=x.id) AS whys FROM ${tbl} x JOIN accounts a ON a.id=x.account
+    WHERE x.reps>0 OR x.hidden=1 ORDER BY x.ts DESC LIMIT 100`).all()).results) || []).map(r => Object.assign(r, { k }));
+  const items = (await q('h_tips', 't')).concat(await q('h_msgs', 'm')).sort((a, b) => b.ts - a.ts);
+  const mods = ((await env.DB.prepare('SELECT m.level, a.id, a.name, a.code FROM h_mods m JOIN accounts a ON a.id=m.account').all()).results) || [];
+  return json({ ok: true, level: lv, items, mods });
+}
+
 async function socialRoute(url, request, env, ctx) {
   const viewer = await authAccount(request, env);
   if (!viewer) return json({ ok: false, error: 'auth' }, 401);
   await ensureSocial(env);
   const p = url.pathname, get = request.method === 'GET', post = request.method === 'POST';
   const c = {};
+  if (p.startsWith('/s/h/')) {   // 0.11 «Hunter»
+    await ensureHunter(env);
+    if (p === '/s/h/game' && get) return hGame(viewer, url, env, ctx);
+    if (p === '/s/h/ach' && get) return hAch(viewer, url, env);
+    if (p === '/s/h/tip' && post) return hTipPut(viewer, request, env);
+    if (p === '/s/h/msg' && post) return hMsgPut(viewer, request, env);
+    if (p === '/s/h/vote' && post) return hVote(viewer, request, env);
+    if (p === '/s/h/seat' && post) return hSeat(viewer, request, env);
+    if (p === '/s/h/report' && post) return hReport(viewer, request, env);
+    if (p === '/s/h/mod' && post) return hMod(viewer, request, env);
+    if (p === '/s/h/queue' && get) return hQueue(viewer, env);
+    return json({ ok: false, error: 'not_found' }, 404);
+  }
   if (p === '/s/profile' && get) return sProfile(viewer, url, env, c);
   if (p === '/s/people' && get) return sPeople(viewer, url, env, c);
   if (p === '/s/events' && get) return sEvents(viewer, url, env, c);
@@ -1771,6 +2096,13 @@ async function meExport(acc, env) {
     likesGiven: await all('SELECT e.name, e.game, e.kind, l.ts FROM likes l JOIN events e ON e.id=l.event WHERE l.account=?', acc.id),
     notifications: await all('SELECT kind, ts, seen FROM notes WHERE account=? ORDER BY ts DESC', acc.id),
     sessions: (await all('SELECT created, last FROM sessions WHERE account=?', acc.id)),
+    hunter: {   // 0.11
+      tips: await all('SELECT appid, api, lang, txt, spo, votes, hidden, ts FROM h_tips WHERE account=? ORDER BY ts DESC', acc.id),
+      messages: await all('SELECT appid, api, kind, lang, txt, spo, meta, hidden, ts FROM h_msgs WHERE account=? ORDER BY ts DESC', acc.id),
+      votes: await all('SELECT t.appid, t.api, v.v FROM h_votes v JOIN h_tips t ON t.id=v.tip WHERE v.account=?', acc.id),
+      groupsJoined: await all('SELECT m.appid, m.api, s.ts FROM h_seats s JOIN h_msgs m ON m.id=s.msg WHERE s.account=?', acc.id),
+      reports: await all('SELECT k, why, ts FROM h_reps WHERE account=?', acc.id)
+    },
     seasons: {   // 0.10.0
       games: await all('SELECT appid, done, n, status, why, checked FROM season_games WHERE steamid=? ORDER BY done', acc.steamid),
       weeklyRanks: await all('SELECT season, week, rank, score FROM season_week WHERE account=? ORDER BY week', acc.id),

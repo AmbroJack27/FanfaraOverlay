@@ -14,10 +14,21 @@
    loads inside it (an <iframe>, page.html?shell=1). Moving between sections changes only that part: the old one stays
    on screen until the new one is ready, then a short dissolve. Opened on its own, a section page moves into the shell. */
 (function(){
-  var SHELL_PAGES=['home','collection','history','progressi','classifica','attivita','profilo','settings','guide','feedback'];
+  var SHELL_PAGES=['home','collection','history','progressi','classifica','attivita','profilo','settings','guide','feedback','hunter'];
   var FILE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
   var IN_SHELL=window.parent!==window && /[?&]shell=1(&|$)/.test(location.search);
-  if(window.parent===window && SHELL_PAGES.indexOf(FILE)>=0 && !/[?&]noshell=1/.test(location.search)){
+  var IN_PANEL=window.parent===window && /[?&]panel=1(&|$)/.test(location.search);   // 0.11: Hunter's panel over the game (its own window)
+  window.FanInPanel=IN_PANEL;
+  if(IN_PANEL){   // see-through: no scene, no menu; the page draws its own half-transparent panel
+    var RP=document.documentElement; RP.classList.add('in-panel');
+    var stp=document.createElement('style'); stp.id='fan-in-panel';
+    stp.textContent='html.in-panel,html.in-panel body{background:transparent!important;background-image:none!important}'
+      +'html.in-panel{--fside:0px!important} html.in-panel body{padding-left:0!important}'
+      +'html.in-panel #skbg,html.in-panel #fan-bg,html.in-panel #fan-fx{display:none!important}';
+    (document.head||RP).appendChild(stp);
+    var php=document.createElement('div'); php.id='skbg'; php.hidden=true; RP.appendChild(php);
+  }
+  if(window.parent===window && !IN_PANEL && SHELL_PAGES.indexOf(FILE)>=0 && !/[?&]noshell=1/.test(location.search)){
     var keep=[], page=FILE+'.html', rest=location.search.replace(/^\?/,'');
     ['theme','fx','lang','fs'].forEach(function(k){ var m=location.search.match(new RegExp('[?&]'+k+'=([^&]*)')); if(m) keep.push(k+'='+m[1]); });
     location.replace('app.html?'+keep.join('&')+'&page='+encodeURIComponent(page+(rest?'?'+rest:''))+location.hash);
@@ -335,7 +346,7 @@
   /* ---------- background picture / video ---------- */
   var bg=null, bgImg=null, bgVid=null, cv=null, cx=null;
   function layers(){
-    if(window.FanInShell) return false;   // 0.10.1: the scene is the shell's
+    if(window.FanInShell || window.FanInPanel) return false;   // 0.10.1: the scene is the shell's (0.11: the panel has none)
     if(bg || !document.body) return !!bg;
     bg=document.createElement('div'); bg.id='fan-bg'; bg.setAttribute('aria-hidden','true');
     bg.innerHTML='<img alt="" decoding="async"><video muted loop playsinline preload="auto"></video><i class="vign"></i><i class="scan"></i>';

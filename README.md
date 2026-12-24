@@ -43,6 +43,11 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.11.0** — **Hunter**: tips and discussions for every achievement, written by players (with a Fanfara
+profile). Only people who unlocked an achievement can write a tip; the discussion is open to whoever owns the game,
+with «Looking for group» (now or a chosen day and time) for online achievements. While you play, **Ctrl+F1** opens
+Hunter in a panel over the game. And the «What's new» window is bigger, with pictures and videos.
+
 **0.10.2** — small fixes: once you have watched your Chronicles, the Home banner leaves (they stay in Profile and
 in Progress › Stats), and the «New» labels go away as soon as you look at the new thing.
 
@@ -163,7 +168,7 @@ You can reopen it any time from **Settings → General**, the Guide or the menu 
 the clock.
 
 Fanfara then lives in **one window** with a menu on the left — Home, Collection, History, Progress,
-Leaderboard, Activity, Profile, Fanfares, Super Fanfara, Themes, Settings, Guide and Feedback — and keeps running with an icon near the clock when you close it. Start a game and the
+Leaderboard, Activity, Hunter, Profile, Fanfares, Super Fanfara, Themes, Settings, Guide and Feedback — and keeps running with an icon near the clock when you close it. Start a game and the
 fanfare appears at your first unlock. 🎮
 
 > **Tip:** to avoid two notifications, turn off Steam's own:
@@ -275,6 +280,18 @@ the real icon over the game artwork, and effects that grow with rarity.
 - **Animated background**: Full, Light (half the particles) or Off (no particles). It pauses when the
   window is hidden or not in front. Achievement notifications and albums keep their own style.
 
+### 🏹 Hunter
+- **Tips and discussions for every achievement** (Fanfara profile needed). Open a game: the achievements you are
+  missing come first; each one has **Tips** (written only by people who unlocked it — checked on Steam — one each,
+  the most useful on top) and a **Discussion** for whoever owns the game, with replies, spoilers behind a click and
+  tabs per language.
+- **🤝 Looking for group** for online achievements: now or a day and time up to 14 days ahead, how many people you
+  need; whoever says «Count me in» shows up in your Activity.
+- **Ctrl+F1 over the game**: a panel on the side of the game with the running game's achievements and their tips,
+  usable with mouse or keyboard. Shortcut, where it opens (over the game, other screen, in Fanfara) and transparency
+  can be changed. Only while a Steam game is running.
+- **Moderation**: report, automatic hiding after a few reports, trusted moderators; no links, max 600 characters.
+
 ### 👤 Profile, Activity and backup
 - **Optional Fanfara profile** with «Sign in with Steam»: the password is typed only on Steam's own
   page, Fanfara gets just your public SteamID. A name like **Name#1234** (unique), and as avatar one of
@@ -320,6 +337,7 @@ everything again every 12 hours, even while it stays open.
 | Updates | GitHub | Checks for a new release and reads its notes |
 | Notifications (bell) | **Only on your PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
 | Fanfara profile (optional) | Fanfara's database | Your public SteamID, the name#code and avatar you choose, your privacy choices. The sign-in happens on Steam's page: Fanfara never sees your password. On your PC the sign-in is kept encrypted by Windows (`account.dat`) |
+| Hunter | Fanfara's database | Your tips, messages, votes, «Count me in» and reports, with the game and achievement they belong to; whether you own the game and which of its achievements you unlocked (read from Steam, kept 6 hours) — tips and messages are public to Fanfara profiles |
 | Follow, likes, Activity | Fanfara's database | Who you follow, your likes, your unlocks of the last 14 days — shown according to your privacy (Public / Friends only / Private) |
 | Seasons | Fanfara's service → Steam + database | For your games completed during a season: when the 100% happened, how many achievements, unlock times and play time (read from Steam to check it), and whether it counts. Medals and the donkey are public |
 | Settings backup | Fanfara's database | Only app preferences (fanfare, theme, albums, sounds, language) — never the Steam key |

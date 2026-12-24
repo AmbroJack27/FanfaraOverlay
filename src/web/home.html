@@ -335,6 +335,25 @@
   .nws .nm p{margin:0 0 10px} .nws .nm code{font-size:calc(12.5px*var(--fs,1)); padding:1px 5px; border-radius:6px; background:var(--soft2)}
   .nws .nf{display:flex; justify-content:flex-end; padding:14px 28px 22px}
   .nws .nf button{cursor:pointer; padding:10px 20px; border-radius:12px; border:0; font:800 calc(14px*var(--fs,1)) var(--display); color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
+  /* 0.11: the big «Novità» — one page per novelty, with a picture (or a short video) — from news/<version>/news.js */
+  .nws.wide .nc{width:min(1080px,94vw)}
+  .nws .nsl{display:none} .nws.wide .nsl{display:block} .nws.wide.md .nsl{display:none}
+  .nws.wide .nm{display:none} .nws.wide.md .nm{display:block}
+  .nsl{padding:18px 26px 4px; overflow-y:auto}
+  .nsl .med{position:relative; aspect-ratio:16/9; width:min(100%, calc((100vh - 340px) * 1.7778)); margin:0 auto; border-radius:16px; overflow:hidden; background:#05070d; border:1px solid var(--line); box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+  .nsl .med img,.nsl .med video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top center}
+  .nsl .med .num{position:absolute; left:14px; top:12px; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; font:800 calc(12px*var(--fs,1)) var(--display)}
+  .nsl .tx{display:grid; grid-template-columns:1fr auto; gap:6px 18px; align-items:start; margin-top:16px}
+  .nsl h3{margin:0; font:800 calc(22px*var(--fs,1)) var(--display)}
+  .nsl p{margin:0; grid-column:1; color:var(--muted); font-size:calc(15px*var(--fs,1)); line-height:1.55}
+  .nsl .try{grid-row:1 / span 2; grid-column:2; align-self:center; cursor:pointer; padding:11px 18px; border-radius:12px; border:1px solid color-mix(in srgb,var(--gold) 55%,transparent); background:color-mix(in srgb,var(--gold) 14%,transparent); color:var(--fg); font:800 calc(14px*var(--fs,1)) var(--display); white-space:nowrap}
+  .nsl .slide{animation:nsIn .28s ease}
+  @keyframes nsIn{from{opacity:0; transform:translateX(18px)} to{opacity:1; transform:none}}
+  .nws .nf{align-items:center; gap:10px}
+  .nws .nf .dots{display:none; gap:7px; margin-right:auto} .nws.wide:not(.md) .nf .dots{display:flex}
+  .nws .nf .dots i{width:9px; height:9px; border-radius:50%; background:var(--line); cursor:pointer} .nws .nf .dots i.on{background:var(--gold); width:24px; border-radius:6px}
+  .nws .nf .lnk{display:none; cursor:pointer; border:0; background:none; color:var(--muted); font:700 calc(13px*var(--fs,1)) var(--display); padding:8px 6px} .nws.wide .nf .lnk{display:inline-block}
+  .nws .nf .prev{display:none; cursor:pointer; padding:10px 16px; border-radius:12px; border:1px solid var(--line); background:var(--soft2,transparent); color:var(--fg); font:800 calc(14px*var(--fs,1)) var(--display)} .nws.wide:not(.md) .nf .prev.can{display:inline-block}
   @media (max-width:520px){ .np{right:16px; top:64px} }
   #dur:disabled{opacity:.4; cursor:not-allowed}
 </style>
@@ -480,7 +499,7 @@
 
 <!-- 0.6.0: bell panel, update offer, «What's new» -->
 <div class="np" id="np" role="dialog" aria-labelledby="npT"><div class="nh"><b id="npT"></b><button id="npRead"></button></div><div class="nl" id="npL"></div></div>
-<div class="nws" id="nws" role="dialog" aria-modal="true" aria-labelledby="nwsT"><div class="nc"><div class="nt"><small id="nwsK"></small><b id="nwsT"></b></div><div class="nm" id="nwsM"></div><div class="nf"><button id="nwsOk"></button></div></div></div>
+<div class="nws" id="nws" role="dialog" aria-modal="true" aria-labelledby="nwsT"><div class="nc"><div class="nt"><small id="nwsK"></small><b id="nwsT"></b></div><div class="nsl" id="nwsS"></div><div class="nm" id="nwsM"></div><div class="nf"><span class="dots" id="nwsD"></span><button class="lnk" id="nwsL"></button><button class="prev" id="nwsP"></button><button id="nwsOk"></button></div></div></div>
 
 <script src="i18n.js"></script>
 <script src="styles.js"></script>
@@ -791,7 +810,7 @@
       styles:'<b>Nuovi stili per gli album</b>', styless:'Scegline uno nelle Impostazioni',
       upT:'Fanfara {ver} è pronta', upS:'Si installa da sola e Fanfara si riapre in pochi secondi.', upNow:'Aggiorna ora', upLater:'Più tardi',
       upDl:'Scarico l\'aggiornamento… {p}%', upInst:'Installo… Fanfara si chiude e si riapre da sola.', upWait:'Lo installo appena chiudi il gioco, così non ti disturbo.',upForce:'Aggiorna adesso comunque',upForceS:'Oppure aggiorna adesso: Fanfara si chiude e si riapre in meno di un minuto, il gioco resta aperto.', upFail:'Aggiornamento non riuscito. Controlla la connessione e riprova.', upRetry:'Riprova',
-      newsK:'Novità', newsT:'Cosa c\'è di nuovo in Fanfara {ver}', newsOk:'Fantastico!'},
+      newsK:'Novità', newsT:'Cosa c\'è di nuovo in Fanfara {ver}', newsOk:'Fantastico!', newsNext:'Avanti', newsPrev:'Indietro', newsTry:'Provala', newsAll:'Tutte le note', newsPics:'Torna alle immagini'},
     en:{bell:'Notifications', readAll:'Mark all as read', today:'Today', week:'This week', older:'Earlier', empty:'No notifications yet.<br>Your friends\' 100% games and Fanfara news land here.',
       friend100:'<b>{who}</b> completed <b>{game}</b> 100%', friend100s:'Now at {n} games at 100%', friend100s1:'Now at 1 game at 100%',
       mine100:'You completed <b>{game}</b> 100%', mine100s:'Games at 100%: {n}',
@@ -800,7 +819,7 @@
       styles:'<b>New album styles</b>', styless:'Pick one in Settings',
       upT:'Fanfara {ver} is ready', upS:'It installs by itself and Fanfara reopens in a few seconds.', upNow:'Update now', upLater:'Later',
       upDl:'Downloading the update… {p}%', upInst:'Installing… Fanfara closes and reopens by itself.', upWait:'I\'ll install it as soon as you close your game, so I won\'t get in the way.',upForce:'Update now anyway',upForceS:'Or update now: Fanfara closes and reopens in less than a minute, your game stays open.', upFail:'The update didn\'t work. Check your connection and try again.', upRetry:'Try again',
-      newsK:'What\'s new', newsT:'What\'s new in Fanfara {ver}', newsOk:'Awesome!'},
+      newsK:'What\'s new', newsT:'What\'s new in Fanfara {ver}', newsOk:'Awesome!', newsNext:'Next', newsPrev:'Back', newsTry:'Try it', newsAll:'All the notes', newsPics:'Back to the pictures'},
     fr:{bell:'Notifications', readAll:'Tout marquer comme lu', today:'Aujourd\'hui', week:'Cette semaine', older:'Plus tôt', empty:'Aucune notification pour l\'instant.<br>Les 100 % de tes amis et les nouveautés de Fanfara arrivent ici.',
       friend100:'<b>{who}</b> a terminé <b>{game}</b> à 100 %', friend100s:'Maintenant {n} jeux à 100 %', friend100s1:'Maintenant 1 jeu à 100 %',
       mine100:'Tu as terminé <b>{game}</b> à 100 %', mine100s:'Jeux à 100 % : {n}',
@@ -809,7 +828,7 @@
       styles:'<b>Nouveaux styles d\'album</b>', styless:'Choisis-en un dans Réglages',
       upT:'Fanfara {ver} est prêt', upS:'Il s\'installe tout seul et Fanfara se rouvre en quelques secondes.', upNow:'Mettre à jour', upLater:'Plus tard',
       upDl:'Téléchargement de la mise à jour… {p} %', upInst:'Installation… Fanfara se ferme et se rouvre tout seul.', upWait:'Je l\'installerai dès que tu fermeras ton jeu, pour ne pas te déranger.',upForce:'Mettre à jour maintenant',upForceS:'Ou mets à jour maintenant : Fanfara se ferme et se rouvre en moins d’une minute, ton jeu reste ouvert.', upFail:'La mise à jour a échoué. Vérifie ta connexion et réessaie.', upRetry:'Réessayer',
-      newsK:'Nouveautés', newsT:'Les nouveautés de Fanfara {ver}', newsOk:'Génial !'},
+      newsK:'Nouveautés', newsT:'Les nouveautés de Fanfara {ver}', newsOk:'Génial !', newsNext:'Suivant', newsPrev:'Retour', newsTry:'Essayer', newsAll:'Toutes les notes', newsPics:'Revenir aux images'},
     de:{bell:'Benachrichtigungen', readAll:'Alle als gelesen markieren', today:'Heute', week:'Diese Woche', older:'Früher', empty:'Noch keine Benachrichtigungen.<br>Hier landen die 100 %-Spiele deiner Freunde und Fanfara-Neuigkeiten.',
       friend100:'<b>{who}</b> hat <b>{game}</b> zu 100 % abgeschlossen', friend100s:'Jetzt {n} Spiele mit 100 %', friend100s1:'Jetzt 1 Spiel mit 100 %',
       mine100:'Du hast <b>{game}</b> zu 100 % abgeschlossen', mine100s:'Spiele mit 100 %: {n}',
@@ -818,7 +837,7 @@
       styles:'<b>Neue Album-Stile</b>', styless:'Wähle einen unter Einstellungen',
       upT:'Fanfara {ver} ist bereit', upS:'Es installiert sich selbst und Fanfara öffnet sich in wenigen Sekunden wieder.', upNow:'Jetzt aktualisieren', upLater:'Später',
       upDl:'Update wird geladen… {p} %', upInst:'Wird installiert… Fanfara schließt sich und startet von selbst neu.', upWait:'Ich installiere es, sobald du dein Spiel schließt, damit ich nicht störe.',upForce:'Trotzdem jetzt aktualisieren',upForceS:'Oder jetzt aktualisieren: Fanfara schließt sich und startet in weniger als einer Minute neu, dein Spiel bleibt offen.', upFail:'Das Update hat nicht geklappt. Prüfe die Verbindung und versuche es erneut.', upRetry:'Erneut versuchen',
-      newsK:'Neuigkeiten', newsT:'Neu in Fanfara {ver}', newsOk:'Super!'},
+      newsK:'Neuigkeiten', newsT:'Neu in Fanfara {ver}', newsOk:'Super!', newsNext:'Weiter', newsPrev:'Zurück', newsTry:'Ausprobieren', newsAll:'Alle Notizen', newsPics:'Zurück zu den Bildern'},
     es:{bell:'Notificaciones', readAll:'Marcar todas como leídas', today:'Hoy', week:'Esta semana', older:'Antes', empty:'Aún no hay notificaciones.<br>Aquí llegan los 100 % de tus amigos y las novedades de Fanfara.',
       friend100:'<b>{who}</b> ha completado <b>{game}</b> al 100 %', friend100s:'Ahora tiene {n} juegos al 100 %', friend100s1:'Ahora tiene 1 juego al 100 %',
       mine100:'Has completado <b>{game}</b> al 100 %', mine100s:'Juegos al 100 %: {n}',
@@ -827,7 +846,7 @@
       styles:'<b>Nuevos estilos de álbum</b>', styless:'Elige uno en Ajustes',
       upT:'Fanfara {ver} está lista', upS:'Se instala sola y Fanfara se vuelve a abrir en unos segundos.', upNow:'Actualizar ahora', upLater:'Más tarde',
       upDl:'Descargando la actualización… {p} %', upInst:'Instalando… Fanfara se cierra y se vuelve a abrir sola.', upWait:'La instalaré en cuanto cierres el juego, para no molestarte.',upForce:'Actualizar ahora de todos modos',upForceS:'O actualiza ahora: Fanfara se cierra y se vuelve a abrir en menos de un minuto, el juego sigue abierto.', upFail:'La actualización ha fallado. Revisa la conexión y vuelve a intentarlo.', upRetry:'Reintentar',
-      newsK:'Novedades', newsT:'Novedades de Fanfara {ver}', newsOk:'¡Genial!'}
+      newsK:'Novedades', newsT:'Novedades de Fanfara {ver}', newsOk:'¡Genial!', newsNext:'Siguiente', newsPrev:'Atrás', newsTry:'Probarla', newsAll:'Todas las notas', newsPics:'Volver a las imágenes'}
   };
   // 0.8.1: the big update banner
   (function(){ var U2={
@@ -977,14 +996,44 @@
     if(inList) out.push('</ul>');
     return out.join('');
   }
+  // 0.11: a version may bring its own pages with pictures: web/news/<version>/news.js sets window.FAN_NEWS
+  //   { ver:'0.11.0', slides:[ { img:'news/0.11.0/x.webp' (or video:'….webm'), go:'hunter.html', t:{it,en,fr,de,es}, d:{it,en,fr,de,es} } ] }
+  // Without it (or if a picture is missing) the plain notes are shown, as before.
+  var SL=null, SI=0;
   function showNews(n){
-    NEWS=n; var t=N();
-    $('nwsK').textContent=t.newsK; $('nwsT').textContent=fmt(t.newsT,{ver:n.ver||''}); $('nwsOk').textContent=t.newsOk;
+    NEWS=n; var t=N(), box=$('nws');
+    $('nwsK').textContent=t.newsK; $('nwsT').textContent=fmt(t.newsT,{ver:n.ver||''});
     $('nwsM').innerHTML=md(n.md); $('nwsM').scrollTop=0;
-    $('nws').classList.add('show'); setTimeout(function(){ $('nwsOk').focus(); }, 60);
+    box.classList.remove('wide','md'); SL=null; SI=0; drawNewsFoot();
+    box.classList.add('show'); setTimeout(function(){ $('nwsOk').focus(); }, 60);
+    var v=String(n.ver||'').replace(/[^0-9.]/g,''); if(!v) return;
+    window.FAN_NEWS=null; var sc=document.createElement('script'); sc.src='news/'+v+'/news.js';
+    sc.onload=function(){ var F=window.FAN_NEWS; if(!F || F.ver!==v || !F.slides || !F.slides.length) return; SL=F.slides; SI=0; box.classList.add('wide'); drawSlide(); };
+    document.head.appendChild(sc);
   }
-  function closeNews(){ $('nws').classList.remove('show'); }
-  $('nwsOk').addEventListener('click', closeNews);
+  function L5(o){ return o ? (o[LANG]||o.en||o.it||'') : ''; }
+  function drawSlide(){
+    if(!SL) return; var t=N(), x=SL[SI], m=x.video ? '<video src="'+esc(x.video)+'"'+(x.img?' poster="'+esc(x.img)+'"':'')+' autoplay muted loop playsinline></video>' : '<img src="'+esc(x.img)+'" alt="">';
+    $('nwsS').innerHTML='<div class="slide"><div class="med">'+m+'<span class="num">'+(SI+1)+' / '+SL.length+'</span></div>'+
+      '<div class="tx"><h3>'+esc(L5(x.t))+'</h3><p>'+esc(L5(x.d))+'</p>'+(x.go?'<button class="try" data-go="'+esc(x.go)+'">'+esc(t.newsTry)+' ›</button>':'')+'</div></div>';
+    var im=$('nwsS').querySelector('img'); if(im) im.onerror=function(){ $('nws').classList.add('md'); drawNewsFoot(); };   // a missing picture: back to the plain notes
+    drawNewsFoot();
+  }
+  function drawNewsFoot(){
+    var t=N(), wide=!!SL && !$('nws').classList.contains('md'), last=!SL || SI>=SL.length-1;
+    $('nwsOk').textContent = wide && !last ? t.newsNext+' ›' : t.newsOk;
+    $('nwsP').textContent='‹ '+t.newsPrev; $('nwsP').classList.toggle('can', wide && SI>0);
+    $('nwsL').textContent = $('nws').classList.contains('md') ? t.newsPics : t.newsAll;
+    $('nwsD').innerHTML = SL ? SL.map(function(_,i){ return '<i data-i="'+i+'"'+(i===SI?' class="on"':'')+'></i>'; }).join('') : '';
+  }
+  function closeNews(){ $('nws').classList.remove('show'); var vd=$('nwsS').querySelector('video'); if(vd) vd.pause(); }
+  $('nwsOk').addEventListener('click', function(){ if(SL && !$('nws').classList.contains('md') && SI<SL.length-1){ SI++; drawSlide(); } else closeNews(); });
+  $('nwsP').addEventListener('click', function(){ if(SL && SI>0){ SI--; drawSlide(); } });
+  $('nwsL').addEventListener('click', function(){ $('nws').classList.toggle('md'); drawNewsFoot(); });
+  $('nwsD').addEventListener('click', function(e){ var d=e.target.closest('[data-i]'); if(d){ SI=Number(d.dataset.i); drawSlide(); } });
+  $('nwsS').addEventListener('click', function(e){ var g=e.target.closest('[data-go]'); if(g){ closeNews(); location.href=withCtx(g.dataset.go)+(g.dataset.go.indexOf('?')>0?'&'+g.dataset.go.split('?')[1]:''); } });
+  document.addEventListener('keydown', function(e){ if(!$('nws').classList.contains('show') || !SL || $('nws').classList.contains('md')) return;
+    if(e.key==='ArrowRight' && SI<SL.length-1){ SI++; drawSlide(); } else if(e.key==='ArrowLeft' && SI>0){ SI--; drawSlide(); } else if(e.key==='Escape') closeNews(); });
   $('nws').addEventListener('click', function(e){ if(e.target===$('nws')) closeNews(); });
   window.fanfaraNews=function(n){ if(!n || !n.md) return; if(!revealed){ setTimeout(function(){ window.fanfaraNews(n); }, 900); return; } showNews(n); };
   function renderNotif(){ renderBell(); if(D && D.update) showUpd(true); else if(!UPST) showUpd(false); }
