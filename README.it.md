@@ -43,6 +43,8 @@ configurare.
 
 ## 🆕 Novità
 
+**0.11.1** — il pannello Ctrl+F1 sta sempre tutto nello schermo: niente più pagina da far scorrere, scorre solo l'elenco dentro la sua cornice.
+
 **0.11.0** — **Hunter**: consigli e discussioni per ogni obiettivo, scritti da chi gioca (con il profilo
 Fanfara). Il consiglio lo scrive solo chi ha sbloccato l'obiettivo; la discussione è aperta a chi ha il gioco, con
 «Cerco gruppo» (adesso o in un giorno e un'ora scelti) per gli obiettivi online. Mentre giochi, **Ctrl+F1** apre

@@ -111,23 +111,30 @@
   .rq{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-top:10px}
   .why{color:#ff7a86;font:700 12.5px var(--display)}
   [data-theme=light] .tag.mod{color:#2856b8;background:rgba(40,86,184,.14)} [data-theme=light] .tag{color:#1f7a3a} [data-theme=light] .ok{color:#1f7a3a}
-  @container (max-width:1000px){ .grid{grid-template-columns:1fr} .alist{position:relative;max-height:420px} }
-  @media (max-width:1100px){ .grid{grid-template-columns:1fr} .alist{position:relative;max-height:420px} .now{grid-template-columns:1fr} }
+  @container (max-width:1000px){ .grid{grid-template-columns:1fr} .alist{position:relative;top:0;max-height:420px} }
+  @media (max-width:1100px){ .grid{grid-template-columns:1fr} .alist{position:relative;top:0;max-height:420px} .now{grid-template-columns:1fr} }
   /* 0.11: the panel over the game (hunter.html?panel=1, its own see-through window) */
   #pHead,#pBg,.pOnly{display:none}
   html.in-panel #pBg{display:block;position:fixed;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) var(--pa,85%),transparent);border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(0,0,0,.45)}
   html.in-panel .pOnly{display:revert}
-  html.in-panel .wrap{padding:0 14px 30px;max-width:none}
+  /* 0.11.1: the panel always fits the screen — no page scrolling; only the list (or the achievement) scrolls inside its frame */
+  html.in-panel,html.in-panel body{height:100%;overflow:hidden}
+  html.in-panel .wrap{padding:0 14px 12px;max-width:none;height:100vh;display:flex;flex-direction:column}
+  html.in-panel #vHome:not([hidden]),html.in-panel #vGame:not([hidden]),html.in-panel #vGate:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+  html.in-panel #vHome #mine{flex:1;min-height:0;overflow:auto;align-content:start}
+  html.in-panel #vGame .grid{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+  html.in-panel #gHead{flex:0 0 auto}
   html.in-panel .ahead,html.in-panel .crumb,html.in-panel #gHead .art,html.in-panel .search,html.in-panel #sorts,html.in-panel .gt .im{display:none!important}
-  html.in-panel #pHead{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;padding:12px 2px 10px;margin:0 0 6px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  html.in-panel #pHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;padding:12px 2px 10px;margin:0 0 6px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
   #pHead h1{font-size:calc(20px*var(--fs,1))} #pHead .kbd{font:700 11px var(--display);color:var(--muted);padding:3px 7px;border:1px solid var(--line);border-radius:6px}
   #pHead .x{cursor:pointer;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);font-size:16px}
   html.in-panel .now{grid-template-columns:1fr;gap:8px;padding:14px} html.in-panel .now h2{font-size:calc(19px*var(--fs,1))}
   html.in-panel .shelf{grid-template-columns:1fr;gap:8px} html.in-panel .gt .bd{padding:9px 12px}
-  html.in-panel .grid{grid-template-columns:1fr;margin-top:10px}
   /* the list and an achievement scroll INSIDE their frame: a frame thousands of pixels tall is not drawn whole by the browser */
-  html.in-panel .alist{position:relative;padding:16px 12px 12px;max-height:calc(100vh - var(--ltop,260px) - 12px);min-height:260px}
-  html.in-panel .dsc{max-height:calc(100vh - var(--dtop,80px) - 30px);overflow:auto;padding-right:6px;margin-right:-6px}
+  html.in-panel .alist{position:relative;top:0;padding:16px 12px 12px;flex:1;min-height:0;max-height:none}
+  html.in-panel #vGame .grid{align-items:stretch}
+  html.in-panel .det{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  html.in-panel .dsc{flex:1;min-height:0;overflow:auto;padding-right:6px;margin-right:-6px}
   html.in-panel body:not(.pdet) .det,html.in-panel body.pdet .alist,html.in-panel body.pdet #gHead{display:none}
   html.in-panel .acts,html.in-panel .compose,html.in-panel .lock,html.in-panel [data-seat],html.in-panel #det .tabs+.langs~.rules{display:none!important}
   html.in-panel .det .top .ico{width:54px;height:54px} html.in-panel .det h2{font-size:calc(19px*var(--fs,1))}
@@ -407,7 +414,7 @@
   }
   // while an achievement loads its frame keeps the size it had, then grows/shrinks smoothly to the new one
   // (it used to collapse to a tiny box for a moment and jump back: «a strange loading in the frame»)
-  function lockDet(){ var d=$('det'); if(!d || !d.offsetHeight || d.style.height) return;
+  function lockDet(){ var d=$('det'); if(PANEL || !d || !d.offsetHeight || d.style.height) return;
     d.style.height=d.offsetHeight+'px'; d.style.overflow='clip'; d.style.overflowClipMargin='8px'; }
   function releaseDet(){ var d=$('det'); if(!d || !d.style.height) return;
     var from=d.offsetHeight; d.style.height='auto'; var to=d.offsetHeight; d.style.height=from+'px';

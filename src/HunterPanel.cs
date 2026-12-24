@@ -110,7 +110,7 @@ public class HunterPanel : Window
     private void Place(System.Windows.Forms.Screen s, bool wide)
     {
         var hwnd = new WindowInteropHelper(this).Handle;
-        var r = wide ? s.WorkingArea : s.Bounds;   // over a game: the whole screen (the game covers the taskbar)
+        var r = s.WorkingArea;   // 0.11.1: never under the taskbar (with a windowed game it covered the bottom of the panel)
         double scale = MonitorScale(s);   // the scaling of THAT screen (Windows › Schermo › Scala)
         int w = (int)Math.Round(Math.Min(wide ? 760 : 500, r.Width / scale * (wide ? 0.6 : 0.42)) * scale);
         int x = r.Right - w, y = r.Top, h = r.Height;

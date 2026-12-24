@@ -43,6 +43,8 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.11.1** — the Ctrl+F1 panel always fits the screen: no more scrolling the page, only the list scrolls inside its frame.
+
 **0.11.0** — **Hunter**: tips and discussions for every achievement, written by players (with a Fanfara
 profile). Only people who unlocked an achievement can write a tip; the discussion is open to whoever owns the game,
 with «Looking for group» (now or a chosen day and time) for online achievements. While you play, **Ctrl+F1** opens
