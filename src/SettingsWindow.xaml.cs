@@ -35,7 +35,7 @@ public partial class SettingsWindow : Window
             var js = "window.FAN_ART=" + GameArt.ScriptJson() + ";";
             if (_artScriptId != null) core.RemoveScriptToExecuteOnDocumentCreated(_artScriptId);
             _artScriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(js);
-            if (refresh) { await core.ExecuteScriptAsync(js); RefreshData(); }
+            if (refresh) { await RunJs(js); RefreshData(); }
         }
         catch { }
     }
@@ -45,7 +45,7 @@ public partial class SettingsWindow : Window
     /// <summary>Result of a check by hand: state = found | none | fail.</summary>
     public void PushUpdateCheck(string state, string ver, string cur)
     {
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraUpdateCheck && window.fanfaraUpdateCheck({JsonSerializer.Serialize(new { state, ver, cur })})"); } catch { }
+        try { RunJs($"window.fanfaraUpdateCheck && window.fanfaraUpdateCheck({JsonSerializer.Serialize(new { state, ver, cur })})"); } catch { }
     }
 
     /// <summary>«Update now» pressed in the Home (0.6.0).</summary>
@@ -63,13 +63,13 @@ public partial class SettingsWindow : Window
     private void PushNews()
     {
         if (_pendingNews == null) return;
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraNews && window.fanfaraNews({_pendingNews})"); _pendingNews = null; } catch { }
+        try { RunJs($"window.fanfaraNews && window.fanfaraNews({_pendingNews})"); _pendingNews = null; } catch { }
     }
     /// <summary>One-click update progress for the Home toast: state = download | verify | install | wait | fail.</summary>
     public void PushUpdate(string state, int pct = 0)
     {
         // 0.6.2: also on Personalizza, where an update can be looked for and installed by hand
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraUpdate && window.fanfaraUpdate({JsonSerializer.Serialize(new { state, pct })})"); } catch { }
+        try { RunJs($"window.fanfaraUpdate && window.fanfaraUpdate({JsonSerializer.Serialize(new { state, pct })})"); } catch { }
     }
 
     public SettingsWindow(Config config, OverlayWindow overlay, AchievementStore store, GamesStore games, string? initialPage = null)
@@ -164,7 +164,7 @@ public partial class SettingsWindow : Window
         WebLock.Apply(Web);   // no zoom, no F12, no browser shortcuts
 
         Web.CoreWebView2.WebMessageReceived += OnWebMessage;
-        Web.CoreWebView2.NavigationCompleted += (_, _) => OnNavigated();
+        Web.CoreWebView2.NavigationCompleted += (_, _) => OnNavCompleted();
         await ApplyArtAsync(refresh: false);   // 0.6.1: every page knows where the pictures of newer games are
 
         _coreReady = true;
@@ -174,10 +174,17 @@ public partial class SettingsWindow : Window
     /// <summary>Full file:// URL for a web page, carrying the current theme + language so it opens correctly.</summary>
     private string PageUrl(string page)
     {
-        var html = Path.Combine(AppContext.BaseDirectory, "web", page);
-        var uri = new Uri(html).AbsoluteUri;
         // 0.9.0: the theme id (web/themes.js) and the «Sfondo animato» level
-        return uri + "?theme=" + _config.Theme + "&fx=" + _config.ThemeFx + "&lang=" + _config.EffectiveLanguage;
+        var ctx = "?theme=" + _config.Theme + "&fx=" + _config.ThemeFx + "&lang=" + _config.EffectiveLanguage
+            + "&fs=" + Config.CleanTextSize(_config.TextSize).ToString(System.Globalization.CultureInfo.InvariantCulture);   // 0.10.1
+        // 0.10.1: the sections open inside the shell (web/app.html), which keeps the menu and the scene loaded
+        if (Array.IndexOf(ShellPages, page) >= 0)
+        {
+            var shell = new Uri(Path.Combine(AppContext.BaseDirectory, "web", "app.html")).AbsoluteUri;
+            return shell + ctx + "&page=" + Uri.EscapeDataString(page);
+        }
+        var html = Path.Combine(AppContext.BaseDirectory, "web", page);
+        return new Uri(html).AbsoluteUri + ctx;
     }
 
     /// <summary>Switch the in-app screen (home / settings / history / collection) — no new window.</summary>
@@ -190,15 +197,43 @@ public partial class SettingsWindow : Window
         }
     }
 
+    // ---- 0.10.1: the shell ----
+    // The window shows web/app.html: the menu and the theme's scene stay loaded, and each section (Home, Collezione…)
+    // loads inside it. The shell tells us which section is showing («shell-page») and forwards our scripts to it.
+    private static readonly string[] ShellPages = { "home.html", "collection.html", "history.html", "progressi.html",
+        "classifica.html", "attivita.html", "profilo.html", "settings.html", "guide.html", "feedback.html" };
+    private string? _shellPage;
+    private bool OnShell => (Web.CoreWebView2?.Source ?? "").Contains("app.html");
+    /// <summary>The address of what is showing: the section inside the shell, or the page itself.</summary>
+    private string CurSrc => OnShell ? (_shellPage ?? "") : (Web.CoreWebView2?.Source ?? "");
+
+    /// <summary>Runs a script on the page that is showing (through the shell when there is one).</summary>
+    private System.Threading.Tasks.Task<string> RunJs(string script)
+    {
+        var core = Web.CoreWebView2;
+        if (core == null) return System.Threading.Tasks.Task.FromResult("");
+        if (!OnShell) return core.ExecuteScriptAsync(script);
+        return core.ExecuteScriptAsync("window.FanShell ? window.FanShell.run(" + JsonSerializer.Serialize(script) + ") : 0");
+    }
+
+    private void OnNavCompleted()
+    {
+        if (OnShell) return;   // the shell reports each section itself
+        _shellPage = null;
+        OnNavigated();
+    }
+
     private void OnNavigated()
     {
-        var src = Web.CoreWebView2?.Source ?? "";
+        var src = CurSrc;
         if (src.Contains("settings.html")) PushConfig();
         else if (src.Contains("history.html") || src.Contains("collection.html")) InjectData();
         else if (src.Contains("classifica.html")) { SubmitSelf(); InjectClassifica(); _ = PushWorld(); }
         else if (src.Contains("home.html")) { SubmitSelf(); InjectHome(); _ = PushHomeBoards(); PushNews(); }
         else if (src.Contains("welcome.html")) InjectWelcome();
         else if (src.Contains("profilo.html")) { InjectProfile(); _ = RefreshAccount(); }
+        else if (src.Contains("riepilogo.html")) { InjectData(); PushAccount(); _ = PushFriends(); }   // 0.10.1: Cronache
+        else if (src.Contains("progressi.html")) InjectData();   // 0.10.1: Progressi (Quasi fatti + Statistiche)
         if (src.Contains("home.html") || src.Contains("profilo.html") || src.Contains("welcome.html")) PushBackup();   // 0.9.0
     }
 
@@ -208,8 +243,9 @@ public partial class SettingsWindow : Window
     /// <summary>0.9.0: settings restored from the account: reload the page so theme and language show at once.</summary>
     public void ReloadCurrent()
     {
-        var src = Web.CoreWebView2?.Source ?? "";
-        var page = System.IO.Path.GetFileName(new Uri(src).AbsolutePath);
+        var src = CurSrc;
+        var page = "";
+        try { page = System.IO.Path.GetFileName(new Uri(src).AbsolutePath); } catch { }
         if (string.IsNullOrEmpty(page) || !page.EndsWith(".html")) page = "home.html";
         ApplyTitleBar(!_config.LightTheme);
         NavigateTo(page);
@@ -232,21 +268,43 @@ public partial class SettingsWindow : Window
             perfect, near
         });
         var acc = Account.Current?.StateJson() ?? "{\"signedIn\":false}";
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraInit && window.fanfaraInit({data}, {acc})"); } catch { }
+        try { RunJs($"window.fanfaraInit && window.fanfaraInit({data}, {acc})"); } catch { }
     }
     private void PushAccount(string? json = null)
     {
         var acc = json ?? Account.Current?.StateJson() ?? "{\"signedIn\":false}";
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraAccount && window.fanfaraAccount({acc})"); } catch { }
+        try { RunJs($"window.fanfaraAccount && window.fanfaraAccount({acc})"); } catch { }
     }
     private async System.Threading.Tasks.Task RefreshAccount()
     {
         var a = Account.Current; if (a == null || !a.SignedIn) return;
         PushAccount(await a.RefreshAsync());
     }
+    // 0.10.1: the locked achievements of one game (name, description, global %), through the proxy (&all=1).
+    private static readonly System.Net.Http.HttpClient MissHttp = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private async System.Threading.Tasks.Task PushMissingAsync(uint appid)
+    {
+        string json;
+        try
+        {
+            ulong id = _config.ResolvedSteamId();
+            string b = (_config.SyncProxyUrl ?? "").TrimEnd('/');
+            if (id == 0 || b.Length == 0) json = "{\"ok\":false,\"error\":\"nosteam\",\"appid\":" + appid + "}";
+            else
+            {
+                string url = $"{b}/ach?steamid={id}&appid={appid}&l={SteamHistory.SteamLang(_config.EffectiveLanguage)}&all=1";
+                string raw = await MissHttp.GetStringAsync(url);
+                using (JsonDocument.Parse(raw)) { }   // only valid JSON goes into the page
+                json = raw;
+            }
+        }
+        catch { json = "{\"ok\":false,\"error\":\"network\",\"appid\":" + appid + "}"; }
+        PushJs("fanfaraMissing", json);
+    }
+
     private void PushJs(string fn, string json)
     {
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.{fn} && window.{fn}({json})"); } catch { }
+        try { RunJs($"window.{fn} && window.{fn}({json})"); } catch { }
     }
     /// <summary>0.9.0: «Scarica i miei dati» — everything the server keeps about me, saved where the user chooses.</summary>
     private async System.Threading.Tasks.Task<string> ExportDataAsync()
@@ -273,10 +331,10 @@ public partial class SettingsWindow : Window
 
     private void PushJs2(string fn, string a1, string a2)
     {
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.{fn} && window.{fn}({a1}, {a2})"); } catch { }
+        try { RunJs($"window.{fn} && window.{fn}({a1}, {a2})"); } catch { }
     }
 
-    private bool OnWelcome => (Web.CoreWebView2?.Source ?? "").Contains("welcome.html");
+    private bool OnWelcome => CurSrc.Contains("welcome.html");
 
     // ================= guided setup (welcome.html) =================
     /// <summary>Everything the guided setup needs to start: current choices, screens, sync state.</summary>
@@ -304,7 +362,7 @@ public partial class SettingsWindow : Window
                 count = _store?.Count ?? 0,
                 done = _config.OnboardingDone
             });
-            Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraWizard && window.fanfaraWizard({json})");
+            RunJs($"window.fanfaraWizard && window.fanfaraWizard({json})");
         }
         catch { }
     }
@@ -346,7 +404,7 @@ public partial class SettingsWindow : Window
             privacy = r.Privacy == SteamHistory.Privacy.Public ? "public" : r.Privacy == SteamHistory.Privacy.Private ? "private" : "unknown",
             games = r.Games
         });
-        try { if (OnWelcome) Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraWizardCheck && window.fanfaraWizardCheck({json})"); } catch { }
+        try { if (OnWelcome) RunJs($"window.fanfaraWizardCheck && window.fanfaraWizardCheck({json})"); } catch { }
     }
 
     /// <summary>The app reports import progress: the guided setup's last step shows it live.</summary>
@@ -356,12 +414,12 @@ public partial class SettingsWindow : Window
         {
             if (!OnWelcome) return;
             var st = JsonSerializer.Serialize(new { running = true, done, total, added });
-            Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraWizardSync && window.fanfaraWizardSync({st})");
+            RunJs($"window.fanfaraWizardSync && window.fanfaraWizardSync({st})");
         }
         catch { }
     }
 
-    private bool OnHome => (Web.CoreWebView2?.Source ?? "").Contains("home.html");
+    private bool OnHome => CurSrc.Contains("home.html");
 
     /// <summary>Send the Home its local data (sblocchi, giochi, settimana, stile...) — instant and offline.</summary>
     private void InjectHome()
@@ -369,7 +427,7 @@ public partial class SettingsWindow : Window
         try
         {
             var json = HomeData.Build(_config, _store, _games, _lb.Ready, _syncRunning);
-            Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraHome && window.fanfaraHome({json})");
+            RunJs($"window.fanfaraHome && window.fanfaraHome({json})");
         }
         catch { }
     }
@@ -381,9 +439,9 @@ public partial class SettingsWindow : Window
         var world = _lb.WorldAsync();
         var friends = _lb.FriendsAsync();
         var rw = await world ?? "{\"ok\":false}";
-        try { if (OnHome) Web.CoreWebView2?.ExecuteScriptAsync("window.fanfaraHomeBoard && window.fanfaraHomeBoard('world'," + rw + ")"); } catch { }
+        try { if (OnHome) RunJs("window.fanfaraHomeBoard && window.fanfaraHomeBoard('world'," + rw + ")"); } catch { }
         var rf = await friends ?? "{\"ok\":false}";
-        try { if (OnHome) Web.CoreWebView2?.ExecuteScriptAsync("window.fanfaraHomeBoard && window.fanfaraHomeBoard('friends'," + rf + ")"); } catch { }
+        try { if (OnHome) RunJs("window.fanfaraHomeBoard && window.fanfaraHomeBoard('friends'," + rf + ")"); } catch { }
     }
 
     /// <summary>Called by the app when a Steam sync starts/ends, so the Home can show it.</summary>
@@ -395,12 +453,12 @@ public partial class SettingsWindow : Window
             if (OnWelcome)
             {
                 var ws = JsonSerializer.Serialize(new { running, state = _config.SyncState, count = _store?.Count ?? 0 });
-                Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraWizardSync && window.fanfaraWizardSync({ws})");
+                RunJs($"window.fanfaraWizardSync && window.fanfaraWizardSync({ws})");
                 return;
             }
             if (!OnHome) return;
             var st = JsonSerializer.Serialize(new { running, lastSync = _config.LastSyncUtc });
-            Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraHomeSync && window.fanfaraHomeSync({st})");
+            RunJs($"window.fanfaraHomeSync && window.fanfaraHomeSync({st})");
             if (!running) InjectHome();   // fresh numbers after the sync
         }
         catch { }
@@ -416,7 +474,7 @@ public partial class SettingsWindow : Window
     /// <summary>Send the local "100% games" cards + opt-in state to the Classifica screen.</summary>
     private void InjectClassifica()
     {
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraInit && window.fanfaraInit({BuildClassificaJson()})"); }
+        try { RunJs($"window.fanfaraInit && window.fanfaraInit({BuildClassificaJson()})"); }
         catch { }
     }
 
@@ -438,7 +496,7 @@ public partial class SettingsWindow : Window
     private async System.Threading.Tasks.Task PushWorld()
     {
         var raw = await _lb.WorldAsync() ?? "{\"ok\":false}";
-        try { Web.CoreWebView2?.ExecuteScriptAsync("window.fanfaraWorld && window.fanfaraWorld(" + raw + ")"); } catch { }
+        try { RunJs("window.fanfaraWorld && window.fanfaraWorld(" + raw + ")"); } catch { }
     }
 
     /// <summary>Fetch the friends ranking from the proxy and hand the raw payload to the screen.</summary>
@@ -455,7 +513,7 @@ public partial class SettingsWindow : Window
             if (raw != null && JsonTrue(raw, "ok")) _friendsAch[appid] = (DateTime.UtcNow, raw);
         }
         raw ??= "{\"ok\":false}";
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraFriendsAch && window.fanfaraFriendsAch({appid}, {raw})"); } catch { }
+        try { RunJs($"window.fanfaraFriendsAch && window.fanfaraFriendsAch({appid}, {raw})"); } catch { }
     }
 
     /// <summary>
@@ -515,13 +573,80 @@ public partial class SettingsWindow : Window
         }
         catch { ok = false; error ??= "capture"; }
         var res = JsonSerializer.Serialize(new { ok, mode, error });
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraCardCaptured && window.fanfaraCardCaptured({res})"); } catch { }
+        try { RunJs($"window.fanfaraCardCaptured && window.fanfaraCardCaptured({res})"); } catch { }
+    }
+
+    /// <summary>
+    /// 0.10.1 «Cronache»: the page shows the share picture and tells us where it is; we snapshot the WebView,
+    /// crop that area and copy it, save it in Pictures\Fanfara or post it to the Discord showcase.
+    /// </summary>
+    private async System.Threading.Tasks.Task CaptureChronAsync(Msg m)
+    {
+        bool ok = false; string? error = null; string? file = null;
+        string mode = m.mode == "discord" ? "discord" : m.mode == "save" ? "save" : "copy";
+        try
+        {
+            if (Web.CoreWebView2 == null) throw new InvalidOperationException();
+            using var ms = new MemoryStream();
+            await Web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, ms);
+            ms.Position = 0;
+            var full = System.Windows.Media.Imaging.BitmapFrame.Create(ms,
+                System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            double s = full.PixelWidth / Math.Max(1.0, m.vw ?? full.PixelWidth);
+            int x = (int)Math.Clamp(Math.Round((m.x ?? 0) * s), 0, full.PixelWidth - 1);
+            int y = (int)Math.Clamp(Math.Round((m.y ?? 0) * s), 0, full.PixelHeight - 1);
+            int w = (int)Math.Clamp(Math.Round((m.w ?? full.PixelWidth) * s), 1, full.PixelWidth - x);
+            int h = (int)Math.Clamp(Math.Round((m.h ?? full.PixelHeight) * s), 1, full.PixelHeight - y);
+            System.Windows.Media.Imaging.BitmapSource img =
+                new System.Windows.Media.Imaging.CroppedBitmap(full, new System.Windows.Int32Rect(x, y, w, h));
+            if (img.PixelWidth > 1080)
+            {
+                double k = 1080.0 / img.PixelWidth;
+                img = new System.Windows.Media.Imaging.TransformedBitmap(img, new System.Windows.Media.ScaleTransform(k, k));
+            }
+            img.Freeze();
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(img));
+            byte[] png;
+            using (var outMs = new MemoryStream()) { enc.Save(outMs); png = outMs.ToArray(); }
+
+            if (mode == "copy")
+            {
+                var data = new System.Windows.DataObject();
+                data.SetImage(img);
+                data.SetData("PNG", new MemoryStream(png));
+                try { System.Windows.Clipboard.SetDataObject(data, true); }
+                catch { System.Windows.Clipboard.SetImage(img); }
+                ok = true;
+            }
+            else if (mode == "save")
+            {
+                var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Fanfara");
+                Directory.CreateDirectory(dir);
+                var year = m.body is JsonElement b0 && b0.ValueKind == JsonValueKind.Object && b0.TryGetProperty("y", out var yv) && yv.ValueKind == JsonValueKind.Number ? yv.GetInt32() : DateTime.Now.Year;
+                var name = "Fanfara-Cronache-" + year + (m.page == "sq" ? "-quadrata" : "-storia");
+                file = System.IO.Path.Combine(dir, name + ".png");
+                for (int i = 2; File.Exists(file) && i < 100; i++) file = System.IO.Path.Combine(dir, name + "-" + i + ".png");
+                await File.WriteAllBytesAsync(file, png);
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + file + "\"") { UseShellExecute = true }); } catch { }
+                ok = true;
+            }
+            else
+            {
+                var meta = m.body is JsonElement bj && bj.ValueKind == JsonValueKind.Object ? bj.GetRawText() : "{}";
+                var r = await CardShare.PostChronAsync(_config, png, meta);
+                ok = r.Ok; error = r.Error;
+            }
+        }
+        catch { ok = false; error ??= "capture"; }
+        var res = JsonSerializer.Serialize(new { ok, mode, error, file });
+        try { RunJs($"window.fanfaraChronCaptured && window.fanfaraChronCaptured({res})"); } catch { }
     }
 
     private async System.Threading.Tasks.Task PushFriends()
     {
         var raw = await _lb.FriendsAsync() ?? "{\"ok\":false}";
-        try { Web.CoreWebView2?.ExecuteScriptAsync("window.fanfaraFriends && window.fanfaraFriends(" + raw + ")"); } catch { }
+        try { RunJs("window.fanfaraFriends && window.fanfaraFriends(" + raw + ")"); } catch { }
     }
 
     private static bool JsonTrue(string raw, string prop)
@@ -532,7 +657,7 @@ public partial class SettingsWindow : Window
 
     private void InjectData()
     {
-        try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraInit && window.fanfaraInit({BuildDataJson()})"); }
+        try { RunJs($"window.fanfaraInit && window.fanfaraInit({BuildDataJson()})"); }
         catch { }
     }
 
@@ -552,8 +677,8 @@ public partial class SettingsWindow : Window
     {
         try
         {
-            var src = Web.CoreWebView2?.Source ?? "";
-            if (src.Contains("history.html") || src.Contains("collection.html")) InjectData();
+            var src = CurSrc;
+            if (src.Contains("history.html") || src.Contains("collection.html") || src.Contains("progressi.html")) InjectData();
             else if (src.Contains("classifica.html")) { InjectClassifica(); _ = PushWorld(); }
             else if (src.Contains("home.html")) InjectHome();
         }
@@ -584,11 +709,12 @@ public partial class SettingsWindow : Window
             friendSound = _config.FriendSound,
             theme = _config.Theme,
             themeFx = _config.ThemeFx,
+            textSize = _config.TextSize,
             language = _config.Language,
             osLang = Config.OsLang,
             version = VersionString()
         });
-        Web.CoreWebView2.ExecuteScriptAsync($"window.initSettings && window.initSettings({cfg})");
+        RunJs($"window.initSettings && window.initSettings({cfg})");
     }
 
     private async void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
@@ -597,6 +723,14 @@ public partial class SettingsWindow : Window
         {
             var msg = JsonSerializer.Deserialize<Msg>(args.TryGetWebMessageAsString());
             if (msg == null) return;
+
+            // 0.10.1: the shell says which section is now showing: give it its data, as after a page load
+            if (msg.action == "shell-page")
+            {
+                _shellPage = msg.path ?? "";
+                OnNavigated();
+                return;
+            }
 
             // 0.9.0: every unlocked achievement, for choosing one for the profile showcase
             if (msg.action == "ach-all")
@@ -759,17 +893,25 @@ public partial class SettingsWindow : Window
             {
                 // The Collection page in "friend" mode asks for a friend's collection.
                 var json = await new CollectionShare(_config, _store, _games).FriendAsync(msg.friend);
-                try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraFriendColl && window.fanfaraFriendColl({json})"); } catch { }
+                try { RunJs($"window.fanfaraFriendColl && window.fanfaraFriendColl({json})"); } catch { }
             }
             else if (msg.action == "card-capture")
             {
                 await CaptureCardAsync(msg);
             }
+            else if (msg.action == "chron-capture")
+            {
+                await CaptureChronAsync(msg);
+            }
+            else if (msg.action == "missing" && msg.appid is uint ma && ma != 0)
+            {
+                await PushMissingAsync(ma);   // 0.10.1: «Progressi › Quasi fatti» asks which achievements of a game are still locked
+            }
             else if (msg.action == "feedback")
             {
                 var r = await Feedback.SendAsync(_config, msg.kind ?? "other", msg.text ?? "", msg.contact ?? "", msg.attachLog == true);
                 var res = JsonSerializer.Serialize(new { ok = r.Ok, error = r.Error });
-                try { Web.CoreWebView2?.ExecuteScriptAsync($"window.fanfaraFeedbackDone && window.fanfaraFeedbackDone({res})"); } catch { }
+                try { RunJs($"window.fanfaraFeedbackDone && window.fanfaraFeedbackDone({res})"); } catch { }
             }
             else if (msg.action == "friends-ach" && msg.appid is uint fa && fa != 0)
             {
@@ -781,14 +923,14 @@ public partial class SettingsWindow : Window
                 var raw = await _lb.JoinAsync(p, t) ?? "{\"ok\":false}";
                 bool ok = JsonTrue(raw, "member");
                 if (ok) { _config.LeaderboardJoined = true; _config.Save(); }
-                try { Web.CoreWebView2?.ExecuteScriptAsync("window.fanfaraJoinState && window.fanfaraJoinState({joined:" + (ok ? "true" : "false") + "})"); } catch { }
+                try { RunJs("window.fanfaraJoinState && window.fanfaraJoinState({joined:" + (ok ? "true" : "false") + "})"); } catch { }
                 _ = PushWorld();
             }
             else if (msg.action == "lb-leave")
             {
                 await _lb.LeaveAsync();
                 _config.LeaderboardJoined = false; _config.Save();
-                try { Web.CoreWebView2?.ExecuteScriptAsync("window.fanfaraJoinState && window.fanfaraJoinState({joined:false})"); } catch { }
+                try { RunJs("window.fanfaraJoinState && window.fanfaraJoinState({joined:false})"); } catch { }
                 _ = PushWorld();
             }
             else if (msg.action == "test")
@@ -868,6 +1010,11 @@ public partial class SettingsWindow : Window
                     _config.Save();
                     _overlay.ApplyLanguage();   // live-update the overlay's language
                 }
+            }
+            else if (msg.action == "textsize" && msg.textSize is double tsz)
+            {
+                _config.TextSize = Config.CleanTextSize(tsz);   // 0.10.1: «Grandezza del testo» (Settings › Aspetto or Ctrl + / Ctrl −)
+                _config.Save();
             }
             else if (msg.action == "save")
             {
@@ -970,6 +1117,7 @@ public partial class SettingsWindow : Window
         public string? albumStyle { get; set; }
         public string? albumFx { get; set; }
         public bool? superFanfara { get; set; }
+        public double? textSize { get; set; }      // 0.10.1: «Grandezza del testo»
         public bool? friendAlerts { get; set; }
         public bool? friendSound { get; set; }
         public JsonElement? profile { get; set; }   // 0.9.0: acct-save

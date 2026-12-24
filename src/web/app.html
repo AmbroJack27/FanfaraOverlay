@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fanfara</title>
+<!-- 0.10.1: the shell — the menu and the theme's scene stay here, the sections load on the right (shell.js) -->
+<style>
+  :root{color-scheme:light} :root[data-theme="dark"]{color-scheme:dark}
+  html,body{margin:0; height:100%; overflow:hidden}
+  body{font-family:var(--body,"Segoe UI",sans-serif); color:var(--fg,#e8ebf3)}
+  #fan-shell-stage{position:fixed; top:0; right:0; bottom:0; left:var(--fside,232px); z-index:5}
+  #fan-shell-stage iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; opacity:1; transition:opacity .16s ease-out .05s}
+  #fan-shell-stage iframe.entering{opacity:0; pointer-events:none; transition:none}
+  /* the old section goes first and fast, the new one follows: never two pages on top of each other */
+  #fan-shell-stage iframe.leaving{opacity:0; pointer-events:none; transition:opacity .08s ease-in}
+  #fan-shell-stage iframe.cached{display:none}   /* a section seen before (or loaded ahead), kept ready */
+  @media (prefers-reduced-motion:reduce){ #fan-shell-stage iframe{transition:none} }
+
+  /* the Fanfara intro, the first time the window opens on the Home (it used to be in home.html) */
+  #fan-shell-intro{position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:var(--bg,#0b0f1a); transition:opacity .55s ease, visibility .55s}
+  #fan-shell-intro[hidden]{display:none}
+  #fan-shell-intro.gone{opacity:0; visibility:hidden}
+  #fan-shell-intro .wrap{display:flex; flex-direction:column; align-items:center; gap:18px}
+  #fan-shell-intro .logo{width:104px; height:104px; color:var(--gold,var(--accent,#F5C242)); animation:fsLogo 1s cubic-bezier(.2,.9,.3,1.2) both, fsGlow 1.7s ease-in-out .4s both}
+  #fan-shell-intro .logo svg{width:100%; height:100%}
+  #fan-shell-intro .word{font:800 calc(44px*var(--fs,1)) var(--display,"Segoe UI",sans-serif); letter-spacing:.04em; display:flex; gap:.02em}
+  #fan-shell-intro .word span{display:inline-block; opacity:0; transform:translateY(14px); animation:fsLetter .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+  #fan-shell-intro .tag{font:600 calc(12px*var(--fs,1)) var(--display,"Segoe UI",sans-serif); letter-spacing:.32em; text-transform:uppercase; color:var(--muted,#9aa3b8); opacity:0; animation:fsFade .6s ease .95s forwards}
+  @keyframes fsLogo{0%{transform:scale(.4) rotate(-12deg); opacity:0} 60%{opacity:1} 100%{transform:scale(1) rotate(0); opacity:1}}
+  @keyframes fsGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(245,194,66,.4))} 50%{filter:drop-shadow(0 0 26px rgba(245,194,66,.85))}}
+  @keyframes fsLetter{to{opacity:1; transform:translateY(0)}}
+  @keyframes fsFade{to{opacity:1}}
+</style>
+<script src="themes.js"></script>
+</head>
+<body>
+<div id="fan-shell-intro" hidden><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+  <div class="word"></div>
+  <div class="tag"></div>
+</div></div>
+<div id="fan-shell-stage"></div>
+<script src="nav.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

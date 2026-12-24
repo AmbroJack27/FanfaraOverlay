@@ -22,7 +22,7 @@ namespace Fanfara;
 public static class Backup
 {
     private static readonly string[] Keys = { "Style", "Sound", "Position", "DurationMs", "NotifSize", "Volume", "Theme", "ThemeFx", "Language",
-        "CheckUpdates", "ShareCollection", "AlbumStyle", "AlbumFx", "SuperFanfara", "SuperStyle", "FriendAlerts", "FriendSound", "RecentStyles" };
+        "CheckUpdates", "ShareCollection", "AlbumStyle", "AlbumFx", "SuperFanfara", "SuperStyle", "FriendAlerts", "FriendSound", "RecentStyles", "TextSize" };
     private static readonly string StatePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fanfara", "backup-state.json");
 
     private class State
@@ -99,6 +99,7 @@ public static class Backup
             {
                 case "Theme": v = Config.CleanTheme(v as string); break;
                 case "ThemeFx": v = Config.CleanThemeFx(v as string); break;
+                case "TextSize": if (v is double ts) v = Config.CleanTextSize(ts); break;
                 case "Style": if (!Config.Styles.Contains(v as string ?? "")) v = null; break;
                 case "Language": if (v is not string l || !new[] { "auto", "it", "en", "fr", "de", "es" }.Contains(l)) v = null; break;
                 case "Volume": if (v is int vol) v = Math.Clamp(vol, 0, 100); break;

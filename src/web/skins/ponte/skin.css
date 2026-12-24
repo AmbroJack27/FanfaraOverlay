@@ -1,0 +1,66 @@
+/* Fanfara 0.11 — skin «Ponte di comando»: la plancia di un'astronave davanti al vuoto: menu e pannelli sono paratie di metallo con luci azzurre e ambra, i pulsanti principali sono ologrammi azzurri; le stelle scorrono e i clic lanciano scie di luce. */
+html.skin-ponte,html.skin-ponte #app{--bg:#060b12!important;--bg-2:#0a121c!important;--panel:rgba(10,20,32,.88)!important;--panel-2:rgba(14,28,44,.9)!important;--panel-3:rgba(20,38,58,.9)!important;--fg:#e2f3ff!important;--muted:#9bb8cc!important;--faint:#64808f!important;--line:rgba(63,216,255,.22)!important;--chip:rgba(10,20,32,.85)!important;--bar:rgba(6,14,22,.9)!important;--acc:#3fd8ff!important;--accent:#3fd8ff!important;--accent-2:#ffb347!important;--ink:#04202a!important;--on-acc:#04202a!important;--gold:#ffc56a!important;--glow1:rgba(63,216,255,.12)!important;--glow2:rgba(255,179,71,.07)!important;--tileA:rgba(14,28,44,.92)!important;--tileB:rgba(7,15,24,.94)!important;--fan-acc:#3fd8ff!important;--fan-acc2:#ffb347!important;--fan-onacc:#04202a!important;--fan-bg:#060b12!important;--display:'Orbitron','Segoe UI',sans-serif;--body:'Exo 2','Segoe UI',sans-serif;color-scheme:dark;--fside:calc(354px + (var(--fs,1) - 1) * 200px)}
+html.skin-ponte body{background:#060b12;font-family:var(--body)}
+html.skin-ponte #fan-bg,html.skin-ponte #fan-fx,html.skin-ponte .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#060b12}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:none}
+#skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,11,18,.1),rgba(6,11,18,.45))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-ponte .fnav{left:44px;top:80px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 128px);padding:28px 18px 22px 18px;border-radius:0;overflow:visible;
+  color:#cfe8f6;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 110 110 110 110 fill / 51px 51px 51px 51px stretch;border-image-outset:28px 28px 28px 28px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-ponte .fnav::before,html.skin-ponte .fnav::after{display:none!important}
+html.skin-ponte .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Orbitron',sans-serif;color:#7fe6ff;text-shadow:0 0 12px rgba(63,216,255,.6)}
+html.skin-ponte .fnav .fb svg,html.skin-ponte.fan-on .fnav .fb svg{color:#3fd8ff!important;width:30px;height:30px;filter:none!important}
+html.skin-ponte .fnav a{font:600 calc(15px*var(--fs,1)) 'Exo 2','Segoe UI',sans-serif;color:#cfe8f6;opacity:.9;border:0;border-radius:4px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-ponte .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-ponte .fnav a .fnew,html.skin-ponte .fnav a .ncount{flex-shrink:0}
+html.skin-ponte .fnav a svg,html.skin-ponte.fan-on .fnav a svg{color:#3fd8ff!important}
+html.skin-ponte .fnav a:hover{opacity:1;background:rgba(63,216,255,.10);transform:translateX(2px)}
+html.skin-ponte.skin-ponte .fnav a.on{opacity:1;color:#04202a;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-20px;padding-right:30px}
+html.skin-ponte.skin-ponte .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 20 90 20 20 fill / 4px 24px 4px 4px stretch;filter:drop-shadow(0 0 8px rgba(63,216,255,.5))}
+html.skin-ponte.skin-ponte .fnav a.on svg{color:#04202a!important}
+html.skin-ponte .fnav a .fnew{background:#ffb347;color:#2a1600;box-shadow:none}
+html.skin-ponte .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(63,216,255,.3)}
+html.skin-ponte .fnav small.fsep::before,html.skin-ponte .fnav small.fsep::after{content:none!important}
+html.skin-ponte .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-ponte{--fside:120px} html.skin-ponte .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-ponte.skin-ponte .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-ponte) :where(.card){position:relative}
+html.skin-ponte .card{border:0;border-radius:6px;background:linear-gradient(180deg,rgba(12,24,38,.9),rgba(6,14,22,.92))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
+html.skin-ponte .card::before{background:radial-gradient(ellipse at 50% -20%,rgba(63,216,255,.10),transparent 60%)}
+html.skin-ponte .card::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 95 / 26px stretch}
+html.skin-ponte .card.link.in:hover{box-shadow:0 0 0 1px rgba(63,216,255,.4),0 16px 36px rgba(0,0,0,.5),0 0 24px rgba(63,216,255,.2)!important}
+html.skin-ponte .ct{padding:0 10px}
+html.skin-ponte .ct h3{font-family:'Orbitron','Segoe UI',sans-serif;color:#7fe6ff;letter-spacing:.14em}
+html.skin-ponte .ct svg{color:#3fd8ff}
+html.skin-ponte .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#04202a!important;font-family:'Orbitron','Segoe UI',sans-serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-ponte .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 20 90 20 20 fill / 5px 26px 5px 5px stretch}
+html.skin-ponte h1{color:#bff2ff!important;font-family:'Orbitron','Segoe UI',sans-serif;text-shadow:0 0 18px rgba(63,216,255,.45)}
+html.skin-ponte :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#a9c6d6!important}
+html.skin-ponte :is(.thsec,.panel-title){color:#bff2ff!important}
+html.skin-ponte .hello .greet{color:#bff2ff;font-family:'Orbitron','Segoe UI',sans-serif}
+/* buttons */
+html.skin-ponte :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#04202a!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-ponte :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 70 120 fill / 14px 24px stretch;filter:drop-shadow(0 0 10px rgba(63,216,255,.45))}
+html.skin-ponte :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:10px 18px}
+html.skin-ponte :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-ponte :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-ponte .cta b,html.skin-ponte .cta small{color:#04202a}
+html.skin-ponte .cta .ci{background:rgba(0,0,0,.12);color:#04202a}
+html.skin-ponte :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#d8f2ff!important}
+html.skin-ponte :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 70 120 fill / 10px 18px stretch}
+html.skin-ponte :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-ponte input[type=range]{accent-color:#3fd8ff}
+html.skin-ponte input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-ponte[data-fx=off] #skbg :is(canvas,.rays),html.skin-ponte[data-fx=off] #skfx{display:none!important}
+html.skin-ponte .fnav a.on svg{color:#04202a!important}
+html.skin-ponte .fnav .fb{letter-spacing:.12em;font-size:calc(18px*var(--fs,1))}
+html.skin-ponte .ct h3,html.skin-ponte .sec{letter-spacing:.18em}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-ponte :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:24px!important;padding-right:24px!important}
+html.skin-ponte :is(.btn.primary,.btn.pri,.btn.gold){padding-left:28px!important;padding-right:28px!important}

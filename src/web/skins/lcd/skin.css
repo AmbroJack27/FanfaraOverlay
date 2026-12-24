@@ -1,0 +1,65 @@
+/* Fanfara 0.11 — skin «Portatile LCD»: una scrivania color crema con vecchie console portatili: il menu è una console con lo schermo LCD verde, i pannelli hanno la cornice di uno schermo, i pulsanti principali sono tasti verde acqua e la pagina attiva è un'etichetta corallo; pixel morbidi che fluttuano. */
+html.skin-lcd,html.skin-lcd #app{--bg:#efe9dc!important;--bg-2:#e7e0d1!important;--panel:rgba(250,247,240,.95)!important;--panel-2:rgba(244,240,231,.95)!important;--panel-3:rgba(236,231,220,.96)!important;--fg:#2e3a36!important;--muted:#5b6964!important;--faint:#8a9690!important;--line:rgba(94,154,158,.32)!important;--chip:rgba(250,247,240,.92)!important;--bar:rgba(244,240,231,.94)!important;--acc:#4f8f93!important;--accent:#4f8f93!important;--accent-2:#ec8f7a!important;--ink:#ffffff!important;--on-acc:#ffffff!important;--gold:#c99a3c!important;--glow1:rgba(94,154,158,.10)!important;--glow2:rgba(240,154,134,.08)!important;--tileA:rgba(252,250,245,.96)!important;--tileB:rgba(240,235,225,.96)!important;--fan-acc:#4f8f93!important;--fan-acc2:#ec8f7a!important;--fan-onacc:#ffffff!important;--fan-bg:#efe9dc!important;--display:'Quicksand','Segoe UI',sans-serif;--body:'Quicksand','Segoe UI',sans-serif;color-scheme:light;--fside:calc(410px + (var(--fs,1) - 1) * 200px)}
+html.skin-lcd body{background:#efe9dc;font-family:var(--body)}
+html.skin-lcd #fan-bg,html.skin-lcd #fan-fx,html.skin-lcd .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#efe9dc}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:none}
+#skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,252,245,.12),rgba(239,233,220,.35))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-lcd .fnav{left:44px;top:60px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 80px);padding:74px 42px 56px 42px;border-radius:0;overflow:visible;
+  color:#2f3d33;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 140 75 100 75 fill / 64px 35px 46px 35px stretch;border-image-outset:0px 0px 0px 0px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-lcd .fnav::before,html.skin-lcd .fnav::after{display:none!important}
+html.skin-lcd .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'VT323',monospace;color:#2f3d33;text-shadow:none}
+html.skin-lcd .fnav .fb svg,html.skin-lcd.fan-on .fnav .fb svg{color:#3f6f5f!important;width:30px;height:30px;filter:none!important}
+html.skin-lcd .fnav a{font:700 calc(16px*var(--fs,1)) 'Quicksand','Segoe UI',sans-serif;color:#2f3d33;opacity:.9;border:0;border-radius:6px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-lcd .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-lcd .fnav a .fnew,html.skin-lcd .fnav a .ncount{flex-shrink:0}
+html.skin-lcd .fnav a svg,html.skin-lcd.fan-on .fnav a svg{color:#3f6f5f!important}
+html.skin-lcd .fnav a:hover{opacity:1;background:rgba(47,61,51,.08);transform:translateX(2px)}
+html.skin-lcd.skin-lcd .fnav a.on{opacity:1;color:#ffffff;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-16px;padding-right:26px}
+html.skin-lcd.skin-lcd .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 90 30 40 fill / 4px 24px 4px 8px stretch;filter:drop-shadow(0 2px 3px rgba(120,60,40,.25))}
+html.skin-lcd.skin-lcd .fnav a.on svg{color:#ffffff!important}
+html.skin-lcd .fnav a .fnew{background:#ec8f7a;color:#ffffff;box-shadow:none}
+html.skin-lcd .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(47,61,51,.25)}
+html.skin-lcd .fnav small.fsep::before,html.skin-lcd .fnav small.fsep::after{content:none!important}
+html.skin-lcd .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-lcd{--fside:120px} html.skin-lcd .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-lcd.skin-lcd .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-lcd) :where(.card){position:relative}
+html.skin-lcd .card{border:0;border-radius:14px;background:linear-gradient(180deg,rgba(250,248,241,.96),rgba(241,237,226,.96))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
+html.skin-lcd .card::before{background:none}
+html.skin-lcd .card::after{content:'';position:absolute;inset:-4px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 60 / 22px stretch}
+html.skin-lcd .card.link.in:hover{box-shadow:0 0 0 1px rgba(79,143,147,.45),0 14px 30px rgba(60,50,30,.18)!important}
+html.skin-lcd .ct{padding:0 10px}
+html.skin-lcd .ct h3{font-family:'Quicksand','Segoe UI',sans-serif;color:#3f6f5f;letter-spacing:.14em}
+html.skin-lcd .ct svg{color:#3f6f5f}
+html.skin-lcd .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#ffffff!important;font-family:'Quicksand','Segoe UI',sans-serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-lcd .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 90 30 40 fill / 5px 26px 5px 8px stretch}
+html.skin-lcd h1{color:#2e3a36!important;font-family:'Quicksand','Segoe UI',sans-serif;text-shadow:none}
+html.skin-lcd :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#4f5d58!important}
+html.skin-lcd :is(.thsec,.panel-title){color:#2e3a36!important}
+html.skin-lcd .hello .greet{color:#2e3a36;font-family:'Quicksand','Segoe UI',sans-serif}
+/* buttons */
+html.skin-lcd :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#ffffff!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-lcd :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 90 110 fill / 14px 18px stretch;filter:drop-shadow(0 3px 4px rgba(40,80,80,.25))}
+html.skin-lcd :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:11px 14px}
+html.skin-lcd :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-lcd :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-lcd .cta b,html.skin-lcd .cta small{color:#ffffff}
+html.skin-lcd .cta .ci{background:rgba(0,0,0,.12);color:#ffffff}
+html.skin-lcd :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#2e3a36!important}
+html.skin-lcd :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 70 90 fill / 10px 13px stretch}
+html.skin-lcd :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-lcd :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:19px!important;padding-right:19px!important}
+html.skin-lcd input[type=range]{accent-color:#4f8f93}
+html.skin-lcd input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-lcd[data-fx=off] #skbg :is(canvas,.rays),html.skin-lcd[data-fx=off] #skfx{display:none!important}
+html.skin-lcd .fnav .fb{font-family:'VT323',monospace!important;font-size:calc(32px*var(--fs,1))!important;letter-spacing:.04em}
+html.skin-lcd h1{font-family:'VT323',monospace!important;font-size:calc(40px*var(--fs,1));letter-spacing:.02em}
+html.skin-lcd :is(.hello .greet,.greet){font-family:'VT323',monospace!important;font-size:calc(28px*var(--fs,1))}
+html.skin-lcd :is(.sec,.ct h3,.card h2,.card h3){font-family:'VT323',monospace!important;font-size:1.25em;letter-spacing:.06em}
+html.skin-lcd .fnav a .fnew{font-family:'Quicksand',sans-serif;font-weight:700}

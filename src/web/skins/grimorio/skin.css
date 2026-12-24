@@ -1,0 +1,179 @@
+/* Fanfara 0.11 — skin «Grimorio»: a wizard's study by candlelight. The side menu is the leather cover
+   of a spell book with brass corners and silk bookmarks; panels are aged parchment pages with an
+   illuminated first letter; the gold buttons are red wax seals that stamp and let teal sparks fly. */
+html.skin-grimorio,html.skin-grimorio #app{
+  --gr-parch:#f1e4c3; --gr-parch2:#e3cf9f; --gr-ink:#2b1c0f; --gr-ink2:#5b4426; --gr-leather:#3b2414; --gr-leather2:#5a3720;
+  --gr-brass:#c9a24a; --gr-brass2:#f1d68a; --gr-wax:#8e1c17; --gr-wax2:#b8322a; --gr-rune:#46e3cf;
+  --display:'Cinzel',Georgia,serif; --body:Georgia,'Palatino Linotype',serif;
+  --fg:#2b1c0f!important; --muted:#5b4426!important; --faint:#7d6545!important; --line:rgba(91,68,38,.28)!important;
+  --panel:#efe1bf!important; --panel-2:#e6d3a8!important; --panel-3:#dcc595!important; --chip:#ead9b1!important; --soft2:rgba(91,68,38,.10)!important;
+  --tileA:#f3e7c9!important; --tileB:#e4d0a2!important; --acc:#8e1c17!important; --accent:#8e1c17!important; --gold:#a8781f!important;
+  --gr-paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fside:calc(280px + (var(--fs,1) - 1) * 200px);
+}
+html.skin-grimorio body{background:#140c07;color:var(--gr-ink);font-family:var(--body)}
+html.skin-grimorio #fan-bg,html.skin-grimorio .aurora{display:none!important}
+
+/* ---------- the study behind everything ---------- */
+#grbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:radial-gradient(60% 60% at 50% 55%,#3a2414,#1c110a 70%,#0e0805)}
+#grbg::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(255,220,160,.03) 0 3px,transparent 3px 11px),repeating-linear-gradient(88deg,rgba(0,0,0,.08) 0 2px,transparent 2px 17px)}
+#grbg.pic{background:#120a06}
+#grbg.pic::before{background:var(--grpic) center/cover no-repeat;filter:brightness(.72) saturate(1.05)}
+#grbg .glow{position:absolute;width:46vw;height:46vw;border-radius:50%;filter:blur(30px);opacity:.55;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,190,90,.55),rgba(255,140,40,.18) 40%,transparent 70%);animation:grflick 3.2s infinite}
+#grbg .g1{left:-12vw;bottom:-16vw} #grbg .g2{right:-14vw;top:-18vw;animation-duration:4.1s;animation-delay:-1.3s}
+@keyframes grflick{0%,100%{opacity:.55;transform:scale(1)}23%{opacity:.48;transform:scale(.985)}41%{opacity:.6;transform:scale(1.01)}67%{opacity:.5}83%{opacity:.58;transform:scale(1.005)}}
+#grbg .vig{position:absolute;inset:0;background:radial-gradient(75% 70% at 50% 50%,transparent 45%,rgba(0,0,0,.65))}
+#grbg canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- side menu: the leather cover of the spell book ---------- */
+html.skin-grimorio .fnav{left:16px;top:16px;bottom:16px;width:calc(var(--fside) - 32px);border:0;border-radius:6px 14px 14px 6px;overflow:visible;
+  padding:26px 18px 22px 26px;color:#f1e4c3;
+  background:radial-gradient(120% 70% at 30% 0%,rgba(255,220,160,.12),transparent 60%),var(--gr-paper),linear-gradient(90deg,#24150b 0 12px,#4a2c18 12px,#3b2414 60%,#2e1b0e);
+  box-shadow:inset 14px 0 18px -10px rgba(0,0,0,.7),inset 0 0 0 2px #24150b,inset 0 0 0 7px rgba(201,162,74,.0),0 20px 40px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+/* tooled gold border and brass corners */
+html.skin-grimorio .fnav::before{content:'';position:absolute;inset:10px 10px 10px 20px;border:1.5px solid rgba(201,162,74,.55);border-radius:4px;pointer-events:none;
+  box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5px rgba(201,162,74,.25)}
+html.skin-grimorio .fnav .grc{position:absolute;width:30px;height:30px;pointer-events:none;z-index:2}
+html.skin-grimorio .fnav .grc.tl{left:12px;top:-4px} html.skin-grimorio .fnav .grc.tr{right:-6px;top:-4px;transform:scaleX(-1)}
+html.skin-grimorio .fnav .grc.bl{left:12px;bottom:-4px;transform:scaleY(-1)} html.skin-grimorio .fnav .grc.br{right:-6px;bottom:-4px;transform:scale(-1,-1)}
+html.skin-grimorio .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:6px 4px 16px;font:700 calc(23px*var(--fs,1)) 'Cinzel Decorative','Cinzel',Georgia,serif;color:var(--gr-brass2);
+  text-shadow:0 1px 0 #000,0 0 14px rgba(241,214,138,.25)}
+html.skin-grimorio .fnav .fb svg{width:34px;height:34px}
+html.skin-grimorio .fnav .fb::after{content:'';display:block;width:70%;height:12px;margin-top:6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M2 6h46M72 6h46' stroke='%23c9a24a' stroke-width='1'/%3E%3Cpath d='M60 1l5 5-5 5-5-5z' fill='%23c9a24a'/%3E%3Ccircle cx='50' cy='6' r='1.6' fill='%23c9a24a'/%3E%3Ccircle cx='70' cy='6' r='1.6' fill='%23c9a24a'/%3E%3C/svg%3E") center/contain no-repeat}
+html.skin-grimorio .fnav small{color:var(--gr-brass);opacity:.8;letter-spacing:.2em;text-align:center;font-family:'Cinzel',Georgia,serif}
+html.skin-grimorio .fnav a{color:#ead9b1;opacity:.9;font-family:'Cinzel',Georgia,serif;font-weight:700;border-radius:4px;overflow:visible}
+html.skin-grimorio .fnav a svg,html.skin-grimorio.fan-on .fnav a svg,html.skin-grimorio .fnav .fb svg{color:var(--gr-brass)!important}
+html.skin-grimorio .fnav a .grr{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:16px Georgia,serif;color:var(--gr-rune);opacity:0;text-shadow:0 0 8px var(--gr-rune),0 0 16px var(--gr-rune);transition:opacity .25s}
+html.skin-grimorio .fnav a:hover{background:rgba(241,214,138,.08);opacity:1}
+html.skin-grimorio .fnav a:hover .grr{opacity:1}
+html.skin-grimorio .fnav a:hover .fnew + .grr,html.skin-grimorio .fnav a .fnew ~ .grr{display:none}
+/* the page you are on: a silk bookmark ribbon coming out of the book */
+html.skin-grimorio.skin-grimorio .fnav a.on{color:#fff3da;border:0;background:linear-gradient(180deg,#b8322a,#8e1c17)!important;margin-right:-36px;padding-right:44px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html.skin-grimorio.skin-grimorio .fnav a.on svg{color:#f1d68a!important}
+html.skin-grimorio .fnav a .fnew{background:linear-gradient(180deg,#f1d68a,#c9a24a);color:#2b1c0f;box-shadow:none}
+@media (max-width:1100px){ :root.skin-grimorio{--fside:86px} html.skin-grimorio .fnav{left:8px;width:calc(var(--fside) - 16px);padding:20px 8px}
+  html.skin-grimorio .fnav::before{inset:8px} html.skin-grimorio.skin-grimorio .fnav a.on{margin-right:0;padding-right:12px;clip-path:none} }
+
+/* ---------- panels: aged parchment, illuminated first letter ---------- */
+html.skin-grimorio .card{border-radius:3px;border:0;color:var(--gr-ink);
+  background:radial-gradient(130% 100% at 50% 50%,transparent 55%,rgba(120,80,30,.35)),var(--gr-paper),linear-gradient(170deg,#f4e8cb,#e6d2a4);
+  box-shadow:inset 0 0 0 1px rgba(91,68,38,.35),inset 0 0 24px rgba(120,80,30,.35),0 10px 26px rgba(0,0,0,.55)}
+html.skin-grimorio .card::before{background:none}
+html.skin-grimorio .card::after{content:'';position:absolute;right:14px;bottom:12px;width:34px;height:34px;pointer-events:none;opacity:.9;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2c3 2 7 1 9 4s1 6 4 8-1 6 1 9-3 5-4 8-6 2-9 4-6-1-9-3-6 0-7-4 1-6-1-9 2-6 4-8 2-5 6-6 4-3 6-3z' fill='%238e1c17'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%23c0473c' stroke-width='1.5'/%3E%3Cpath d='M20 13l2 5 5 .3-4 3 1.4 5L20 23.5 15.6 26.3 17 21.3l-4-3 5-.3z' fill='%23d45a4c'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+html.skin-grimorio .card.link.in:hover{box-shadow:inset 0 0 0 1px rgba(142,28,23,.45),inset 0 0 24px rgba(120,80,30,.35),0 0 24px rgba(255,190,90,.25),0 14px 30px rgba(0,0,0,.6)}
+html.skin-grimorio .ct{border-bottom:1px solid rgba(91,68,38,.3);padding-bottom:8px}
+html.skin-grimorio .ct h3{font-family:'Cinzel',Georgia,serif;color:var(--gr-ink);letter-spacing:.12em}
+html.skin-grimorio .ct h3::first-letter{font:700 1.9em 'Cinzel Decorative','Cinzel',Georgia,serif;color:var(--gr-wax);margin-right:1px;text-shadow:1px 1px 0 rgba(201,162,74,.6)}
+html.skin-grimorio .ct svg{color:var(--gr-wax)}
+html.skin-grimorio .sec{color:#f1d68a;font-family:'Cinzel',Georgia,serif;letter-spacing:.16em;opacity:1;padding-left:26px;position:relative}
+html.skin-grimorio .sec::before{content:'✒';position:absolute;left:2px;top:-1px;color:var(--gr-brass)}
+html.skin-grimorio .sec::after{content:'';display:block;height:8px;margin-top:4px;width:260px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 8'%3E%3Cpath d='M0 5 C60 1 120 7 180 3 S240 5 258 2' stroke='%23c9a24a' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") left/contain no-repeat}
+html.skin-grimorio .hello .greet,html.skin-grimorio .greet{color:#f1e4c3;font-family:'Cinzel',Georgia,serif}
+html.skin-grimorio .hello .greet span,html.skin-grimorio .hello .ver{color:#d9c49a}
+
+/* ---------- buttons: red wax seals that stamp ---------- */
+html.skin-grimorio .cta,html.skin-grimorio .btn.primary,html.skin-grimorio .btn.pri,html.skin-grimorio .chronb .cbg{position:relative;color:#fff3da;border:0;border-radius:10px;
+  background:radial-gradient(120% 140% at 30% 20%,#c9443a,#8e1c17 55%,#6a120e)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 14px rgba(70,10,5,.45)!important;color:#fff3da!important;transition:transform .12s}
+html.skin-grimorio .cta b,html.skin-grimorio .cta small{color:#fff3da;font-family:'Cinzel',Georgia,serif}
+html.skin-grimorio .cta .ci{background:rgba(0,0,0,.18);color:#f1d68a}
+html.skin-grimorio .cta:active,html.skin-grimorio .btn.primary:active,html.skin-grimorio .btn.pri:active{transform:scale(.96) translateY(1px);box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
+html.skin-grimorio .btn,html.skin-grimorio .ibtn,html.skin-grimorio .chip{color:var(--gr-ink);border-color:rgba(91,68,38,.45);background:linear-gradient(180deg,#f3e6c6,#e2cd9c)}
+html.skin-grimorio .hello .chip,html.skin-grimorio .hello .ibtn{background:rgba(59,36,20,.85);color:#f1e4c3;border-color:rgba(201,162,74,.5)}
+html.skin-grimorio .btn:hover,html.skin-grimorio .chip:hover,html.skin-grimorio .ibtn:hover{border-color:var(--gr-wax);box-shadow:0 0 0 1px rgba(142,28,23,.25)}
+html.skin-grimorio .chronb{border-radius:6px;border-color:rgba(201,162,74,.5)}
+html.skin-grimorio input[type=range]{accent-color:var(--gr-wax)}
+html.skin-grimorio input[type=range]::-webkit-slider-thumb{width:20px;height:20px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d45a4c,#8e1c17 70%);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+#grfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+@media (prefers-reduced-motion:reduce){ #grbg .glow{animation:none} }
+
+/* Cinzel is a wide capital font: a bit smaller in the menu, and the «Nuovo» label never gets cut */
+html.skin-grimorio .fnav a{font-size:calc(14px*var(--fs,1));letter-spacing:0;gap:10px}
+html.skin-grimorio .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-grimorio .fnav a .fnew,html.skin-grimorio .fnav a .ncount{flex-shrink:0}
+html.skin-grimorio .sec{background:none!important;border:0!important;box-shadow:none!important}
+html.skin-grimorio .hello .ver{background:rgba(59,36,20,.85)!important;color:#f1d68a!important;border-color:rgba(201,162,74,.5)!important}
+/* page titles sit on the dark desk, not on parchment */
+html.skin-grimorio h1{color:#f1e4c3!important;font-family:'Cinzel',Georgia,serif;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+html.skin-grimorio h1 + p,html.skin-grimorio #t-lead,html.skin-grimorio #t-sub,html.skin-grimorio .ahead p,html.skin-grimorio .head small{color:#d9c49a!important}
+
+html.skin-grimorio,html.skin-grimorio #app{--bg:#140c07!important;--bg-2:#1c110a!important;--bar:rgba(59,36,20,.9)!important;--accent-2:#c9a24a!important;--ink:#fff3da!important;--on-acc:#fff3da!important;
+  --glow1:rgba(201,162,74,.14)!important;--glow2:rgba(142,28,23,.10)!important;--fan-acc:#8e1c17!important;--fan-acc2:#c9a24a!important;--fan-onacc:#fff3da!important;--fan-bg:#140c07!important}
+html.skin-grimorio #fan-fx{display:none!important}
+
+/* =====================================================================================
+   0.11 — the painted pieces (Gemini, in the style of the study), «in 9 slices»
+   ===================================================================================== */
+html.skin-grimorio,html.skin-grimorio #app{--fside:calc(300px + (var(--fs,1) - 1) * 200px)}
+/* side menu: the painted book cover (spine on the left, brass corners) */
+html.skin-grimorio .fnav{left:22px;top:22px;bottom:22px;width:calc(var(--fside) - 44px);padding:40px 18px 34px 30px;border-radius:0;
+  background:none!important;box-shadow:none!important;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/copertina.webp) 160 190 160 200 fill / 38px 46px 38px 48px stretch;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+html.skin-grimorio .fnav::before,html.skin-grimorio .fnav .grc{display:none!important}
+/* the page you are on: the painted silk bookmark */
+html.skin-grimorio.skin-grimorio .fnav a.on{background:none!important;clip-path:none;box-shadow:none;isolation:isolate;margin-right:-40px;padding-right:50px}
+html.skin-grimorio.skin-grimorio .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/segnalibro.webp) 20 160 20 20 fill / 5px 40px 5px 5px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+/* panels: the painted parchment page */
+html.skin-grimorio .card{background:none!important;box-shadow:none!important;isolation:isolate;border-radius:0}
+html.skin-grimorio .card::before{content:'';position:absolute;inset:-4px;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pagina.webp) 110 fill / 30px stretch;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+html.skin-grimorio .card::after{background:url(ui/sigillo.webp) center/contain no-repeat;width:40px;height:40px;right:12px;bottom:10px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+html.skin-grimorio .card.link.in:hover::before{filter:drop-shadow(0 0 16px rgba(255,190,90,.35)) drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+html.skin-grimorio .card.link.in:hover{box-shadow:none!important}
+/* main buttons: the painted wax plate */
+html.skin-grimorio :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){background:none!important;box-shadow:none!important;isolation:isolate}
+html.skin-grimorio :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pulsante-cera.webp) 150 170 fill / 26px 30px stretch;filter:drop-shadow(0 5px 8px rgba(60,10,5,.45))}
+html.skin-grimorio :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:15px 18px}
+/* other buttons and chips: the painted leather tab */
+html.skin-grimorio :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#2b1c0f!important}
+html.skin-grimorio :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pulsante.webp) 100 110 fill / 12px 13px stretch}
+html.skin-grimorio .hello :is(.chip,.ibtn){color:#2b1c0f!important}
+/* sliders: a small wax seal */
+html.skin-grimorio input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border-radius:0;background:url(ui/sigillo.webp) center/contain no-repeat!important;box-shadow:none}
+@media (max-width:1100px){ html.skin-grimorio .fnav{left:10px;width:calc(var(--fside) - 20px);padding:30px 8px} :root.skin-grimorio{--fside:110px} }
+/* the book is as tall as its pages: short when there are few items, it grows by itself when new pages arrive */
+html.skin-grimorio .fnav{bottom:auto;max-height:calc(100vh - 44px)}
+html.skin-grimorio .fnav .grow{flex:0 0 14px}
+/* groups in the menu have no title any more: a thin line between them */
+html.skin-grimorio .fnav small.fsep{height:1px;padding:0;margin:8px 16px;opacity:.6;background:linear-gradient(90deg,transparent,rgba(240,200,110,.7),transparent)}
+html.skin-grimorio .fnav small.fsep::before,html.skin-grimorio .fnav small.fsep::after{content:none!important}
+/* Settings: titles that sit directly on the desk (not on parchment) */
+html.skin-grimorio :is(.thsec,.panel-title,.thsec small){color:#f1e4c3!important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+html.skin-grimorio .thsec small{color:#d9c49a!important}
+html.skin-grimorio .foot{background:linear-gradient(180deg,rgba(59,36,20,.95),rgba(36,21,11,.97))!important;border-top:1px solid rgba(201,162,74,.45)!important;color:#f1e4c3}
+html.skin-grimorio .foot *{color:#ead9b1}
+
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-grimorio[data-fx=off] :is(#skbg,#grbg,#fobg) :is(canvas,.rays,.beam),html.skin-grimorio[data-fx=off] :is(#skfx,#grfx,#fofx){display:none!important}
+
+/* 0.10.1: the frame is drawn on ::before/::after: the card must be its containing block */
+:where(html.skin-grimorio) :where(.card){position:relative}
+
+html.skin-grimorio .btn.gold{color:#fff3da!important;border:0}
+/* 0.10.1: headings inside a parchment page (Welcome) are dark ink, not the light titles used on the desk */
+html.skin-grimorio .card :is(h1,h2,h1 + p,.hero p){color:var(--gr-ink,#2b1c0f)!important;text-shadow:none}
+html.skin-grimorio .btn.gold{position:relative}
+/* Welcome: the top bar sits on the dark desk */
+html.skin-grimorio .top :is(.brand,.brand *,.skip){color:#f1e4c3!important}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-grimorio :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:19px!important;padding-right:19px!important}
+
+/* 0.10.1: titles inside the parchment panels in dark ink; small texts lying on the desk in light ink */
+html.skin-grimorio :is(.hcard,.coll-hd,.card,.panel,.hero .hcard) :is(h1,h2){color:var(--gr-ink,#2b1c0f)!important;-webkit-text-fill-color:var(--gr-ink,#2b1c0f)!important;background:none!important;text-shadow:none!important}
+html.skin-grimorio :is(.dgrp .gday > span,.dgrp .when,#lib .lib-hd h2,.lib-hd > h2){color:#f1e4c3!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+html.skin-grimorio :is(.catmenu .cmi,.catmenu .cmi b,.colR > div > .poslab,.crumb .ct){color:#f1e4c3!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+html.skin-grimorio :is(.lpg span,.foot-note){color:#f1e4c3!important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+html.skin-grimorio .pgdots i{background:#f1e4c3}
+html.skin-grimorio .catmenu .cmi small{color:#d9c49a!important}
+html.skin-grimorio .crumb .hint3d{color:#e8d6a8!important;text-shadow:0 1px 3px rgba(0,0,0,.85)}

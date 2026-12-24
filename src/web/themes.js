@@ -9,55 +9,121 @@
    The overlay notification (notify.html) does NOT load this file: the notifications keep the chosen fanfare.
    «Sfondo animato»: full = picture + video (3D) + particles · low = picture + few particles · off = colours only.
    Everything stops while the window is hidden or not in front, so it does not weigh on games. */
+/* ---------- 0.10.1: the «shell» ----------
+   The app opens app.html: the menu and the theme's scene are loaded ONCE there, and each section (Home, Collezione…)
+   loads inside it (an <iframe>, page.html?shell=1). Moving between sections changes only that part: the old one stays
+   on screen until the new one is ready, then a short dissolve. Opened on its own, a section page moves into the shell. */
+(function(){
+  var SHELL_PAGES=['home','collection','history','progressi','classifica','attivita','profilo','settings','guide','feedback'];
+  var FILE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
+  var IN_SHELL=window.parent!==window && /[?&]shell=1(&|$)/.test(location.search);
+  if(window.parent===window && SHELL_PAGES.indexOf(FILE)>=0 && !/[?&]noshell=1/.test(location.search)){
+    var keep=[], page=FILE+'.html', rest=location.search.replace(/^\?/,'');
+    ['theme','fx','lang','fs'].forEach(function(k){ var m=location.search.match(new RegExp('[?&]'+k+'=([^&]*)')); if(m) keep.push(k+'='+m[1]); });
+    location.replace('app.html?'+keep.join('&')+'&page='+encodeURIComponent(page+(rest?'?'+rest:''))+location.hash);
+    document.documentElement.style.visibility='hidden';
+  }
+  window.FanInShell=IN_SHELL;
+  if(IN_SHELL){
+    var R0=document.documentElement; R0.classList.add('in-shell');
+    var st0=document.createElement('style'); st0.id='fan-in-shell';
+    st0.textContent='html.in-shell,html.in-shell body{background:transparent!important;background-image:none!important}'
+      +'html.in-shell{--fside:0px!important} html.in-shell body{padding-left:0!important}'
+      +'html.in-shell #skbg,html.in-shell #fan-bg,html.in-shell #fan-fx{display:none!important}';
+    (document.head||R0).appendChild(st0);
+    // the theme's scene lives in the shell: a placeholder stops the skin from drawing a second one in here
+    var ph=document.createElement('div'); ph.id='skbg'; ph.hidden=true; R0.appendChild(ph);
+    var up=function(o){ try{ window.parent.postMessage(o,'*'); }catch(e){} };
+    // messages for the app go through the shell (only the main page can talk to the app)
+    // (WebView2 gives frames their own chrome.webview, but the app only listens to the main page: replace it, always)
+    if(/[?&]host=1(&|$)/.test(location.search)){
+      var relay=function(m){ up({fanRelay: typeof m==='string'?m:JSON.stringify(m)}); };
+      var shim={ postMessage:relay, addEventListener:function(){}, removeEventListener:function(){} };
+      try{ window.chrome=window.chrome||{}; }catch(e){}
+      try{ Object.defineProperty(window.chrome,'webview',{value:shim, configurable:true, writable:true}); }catch(e){}
+      try{ if(window.chrome.webview!==shim) window.chrome.webview=shim; }catch(e){}
+      try{ if(window.chrome.webview!==shim) window.chrome.webview.postMessage=relay; }catch(e){}
+    }
+    // what the app sends to «the page» arrives from the shell
+    window.addEventListener('message',function(e){ if(e.source!==window.parent) return; var d=e.data; if(!d||typeof d!=='object') return;
+      if(typeof d.fanEval==='string'){ try{ (0,eval)(d.fanEval); }catch(x){}
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ up({fanShell:'data'}); }); }); }
+      if(d.fanSet==='fs' && window.FanTheme){ window.FanTheme.setFs(d.v, true); }
+    });
+    var told=false; function tell(){ if(told) return; told=true; up({fanShell:'loaded', url:location.href}); }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(tell,0); }); else setTimeout(tell,0);
+    // every way of leaving the page (menu, links, buttons) becomes a request to the shell
+    try{ if(window.navigation && navigation.addEventListener) navigation.addEventListener('navigate',function(e){
+      if(!e.cancelable || e.hashChange || e.downloadRequest || e.navigationType==='traverse' || e.navigationType==='reload' || (e.destination && e.destination.sameDocument)) return;   // history.replaceState & co. stay in the page
+      var u=e.destination && e.destination.url; if(!u || u===location.href) return;
+      e.preventDefault(); up({fanShell:'go', url:u}); }); }catch(e){}
+    window.FanShellUp=up;
+  }
+})();
 (function(){
   var L5=function(it,en,fr,de,es){ return {it:it,en:en,fr:fr,de:de,es:es}; };
   var T={
-    biblioteca:{ is3d:true, sparkle:true, fx:'arcane', vid:true, dim:.62, blur:'1.6px', font:"'Cinzel',Georgia,serif",
-      n:L5('Biblioteca arcana','Arcane Library','Bibliothèque arcane','Arkane Bibliothek','Biblioteca arcana'),
-      d:L5('Biblioteca magica di notte: candele, libri che fluttuano e rune turchesi.','A magic library at night: candles, floating books and teal runes.','Une bibliothèque magique la nuit : bougies, livres qui flottent et runes turquoise.','Eine magische Bibliothek bei Nacht: Kerzen, schwebende Bücher und türkise Runen.','Una biblioteca mágica de noche: velas, libros que flotan y runas turquesa.'),
-      c:{bg:'#0b0806',bg2:'#120d09',panel:'#1c140e',panel2:'#251b13',fg:'#f3e6cf',muted:'#b9a588',faint:'#7a6a55',line:'rgba(214,170,98,.22)',acc:'#e7b955',acc2:'#46e3cf',onacc:'#2a1a05',g1:'rgba(231,185,85,.10)',g2:'rgba(70,227,207,.06)'} },
-    classico:{ fx:'gold', dim:.85,
-      n:L5('Classico','Classic','Classique','Klassisch','Clásico'),
-      d:L5('L’aspetto di sempre di Fanfara: blu notte, luci e scie d’oro.','The classic Fanfara look: night blue with golden lights and trails.','Le look de toujours de Fanfara : bleu nuit, lumières et traînées dorées.','Der klassische Fanfara-Look: Nachtblau mit goldenen Lichtern und Spuren.','El aspecto de siempre de Fanfara: azul noche, luces y estelas doradas.'),
-      c:{bg:'#0a0e17',bg2:'#0d1220',panel:'#161c2b',panel2:'#1d2437',fg:'#E8EBF3',muted:'#8b93a7',faint:'#5b6478',line:'rgba(255,255,255,.10)',acc:'#ff9f45',acc2:'#F5C242',onacc:'#1a1205',g1:'rgba(255,159,69,.14)',g2:'rgba(76,141,255,.10)'} },
-    chiaro:{ fx:'gold', light:true, dim:1,
-      n:L5('Classico chiaro','Classic Light','Classique clair','Klassisch hell','Clásico claro'),
-      d:L5('Il Classico in versione chiara: luce del mattino e riflessi d’oro.','The Classic in light: morning light and golden glints.','Le Classique en clair : lumière du matin et reflets dorés.','Der Klassiker in hell: Morgenlicht und goldene Glanzlichter.','El Clásico en claro: luz de la mañana y reflejos dorados.'),
-      c:{bg:'#eef1f7',bg2:'#ffffff',panel:'#ffffff',panel2:'#f3f6fb',fg:'#161c2b',muted:'#5b6478',faint:'#9aa3b5',line:'rgba(16,24,40,.12)',acc:'#E08A1E',acc2:'#c8912a',onacc:'#1a1205',g1:'rgba(255,159,69,.12)',g2:'rgba(76,141,255,.08)'} },
-    aurora:{ fx:'snowdark', dim:.72,
-      n:L5('Aurora','Aurora','Aurore','Polarlicht','Aurora'),
-      d:L5('Lago ghiacciato sotto l’aurora boreale, con la neve che scende piano.','A frozen lake under the northern lights, with gently falling snow.','Un lac gelé sous l’aurore boréale, avec la neige qui tombe doucement.','Ein gefrorener See unter dem Nordlicht, mit leise fallendem Schnee.','Un lago helado bajo la aurora boreal, con nieve que cae despacio.'),
-      c:{bg:'#04111a',bg2:'#061722',panel:'#0b2230',panel2:'#102c3c',fg:'#e2f6f6',muted:'#86aab2',faint:'#4c6e78',line:'rgba(140,255,235,.12)',acc:'#2fe0d2',acc2:'#b08cff',onacc:'#04211f',g1:'rgba(47,224,210,.20)',g2:'rgba(176,140,255,.18)'} },
-    brace:{ fx:'embers', dim:.75,
-      n:L5('Brace','Embers','Braises','Glut','Brasas'),
-      d:L5('Terra di vulcani e fiumi di lava, con le braci che salgono.','A land of volcanoes and lava rivers, with rising embers.','Une terre de volcans et de rivières de lave, avec des braises qui montent.','Ein Land aus Vulkanen und Lavaflüssen, mit aufsteigender Glut.','Tierra de volcanes y ríos de lava, con brasas que suben.'),
-      c:{bg:'#1a0604',bg2:'#200806',panel:'#2c0d09',panel2:'#38120c',fg:'#ffece4',muted:'#c99c8c',faint:'#7f5045',line:'rgba(255,120,80,.16)',acc:'#ff5a1f',acc2:'#ffc24a',onacc:'#2a0c00',g1:'rgba(255,60,20,.30)',g2:'rgba(255,170,60,.14)'} },
-    bosco:{ fx:'leaves', dim:.7, font:"'Nunito','Segoe UI',sans-serif",
-      n:L5('Bosco','Forest','Forêt','Wald','Bosque'),
-      d:L5('Foresta incantata al tramonto, con le foglie che cadono lente.','An enchanted forest at dusk, with slowly falling leaves.','Une forêt enchantée au crépuscule, avec des feuilles qui tombent lentement.','Ein verzauberter Wald in der Dämmerung, mit langsam fallenden Blättern.','Un bosque encantado al atardecer, con hojas que caen despacio.'),
-      c:{bg:'#07170b',bg2:'#0a1d0e',panel:'#0f2a15',panel2:'#15361b',fg:'#e9f6e4',muted:'#9cbc93',faint:'#5b7a52',line:'rgba(150,230,120,.14)',acc:'#7be35f',acc2:'#f0cf5c',onacc:'#0d2207',g1:'rgba(90,220,70,.22)',g2:'rgba(240,207,92,.10)'} },
-    pixel:{ fx:'pixels', dim:.82, crisp:true, scan:true, font:"ui-monospace,'Cascadia Mono','Consolas',monospace",
-      n:L5('Pixel','Pixel','Pixel','Pixel','Píxel'),
-      d:L5('Notte a pixel con luna e orizzonte al neon, righe da vecchio schermo.','A pixel night with a moon and neon horizon, old-screen scanlines.','Une nuit en pixels avec lune et horizon néon, lignes de vieil écran.','Eine Pixelnacht mit Mond und Neonhorizont, Zeilen wie auf alten Bildschirmen.','Una noche de píxeles con luna y horizonte de neón, líneas de pantalla antigua.'),
-      c:{bg:'#0b0625',bg2:'#0e0830',panel:'#160e40',panel2:'#1e1452',fg:'#efe9ff',muted:'#9d92d6',faint:'#5d5494',line:'rgba(150,120,255,.22)',acc:'#2de2e6',acc2:'#ff3cac',onacc:'#03161a',g1:'rgba(255,60,172,.20)',g2:'rgba(45,226,230,.16)'} },
-    nebulosa:{ fx:'stars', dim:.85, font:"'Exo 2','Segoe UI',sans-serif",
-      n:L5('Nebulosa','Nebula','Nébuleuse','Sternennebel','Nebulosa'),
-      d:L5('Spazio profondo, nebulose viola e turchesi, stelle che brillano.','Deep space, violet and teal nebulae, twinkling stars.','L’espace profond, nébuleuses violettes et turquoise, étoiles scintillantes.','Tiefer Weltraum, violette und türkise Nebel, funkelnde Sterne.','Espacio profundo, nebulosas violetas y turquesa, estrellas que brillan.'),
-      c:{bg:'#07061a',bg2:'#0a0822',panel:'#141133',panel2:'#1c1842',fg:'#efeaff',muted:'#a49ccf',faint:'#625a8f',line:'rgba(190,150,255,.18)',acc:'#d65cff',acc2:'#3fd8e8',onacc:'#20052b',g1:'rgba(214,92,255,.14)',g2:'rgba(63,216,232,.10)'} },
-    salagiochi:{ fx:'neon', dim:.7, gaming:true, font:"'Orbitron','Segoe UI',sans-serif",
-      n:L5('Sala giochi','Arcade','Salle d’arcade','Spielhalle','Salón recreativo'),
-      d:L5('Sala giochi retrò di notte: cabinati, neon rosa e ciano.','A retro arcade at night: cabinets, pink and cyan neon.','Une salle d’arcade rétro la nuit : bornes, néons rose et cyan.','Eine Retro-Spielhalle bei Nacht: Automaten, Neon in Pink und Cyan.','Un salón recreativo retro de noche: máquinas, neón rosa y cian.'),
-      c:{bg:'#0a0614',bg2:'#0e0a1c',panel:'#160f26',panel2:'#1f1533',fg:'#f4ecff',muted:'#a596c7',faint:'#5f5180',line:'rgba(255,80,200,.22)',acc:'#ff3fb4',acc2:'#22e6ff',onacc:'#2a0019',g1:'rgba(255,63,180,.14)',g2:'rgba(34,230,255,.12)'} },
-    dungeon:{ fx:'torch', dim:.7, gaming:true, font:"'Cinzel Decorative','Cinzel',Georgia,serif",
-      n:L5('Dungeon','Dungeon','Donjon','Verlies','Mazmorra'),
-      d:L5('La sala del tesoro: torce, forzieri d’oro e gemme.','The treasure room: torches, chests of gold and gems.','La salle au trésor : torches, coffres d’or et gemmes.','Die Schatzkammer: Fackeln, Truhen voller Gold und Edelsteine.','La sala del tesoro: antorchas, cofres de oro y gemas.'),
-      c:{bg:'#0e0b08',bg2:'#14100c',panel:'#1d1712',panel2:'#272019',fg:'#f1e6d4',muted:'#b3a388',faint:'#6f6350',line:'rgba(255,170,80,.18)',acc:'#ff9a2e',acc2:'#4fb7ff',onacc:'#2a1400',g1:'rgba(255,154,46,.14)',g2:'rgba(79,183,255,.08)'} },
-    piattaforme:{ fx:'gems', light:true, dim:1, gaming:true, font:"'Fredoka','Segoe UI',sans-serif",
-      n:L5('Mondo a piattaforme','Platform World','Monde de plateformes','Plattformwelt','Mundo de plataformas'),
-      d:L5('Isole volanti, cascate e cristalli in un cielo pastello.','Floating islands, waterfalls and crystals in a pastel sky.','Îles flottantes, cascades et cristaux dans un ciel pastel.','Schwebende Inseln, Wasserfälle und Kristalle an einem Pastellhimmel.','Islas flotantes, cascadas y cristales en un cielo pastel.'),
-      c:{bg:'#e8f4ff',bg2:'#f7fbff',panel:'#ffffff',panel2:'#f0f7ff',fg:'#1d2b4a',muted:'#566a8e',faint:'#9eb0cc',line:'rgba(40,80,150,.14)',acc:'#7a4dff',acc2:'#22c07a',onacc:'#ffffff',g1:'rgba(122,77,255,.12)',g2:'rgba(34,192,122,.10)'} }
+    // 0.11: «Fanfara» — the house theme and the first «full» theme: besides the colours it brings its own skin
+    // (skins/fanfara: painted menu banner, brass frames, buttons, ribbons, the stage behind everything)
+    grimorio:{ skin:'grimorio', full:true, light:true, dim:.8, font:"'Cinzel',Georgia,serif",
+      n:L5('Grimorio','Grimoire','Grimoire','Grimoire','Grimorio'),
+      d:L5('Lo studio di un mago a lume di candela: pergamena, cuoio, ceralacca e rune.','A wizard’s study by candlelight: parchment, leather, sealing wax and runes.','Le bureau d’un mage à la bougie : parchemin, cuir, cire et runes.','Das Studierzimmer eines Magiers bei Kerzenlicht: Pergament, Leder, Siegelwachs und Runen.','El estudio de un mago a la luz de las velas: pergamino, cuero, lacre y runas.'),
+      c:{bg:'#140c07',bg2:'#1c110a',panel:'#efe1bf',panel2:'#e6d3a8',fg:'#2b1c0f',muted:'#5b4426',faint:'#7d6545',line:'rgba(91,68,38,.28)',acc:'#8e1c17',acc2:'#c9a24a',onacc:'#fff3da',g1:'rgba(201,162,74,.14)',g2:'rgba(142,28,23,.10)'} },
+    fanfara:{ skin:'fanfara', full:true, dim:.8, font:"'Cinzel',Georgia,serif",
+      n:L5('Fanfara','Fanfara','Fanfara','Fanfara','Fanfara'),
+      d:L5('La serata di gala dei tuoi trofei: un palco, velluto blu, ottone e stelle d’oro.','A gala night for your trophies: a stage, blue velvet, brass and golden stars.','Une soirée de gala pour tes trophées : une scène, du velours bleu, du laiton et des étoiles d’or.','Ein Galaabend für deine Trophäen: eine Bühne, blauer Samt, Messing und goldene Sterne.','Una noche de gala para tus trofeos: un escenario, terciopelo azul, latón y estrellas doradas.'),
+      c:{bg:'#070b1d',bg2:'#0b1130',panel:'#0f1630',panel2:'#172046',fg:'#eef0fa',muted:'#aab1c9',faint:'#727b98',line:'rgba(245,194,66,.28)',acc:'#f5c242',acc2:'#ffe9a3',onacc:'#1b1405',g1:'rgba(245,194,66,.14)',g2:'rgba(255,190,90,.10)'} },
+    // 0.11: the other «full» themes (skins/<id>: painted menu, frames, buttons and ribbons made with Gemini + effects in code)
+    foresta:{ skin:'foresta', full:true, dim:.8, font:"'Cinzel',Georgia,serif",
+      n:L5('Foresta elfica','Elven Forest','Forêt elfique','Elfenwald','Bosque élfico'),
+      d:L5('Un bosco antico al chiaro di luna: legno vivo, lucciole e una luna d’argento.','An ancient grove by moonlight: living wood, fireflies and a silver moon.','Un bois ancien au clair de lune : bois vivant, lucioles et une lune d’argent.','Ein uralter Hain im Mondlicht: lebendiges Holz, Glühwürmchen und ein silberner Mond.','Un bosque antiguo a la luz de la luna: madera viva, luciérnagas y una luna de plata.'),
+      c:{bg:'#06120e',bg2:'#0a1a15',panel:'#0a201c',panel2:'#102c26',fg:'#e6f2ea',muted:'#a9c4b5',faint:'#6f8f80',line:'rgba(159,227,195,.22)',acc:'#9fe3c3',acc2:'#cfe3dc',onacc:'#0d2a20',g1:'rgba(159,227,195,.14)',g2:'rgba(255,217,121,.10)'} },
+    forgia:{ skin:'forgia', full:true, dim:.8, font:"'Metamorphous','Cinzel',Georgia,serif",
+      n:L5('Forgia dei nani','Dwarven Forge','Forge des nains','Zwergenschmiede','Forja enana'),
+      d:L5('Una fucina nella montagna: ferro chiodato, rame e braci che salgono.','A forge inside the mountain: riveted iron, copper and rising embers.','Une forge dans la montagne : fer riveté, cuivre et braises qui montent.','Eine Schmiede im Berg: genietetes Eisen, Kupfer und aufsteigende Glut.','Una fragua en la montaña: hierro remachado, cobre y brasas que suben.'),
+      c:{bg:'#100b08',bg2:'#18110c',panel:'#1a130f',panel2:'#241a14',fg:'#f4e8da',muted:'#c8ab90',faint:'#8d7461',line:'rgba(255,150,70,.22)',acc:'#ff8a2a',acc2:'#ffc070',onacc:'#2a1204',g1:'rgba(255,120,40,.14)',g2:'rgba(255,190,90,.08)'} },
+    nuvole:{ skin:'nuvole', full:true, light:true, dim:.8, font:"'Marcellus SC',Georgia,serif",
+      n:L5('Città tra le nuvole','City in the Clouds','Cité dans les nuages','Stadt über den Wolken','Ciudad entre las nubes'),
+      d:L5('Palazzi di marmo e oro sopra le nuvole all’alba, con il sole alato.','Marble and gold palaces above the clouds at dawn, with the winged sun.','Des palais de marbre et d’or au-dessus des nuages à l’aube, avec le soleil ailé.','Paläste aus Marmor und Gold über den Wolken im Morgengrauen, mit der geflügelten Sonne.','Palacios de mármol y oro sobre las nubes al amanecer, con el sol alado.'),
+      c:{bg:'#f3ede1',bg2:'#ece4d4',panel:'#fffcf6',panel2:'#faf6ee',fg:'#2b2a3d',muted:'#5e5b72',faint:'#8f8ba0',line:'rgba(176,140,70,.32)',acc:'#3b7fc0',acc2:'#b8892f',onacc:'#ffffff',g1:'rgba(59,127,192,.10)',g2:'rgba(232,190,100,.12)'} },
+    abisso:{ skin:'abisso', full:true, dim:.8, font:"'Philosopher',Georgia,serif",
+      n:L5('Regno dell’abisso','Abyssal Kingdom','Royaume des abysses','Reich der Tiefe','Reino del abismo'),
+      d:L5('Una grotta sottomarina: madreperla, perle, coralli e bolle che salgono.','An undersea cave: mother-of-pearl, pearls, coral and rising bubbles.','Une grotte sous-marine : nacre, perles, coraux et bulles qui montent.','Eine Unterwasserhöhle: Perlmutt, Perlen, Korallen und aufsteigende Blasen.','Una gruta submarina: nácar, perlas, corales y burbujas que suben.'),
+      c:{bg:'#04121c',bg2:'#071b28',panel:'#061a28',panel2:'#0a2436',fg:'#e4f4f6',muted:'#9fc3cc',faint:'#6a8f9a',line:'rgba(120,220,220,.22)',acc:'#5fe0d4',acc2:'#f6b8c8',onacc:'#062028',g1:'rgba(95,224,212,.12)',g2:'rgba(246,184,200,.08)'} },
+    ponte:{ skin:'ponte', full:true, num:"'Rajdhani','Segoe UI',sans-serif", dim:.8, font:"'Orbitron','Segoe UI',sans-serif",
+      n:L5('Ponte di comando','Command Bridge','Passerelle','Kommandobrücke','Puente de mando'),
+      d:L5('La plancia di un’astronave davanti alle stelle: metallo, ologrammi e luci di stato.','A starship bridge facing the stars: metal, holograms and status lights.','La passerelle d’un vaisseau face aux étoiles : métal, hologrammes et voyants.','Die Brücke eines Raumschiffs vor den Sternen: Metall, Hologramme und Statuslichter.','El puente de una nave frente a las estrellas: metal, hologramas y luces de estado.'),
+      c:{bg:'#060b12',bg2:'#0a121c',panel:'#0a1420',panel2:'#0e1c2c',fg:'#e2f3ff',muted:'#9bb8cc',faint:'#64808f',line:'rgba(63,216,255,.22)',acc:'#3fd8ff',acc2:'#ffb347',onacc:'#04202a',g1:'rgba(63,216,255,.12)',g2:'rgba(255,179,71,.07)'} },
+    neon:{ skin:'neon', full:true, dim:.8, font:"'Tilt Neon','Segoe UI',sans-serif",
+      n:L5('Città al neon','Neon City','Ville néon','Neonstadt','Ciudad de neón'),
+      d:L5('Una strada bagnata di notte tra insegne rosa e azzurre. E piove.','A wet street at night among pink and blue signs. And it rains.','Une rue mouillée la nuit entre enseignes roses et bleues. Et il pleut.','Eine nasse Straße bei Nacht zwischen rosa und blauen Schildern. Und es regnet.','Una calle mojada de noche entre letreros rosas y azules. Y llueve.'),
+      c:{bg:'#0b0710',bg2:'#120b18',panel:'#120c18',panel2:'#1a1022',fg:'#f6eaff',muted:'#c2acd0',faint:'#866f96',line:'rgba(255,95,210,.25)',acc:'#ff5fd2',acc2:'#4ff2ff',onacc:'#2a0420',g1:'rgba(255,95,210,.12)',g2:'rgba(79,242,255,.08)'} },
+    stazione:{ skin:'stazione', full:true, num:"'Exo 2','Segoe UI',sans-serif", light:true, dim:.8, font:"'Michroma','Segoe UI',sans-serif",
+      n:L5('Stazione orbitale','Orbital Station','Station orbitale','Orbitalstation','Estación orbital'),
+      d:L5('Un corridoio bianco e luminoso sopra la Terra: oblò, pannelli e arancione.','A bright white corridor above the Earth: portholes, panels and orange.','Un couloir blanc et lumineux au-dessus de la Terre : hublots, panneaux et orange.','Ein heller, weißer Gang über der Erde: Bullaugen, Paneele und Orange.','Un pasillo blanco y luminoso sobre la Tierra: ojos de buey, paneles y naranja.'),
+      c:{bg:'#eceae4',bg2:'#e4e1d9',panel:'#faf9f5',panel2:'#f4f2ec',fg:'#23272f',muted:'#59606c',faint:'#8a909a',line:'rgba(240,120,42,.3)',acc:'#f0782a',acc2:'#3a8fd0',onacc:'#ffffff',g1:'rgba(240,120,42,.10)',g2:'rgba(58,143,208,.08)'} },
+    alieno:{ skin:'alieno', full:true, num:"'Outfit','Segoe UI',sans-serif", dim:.8, font:"'Syne','Segoe UI',sans-serif",
+      n:L5('Pianeta alieno','Alien Planet','Planète extraterrestre','Fremder Planet','Planeta alienígena'),
+      d:L5('Una notte viola su un pianeta sconosciuto, con piante che brillano e spore.','A violet night on an unknown planet, with glowing plants and spores.','Une nuit violette sur une planète inconnue, avec des plantes lumineuses et des spores.','Eine violette Nacht auf einem fremden Planeten, mit leuchtenden Pflanzen und Sporen.','Una noche violeta en un planeta desconocido, con plantas que brillan y esporas.'),
+      c:{bg:'#0d0818',bg2:'#140c22',panel:'#160e24',panel2:'#1e1330',fg:'#efe6ff',muted:'#b8a6d2',faint:'#7d6c98',line:'rgba(141,255,122,.2)',acc:'#8dff7a',acc2:'#b38cff',onacc:'#0e2a10',g1:'rgba(141,255,122,.10)',g2:'rgba(179,140,255,.10)'} },
+    pixel:{ skin:'pixel', full:true, num:"'Nunito','Segoe UI',sans-serif", dim:.8, font:"'Pixelify Sans','Segoe UI',sans-serif",
+      n:L5('Pixel 8-bit','Pixel 8-bit','Pixel 8 bits','Pixel 8-Bit','Píxel 8 bits'),
+      d:L5('Un mondo a pixel con castelli, cascate e colline, come nei giochi di una volta.','A pixel world of castles, waterfalls and hills, like the games of old.','Un monde en pixels avec châteaux, cascades et collines, comme dans les jeux d’antan.','Eine Pixelwelt mit Burgen, Wasserfällen und Hügeln wie in alten Spielen.','Un mundo de píxeles con castillos, cascadas y colinas, como en los juegos de antes.'),
+      c:{bg:'#16204a',bg2:'#1c2858',panel:'#0e142e',panel2:'#141c3c',fg:'#f6f3e8',muted:'#bcc6e2',faint:'#808aa8',line:'rgba(246,196,49,.28)',acc:'#f6c431',acc2:'#e8394a',onacc:'#2a1a00',g1:'rgba(246,196,49,.12)',g2:'rgba(232,57,74,.08)'} },
+    salagiochi:{ skin:'salagiochi', full:true, num:"'Rajdhani','Segoe UI',sans-serif", dim:.8, font:"'Bungee','Segoe UI',sans-serif",
+      n:L5('Sala giochi ’80','80s Arcade','Salle d’arcade 80','80er-Spielhalle','Salón recreativo 80'),
+      d:L5('Una sala giochi al buio tra file di cabinati accesi e moquette colorata.','A dark arcade between rows of glowing cabinets and colourful carpet.','Une salle d’arcade dans le noir, entre des bornes allumées et une moquette colorée.','Eine dunkle Spielhalle zwischen leuchtenden Automaten und buntem Teppich.','Un salón recreativo a oscuras entre filas de máquinas encendidas y moqueta de colores.'),
+      c:{bg:'#0b0a12',bg2:'#121019',panel:'#0e0c16',panel2:'#14111e',fg:'#f2eef8',muted:'#b6acc8',faint:'#7b7292',line:'rgba(63,184,255,.24)',acc:'#ff3b4a',acc2:'#3fb8ff',onacc:'#ffffff',g1:'rgba(255,59,74,.10)',g2:'rgba(63,184,255,.08)'} },
+    lcd:{ skin:'lcd', full:true, light:true, num:"'Quicksand','Segoe UI',sans-serif", dim:.8, font:"'Quicksand','Segoe UI',sans-serif",
+      n:L5('Portatile LCD','LCD Handheld','Console LCD','LCD-Handheld','Portátil LCD'),
+      d:L5('Una scrivania color crema con vecchie console portatili dai colori pastello.','A cream desk with old pastel handheld consoles.','Un bureau crème avec de vieilles consoles portables aux couleurs pastel.','Ein cremefarbener Schreibtisch mit alten Handhelds in Pastellfarben.','Un escritorio color crema con viejas consolas portátiles en tonos pastel.'),
+      c:{bg:'#efe9dc',bg2:'#e7e0d1',panel:'#faf7f0',panel2:'#f4f0e7',fg:'#2e3a36',muted:'#5b6964',faint:'#8a9690',line:'rgba(94,154,158,.32)',acc:'#4f8f93',acc2:'#ec8f7a',onacc:'#ffffff',g1:'rgba(94,154,158,.10)',g2:'rgba(240,154,134,.08)'} },
+    synthwave:{ skin:'synthwave', full:true, num:"'Exo 2','Segoe UI',sans-serif", dim:.8, font:"'Audiowide','Segoe UI',sans-serif",
+      n:L5('Synthwave','Synthwave','Synthwave','Synthwave','Synthwave'),
+      d:L5('Un tramonto anni ’80 su una griglia al neon, tra palme e montagne viola.','An 80s sunset over a neon grid, between palm trees and purple mountains.','Un coucher de soleil années 80 sur une grille néon, entre palmiers et montagnes violettes.','Ein 80er-Sonnenuntergang über einem Neonraster zwischen Palmen und lila Bergen.','Un atardecer ochentero sobre una cuadrícula de neón, entre palmeras y montañas violetas.'),
+      c:{bg:'#120a24',bg2:'#180e2e',panel:'#160c28',panel2:'#1e1034',fg:'#f6e9ff',muted:'#c9b4e2',faint:'#8a76a6',line:'rgba(255,90,180,.26)',acc:'#ff5ab4',acc2:'#38e8ff',onacc:'#2a0626',g1:'rgba(255,90,180,.12)',g2:'rgba(56,232,255,.08)'} },
   };
-  var ORDER=['biblioteca','classico','chiaro','aurora','brace','bosco','pixel','nebulosa','salagiochi','dungeon','piattaforme'];
+  var ORDER=['fanfara','grimorio','foresta','forgia','nuvole','abisso','ponte','neon','stazione','alieno','pixel','salagiochi','lcd','synthwave'];
   var FXS=['full','low','off'];
 
   var root=document.documentElement;
@@ -66,7 +132,7 @@
   function resolve(x){
     if(x && T[x]) return x;
     var s=ls('fan-theme-id'); if(s && T[s]) return s;                 // links between pages still say dark/light
-    var old=x || ls('fanfara-theme'); return old==='light' ? 'chiaro' : 'classico';
+    var old=ls('fanfara-theme'), LT=['light','chiaro','piattaforme']; return (LT.indexOf(x)>=0 || (!x && (LT.indexOf(s)>=0 || old==='light'))) ? 'nuvole' : 'fanfara';   // 0.10.1: the old themes are gone: light ones → Città tra le nuvole, the rest → Fanfara
   }
   function hexA(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
   function alpha(c,a){ return c.charAt(0)==='#' ? hexA(c,a) : c; }
@@ -75,6 +141,12 @@
 
   var S={ id:resolve(qp('theme')), fx:qp('fx') || ls('fan-theme-fx') || 'full' };
   if(FXS.indexOf(S.fx)<0) S.fx='full';
+  // 0.10.1: «Grandezza del testo» — every font size of the pages is calc(Npx * var(--fs)); the app sends ?fs=1.15 (also kept here)
+  var FSV=[1,1.15,1.3,1.45];
+  function cleanFs(v){ v=parseFloat(v); if(!(v>0)) return 1; var b=1,d=9; FSV.forEach(function(x){ if(Math.abs(x-v)<d){ d=Math.abs(x-v); b=x; } }); return b; }
+  var FS=(function(){ var m=location.search.match(/[?&]fs=([0-9.]+)/); if(m){ var v=cleanFs(m[1]); ls('fan-fs',String(v)); return v; } return cleanFs(ls('fan-fs')||1); })();
+  function applyFs(){ root.style.setProperty('--fs', String(FS)); root.setAttribute('data-fs', String(FS)); }
+  applyFs();
   var reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 
   /* ---------- static CSS: fonts, background layer, glass, skins ---------- */
@@ -184,7 +256,7 @@
       '--fan-bg':c.bg, '--fan-acc':c.acc, '--fan-acc2':c.acc2, '--fan-onacc':c.onacc, '--fan-dim':String(th.dim!=null?th.dim:.75),
       '--fan-blur':th.is3d?'1.6px':(th.crisp?'0px':'1px'), 'color-scheme':th.light?'light':'dark'
     };
-    if(th.font) V['--display']=th.font;
+    if(th.font) V['--display']=th.font; V['--num']=th.num||th.font||'inherit';
     // Classico and Classico chiaro: the pages keep their own accent (gold) — only the picture and the glass change
     if(S.id==='classico'||S.id==='chiaro'){ delete V['--acc']; delete V['--accent']; delete V['--accent-2']; delete V['--ink']; }
     var body=Object.keys(V).map(function(k){ return k+':'+V[k]+'!important'; }).join(';');
@@ -194,19 +266,76 @@
   function hasImg(){ return S.fx!=='off'; }
   function apply(){
     var th=T[S.id], img=hasImg();
+    root.setAttribute('data-fx', S.fx);   // 0.10.1: the skins read it (Spento = no particles, Leggero = fewer)
     styleVars.textContent=vars(th, img);
     root.setAttribute('data-theme', th.light?'light':'dark');
     var app=document.getElementById('app'); if(app && app.dataset && app.dataset.mode) app.dataset.mode=th.light?'light':'dark';
     var cls=(root.className||'').split(/\s+/).filter(function(x){ return x && x.indexOf('fan-')!==0; });
     cls.push('fan-on','fan-t-'+S.id); if(th.light) cls.push('fan-light'); if(img) cls.push('fan-img'); if(th.is3d) cls.push('fan-3d'); if(th.scan && img) cls.push('fan-scan');
     root.className=cls.join(' ');
-    setBg(th); startFx();
+    loadSkin(th); setBg(th); startFx();
     try{ window.dispatchEvent(new CustomEvent('fantheme',{detail:{id:S.id, fx:S.fx, light:!!th.light}})); }catch(e){}
+  }
+
+  /* ---------- 0.11: «full» themes bring a skin (skins/<id>/skin.css + skin.js) ---------- */
+  var SKIN=null;   // the skin loaded in this page (a page keeps one skin: changing it reloads the page)
+  function loadSkin(th){
+    var want=th.skin||'';
+    if(SKIN===null){ SKIN=want; if(!want) return;
+      /* 0.10.1: the skin is there from the first frame — its class right away, its styles block the first paint,
+         and the scene is painted behind everything while the page builds (no more flash of the plain page) */
+      document.documentElement.classList.add('skin-'+want);
+      var c=th.c||{}, bs=document.createElement('style'); bs.id='fan-skin-bg';
+      bs.textContent='html.skin-'+want+'.skin-'+want+'{background:'+(want==='fanfara'?'linear-gradient(rgba(5,7,15,.25),rgba(5,7,15,.25)),':'')+'url("skins/'+want+'/sfondo.webp") '+(want==='fanfara'?'center top':'center')+'/cover no-repeat fixed,'+(c.bg||'#000')+'!important}';   /* beats html.fan-img{background:…!important} */
+      document.head.appendChild(bs);
+      var f=document.createElement('link'); f.rel='stylesheet'; f.id='fan-fonts'; f.href='fonts/fonts.css'; f.setAttribute('blocking','render'); document.head.appendChild(f);   // 0.10.1: the themes' fonts are inside the app
+      var l=document.createElement('link'); l.rel='stylesheet'; l.id='fan-skin-css'; l.href='skins/'+want+'/skin.css'; l.setAttribute('blocking','render'); document.head.appendChild(l);
+      var sc=document.createElement('script'); sc.id='fan-skin-js'; sc.src='skins/'+want+'/skin.js'; document.head.appendChild(sc);
+      return; }
+    if(want!==SKIN && window.FanInShell){ window.FanShellUp({fanShell:'theme', id:S.id}); return; }   // 0.10.1: the shell reloads with the new theme
+    if(want!==SKIN){   // the page reloads with the new theme: dissolve into the new scene, then out of it on the other side
+      var u=location.pathname+location.search.replace(/([?&])theme=[^&]*/,'$1theme='+S.id);
+      if(!/[?&]theme=/.test(u)) u+=(u.indexOf('?')<0?'?':'&')+'theme='+S.id;
+      if(/home\.html/.test(u) && !/[?&]home=1/.test(u)) u+='&home=1';
+      var go=function(){ location.replace(u+location.hash); };
+      xfadeOut(S.id, function(){ setTimeout(go, 20); });   // ≥ 160 ms, so the page has told the app first
+    }
+  }
+
+  /* ---------- 0.10.1: cross-fade when the theme changes ----------
+     Changing a full theme reloads the page. Instead of a hard cut, a veil with the NEW theme's scene fades in over
+     the old page; the new page starts under the same veil and dissolves it once its skin and picture are ready. */
+  var XF='fan-xfade', XDUR=reduceMotion()?0:340;
+  function reduceMotion(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+  function veil(id, on){
+    var th=T[id]||{}, c=th.c||{}, v=document.getElementById('fan-xfade');
+    if(!v){ v=document.createElement('div'); v.id='fan-xfade'; v.setAttribute('aria-hidden','true');
+      v.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:'+(c.bg||'#000')+' center/cover no-repeat;transition:opacity '+XDUR+'ms ease;opacity:'+(on?1:0);
+      (document.body||document.documentElement).appendChild(v); }
+    if(th.skin) v.style.backgroundImage='radial-gradient(ellipse at 50% 40%,transparent 30%,'+alpha(c.bg||'#000000',.55)+'),url("skins/'+th.skin+'/sfondo.webp")';
+    return v;
+  }
+  function xfadeOut(id, done){
+    try{ sessionStorage.setItem(XF, JSON.stringify({id:id, t:Date.now()})); }catch(e){}
+    var v=veil(id,false), fired=false, fire=function(){ if(fired) return; fired=true; done(); };
+    var im=new Image(), start=function(){ requestAnimationFrame(function(){ v.style.opacity='1'; setTimeout(fire, Math.max(XDUR,160)); }); };
+    im.onload=start; im.onerror=start; im.src='skins/'+((T[id]||{}).skin||'')+'/sfondo.webp';
+    setTimeout(function(){ if(v.style.opacity!=='1') start(); }, 220);   // don't wait forever for the picture
+    setTimeout(fire, 1500);
+  }
+  function xfadeIn(){
+    var x=null; try{ x=JSON.parse(sessionStorage.getItem(XF)||'null'); sessionStorage.removeItem(XF); }catch(e){}
+    if(!x || x.id!==S.id || Date.now()-x.t>4000) return;
+    var v=veil(S.id,true), gone=false;
+    var hide=function(){ if(gone) return; gone=true; v.style.opacity='0'; setTimeout(function(){ if(v.parentNode) v.parentNode.removeChild(v); }, XDUR+60); };
+    window.addEventListener('load', function(){ setTimeout(hide, 60); });
+    setTimeout(hide, 1600);   // never keep the veil up longer than this
   }
 
   /* ---------- background picture / video ---------- */
   var bg=null, bgImg=null, bgVid=null, cv=null, cx=null;
   function layers(){
+    if(window.FanInShell) return false;   // 0.10.1: the scene is the shell's
     if(bg || !document.body) return !!bg;
     bg=document.createElement('div'); bg.id='fan-bg'; bg.setAttribute('aria-hidden','true');
     bg.innerHTML='<img alt="" decoding="async"><video muted loop playsinline preload="auto"></video><i class="vign"></i><i class="scan"></i>';
@@ -217,7 +346,7 @@
   }
   function setBg(th){
     if(!layers()) return;
-    if(!hasImg()){ bg.className=''; bgVid.pause(); return; }
+    if(!hasImg() || th.skin){ bg.className=''; bgVid.pause(); return; }   // a skin draws its own stage
     var src='themes/'+S.id+'/bg.webp';
     if(bgImg.getAttribute('src')!==src) bgImg.src=src;
     bgImg.style.imageRendering=th.crisp?'pixelated':'';
@@ -317,13 +446,46 @@
     get id(){ return S.id; }, get fx(){ return S.fx; }, get light(){ return !!T[S.id].light; },
     ids:ORDER.slice(),
     /** [{id,name,desc,is3d,gaming,light,thumb,c}] in the given language */
-    list:function(lang){ lang=lang||'it'; return ORDER.map(function(id){ var t=T[id]; return {id:id, name:t.n[lang]||t.n.en, desc:t.d[lang]||t.d.en, is3d:!!t.is3d, gaming:!!t.gaming, light:!!t.light, font:t.font||'', thumb:'themes/'+id+'/thumb.webp', c:t.c}; }); },
+    list:function(lang){ lang=lang||'it'; return ORDER.map(function(id){ var t=T[id]; return {id:id, name:t.n[lang]||t.n.en, desc:t.d[lang]||t.d.en, is3d:!!t.is3d, full:!!t.full, gaming:!!t.gaming, light:!!t.light, font:t.font||'', thumb:'themes/'+id+'/thumb.webp', c:t.c}; }); },
     /** switch theme; «dark»/«light» from old messages are ignored when a theme is already known */
     set:function(id){ if(!id) return; var r=resolve(id); if(r===S.id && root.classList.contains('fan-on')) return; S.id=r; remember(); apply(); },
-    setFx:function(fx){ if(FXS.indexOf(fx)<0 || fx===S.fx) return; S.fx=fx; remember(); apply(); }
+    setFx:function(fx){ if(FXS.indexOf(fx)<0 || fx===S.fx) return; S.fx=fx; remember(); apply(); if(window.FanInShell) window.FanShellUp({fanShell:'fx', v:fx}); },
+    get fs(){ return FS; }, fsSteps:FSV.slice(),
+    /** 0.10.1: text size (1, 1.15, 1.3, 1.45) */
+    setFs:function(v, quiet){ FS=cleanFs(v); ls('fan-fs',String(FS)); applyFs(); try{ window.dispatchEvent(new CustomEvent('fanfs',{detail:FS})); }catch(e){}
+      if(!quiet){ if(window.FanInShell) window.FanShellUp({fanShell:'fs', v:FS}); else if(window.FanShell) window.FanShell.toFrames({fanSet:'fs', v:FS}); } }
   };
 
-  remember(); apply();
+  remember(); apply(); xfadeIn();
+  window.FanPageFx={vt:function(){ return VT; }, content:function(){ return CONTENT; }};
+
+  /* 0.10.1: moving between pages. The menu and the theme's scene never move: only the page's content dissolves.
+     With page-to-page view transitions (WebView2 / Chromium 126+) the old content fades into the new page;
+     the new content then fades in once it is built, instead of appearing piece by piece. */
+  // the browser holds the old page until the new one is ready, then a very short dissolve (no blank, no pieces popping in)
+  var VT = false;   // 0.10.1: the shell dissolves between sections itself
+  (function(){
+    var vt=document.createElement('style'); vt.id='fan-vt';
+    vt.textContent= (VT ? '@view-transition{navigation:auto}' : '')
+      + '.fnav{view-transition-name:fan-nav}'   /* the scene stays in the page picture: as a separate layer it would cover the content */
+      + '::view-transition-old(fan-nav){animation:none;opacity:0} ::view-transition-new(fan-nav){animation:none}'   /* the menu just stays put */
+      + '::view-transition-group(*){animation-duration:.12s; animation-timing-function:ease}'
+      + '::view-transition-old(root){animation:fanVtOut .07s ease-in both} ::view-transition-new(root){animation:fanVtIn .12s ease-out both}'
+      + '@keyframes fanVtOut{to{opacity:0}} @keyframes fanVtIn{from{opacity:0}}'
+      + '@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}';
+    (document.head||root).appendChild(vt);
+    // the first picture of a page waits until the whole page is read, so the menu (added at the end) is already in it
+    if(VT){ var ex=document.createElement('link'); ex.rel='expect'; ex.href='#fan-page-end'; ex.setAttribute('blocking','render'); (document.head||root).appendChild(ex); }
+  })();
+  var CONTENT='body > :not(.fnav):not(#skbg):not(#fan-bg):not(#fan-xfade):not(script):not(style)';
+  (function(){
+    var k=0; try{ k=+sessionStorage.getItem('fan-nav')||0; sessionStorage.removeItem('fan-nav'); }catch(e){}
+    // with view transitions the browser already dissolves old into new: nothing more to wait for, the page shows at once
+    if(!k || Date.now()-k>4000 || !XDUR || VT || window.FanInShell || document.getElementById('fan-xfade')) return;
+    // no waiting: the content just eases in over a few frames while the page shows (menu and scene stay still)
+    var st=document.createElement('style'); st.id='fan-navfade'; st.textContent=CONTENT+'{animation:fanPgIn .16s ease-out both} @keyframes fanPgIn{from{opacity:0}}'; document.head.appendChild(st);
+    setTimeout(function(){ if(st.parentNode) st.parentNode.removeChild(st); }, 400);
+  })();
   // once the page is loaded: our styles go after the page's own ones, and the layers go into the body
   document.addEventListener('DOMContentLoaded', function(){ document.head.appendChild(styleStatic); document.head.appendChild(styleVars); apply(); });
 })();

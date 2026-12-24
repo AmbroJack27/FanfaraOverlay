@@ -22,17 +22,28 @@ public class Config
     public int PollMs { get; set; } = 1000;            // how often to check Steam for new unlocks
     public bool StartWithWindows { get; set; } = false; // launch automatically when Windows starts
     // 0.9.0: the theme of the whole app (web/themes.js): one id, each theme has its own fixed look.
-    // The old "dark" / "light" become "classico" / "chiaro" when the config is loaded.
-    public string Theme { get; set; } = "classico";
+    // The old "dark" / "light" and the removed themes become "fanfara" / "nuvole" when the config is loaded.
+    public string Theme { get; set; } = "fanfara";     // 0.11: new installs start with the house theme «Fanfara»
     public string ThemeFx { get; set; } = "full";      // «Sfondo animato»: full | low | off
+    public double TextSize { get; set; } = 1.0;        // 0.10.1: «Grandezza del testo» (only the text of the app pages)
 
-    public static readonly string[] Themes = { "biblioteca", "classico", "chiaro", "aurora", "brace", "bosco", "pixel", "nebulosa", "salagiochi", "dungeon", "piattaforme" };
-    private static readonly string[] LightThemes = { "chiaro", "piattaforme" };
+    public static readonly string[] Themes = { "fanfara", "grimorio", "foresta", "forgia", "nuvole", "abisso", "ponte", "neon", "stazione", "alieno", "pixel", "salagiochi", "lcd", "synthwave" };
+    private static readonly string[] LightThemes = { "grimorio", "nuvole", "stazione", "lcd" };
+    // 0.10.1: the old themes were removed — the light ones become "nuvole", all the others "fanfara".
+    private static readonly string[] OldLightThemes = { "light", "chiaro", "piattaforme" };
     /// <summary>True for the light themes (light window title bar).</summary>
     public bool LightTheme => Array.IndexOf(LightThemes, Theme) >= 0;
     /// <summary>A theme id from the pages, or null if unknown.</summary>
-    public static string? CleanTheme(string? id) => id == "dark" ? "classico" : id == "light" ? "chiaro" : Array.IndexOf(Themes, id) >= 0 ? id : null;
+    public static string? CleanTheme(string? id) => string.IsNullOrEmpty(id) ? null : Array.IndexOf(Themes, id) >= 0 ? id : Array.IndexOf(OldLightThemes, id) >= 0 ? "nuvole" : "fanfara";
     public static string CleanThemeFx(string? fx) => fx is "full" or "low" or "off" ? fx : "full";
+    /// <summary>0.10.1: «Grandezza del testo» — only the text of the app gets bigger: 100 %, 115 %, 130 % or 145 %.</summary>
+    public static readonly double[] TextSizes = { 1.0, 1.15, 1.3, 1.45 };
+    public static double CleanTextSize(double z)
+    {
+        double best = 1.0, d = double.MaxValue;
+        foreach (var x in TextSizes) { var dd = Math.Abs(x - z); if (dd < d) { d = dd; best = x; } }
+        return best;
+    }
     public static string CleanNotifSize(string? s) => s is "s" or "m" or "l" or "xl" ? s : "m";
     public static string CleanSuperStyle(string? s) => s is "fuochi" or "fantasy" or "fantascienza" or "retro" ? s : "fuochi";
     public bool CheckUpdates { get; set; } = true;      // check GitHub for a newer version at startup
@@ -247,8 +258,9 @@ public class Config
                 if (!Styles.Contains(cfg.Style ?? "")) cfg.Style = "fantasy";
                 cfg.RecentStyles = (cfg.RecentStyles ?? new()).Where(Styles.Contains).Distinct().ToList();
                 // 0.9.0: dark/light → the Classico themes
-                cfg.Theme = CleanTheme(cfg.Theme) ?? "classico";
+                cfg.Theme = CleanTheme(cfg.Theme) ?? "fanfara";
                 cfg.ThemeFx = CleanThemeFx(cfg.ThemeFx);
+                cfg.TextSize = CleanTextSize(cfg.TextSize);
                 cfg.NotifSize = CleanNotifSize(cfg.NotifSize);
                 cfg.SuperStyle = CleanSuperStyle(cfg.SuperStyle);
                 return cfg;

@@ -1,0 +1,66 @@
+/* Fanfara 0.11 — skin «Forgia dei nani»: una fucina scavata nella montagna: il menu è un'armatura di ferro e rame chiodata, i pannelli sono lastre rivettate, i pulsanti principali sono metallo incandescente; braci e scintille salgono dal basso. */
+html.skin-forgia,html.skin-forgia #app{--bg:#100b08!important;--bg-2:#18110c!important;--panel:rgba(26,19,15,.9)!important;--panel-2:rgba(36,26,20,.92)!important;--panel-3:rgba(48,34,25,.92)!important;--fg:#f4e8da!important;--muted:#c8ab90!important;--faint:#8d7461!important;--line:rgba(255,150,70,.22)!important;--chip:rgba(26,19,15,.88)!important;--bar:rgba(18,13,10,.9)!important;--acc:#ff8a2a!important;--accent:#ff8a2a!important;--accent-2:#ffc070!important;--ink:#2a1204!important;--on-acc:#2a1204!important;--gold:#f0b35a!important;--glow1:rgba(255,120,40,.14)!important;--glow2:rgba(255,190,90,.08)!important;--tileA:rgba(40,29,22,.94)!important;--tileB:rgba(20,14,11,.95)!important;--fan-acc:#ff8a2a!important;--fan-acc2:#ffc070!important;--fan-onacc:#2a1204!important;--fan-bg:#100b08!important;--display:'Metamorphous','Cinzel',Georgia,serif;--body:'Barlow','Segoe UI',sans-serif;color-scheme:dark;--fside:calc(410px + (var(--fs,1) - 1) * 200px)}
+html.skin-forgia body{background:#100b08;font-family:var(--body)}
+html.skin-forgia #fan-bg,html.skin-forgia #fan-fx,html.skin-forgia .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#100b08}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:saturate(1.05)}
+#skbg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(16,11,8,.25),rgba(16,11,8,.7))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-forgia .fnav{left:44px;top:86px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 136px);padding:48px 46px 46px 46px;border-radius:0;overflow:visible;
+  color:#ecd9c3;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 170 140 135 140 fill / 93px 76px 74px 76px stretch;border-image-outset:40px 30px 30px 30px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-forgia .fnav::before,html.skin-forgia .fnav::after{display:none!important}
+html.skin-forgia .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Metamorphous',Georgia,serif;color:#ffc070;text-shadow:0 0 14px rgba(255,140,40,.55),0 2px 0 #2a1204}
+html.skin-forgia .fnav .fb svg,html.skin-forgia.fan-on .fnav .fb svg{color:#ffa14a!important;width:30px;height:30px;filter:none!important}
+html.skin-forgia .fnav a{font:600 calc(16px*var(--fs,1)) 'Barlow Condensed','Segoe UI',sans-serif;color:#ecd9c3;opacity:.9;border:0;border-radius:4px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-forgia .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-forgia .fnav a .fnew,html.skin-forgia .fnav a .ncount{flex-shrink:0}
+html.skin-forgia .fnav a svg,html.skin-forgia.fan-on .fnav a svg{color:#ffa14a!important}
+html.skin-forgia .fnav a:hover{opacity:1;background:rgba(255,140,50,.12);transform:translateX(2px)}
+html.skin-forgia.skin-forgia .fnav a.on{opacity:1;color:#fff1dc;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-22px;padding-right:32px}
+html.skin-forgia.skin-forgia .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 20 200 20 30 fill / 4px 34px 4px 5px stretch;filter:drop-shadow(0 0 8px rgba(255,120,30,.5))}
+html.skin-forgia.skin-forgia .fnav a.on svg{color:#fff1dc!important}
+html.skin-forgia .fnav a .fnew{background:#ff8a2a;color:#2a1204;box-shadow:none}
+html.skin-forgia .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(255,150,70,.35)}
+html.skin-forgia .fnav small.fsep::before,html.skin-forgia .fnav small.fsep::after{content:none!important}
+html.skin-forgia .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-forgia{--fside:120px} html.skin-forgia .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-forgia.skin-forgia .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-forgia) :where(.card){position:relative}
+html.skin-forgia .card{border:0;border-radius:4px;background:linear-gradient(180deg,rgba(34,25,19,.93),rgba(20,15,12,.95))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
+html.skin-forgia .card::before{background:radial-gradient(ellipse at 50% 120%,rgba(255,110,30,.10),transparent 60%)}
+html.skin-forgia .card::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 64 / 22px stretch}
+html.skin-forgia .card.link.in:hover{box-shadow:0 0 0 1px rgba(255,140,50,.35),0 16px 36px rgba(0,0,0,.5),0 0 24px rgba(255,110,30,.22)!important}
+html.skin-forgia .ct{padding:0 10px}
+html.skin-forgia .ct h3{font-family:'Metamorphous','Cinzel',Georgia,serif;color:#ffc070;letter-spacing:.14em}
+html.skin-forgia .ct svg{color:#ffa14a}
+html.skin-forgia .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#fff1dc!important;font-family:'Metamorphous','Cinzel',Georgia,serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-forgia .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 20 200 20 30 fill / 5px 38px 5px 6px stretch}
+html.skin-forgia h1{color:#ffd9a8!important;font-family:'Metamorphous','Cinzel',Georgia,serif;text-shadow:0 0 20px rgba(255,120,30,.35),0 2px 0 #000}
+html.skin-forgia :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#d8bfa5!important}
+html.skin-forgia :is(.thsec,.panel-title){color:#ffd9a8!important}
+html.skin-forgia .hello .greet{color:#ffd9a8;font-family:'Metamorphous','Cinzel',Georgia,serif}
+/* buttons */
+html.skin-forgia :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#2a1204!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-forgia :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 60 130 fill / 13px 26px stretch;filter:drop-shadow(0 0 10px rgba(255,120,30,.45))}
+html.skin-forgia :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:9px 18px}
+html.skin-forgia :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-forgia :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-forgia .cta b,html.skin-forgia .cta small{color:#2a1204}
+html.skin-forgia .cta .ci{background:rgba(0,0,0,.12);color:#2a1204}
+html.skin-forgia :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#f0dcc6!important}
+html.skin-forgia :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 45 90 fill / 10px 20px stretch}
+html.skin-forgia :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-forgia input[type=range]{accent-color:#ff8a2a}
+html.skin-forgia input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-forgia[data-fx=off] #skbg :is(canvas,.rays),html.skin-forgia[data-fx=off] #skfx{display:none!important}
+html.skin-forgia :is(.cta,.btn.primary,.btn.pri) :is(b,span,small){text-shadow:0 1px 0 rgba(255,220,160,.5)}
+html.skin-forgia .cta{font-weight:800}
+html.skin-forgia :is(.sec,.fnav a.on){text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.85)}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-forgia :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:26px!important;padding-right:26px!important}
+html.skin-forgia :is(.btn.primary,.btn.pri,.btn.gold){padding-left:30px!important;padding-right:30px!important}

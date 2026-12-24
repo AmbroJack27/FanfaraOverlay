@@ -1,0 +1,64 @@
+/* Fanfara 0.11 — skin «Città tra le nuvole»: palazzi di marmo e oro sopra le nuvole all'alba: il menu è una lastra di marmo col sole alato, i pannelli sono marmo venato con angoli d'oro, i pulsanti principali sono smalto azzurro; piume e luce dorata fluttuano. */
+html.skin-nuvole,html.skin-nuvole #app{--bg:#f3ede1!important;--bg-2:#ece4d4!important;--panel:rgba(255,252,246,.92)!important;--panel-2:rgba(250,246,238,.94)!important;--panel-3:rgba(243,236,224,.95)!important;--fg:#2b2a3d!important;--muted:#5e5b72!important;--faint:#8f8ba0!important;--line:rgba(176,140,70,.32)!important;--chip:rgba(255,252,246,.9)!important;--bar:rgba(250,246,238,.92)!important;--acc:#3b7fc0!important;--accent:#3b7fc0!important;--accent-2:#b8892f!important;--ink:#ffffff!important;--on-acc:#ffffff!important;--gold:#b8892f!important;--glow1:rgba(59,127,192,.10)!important;--glow2:rgba(232,190,100,.12)!important;--tileA:rgba(255,253,248,.95)!important;--tileB:rgba(244,238,226,.95)!important;--fan-acc:#3b7fc0!important;--fan-acc2:#b8892f!important;--fan-onacc:#ffffff!important;--fan-bg:#f3ede1!important;--display:'Marcellus SC','Marcellus',Georgia,serif;--body:'Lato','Segoe UI',sans-serif;color-scheme:light;--fside:calc(350px + (var(--fs,1) - 1) * 200px)}
+html.skin-nuvole body{background:#f3ede1;font-family:var(--body)}
+html.skin-nuvole #fan-bg,html.skin-nuvole #fan-fx,html.skin-nuvole .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#f3ede1}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:none}
+#skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,240,.10),rgba(255,248,235,.30))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-nuvole .fnav{left:44px;top:60px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 110px);padding:40px 16px 32px 16px;border-radius:0;overflow:visible;
+  color:#3a3650;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 140 60 130 60 fill / 63px 27px 59px 27px stretch;border-image-outset:30px 26px 30px 26px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-nuvole .fnav::before,html.skin-nuvole .fnav::after{display:none!important}
+html.skin-nuvole .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Marcellus SC',Georgia,serif;color:#8a6420;text-shadow:0 1px 0 #fff}
+html.skin-nuvole .fnav .fb svg,html.skin-nuvole.fan-on .fnav .fb svg{color:#b8892f!important;width:30px;height:30px;filter:none!important}
+html.skin-nuvole .fnav a{font:700 calc(15px*var(--fs,1)) 'Lato','Segoe UI',sans-serif;color:#3a3650;opacity:.9;border:0;border-radius:8px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-nuvole .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-nuvole .fnav a .fnew,html.skin-nuvole .fnav a .ncount{flex-shrink:0}
+html.skin-nuvole .fnav a svg,html.skin-nuvole.fan-on .fnav a svg{color:#b8892f!important}
+html.skin-nuvole .fnav a:hover{opacity:1;background:rgba(184,137,47,.12);transform:translateX(2px)}
+html.skin-nuvole.skin-nuvole .fnav a.on{opacity:1;color:#3a2c10;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-22px;padding-right:32px}
+html.skin-nuvole.skin-nuvole .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 140 30 30 fill / 5px 30px 5px 5px stretch;filter:drop-shadow(0 2px 4px rgba(120,90,30,.25))}
+html.skin-nuvole.skin-nuvole .fnav a.on svg{color:#3a2c10!important}
+html.skin-nuvole .fnav a .fnew{background:#3b7fc0;color:#fff;box-shadow:none}
+html.skin-nuvole .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(176,140,70,.45)}
+html.skin-nuvole .fnav small.fsep::before,html.skin-nuvole .fnav small.fsep::after{content:none!important}
+html.skin-nuvole .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-nuvole{--fside:120px} html.skin-nuvole .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-nuvole.skin-nuvole .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-nuvole) :where(.card){position:relative}
+html.skin-nuvole .card{border:0;border-radius:0;background:none!important;box-shadow:none!important;isolation:isolate}
+html.skin-nuvole .card::before{content:'';position:absolute;inset:-4px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pannello.webp) 100 fill / 26px stretch;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}
+html.skin-nuvole .card.link.in:hover{box-shadow:0 0 0 1px rgba(184,137,47,.5),0 14px 30px rgba(120,90,30,.22)!important}
+html.skin-nuvole .ct{padding:0 10px}
+html.skin-nuvole .ct h3{font-family:'Marcellus SC','Marcellus',Georgia,serif;color:#8a6420;letter-spacing:.14em}
+html.skin-nuvole .ct svg{color:#b8892f}
+html.skin-nuvole .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#3a2c10!important;font-family:'Marcellus SC','Marcellus',Georgia,serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-nuvole .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 140 30 30 fill / 6px 34px 6px 6px stretch}
+html.skin-nuvole h1{color:#2b2a5a!important;font-family:'Marcellus SC','Marcellus',Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.8),0 0 18px rgba(255,255,255,.7)}
+html.skin-nuvole :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#3f3c58!important}
+html.skin-nuvole :is(.thsec,.panel-title){color:#2b2a5a!important}
+html.skin-nuvole .hello .greet{color:#2b2a5a;font-family:'Marcellus SC','Marcellus',Georgia,serif}
+/* buttons */
+html.skin-nuvole :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#ffffff!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-nuvole :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 80 90 fill / 16px 18px stretch;filter:drop-shadow(0 4px 8px rgba(40,90,150,.3))}
+html.skin-nuvole :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:12px 14px}
+html.skin-nuvole :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-nuvole :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-nuvole .cta b,html.skin-nuvole .cta small{color:#ffffff}
+html.skin-nuvole .cta .ci{background:rgba(0,0,0,.12);color:#ffffff}
+html.skin-nuvole :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#3a3650!important}
+html.skin-nuvole :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 80 90 fill / 13px 15px stretch}
+html.skin-nuvole :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-nuvole input[type=range]{accent-color:#3b7fc0}
+html.skin-nuvole input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-nuvole[data-fx=off] #skbg :is(canvas,.rays),html.skin-nuvole[data-fx=off] #skfx{display:none!important}
+html.skin-nuvole :is(.cta,.btn.primary,.btn.pri) :is(b,span,small){text-shadow:0 1px 2px rgba(20,60,110,.45)}
+html.skin-nuvole .cta .ci{background:rgba(255,255,255,.18);color:#fff}
+html.skin-nuvole .card{color:var(--fg)}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-nuvole :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:21px!important;padding-right:21px!important}

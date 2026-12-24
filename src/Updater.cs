@@ -225,8 +225,12 @@ public static class Updater
             if (end < 0) end = lines.Length;
             return string.Join("\n", lines[(start + 1)..end]).Trim();
         }
-        var it = lang == "it" ? Find("Novità") : "";
-        return it.Length > 0 ? it : (Find("What's new") is { Length: > 0 } en ? en : body.Trim());
+        // 0.10.0: also «## Italiano» / «## English», so a heading written differently never shows the wrong language
+        var it = lang == "it" ? (Find("Novità") is { Length: > 0 } a ? a : Find("Italiano")) : "";
+        if (it.Length > 0) return it;
+        var en = Find("What's new");
+        if (en.Length == 0) en = Find("English");
+        return en.Length > 0 ? en : body.Trim();
     }
 
     // Pulls the 64-hex-char SHA-256 out of a checksum file. Accepts a bare hash or the

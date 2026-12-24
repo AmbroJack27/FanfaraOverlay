@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressi Fanfara</title>
+<script src="themes.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+  /* Fanfara 0.10.1 — «Progressi»: the games you have almost finished (Quasi fatti) and how you play
+     during the year (Statistiche: calendar, months, hours, games, rarity) + the Chronicles of past years. */
+  body{-webkit-user-select:none;user-select:none} img,svg,a{-webkit-user-drag:none}
+  :root{ color-scheme:light;
+    --bg:#eef1f7; --bg-2:#ffffff; --panel:#ffffff; --panel-2:#f3f6fb; --fg:#161c2b; --muted:#5b6478; --faint:#9aa3b5; --line:rgba(16,24,40,.12);
+    --acc:#E08A1E; --gold:#c8912a; --common:#6b7487; --uncommon:#2f9e4f; --rare:#3a78e6; --epic:#8f55e8; --legendary:#c8912a;
+    --display:'Oxanium','Segoe UI',ui-sans-serif,system-ui,sans-serif; --body:'Archivo','Segoe UI',ui-sans-serif,system-ui,sans-serif }
+  :root[data-theme="dark"]{ color-scheme:dark;
+    --bg:#0a0e17; --bg-2:#0d1220; --panel:#161c2b; --panel-2:#1d2437; --fg:#E8EBF3; --muted:#8b93a7; --faint:#5b6478; --line:rgba(255,255,255,.10);
+    --acc:#ff9f45; --gold:#F5C242; --common:#8A93A6; --uncommon:#4ac46a; --rare:#4C8DFF; --epic:#B078FF; --legendary:#F5C242 }
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--fg);font:400 calc(14px*var(--fs,1))/1.45 var(--body)}
+  h1,h2,h3{font-family:var(--display);margin:0}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 40px}
+  .ahead{display:flex;align-items:flex-end;gap:16px;padding:26px 0 14px;flex-wrap:wrap}
+  .ahead h1{font-size:calc(28px*var(--fs,1))} .ahead p{margin:2px 0 0;color:var(--muted)} .sp{flex:1}
+  .tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line)}
+  .tabs button{cursor:pointer;border:0;background:none;padding:9px 16px;border-radius:10px;font:700 calc(14px*var(--fs,1)) var(--display);color:var(--muted)}
+  .tabs button.on{background:var(--panel);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .sec{font:700 calc(12px*var(--fs,1)) var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:22px 2px 12px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);font:700 calc(12.5px*var(--fs,1)) var(--display);color:var(--fg);cursor:pointer}
+  .chip.on{border-color:var(--acc);color:var(--acc)}
+  .btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);font:700 calc(13px*var(--fs,1)) var(--display);color:var(--fg)}
+  .btn.primary{background:var(--acc);color:#1b1405;border-color:transparent}
+  .muted{color:var(--muted)}
+  .empty{text-align:center;padding:40px 20px;color:var(--muted)} .empty b{display:block;font:700 calc(18px*var(--fs,1)) var(--display);color:var(--fg);margin-bottom:6px}
+  /* Quasi fatti */
+  .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .sum .card{display:flex;align-items:center;gap:14px}
+  .sum b{font:800 calc(30px*var(--fs,1)) var(--display)} .sum span{color:var(--muted)}
+  .games{display:grid;gap:14px;margin-top:12px}
+  .gm{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
+  .cover{position:relative;aspect-ratio:460/215;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--panel-2),var(--line))}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover span{position:absolute;inset:auto 8px 6px;font-family:var(--num,var(--display));font:800 calc(13px*var(--fs,1)) var(--display);color:#fff;text-shadow:0 1px 4px #000}
+  .cover img + span{display:none}   /* the name only shows if the picture can't load */
+  .ring{width:64px;height:64px;flex:none}
+  .gh{display:flex;align-items:center;gap:14px}
+  .gh h3{font-size:calc(18px*var(--fs,1))} .gh small{display:block;color:var(--muted)}
+  .miss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .ach{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);min-width:0}
+  .ach .ic{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(127,127,127,.14);overflow:hidden;font-weight:800}
+  .ach .ic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.85)}
+  .ach .tx{min-width:0} .ach b{display:block;font-size:calc(13.5px*var(--fs,1))} .ach small{color:var(--muted);display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ach .pc{margin-left:auto;text-align:right;font:800 calc(13px*var(--fs,1)) var(--display);white-space:nowrap}
+  .ach .pc em{display:block;font:600 calc(11px*var(--fs,1)) var(--body);font-style:normal;color:var(--muted)}
+  .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font:800 calc(10.5px*var(--fs,1)) var(--display);letter-spacing:.05em;vertical-align:middle;background:rgba(74,196,106,.15);color:#3aa95a}
+  .wait{margin-top:12px;color:var(--muted);font-size:calc(13px*var(--fs,1))}
+  .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  /* Statistiche */
+  .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .kpi .card b{display:block;font:800 calc(30px*var(--fs,1)) var(--display)} .kpi .card span{color:var(--muted)}
+  .cal{overflow-x:auto}
+  .calg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px}
+  .calg i{width:14px;height:14px;border-radius:3px;background:var(--panel-2)}
+  .calg i.l1{background:color-mix(in srgb,var(--acc) 28%,var(--panel-2))} .calg i.l2{background:color-mix(in srgb,var(--acc) 52%,var(--panel-2))}
+  .calg i.l3{background:color-mix(in srgb,var(--acc) 76%,var(--panel-2))} .calg i.l4{background:var(--acc)}
+  .calm{display:grid;grid-auto-flow:column;gap:3px;font-size:calc(11px*var(--fs,1));color:var(--muted);margin:0 0 6px 30px}
+  .calw{display:flex;gap:6px} .cald{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font-size:calc(10.5px*var(--fs,1));color:var(--muted);width:24px;line-height:14px}
+  .leg{display:flex;align-items:center;gap:4px;font-size:calc(11.5px*var(--fs,1));color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .leg i{width:14px;height:14px;border-radius:3px;display:inline-block;background:var(--panel-2)}
+  .leg i.l1{background:color-mix(in srgb,var(--acc) 28%,var(--panel-2))} .leg i.l2{background:color-mix(in srgb,var(--acc) 52%,var(--panel-2))} .leg i.l3{background:color-mix(in srgb,var(--acc) 76%,var(--panel-2))} .leg i.l4{background:var(--acc)}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .two h3{font-size:calc(16px*var(--fs,1))}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+  .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .bars span{width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--acc);min-height:2px}
+  .bars span.gold{background:var(--gold)}
+  .bars small{color:var(--muted);font-size:calc(11px*var(--fs,1));height:14px}
+  .bars div:hover span{filter:brightness(1.2)}
+  .top5{list-style:none;margin:10px 0 0;padding:0} .top5 li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .top5 li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rar{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:2px;margin:12px 0 8px}
+  .rlg{display:flex;gap:14px;flex-wrap:wrap;font-size:calc(12px*var(--fs,1));color:var(--muted)} .rlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  .chron{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .chron .seal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2b3566,#0b1030);border:2px solid #e8c56a;font:800 calc(15px*var(--fs,1)) var(--display);color:#f3d27a;flex:none}
+  .chron b{font:700 calc(17px*var(--fs,1)) var(--display)}
+  #tip{position:fixed;pointer-events:none;z-index:50;padding:6px 10px;border-radius:8px;background:#0b0f1a;color:#fff;font-size:12px;border:1px solid rgba(255,255,255,.15);opacity:0;transition:opacity .1s;white-space:nowrap}
+  @media (max-width:1000px){ .gm{grid-template-columns:1fr} .miss,.two,.kpi,.sum{grid-template-columns:1fr} }
+</style></head>
+<body>
+<div class="top"><div class="wrap" id="tw"></div></div>
+<main class="wrap">
+  <div class="ahead"><div><h1 id="t-title"></h1><p id="t-lead"></p></div><span class="sp"></span>
+    <div class="tabs" id="tabs"><button data-t="q" class="on" id="tabQ"></button><button data-t="s" id="tabS"></button></div></div>
+
+  <section id="tq">
+    <div class="sum" id="sum"></div>
+    <div class="row" style="margin:18px 0 0"><div class="sec" style="margin:0" id="qHead"></div><span class="sp"></span><span id="sorts" class="row"></span></div>
+    <div class="games" id="games"></div>
+    <div class="row" style="margin-top:14px" id="hidRow" hidden><span class="muted" id="hidTxt"></span><button class="btn" id="hidShow"></button></div>
+  </section>
+
+  <section id="ts" hidden>
+    <div class="row" id="years"></div>
+    <div class="kpi" style="margin-top:14px">
+      <div class="card"><b id="k1">0</b><span id="k1t"></span></div>
+      <div class="card"><b id="k2">0</b><span id="k2t"></span></div>
+      <div class="card"><b id="k3">0</b><span id="k3t"></span></div>
+      <div class="card"><b id="k4">0</b><span id="k4t"></span></div>
+    </div>
+    <div class="sec" id="calT"></div>
+    <div class="card cal"><div class="calm" id="calm"></div><div class="calw"><div class="cald" id="cald"></div><div class="calg" id="calg"></div></div>
+      <div class="leg"><span id="lgLess"></span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span id="lgMore"></span><span class="sp"></span><span id="streak"></span></div></div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><h3 id="mT"></h3><div class="muted" id="bestm"></div><div class="bars" id="mbars"></div></div>
+      <div class="card"><h3 id="hT"></h3><div class="muted" id="owl"></div><div class="bars" id="hbars"></div></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><h3 id="gT"></h3><ol class="top5" id="top5"></ol></div>
+      <div class="card"><h3 id="rT"></h3><div class="rar" id="rar"></div><div class="rlg" id="rlg"></div><div class="muted" style="margin-top:10px" id="rNote"></div></div>
+    </div>
+    <div id="chronBox" hidden><div class="sec" id="chSec"></div>
+      <div class="card chron"><div class="seal" id="sealY"></div><div><b id="chT"></b><div class="muted" id="chS"></div></div><span class="sp"></span><button class="btn primary" id="chGo"></button></div></div>
+  </section>
+</main>
+<div id="tip"></div>
+<script>
+(function(){
+  var HOST=!!(window.chrome && window.chrome.webview);
+  function post(o){ if(HOST) try{ window.chrome.webview.postMessage(JSON.stringify(o)); }catch(e){} }
+  var $=function(i){ return document.getElementById(i); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fm(s,o){ return String(s).replace(/\{(\w+)\}/g,function(_,k){ return o[k]!=null?o[k]:''; }); }
+  function L(){ var m=location.search.match(/[?&]lang=(\w\w)/); return (m&&m[1])||(navigator.language||'it').slice(0,2); }
+  var LANG='it';
+  var T={
+    it:{title:'Progressi',lead:'A che punto sei: i giochi da finire e come giochi durante l’anno.',tq:'Quasi fatti',ts:'Statistiche',
+      s1:'giochi sopra l’80%:<br>sei vicino al 100%',s2:'obiettivi mancanti<br>in tutto',s3:'giochi a cui manca<br>un solo obiettivo',
+      qHead:'I tuoi giochi quasi finiti',srt:['Più vicini al 100%','Mancanti più facili','Giocati di recente'],
+      of:'{u} di {t} obiettivi',one:'te ne manca <b>uno solo</b>',many:'ne mancano <b>{n}</b>',last:'ultimo sblocco {d}',
+      easy:'IL PIÙ FACILE',more:'e altri {n}…',open:'Apri l’album',all:'Tutti i mancanti',less:'Mostra meno',hide:'Non mi interessa',
+      loading:'Leggo da Steam quali obiettivi mancano…',noMiss:'Non riesco a leggere adesso gli obiettivi mancanti: riprova più tardi.',secret:'Obiettivo segreto',secretD:'Steam non ne mostra la descrizione.',
+      hidTxt:'{n} giochi nascosti con «Non mi interessa».',hid1:'1 gioco nascosto con «Non mi interessa».',hidShow:'Mostrali',
+      emptyT:'Nessun gioco quasi finito',emptyP:'Qui compaiono i giochi che hai sopra l’80% ma non ancora al 100%.',
+      tiers:['Comune','Non comune','Raro','Epico','Leggendario'],
+      ever:'Da sempre',k1:'obiettivi sbloccati',k2:'giorni con almeno uno sblocco',k3:'giorni di fila (record)',k4:'giochi al 100%',
+      cal:'Il tuo calendario',cal12:'Gli ultimi 12 mesi',less0:'meno',more0:'più',streak:'Serie attuale: <b>{c}</b> · record: <b>{b}</b>',d1:'1 giorno',dN:'{n} giorni',
+      days:['lun','','mer','','ven','',''],mT:'Mese per mese',yT:'Anno per anno',bestm:'Mese d’oro: <b>{m}</b> con {n} obiettivi',besty:'Anno d’oro: <b>{m}</b> con {n} obiettivi',
+      hT:'A che ora giochi',owl:'Sei un <b>nottambulo</b>: il {p}% dei tuoi obiettivi arriva dopo le 21',early:'Sei <b>mattiniero</b>: il {p}% dei tuoi obiettivi arriva prima delle 12',day:'Il tuo momento: tra le <b>{a}</b> e le <b>{b}</b>',
+      gT:'I giochi del periodo',rT:'Quanto sono rari i tuoi obiettivi',rNote:'Raro = meno del 10% dei giocatori ce l’ha; Leggendario = meno dell’1%.',
+      tipDay:'{d}: {n}',tipNone:'{d}: nessuno sblocco',ob1:'1 obiettivo',obN:'{n} obiettivi',hours:'ore {h}',
+      chSec:'Cronache',chT:'Le tue Cronache {y}',chS:'Il tuo anno raccontato, con la carta da condividere.',chP:'Ricostruite dalle date di sblocco di Steam: obiettivi, mesi, giochi al 100%, rarità e la tua classe.',chGo:'Guarda la storia',
+      noData:'Ancora nessun obiettivo in questo periodo.'},
+    en:{title:'Progress',lead:'Where you stand: the games to finish and how you play through the year.',tq:'Almost done',ts:'Stats',
+      s1:'games above 80%:<br>close to 100%',s2:'missing achievements<br>in total',s3:'games missing<br>just one achievement',
+      qHead:'Your almost finished games',srt:['Closest to 100%','Easiest missing','Recently played'],
+      of:'{u} of {t} achievements',one:'just <b>one</b> to go',many:'<b>{n}</b> to go',last:'last unlock {d}',
+      easy:'EASIEST',more:'and {n} more…',open:'Open album',all:'All missing',less:'Show less',hide:'Not interested',
+      loading:'Reading from Steam which achievements are missing…',noMiss:'Can’t read the missing achievements right now: try again later.',secret:'Hidden achievement',secretD:'Steam doesn’t show its description.',
+      hidTxt:'{n} games hidden with «Not interested».',hid1:'1 game hidden with «Not interested».',hidShow:'Show them',
+      emptyT:'No game almost finished',emptyP:'Games you have above 80% but not yet at 100% show up here.',
+      tiers:['Common','Uncommon','Rare','Epic','Legendary'],
+      ever:'All time',k1:'achievements unlocked',k2:'days with at least one unlock',k3:'days in a row (record)',k4:'games at 100%',
+      cal:'Your calendar',cal12:'The last 12 months',less0:'less',more0:'more',streak:'Current streak: <b>{c}</b> · record: <b>{b}</b>',d1:'1 day',dN:'{n} days',
+      days:['Mon','','Wed','','Fri','',''],mT:'Month by month',yT:'Year by year',bestm:'Golden month: <b>{m}</b> with {n} achievements',besty:'Golden year: <b>{m}</b> with {n} achievements',
+      hT:'When you play',owl:'You’re a <b>night owl</b>: {p}% of your achievements come after 9 pm',early:'You’re an <b>early bird</b>: {p}% of your achievements come before noon',day:'Your time: between <b>{a}</b> and <b>{b}</b>',
+      gT:'Games of the period',rT:'How rare your achievements are',rNote:'Rare = less than 10% of players have it; Legendary = less than 1%.',
+      tipDay:'{d}: {n}',tipNone:'{d}: no unlocks',ob1:'1 achievement',obN:'{n} achievements',hours:'{h}',
+      chSec:'Chronicles',chT:'Your Chronicles {y}',chS:'Your year as a story, with a card to share.',chP:'Rebuilt from Steam’s unlock dates: achievements, months, games at 100%, rarity and your class.',chGo:'Watch the story',
+      noData:'No achievements in this period yet.'},
+    fr:{title:'Progression',lead:'Où tu en es : les jeux à finir et comment tu joues pendant l’année.',tq:'Presque finis',ts:'Statistiques',
+      s1:'jeux au-dessus de 80 % :<br>proches du 100 %',s2:'succès manquants<br>en tout',s3:'jeux à qui il manque<br>un seul succès',
+      qHead:'Tes jeux presque finis',srt:['Les plus proches du 100 %','Manquants les plus faciles','Joués récemment'],
+      of:'{u} succès sur {t}',one:'il n’en manque <b>qu’un</b>',many:'il en manque <b>{n}</b>',last:'dernier déblocage {d}',
+      easy:'LE PLUS FACILE',more:'et {n} autres…',open:'Ouvrir l’album',all:'Tous les manquants',less:'Voir moins',hide:'Pas intéressé',
+      loading:'Je lis sur Steam les succès manquants…',noMiss:'Impossible de lire les succès manquants pour l’instant : réessaie plus tard.',secret:'Succès secret',secretD:'Steam n’en montre pas la description.',
+      hidTxt:'{n} jeux masqués avec « Pas intéressé ».',hid1:'1 jeu masqué avec « Pas intéressé ».',hidShow:'Les afficher',
+      emptyT:'Aucun jeu presque fini',emptyP:'Ici apparaissent les jeux au-dessus de 80 % mais pas encore à 100 %.',
+      tiers:['Commun','Peu commun','Rare','Épique','Légendaire'],
+      ever:'Depuis toujours',k1:'succès débloqués',k2:'jours avec au moins un déblocage',k3:'jours d’affilée (record)',k4:'jeux à 100 %',
+      cal:'Ton calendrier',cal12:'Les 12 derniers mois',less0:'moins',more0:'plus',streak:'Série actuelle : <b>{c}</b> · record : <b>{b}</b>',d1:'1 jour',dN:'{n} jours',
+      days:['lun','','mer','','ven','',''],mT:'Mois par mois',yT:'Année par année',bestm:'Mois d’or : <b>{m}</b> avec {n} succès',besty:'Année d’or : <b>{m}</b> avec {n} succès',
+      hT:'À quelle heure tu joues',owl:'Tu es un <b>oiseau de nuit</b> : {p} % de tes succès arrivent après 21 h',early:'Tu es <b>matinal</b> : {p} % de tes succès arrivent avant midi',day:'Ton moment : entre <b>{a}</b> et <b>{b}</b>',
+      gT:'Les jeux de la période',rT:'À quel point tes succès sont rares',rNote:'Rare = moins de 10 % des joueurs l’ont ; Légendaire = moins de 1 %.',
+      tipDay:'{d} : {n}',tipNone:'{d} : aucun déblocage',ob1:'1 succès',obN:'{n} succès',hours:'{h} h',
+      chSec:'Chroniques',chT:'Tes Chroniques {y}',chS:'Ton année racontée, avec la carte à partager.',chP:'Reconstruites à partir des dates de déblocage de Steam : succès, mois, jeux à 100 %, rareté et ta classe.',chGo:'Voir l’histoire',
+      noData:'Encore aucun succès sur cette période.'},
+    de:{title:'Fortschritt',lead:'Wo du stehst: die Spiele zum Beenden und wie du übers Jahr spielst.',tq:'Fast geschafft',ts:'Statistik',
+      s1:'Spiele über 80 %:<br>fast bei 100 %',s2:'fehlende Erfolge<br>insgesamt',s3:'Spiele, denen nur<br>ein Erfolg fehlt',
+      qHead:'Deine fast fertigen Spiele',srt:['Am nächsten an 100 %','Leichteste fehlende','Kürzlich gespielt'],
+      of:'{u} von {t} Erfolgen',one:'nur noch <b>einer</b>',many:'noch <b>{n}</b>',last:'letzter Erfolg {d}',
+      easy:'AM LEICHTESTEN',more:'und {n} weitere…',open:'Album öffnen',all:'Alle fehlenden',less:'Weniger zeigen',hide:'Kein Interesse',
+      loading:'Ich lese bei Steam, welche Erfolge fehlen…',noMiss:'Die fehlenden Erfolge lassen sich gerade nicht lesen: versuch es später noch einmal.',secret:'Geheimer Erfolg',secretD:'Steam zeigt keine Beschreibung.',
+      hidTxt:'{n} Spiele mit «Kein Interesse» ausgeblendet.',hid1:'1 Spiel mit «Kein Interesse» ausgeblendet.',hidShow:'Anzeigen',
+      emptyT:'Kein Spiel fast fertig',emptyP:'Hier erscheinen Spiele, die du über 80 %, aber noch nicht zu 100 % hast.',
+      tiers:['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär'],
+      ever:'Insgesamt',k1:'freigeschaltete Erfolge',k2:'Tage mit mindestens einem Erfolg',k3:'Tage in Folge (Rekord)',k4:'Spiele zu 100 %',
+      cal:'Dein Kalender',cal12:'Die letzten 12 Monate',less0:'weniger',more0:'mehr',streak:'Aktuelle Serie: <b>{c}</b> · Rekord: <b>{b}</b>',d1:'1 Tag',dN:'{n} Tage',
+      days:['Mo','','Mi','','Fr','',''],mT:'Monat für Monat',yT:'Jahr für Jahr',bestm:'Goldener Monat: <b>{m}</b> mit {n} Erfolgen',besty:'Goldenes Jahr: <b>{m}</b> mit {n} Erfolgen',
+      hT:'Wann du spielst',owl:'Du bist eine <b>Nachteule</b>: {p} % deiner Erfolge kommen nach 21 Uhr',early:'Du bist ein <b>Frühaufsteher</b>: {p} % deiner Erfolge kommen vor 12 Uhr',day:'Deine Zeit: zwischen <b>{a}</b> und <b>{b}</b>',
+      gT:'Die Spiele des Zeitraums',rT:'Wie selten deine Erfolge sind',rNote:'Selten = weniger als 10 % der Spieler haben ihn; Legendär = weniger als 1 %.',
+      tipDay:'{d}: {n}',tipNone:'{d}: kein Erfolg',ob1:'1 Erfolg',obN:'{n} Erfolge',hours:'{h} Uhr',
+      chSec:'Chroniken',chT:'Deine Chroniken {y}',chS:'Dein Jahr als Geschichte, mit der Karte zum Teilen.',chP:'Aus den Freischaltdaten von Steam rekonstruiert: Erfolge, Monate, Spiele zu 100 %, Seltenheit und deine Klasse.',chGo:'Geschichte ansehen',
+      noData:'Noch keine Erfolge in diesem Zeitraum.'},
+    es:{title:'Progreso',lead:'Dónde estás: los juegos por terminar y cómo juegas durante el año.',tq:'Casi terminados',ts:'Estadísticas',
+      s1:'juegos por encima del 80 %:<br>cerca del 100 %',s2:'logros que faltan<br>en total',s3:'juegos a los que falta<br>un solo logro',
+      qHead:'Tus juegos casi terminados',srt:['Más cerca del 100 %','Faltantes más fáciles','Jugados hace poco'],
+      of:'{u} de {t} logros',one:'te falta <b>solo uno</b>',many:'faltan <b>{n}</b>',last:'último desbloqueo {d}',
+      easy:'EL MÁS FÁCIL',more:'y {n} más…',open:'Abrir el álbum',all:'Todos los que faltan',less:'Ver menos',hide:'No me interesa',
+      loading:'Leo en Steam qué logros faltan…',noMiss:'Ahora no puedo leer los logros que faltan: inténtalo más tarde.',secret:'Logro secreto',secretD:'Steam no muestra su descripción.',
+      hidTxt:'{n} juegos ocultos con «No me interesa».',hid1:'1 juego oculto con «No me interesa».',hidShow:'Mostrarlos',
+      emptyT:'Ningún juego casi terminado',emptyP:'Aquí aparecen los juegos que tienes por encima del 80 % pero aún no al 100 %.',
+      tiers:['Común','Poco común','Raro','Épico','Legendario'],
+      ever:'Desde siempre',k1:'logros desbloqueados',k2:'días con al menos un desbloqueo',k3:'días seguidos (récord)',k4:'juegos al 100 %',
+      cal:'Tu calendario',cal12:'Los últimos 12 meses',less0:'menos',more0:'más',streak:'Racha actual: <b>{c}</b> · récord: <b>{b}</b>',d1:'1 día',dN:'{n} días',
+      days:['lun','','mié','','vie','',''],mT:'Mes a mes',yT:'Año a año',bestm:'Mes de oro: <b>{m}</b> con {n} logros',besty:'Año de oro: <b>{m}</b> con {n} logros',
+      hT:'A qué hora juegas',owl:'Eres <b>noctámbulo</b>: el {p} % de tus logros llega después de las 21',early:'Eres <b>madrugador</b>: el {p} % de tus logros llega antes de las 12',day:'Tu momento: entre las <b>{a}</b> y las <b>{b}</b>',
+      gT:'Los juegos del periodo',rT:'Qué tan raros son tus logros',rNote:'Raro = lo tiene menos del 10 % de los jugadores; Legendario = menos del 1 %.',
+      tipDay:'{d}: {n}',tipNone:'{d}: ningún desbloqueo',ob1:'1 logro',obN:'{n} logros',hours:'{h} h',
+      chSec:'Crónicas',chT:'Tus Crónicas {y}',chS:'Tu año contado como una historia, con la carta para compartir.',chP:'Reconstruidas con las fechas de desbloqueo de Steam: logros, meses, juegos al 100 %, rareza y tu clase.',chGo:'Ver la historia',
+      noData:'Todavía ningún logro en este periodo.'}
+  };
+  function E(){ return T[LANG]||T.en; }
+  var LOC={it:'it-IT',en:'en-GB',fr:'fr-FR',de:'de-DE',es:'es-ES'};
+  function num(n){ try{ return Number(n).toLocaleString(LOC[LANG]||'it-IT'); }catch(e){ return String(n); } }
+  function tierIdx(p){ if(p==null) return 0; if(p<1)return 4; if(p<5)return 3; if(p<10)return 2; if(p<40)return 1; return 0; }
+  var TC=['var(--common)','var(--uncommon)','var(--rare)','var(--epic)','var(--legendary)'];
+  function ago(ts){ if(!ts) return ''; var d=Math.floor((Date.now()/1000-ts)/86400);
+    try{ var rtf=new Intl.RelativeTimeFormat(LOC[LANG]||'it-IT',{numeric:'auto'});
+      if(d<1) return rtf.format(0,'day'); if(d<7) return rtf.format(-d,'day'); if(d<30) return rtf.format(-Math.floor(d/7),'week'); if(d<365) return rtf.format(-Math.floor(d/30),'month'); return rtf.format(-Math.floor(d/365),'year'); }catch(e){ return ''; } }
+  function art(appid){ var fa=window.FAN_ART&&window.FAN_ART[appid]; return (fa&&fa.header)||('https://cdn.cloudflare.steamstatic.com/steam/apps/'+appid+'/header.jpg'); }
+
+  // ---------------- data ----------------
+  var D=null, GAMES=[], LAST={}, MISS={}, SORT=0, OPEN={};
+  var HID=(function(){ try{ return JSON.parse(localStorage.getItem('fan-prog-hidden')||'[]')||[]; }catch(e){ return []; } })(), SHOWHID=false;
+  function saveHid(){ try{ localStorage.setItem('fan-prog-hidden', JSON.stringify(HID)); }catch(e){} }
+
+  function texts(){ var e=E();
+    document.documentElement.lang=LANG; document.title=e.title+' Fanfara';
+    $('t-title').textContent=e.title; $('t-lead').textContent=e.lead; $('tabQ').textContent=e.tq; $('tabS').textContent=e.ts;
+    $('qHead').textContent=e.qHead; $('hidShow').textContent=e.hidShow;
+    ['k1','k2','k3','k4'].forEach(function(k){ $(k+'t').textContent=e[k]; });
+    $('lgLess').textContent=e.less0; $('lgMore').textContent=e.more0; $('mT').textContent=e.mT; $('hT').textContent=e.hT; $('gT').textContent=e.gT; $('rT').textContent=e.rT; $('rNote').textContent=e.rNote;
+    $('chSec').textContent=e.chSec; $('chGo').textContent=e.chGo;
+    $('cald').innerHTML=e.days.map(function(d){ return '<span>'+esc(d)+'</span>'; }).join('');
+    $('sorts').innerHTML=e.srt.map(function(s,i){ return '<span class="chip'+(i===SORT?' on':'')+'" data-s="'+i+'">'+esc(s)+'</span>'; }).join('');
+  }
+
+  // ---------------- Quasi fatti ----------------
+  function buildGames(){
+    var items=(D&&D.items)||[]; LAST={}; var names={};
+    items.forEach(function(r){ if(!r||!r.appid) return; if((r.unlock||0)>(LAST[r.appid]||0)) LAST[r.appid]=r.unlock; if(r.game) names[r.appid]=r.game; });
+    GAMES=((D&&D.games)||[]).filter(function(g){ return g && g.appid && g.t>=5 && g.u<g.t && g.u/g.t>=0.8; })
+      .map(function(g){ return {appid:g.appid, u:g.u, t:g.t, n:g.n||names[g.appid]||('App '+g.appid), last:LAST[g.appid]||0}; });
+  }
+  function easiest(g){ var m=MISS[g.appid]; if(!m||!m.list||!m.list.length) return -1; return Math.max.apply(null, m.list.map(function(a){ return a.percent==null?-1:a.percent; })); }
+  function sorted(){
+    var list=GAMES.filter(function(g){ return SHOWHID || HID.indexOf(g.appid)<0; });
+    if(SORT===0) list.sort(function(a,b){ return (b.u/b.t-a.u/a.t) || ((a.t-a.u)-(b.t-b.u)) || (b.last-a.last); });
+    else if(SORT===1) list.sort(function(a,b){ return (easiest(b)-easiest(a)) || (b.u/b.t-a.u/a.t); });
+    else list.sort(function(a,b){ return b.last-a.last; });
+    return list;
+  }
+  function ring(p){ var r=26,c=2*Math.PI*r; return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="7"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="currentColor" style="font:800 15px var(--num,var(--display))">'+Math.floor(p*100)+'%</text></svg>'; }
+  function missHtml(g){ var e=E(), m=MISS[g.appid];
+    if(!m) return '<div class="wait">'+esc(e.loading)+'</div>';
+    if(!m.list) return '<div class="wait">'+esc(e.noMiss)+'</div>';
+    var list=m.list.slice().sort(function(a,b){ return (b.percent==null?-1:b.percent)-(a.percent==null?-1:a.percent); });
+    var top=list[0], show=OPEN[g.appid]?list:list.slice(0,4);
+    return '<div class="miss">'+show.map(function(a){ var ti=tierIdx(a.percent), sec=!a.desc && a.hidden;
+        return '<div class="ach"><span class="ic">'+(a.icon?'<img src="'+esc(a.icon)+'" alt="" onerror="this.remove()">':'?')+'</span><div class="tx"><b>'+esc(a.name||e.secret)+(a===top&&list.length>1?'<span class="tag">'+esc(e.easy)+'</span>':'')+'</b><small>'+esc(sec?e.secretD:(a.desc||''))+'</small></div>'
+          +'<div class="pc" style="color:'+TC[ti]+'">'+(a.percent==null?'—':a.percent.toLocaleString(LOC[LANG]||'it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+'%')+'<em>'+esc(e.tiers[ti])+'</em></div></div>'; }).join('')+'</div>'
+      +(!OPEN[g.appid] && list.length>4 ? '<div class="muted" style="margin-top:8px">'+esc(fm(e.more,{n:list.length-4}))+'</div>' : '');
+  }
+  function renderQ(){
+    var e=E(), list=sorted(), all=GAMES.filter(function(g){ return HID.indexOf(g.appid)<0; });
+    var missing=all.reduce(function(s,g){ return s+(g.t-g.u); },0), ones=all.filter(function(g){ return g.t-g.u===1; }).length;
+    $('sum').innerHTML='<div class="card"><b>'+all.length+'</b><span>'+e.s1+'</span></div><div class="card"><b>'+num(missing)+'</b><span>'+e.s2+'</span></div><div class="card"><b>'+ones+'</b><span>'+e.s3+'</span></div>';
+    $('sorts').querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', +c.dataset.s===SORT); });
+    if(!list.length){ $('games').innerHTML='<div class="card empty"><b>'+esc(e.emptyT)+'</b>'+esc(e.emptyP)+'</div>'; }
+    else $('games').innerHTML=list.slice(0,30).map(function(g){ var left=g.t-g.u;
+      return '<div class="card gm" data-app="'+g.appid+'"><div class="cover"><img src="'+esc(art(g.appid))+'" alt="" onerror="this.remove()"><span>'+esc(g.n)+'</span></div><div>'
+        +'<div class="gh">'+ring(g.u/g.t)+'<div><h3>'+esc(g.n)+'</h3><small>'+esc(fm(e.of,{u:num(g.u),t:num(g.t)}))+' · '+(left===1?e.one:fm(e.many,{n:left}))+(g.last?' · '+esc(fm(e.last,{d:ago(g.last)})):'')+'</small></div></div>'
+        +'<div class="mh">'+missHtml(g)+'</div>'
+        +'<div class="acts"><button class="btn primary" data-a="open">'+esc(e.open)+'</button>'
+        +((MISS[g.appid]&&MISS[g.appid].list&&MISS[g.appid].list.length>4)?'<button class="btn" data-a="all">'+esc(OPEN[g.appid]?e.less:e.all)+'</button>':'')
+        +'<button class="btn" data-a="hide">'+esc(HID.indexOf(g.appid)>=0?e.hidShow:e.hide)+'</button></div></div></div>'; }).join('');
+    var nh=GAMES.filter(function(g){ return HID.indexOf(g.appid)>=0; }).length;
+    $('hidRow').hidden=!nh || SHOWHID; $('hidTxt').textContent= nh===1 ? e.hid1 : fm(e.hidTxt,{n:nh});
+    askMissing(list.slice(0,30));
+  }
+  // the missing achievements come from Steam through the app, one game at a time (kept for an hour in this session)
+  var QUEUE=[], ASKING=0;
+  function cacheGet(a){ try{ var c=JSON.parse(sessionStorage.getItem('fan-miss-'+a)||'null'); if(c && Date.now()-c.t<3600e3) return c.m; }catch(e){} return null; }
+  function askMissing(list){ list.forEach(function(g){ if(MISS[g.appid]) return; var c=cacheGet(g.appid); if(c){ MISS[g.appid]=c; return; } if(QUEUE.indexOf(g.appid)<0) QUEUE.push(g.appid); }); next(); }
+  function next(){ if(ASKING || !QUEUE.length) return; ASKING=QUEUE.shift();
+    if(!HOST){ setTimeout(function(){ window.fanfaraMissing(demoMissing(ASKING)); }, 250); return; }
+    post({action:'missing', appid:ASKING}); setTimeout(function(){ if(ASKING){ var a=ASKING; ASKING=0; if(!MISS[a]) MISS[a]={list:null}; paintGame(a); next(); } }, 25000); }
+  window.fanfaraMissing=function(r){
+    var a=(r&&r.appid)||ASKING; ASKING=0;
+    var m={list:null};
+    if(r && r.ok!==false && Array.isArray(r.locked)) m.list=r.locked;
+    MISS[a]=m; if(m.list){ try{ sessionStorage.setItem('fan-miss-'+a, JSON.stringify({t:Date.now(), m:m})); }catch(e){} }
+    paintGame(a); next();
+  };
+  function paintGame(a){ var card=document.querySelector('.gm[data-app="'+a+'"]'); if(!card) return;
+    var g=GAMES.filter(function(x){ return x.appid===a; })[0]; if(!g) return;
+    if(SORT===1){ renderQ(); return; }
+    card.querySelector('.mh').innerHTML=missHtml(g);
+    var acts=card.querySelector('.acts'), e=E(), has=MISS[a]&&MISS[a].list&&MISS[a].list.length>4, b=acts.querySelector('[data-a=all]');
+    if(has && !b){ b=document.createElement('button'); b.className='btn'; b.dataset.a='all'; b.textContent=OPEN[a]?e.less:e.all; acts.insertBefore(b, acts.children[1]); }
+  }
+  $('games').addEventListener('click',function(ev){ var b=ev.target.closest('[data-a]'); if(!b) return; var a=+b.closest('.gm').dataset.app;
+    if(b.dataset.a==='open'){ location.href='collection.html?open='+a+'&theme='+((window.FanTheme&&FanTheme.id)||'')+'&lang='+LANG; }
+    else if(b.dataset.a==='all'){ OPEN[a]=!OPEN[a]; renderQ(); }
+    else if(b.dataset.a==='hide'){ var i=HID.indexOf(a); if(i>=0) HID.splice(i,1); else HID.push(a); saveHid(); renderQ(); } });
+  $('sorts').addEventListener('click',function(ev){ var c=ev.target.closest('[data-s]'); if(!c) return; SORT=+c.dataset.s; renderQ(); });
+  $('hidShow').addEventListener('click',function(){ SHOWHID=true; renderQ(); });
+
+  // ---------------- Statistiche ----------------
+  var YSEL=null;
+  function dkey(d){ return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+  function monthsN(){ try{ var f=new Intl.DateTimeFormat(LOC[LANG]||'it-IT',{month:'short'}); return [0,1,2,3,4,5,6,7,8,9,10,11].map(function(m){ return f.format(new Date(2026,m,15)).replace('.',''); }); }catch(e){ return ['1','2','3','4','5','6','7','8','9','10','11','12']; } }
+  function monthsLong(){ try{ var f=new Intl.DateTimeFormat(LOC[LANG]||'it-IT',{month:'long'}); return [0,1,2,3,4,5,6,7,8,9,10,11].map(function(m){ return f.format(new Date(2026,m,15)); }); }catch(e){ return monthsN(); } }
+  function dayLabel(d){ try{ return d.toLocaleDateString(LOC[LANG]||'it-IT',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return d.toDateString(); } }
+  function years(){ var ys={}; ((D&&D.items)||[]).forEach(function(r){ if(r&&r.unlock>0) ys[new Date(r.unlock*1000).getFullYear()]=1; });
+    return Object.keys(ys).map(Number).sort(function(a,b){ return b-a; }); }
+  function renderYears(){ var e=E(), ys=years(); if(YSEL==null) YSEL= ys.length? ys[0] : new Date().getFullYear();
+    $('years').innerHTML=ys.slice(0,6).map(function(y){ return '<span class="chip'+(y===YSEL?' on':'')+'" data-y="'+y+'">'+y+'</span>'; }).join('')+'<span class="chip'+(YSEL==='all'?' on':'')+'" data-y="all">'+esc(e.ever)+'</span>'; }
+  $('years').addEventListener('click',function(ev){ var c=ev.target.closest('[data-y]'); if(!c) return; YSEL= c.dataset.y==='all' ? 'all' : +c.dataset.y; renderS(); });
+  function renderS(){
+    var e=E(); renderYears();
+    var all=((D&&D.items)||[]).filter(function(r){ return r && r.unlock>0; });
+    var now=new Date(), from, to;
+    if(YSEL==='all'){ to=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1); from=new Date(to.getTime()-371*864e5); }
+    else { from=new Date(YSEL,0,1); to=new Date(YSEL+1,0,1); }
+    var inP= YSEL==='all' ? all : all.filter(function(r){ var t=r.unlock*1000; return t>=from.getTime() && t<to.getTime(); });
+    // day counts (local time)
+    var byDay={}; inP.forEach(function(r){ var k=dkey(new Date(r.unlock*1000)); byDay[k]=(byDay[k]||0)+1; });
+    var act=Object.keys(byDay).length;
+    // streaks: over all unlock days, the record inside the period, the current one ending today or yesterday
+    var allDays={}; all.forEach(function(r){ allDays[dkey(new Date(r.unlock*1000))]=1; });
+    var best=0, run=0, d0= YSEL==='all' ? (all.length? new Date(Math.min.apply(null,all.map(function(r){return r.unlock;}))*1000) : now) : from;
+    for(var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()); d<to && d<=now; d.setDate(d.getDate()+1)){ if(allDays[dkey(d)]){ run++; if(run>best) best=run; } else run=0; }
+    var cur=0, c=new Date(now.getFullYear(),now.getMonth(),now.getDate()); if(!allDays[dkey(c)]) c.setDate(c.getDate()-1);
+    while(allDays[dkey(c)]){ cur++; c.setDate(c.getDate()-1); }
+    // games at 100% in the period: complete games whose last unlock falls inside it
+    var perfect=((D&&D.games)||[]).filter(function(g){ return g && g.t>0 && g.u>=g.t && LAST[g.appid] && (YSEL==='all' || (LAST[g.appid]*1000>=from.getTime() && LAST[g.appid]*1000<to.getTime())); }).length;
+    $('k1').textContent=num(inP.length); $('k2').textContent=num(act); $('k3').textContent=num(best); $('k4').textContent=num(perfect);
+    // calendar
+    var calFrom= YSEL==='all' ? new Date(to.getTime()-371*864e5) : from, calTo= YSEL==='all' ? to : to;
+    $('calT').textContent= YSEL==='all' ? e.cal12 : e.cal;
+    var off=(calFrom.getDay()+6)%7, max=0, cells='', MN=monthsN();
+    for(var k in byDay) if(byDay[k]>max) max=byDay[k];
+    var lv=function(v){ return !v?'':v<=max*.2?'l1':v<=max*.45?'l2':v<=max*.7?'l3':'l4'; };
+    for(var i=0;i<off;i++) cells+='<i style="visibility:hidden"></i>';
+    var mh='', count=off;
+    for(var dd=new Date(calFrom); dd<calTo; dd.setDate(dd.getDate()+1)){ var kk=dkey(dd), v=byDay[kk]||0;
+      if(dd.getDate()===1) mh+='<span style="grid-column:'+(Math.floor(count/7)+1)+'">'+esc(MN[dd.getMonth()])+'</span>';
+      cells+='<i class="'+lv(v)+'" data-tip="'+esc(v?fm(e.tipDay,{d:dayLabel(dd),n:(v===1?e.ob1:fm(e.obN,{n:v}))}):fm(e.tipNone,{d:dayLabel(dd)}))+'"></i>'; count++; }
+    $('calg').innerHTML=cells; $('calm').style.gridTemplateColumns='repeat('+Math.ceil(count/7)+',14px)'; $('calm').innerHTML=mh;
+    var dl=function(n){ return n===1?e.d1:fm(e.dN,{n:n}); };
+    $('streak').innerHTML=fm(e.streak,{c:dl(cur),b:dl(best)});
+    // month by month (or year by year for «all time»)
+    var per, labs, longs, isY= YSEL==='all';
+    if(isY){ var ys=years().slice().reverse(); per=ys.map(function(y){ return all.filter(function(r){ return new Date(r.unlock*1000).getFullYear()===y; }).length; }); labs=ys.map(String); longs=labs; }
+    else { per=new Array(12).fill(0); inP.forEach(function(r){ per[new Date(r.unlock*1000).getMonth()]++; }); labs=monthsN().map(function(m){ return m.charAt(0).toUpperCase(); }); longs=monthsLong(); }
+    $('mT').textContent= isY ? e.yT : e.mT;
+    var pm=Math.max.apply(null,per.concat([0])), bm=per.indexOf(pm);
+    $('mbars').innerHTML=per.map(function(v,i){ return '<div data-tip="'+esc(longs[i]+': '+(v===1?e.ob1:fm(e.obN,{n:num(v)})))+'"><span class="'+(i===bm&&pm>0?'gold':'')+'" style="height:'+(pm?v/pm*100:0)+'%"></span><small>'+esc(labs[i])+'</small></div>'; }).join('');
+    $('bestm').innerHTML= pm ? fm(isY?e.besty:e.bestm,{m:esc(longs[bm]),n:num(pm)}) : esc(e.noData);
+    // hours
+    var hr=new Array(24).fill(0); inP.forEach(function(r){ hr[new Date(r.unlock*1000).getHours()]++; });
+    var hm=Math.max.apply(null,hr), tot=inP.length||1;
+    $('hbars').innerHTML=hr.map(function(v,h){ return '<div data-tip="'+esc(fm(e.hours,{h:(h<10?'0':'')+h+':00'})+' · '+(v===1?e.ob1:fm(e.obN,{n:num(v)})))+'"><span style="height:'+(hm?v/hm*100:0)+'%"></span><small>'+(h%6===0?h:'')+'</small></div>'; }).join('');
+    var night=hr[21]+hr[22]+hr[23]+hr[0]+hr[1]+hr[2]+hr[3], morn=hr.slice(5,12).reduce(function(a,b){return a+b;},0);
+    if(!inP.length) $('owl').textContent=e.noData;
+    else if(night/tot>=.35) $('owl').innerHTML=fm(e.owl,{p:Math.round(night/tot*100)});
+    else if(morn/tot>=.35) $('owl').innerHTML=fm(e.early,{p:Math.round(morn/tot*100)});
+    else { var bh=0,bv=-1; for(var h=0;h<24;h++){ var s=hr[h]+hr[(h+1)%24]+hr[(h+2)%24]; if(s>bv){ bv=s; bh=h; } } $('owl').innerHTML=fm(e.day,{a:(bh<10?'0':'')+bh+':00',b:((bh+3)%24<10?'0':'')+((bh+3)%24)+':00'}); }
+    // games of the period
+    var byG={}, gn={}; inP.forEach(function(r){ if(!r.appid) return; byG[r.appid]=(byG[r.appid]||0)+1; if(r.game) gn[r.appid]=r.game; });
+    var tg=Object.keys(byG).sort(function(a,b){ return byG[b]-byG[a]; }).slice(0,5);
+    $('top5').innerHTML= tg.length ? tg.map(function(a,i){ return '<li><span>'+(i+1)+'. '+esc(gn[a]||('App '+a))+'</span><b>'+num(byG[a])+'</b></li>'; }).join('') : '<li class="muted">'+esc(e.noData)+'</li>';
+    // rarity
+    var tr=[0,0,0,0,0]; inP.forEach(function(r){ tr[tierIdx(r.p)]++; });
+    $('rar').innerHTML=tr.map(function(v,i){ return v? '<span data-tip="'+esc(e.tiers[i]+': '+Math.round(v/tot*100)+'%')+'" style="flex:'+v+';background:'+TC[i]+'"></span>' : ''; }).join('');
+    $('rlg').innerHTML=tr.map(function(v,i){ return '<span><i style="background:'+TC[i]+'"></i>'+esc(e.tiers[i])+' '+Math.round(v/tot*100)+'%</span>'; }).join('');
+    // the Chronicles of that year: the past years, and the current one from December
+    var cy= YSEL==='all' ? null : YSEL, ok= cy && inP.length && (cy<now.getFullYear() || now.getMonth()===11);
+    $('chronBox').hidden=!ok;
+    if(ok){ $('sealY').textContent=cy; $('chT').textContent=fm(e.chT,{y:cy}); $('chS').textContent= cy===now.getFullYear() ? e.chS : e.chP; $('chGo').onclick=function(){ location.href='riepilogo.html?y='+cy+'&theme='+((window.FanTheme&&FanTheme.id)||'')+'&lang='+LANG; }; }
+  }
+
+  // ---------------- tooltips, tabs, start ----------------
+  var tip=$('tip');
+  document.addEventListener('mousemove',function(ev){ var t=ev.target.closest&&ev.target.closest('[data-tip]'); if(t){ tip.textContent=t.dataset.tip; var x=Math.min(ev.clientX+12, innerWidth-tip.offsetWidth-8); tip.style.left=x+'px'; tip.style.top=(ev.clientY+14)+'px'; tip.style.opacity=1; } else tip.style.opacity=0; });
+  function tab(t){ document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t===t); }); $('tq').hidden=t!=='q'; $('ts').hidden=t!=='s'; if(t==='s') renderS(); try{ sessionStorage.setItem('fan-prog-tab',t); }catch(e){} }
+  $('tabs').addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(b) tab(b.dataset.t); });
+  function start(p){ D=p||{}; if(D.lang && T[D.lang]) LANG=D.lang; texts(); buildGames(); renderQ(); if(!$('ts').hidden) renderS(); }
+  window.fanfaraInit=function(p){ start(p); };
+  LANG=T[L()]?L():'en'; texts();
+  var t0=(/[?&]tab=s/.test(location.search)?'s':null)||(function(){ try{ return sessionStorage.getItem('fan-prog-tab'); }catch(e){ return null; } })()||'q'; tab(t0==='s'?'s':'q');
+
+  // ---------------- outside the app: invented demo data ----------------
+  function demoMissing(a){ var names=[['Senza fiato','Finisci la torre senza fermarti',4.1],['Giro perfetto','Chiudi un giro senza toccare i bordi',12.6],['Fioritura','Fai sbocciare tutte le serre',31.2],['Ora d’oro','Completa il giardino al tramonto',18.4],['Pazienza','Aspetta che maturi il seme antico',6.9],['Collezionista','Trova tutti i 40 semi',9.8],['Mani nude','Batti il guardiano senza armi',0.7]];
+    var g=GAMES.filter(function(x){ return x.appid===a; })[0]||{t:1,u:0}; var n=g.t-g.u, out=[]; for(var i=0;i<n;i++){ var x=names[(a+i)%names.length]; out.push({name:x[0],desc:i===5?'':x[1],percent:x[2],hidden:i===5}); } return {ok:true, appid:a, locked:out}; }
+  if(!HOST) setTimeout(function(){ if(D) return; var now=Date.now()/1000, items=[], s=11; function r(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }
+    var G=[[901,'Lanterne di Brina',50,49],[902,'Circuito Zero',40,39],[903,'Il Giardino delle Ore',62,57],[904,'Abisso di Rame',40,34],[905,'Fari del Nord',26,22],[906,'Piccoli Golem',50,42],[907,'Torre di Vetro',30,30]];
+    for(var i=0;i<1400;i++){ var g=G[Math.floor(r()*G.length)], t=now-r()*730*86400; t=t-(t%86400)+ (r()<.6? (19+r()*5)*3600 : (9+r()*10)*3600); items.push({name:'x',game:g[1],appid:g[0],p:Math.pow(r(),2)*60,unlock:Math.floor(t)}); }
+    start({lang:LANG, items:items, games:G.map(function(g){ return {appid:g[0],n:g[1],t:g[2],u:g[3]}; })}); }, 700);
+})();
+</script>
+<script src="nav.js"></script><script>FanNav.mount('prog')</script>
+</body></html>

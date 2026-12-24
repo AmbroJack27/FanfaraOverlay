@@ -43,6 +43,17 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.10.1** — here come the **Chronicles**: from December to the end of January, on the Home, your year told
+as a story in chapters (achievements, constellations of the months, games at 100%, rarest trophy, friends and
+your **class**), with a **card of the year** to share on Discord, WhatsApp, Telegram and anywhere. With a Fanfara
+profile the Chronicles stay in your profile, year after year. 2026 has the «Observatory» theme. New **text
+size** (100% to 145%, also with Ctrl + / Ctrl −) to read comfortably from afar. Here come the **full
+themes**: they change not just the colours but the style of the whole app (side menu, frames, buttons,
+effects). There are 14: **Fanfara** (the new default), **Grimoire**, **Elven Forest**, **Dwarven Forge**,
+**City in the Clouds**, **Abyssal Kingdom**, **Command Bridge**, **Neon City**, **Orbital Station** and
+**Alien Planet**, plus four retro ones (**Pixel 8-bit**, **80s Arcade**, **LCD Handheld**, **Synthwave**); the Collection album now follows the theme. New **Progress** page: the games **almost done** (above 80%) with the achievements still
+missing, and **stats** with the calendar of your unlocks, records and the Chronicles of past years.
+
 **0.10.0** — the 3D fanfares now sit in the **Fanfara box**, a frame of our own with a star and a trumpet
 in the corners, in the colour of the rarity, with bigger texts you can read from the sofa. Choose the **size**
 of the notification (Small, Medium, Large, Very large). Five new 3D fanfares: **Console Blu**, **Console Verde**,
@@ -145,11 +156,11 @@ A **guided setup** opens the first time (and once after an update). Step by step
    you join) and **sharing your collection with friends** (on, you can turn it off);
 5. imports **all your past Steam achievements**, with live progress.
 
-You can reopen it any time from **Settings → App**, the Guide or the menu of Fanfara's icon next to
+You can reopen it any time from **Settings → General**, the Guide or the menu of Fanfara's icon next to
 the clock.
 
-Fanfara then lives in **one window** with a menu on the left — Home, Collection, History, Leaderboard,
-Activity, Profile, Settings, Guide and Feedback — and keeps running with an icon near the clock when you close it. Start a game and the
+Fanfara then lives in **one window** with a menu on the left — Home, Collection, History, Progress,
+Leaderboard, Activity, Profile, Fanfares, Super Fanfara, Themes, Settings, Guide and Feedback — and keeps running with an icon near the clock when you close it. Start a game and the
 fanfare appears at your first unlock. 🎮
 
 > **Tip:** to avoid two notifications, turn off Steam's own:
@@ -181,8 +192,8 @@ fanfare appears at your first unlock. 🎮
 ### 🏠 Home
 A **navigation bar** at the top of every screen takes you anywhere in one click. The Home has two parts:
 - **Quick settings**, saved by themselves: your fanfare (live preview, **Test**, the styles you used
-  last, volume, position and duration), the **album style** and its effects, and the **theme** of the
-  whole app with the animated background.
+  last, volume, position and duration), the album effects, and the **theme** of the whole app with the
+  animated background (the theme also picks the album).
 - The bar has **Activity** (with a red number for new followers and likes) and **Profile**.
 - **How you're doing**: latest unlocks with their real icons, your World/Friends leaderboard rank, the
   games closest to 100% and the last 7 days. Every box opens its section.
@@ -216,9 +227,8 @@ the real icon over the game artwork, and effects that grow with rarity.
   Covers use Steam's large library artwork with the game's logo.
 - **📄 Pages**: the albums are laid out two rows per page, with ‹ › next to the sorting, arrows and dots
   at the bottom and the ← → keys. Choose **medium, large or very large** books (6, 5 or 4 per row).
-- **📖 Album styles** (Settings → Albums): **Classic**, **Iron & leather**, **Royal grimoire**,
-  **Holo archive**, **Lacquer & gold** and **Brass & gears** — each with its own cover, pages and frame.
-  Behind the albums you see the app's theme: since 0.9.0 the albums have no background of their own.
+- **📖 Albums that follow the theme**: since 0.10.1 the album matches the app theme. Each full
+  themes has its own cover, pages and frame. To change album, pick another theme.
   Games completed 100% wear a «100%» ribbon across the corner of their album.
 
 ### 🏅 Super Fanfara and friends at 100%
@@ -251,11 +261,16 @@ the real icon over the game artwork, and effects that grow with rarity.
   and a filter for the games you both own.
 
 ### 🎨 Themes
-- **One theme for the whole app** — colours, background, buttons and fonts of every screen. Each theme
-  has one fixed look: **Classic**, **Classic Light**, **Aurora**, **Embers**, **Forest**, **Pixel**,
-  **Nebula**, **Arcade**, **Dungeon**, **Platform World** and the 3D **Arcane Library** with its video.
-- **Animated background**: Full, Light or Off. It pauses when the window is hidden or not in front.
-  Achievement notifications and albums keep their own style.
+- **Full themes** — they change the style of the whole app, not just the colours: the side menu has its
+  own shape, panels their own frame, the main buttons and the current page are hand-drawn, and each theme
+  has its own effects (gold dust, fireflies, embers, bubbles, rain, stars). **Fanfara** (the default),
+  **Grimoire**, **Elven Forest**, **Dwarven Forge**, **City in the Clouds**, **Abyssal Kingdom**, **Command
+  Bridge**, **Neon City**, **Orbital Station**, **Alien Planet**, **Pixel 8-bit**, **80s Arcade**, **LCD Handheld** and **Synthwave**.
+- Light themes: **Grimoire**, **City in the Clouds** and **Orbital Station**. The old themes (Classic,
+  Aurora, Arcane Library…) are gone: if you used one, you move to Fanfara, or to City in the Clouds if it
+  was a light theme.
+- **Animated background**: Full, Light (half the particles) or Off (no particles). It pauses when the
+  window is hidden or not in front. Achievement notifications and albums keep their own style.
 
 ### 👤 Profile, Activity and backup
 - **Optional Fanfara profile** with «Sign in with Steam»: the password is typed only on Steam's own
@@ -325,7 +340,7 @@ to **Public**. Wait a few minutes, then press **Check again** on the Home.
   «exclusive» (sometimes called **Borderless**). It still runs at your monitor's refresh rate.
 - The game was already running when Fanfara prepared it: **restart the game** once.
 - Some games with **Frame Generation** (DLSS 3, FSR 3) hide overlays: turn on **«Frame Generation
-  compatibility»** in Settings → App (admin rights and one restart).
+  compatibility»** in Settings → Games (admin rights and one restart).
 - With more than one monitor, choose the screen in the **guided setup**.
 
 **I don't see the «Collection» button next to a friend.**
@@ -393,3 +408,5 @@ MIT — see [`LICENSE`](LICENSE). Free to use, modify and share.
 ### Credits
 The Super Fanfara music is an original piece rendered with the **MuseScore General** soundfont by
 S. Christian Collins (MIT license). All other sounds and emblems are original.
+The theme fonts (Cinzel, Nunito, Orbitron, Exo 2, Marcellus, Lato and the others in `src/web/fonts`) ship
+inside the app under their **SIL Open Font License 1.1** (`src/web/fonts/LICENSES.txt`).

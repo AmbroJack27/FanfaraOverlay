@@ -1,0 +1,98 @@
+/* Fanfara 0.11 — skin «Foresta elfica»: an ancient grove by moonlight. The side menu is an arch of living
+   wood with a silver moon; panels are framed by woven branches; the main buttons are glowing moonstone; the
+   page you are on is marked by a leafy silver vine. Fireflies drift around and a few leaves fall slowly. */
+html.skin-foresta,html.skin-foresta #app{
+  --fo-moss:#0b1f19; --fo-deep:#06120e; --fo-jade:#9fe3c3; --fo-jade2:#d9f5e7; --fo-silver:#cfe3dc; --fo-wood:#8a6a48; --fo-fly:#ffd979;
+  --display:'Cinzel Decorative','Cinzel',Georgia,serif; --body:'Nunito','Segoe UI',sans-serif;
+  --bg:#06120e!important;--bg-2:#0a1a15!important;--panel:rgba(10,32,28,.88)!important;--panel-2:rgba(16,44,38,.9)!important;--panel-3:rgba(22,56,48,.9)!important;
+  --fg:#e6f2ea!important;--muted:#a9c4b5!important;--faint:#6f8f80!important;--line:rgba(159,227,195,.22)!important;--chip:rgba(10,32,28,.85)!important;--bar:rgba(8,24,20,.88)!important;
+  --acc:#9fe3c3!important;--accent:#9fe3c3!important;--accent-2:#cfe3dc!important;--ink:#0d2a20!important;--on-acc:#0d2a20!important;--gold:#e8d58a!important;
+  --glow1:rgba(159,227,195,.14)!important;--glow2:rgba(255,217,121,.10)!important;--tileA:rgba(16,44,38,.92)!important;--tileB:rgba(8,26,22,.94)!important;
+  --fan-acc:#9fe3c3!important;--fan-acc2:#cfe3dc!important;--fan-onacc:#0d2a20!important;--fan-bg:#06120e!important;color-scheme:dark;
+  --fside:calc(352px + (var(--fs,1) - 1) * 200px);
+}
+html.skin-foresta body{background:var(--fo-deep);font-family:var(--body)}
+html.skin-foresta #fan-bg,html.skin-foresta #fan-fx,html.skin-foresta .aurora{display:none!important}
+
+/* ---------- the grove behind everything ---------- */
+#fobg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(60% 60% at 50% 40%,#123228,#06120e 75%)}
+#fobg.pic::before{content:'';position:absolute;inset:0;background:var(--fopic) center/cover no-repeat;filter:brightness(.8) saturate(1.05)}
+#fobg::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 55% at 55% 55%,rgba(4,12,10,.45),transparent 80%),linear-gradient(180deg,rgba(4,12,10,.1),transparent 30%,rgba(4,12,10,.4))}
+#fobg .moon{position:absolute;left:42%;top:-20%;width:30vw;height:90vh;opacity:.18;filter:blur(24px);
+  background:linear-gradient(180deg,rgba(210,240,255,.9),transparent 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:fomoon 18s ease-in-out infinite alternate}
+@keyframes fomoon{from{transform:translateX(-3vw) rotate(4deg)}to{transform:translateX(3vw) rotate(-4deg)}}
+#fobg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+
+/* ---------- side menu: the arch of living wood ---------- */
+html.skin-foresta .fnav{left:46px;top:96px;bottom:auto;width:calc(var(--fside) - 92px);max-height:calc(100vh - 176px);padding:30px 10px 22px 16px;border-radius:0;overflow:visible;
+  color:var(--fo-jade2);background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+  border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 420 175 300 175 fill / 138px 58px 99px 58px stretch;border-image-outset:66px 34px 58px 34px;
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+html.skin-foresta .fnav::before,html.skin-foresta .fnav::after{display:none!important}
+/* the silver moon on top of the arch, drawn apart so it keeps its real shape however wide the menu is */
+html.skin-foresta .fnav .fomoon{position:absolute;top:-70px;left:50%;width:44px;height:42px;transform:translateX(-50%);z-index:3;pointer-events:none;
+  background:url(ui/luna.webp) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(210,240,255,.55));animation:foglow 5s ease-in-out infinite}
+@keyframes foglow{0%,100%{filter:drop-shadow(0 0 6px rgba(210,240,255,.45))}50%{filter:drop-shadow(0 0 14px rgba(210,240,255,.85))}}
+html.skin-foresta .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Cinzel Decorative','Cinzel',Georgia,serif;color:var(--fo-jade2);
+  text-shadow:0 0 14px rgba(159,227,195,.45)}
+html.skin-foresta .fnav .fb svg,html.skin-foresta.fan-on .fnav .fb svg{color:var(--fo-jade)!important;width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(159,227,195,.6))!important}
+html.skin-foresta .fnav a{font:600 calc(15px*var(--fs,1)) var(--body);letter-spacing:.01em;color:#dcefe5;opacity:.88;border:0;border-radius:999px;overflow:visible;transition:background .25s,opacity .2s,transform .25s}
+html.skin-foresta .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-foresta .fnav a .fnew,html.skin-foresta .fnav a .ncount{flex-shrink:0}
+html.skin-foresta .fnav a svg,html.skin-foresta.fan-on .fnav a svg{color:var(--fo-jade)!important}
+html.skin-foresta .fnav a:hover{opacity:1;background:radial-gradient(80% 120% at 30% 50%,rgba(159,227,195,.16),transparent 70%)}
+html.skin-foresta .fnav a:hover svg{animation:fosway .8s ease-in-out}
+@keyframes fosway{0%,100%{transform:rotate(0)}30%{transform:rotate(-10deg)}65%{transform:rotate(7deg)}}
+/* the page you are on: a moonlit glow with the silver vine under it */
+html.skin-foresta.skin-foresta .fnav a.on{opacity:1;color:#fff;background:radial-gradient(90% 140% at 40% 50%,rgba(159,227,195,.28),rgba(159,227,195,.06) 70%,transparent)!important;border:0!important;box-shadow:none}
+html.skin-foresta.skin-foresta .fnav a.on::before{content:'';position:absolute;left:-6px;right:-10px;bottom:-7px;height:15px;pointer-events:none;
+  background:url(ui/nastro.webp) center/100% 100% no-repeat;filter:drop-shadow(0 0 6px rgba(159,227,195,.6))}
+html.skin-foresta.skin-foresta .fnav a.on svg{color:#fff!important;filter:drop-shadow(0 0 6px rgba(159,227,195,.9))}
+html.skin-foresta .fnav a .fnew{background:linear-gradient(180deg,#d9f5e7,#9fe3c3);color:#0d2a20;box-shadow:0 0 10px rgba(159,227,195,.5)}
+html.skin-foresta .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:linear-gradient(90deg,transparent,rgba(207,227,220,.8),transparent)}
+html.skin-foresta .fnav small.fsep::before,html.skin-foresta .fnav small.fsep::after{content:none!important}
+html.skin-foresta .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-foresta{--fside:120px} html.skin-foresta .fnav{left:30px;width:calc(var(--fside) - 60px);padding:24px 6px;border-image-outset:50px 22px 50px 22px} }
+
+/* ---------- panels: woven branches over dark green glass ---------- */
+html.skin-foresta .card{border:0;border-radius:6px;background:linear-gradient(180deg,rgba(16,44,38,.9),rgba(8,26,22,.93))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html.skin-foresta .card::before{background:radial-gradient(80% 70% at 100% 0%,rgba(159,227,195,.10),transparent 60%)}
+html.skin-foresta .card::after{content:'';position:absolute;inset:-4px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 70 / 24px stretch}
+html.skin-foresta .card.link.in:hover{box-shadow:0 0 26px rgba(159,227,195,.22),0 18px 40px rgba(0,0,0,.5)!important}
+html.skin-foresta .ct{padding:0 10px}
+html.skin-foresta .ct h3{font-family:'Cinzel',Georgia,serif;color:var(--fo-jade2);letter-spacing:.14em}
+html.skin-foresta .ct svg{color:var(--fo-jade)}
+html.skin-foresta .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:var(--fo-jade2)!important;
+  font-family:'Cinzel',Georgia,serif;letter-spacing:.16em;padding-bottom:12px;opacity:1}
+html.skin-foresta .sec::before{content:''!important;position:absolute!important;left:-8px!important;right:-8px!important;bottom:0!important;top:auto!important;width:auto!important;height:11px!important;border-radius:0!important;
+  background:url(ui/nastro.webp) center/100% 100% no-repeat!important;box-shadow:none!important;opacity:.9}
+html.skin-foresta h1{color:var(--fo-jade2);font-family:'Cinzel',Georgia,serif;text-shadow:0 0 18px rgba(159,227,195,.3)}
+
+/* ---------- buttons: glowing moonstone, and dark wood with a silver rim ---------- */
+html.skin-foresta :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#0d2a20!important;isolation:isolate;transition:transform .2s,filter .2s}
+html.skin-foresta :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-3px;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pulsante-principale.webp) 130 150 fill / 27px 32px stretch;filter:drop-shadow(0 0 10px rgba(159,227,195,.35))}
+html.skin-foresta :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:16px 20px}
+html.skin-foresta :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-foresta :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover::before{filter:drop-shadow(0 0 16px rgba(159,227,195,.6))}
+html.skin-foresta .cta b,html.skin-foresta .cta small{color:#0d2a20}
+html.skin-foresta .cta .ci{background:rgba(13,42,32,.12);color:#0d2a20}
+html.skin-foresta :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#e6f2ea!important}
+html.skin-foresta :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pulsante.webp) 110 120 fill / 13px 14px stretch}
+html.skin-foresta :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.15) drop-shadow(0 0 6px rgba(207,227,220,.4))}
+html.skin-foresta input[type=range]{accent-color:var(--fo-jade)}
+html.skin-foresta input[type=range]::-webkit-slider-thumb{width:20px;height:25px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none;filter:drop-shadow(0 0 5px rgba(159,227,195,.7))}
+#fofx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+@media (prefers-reduced-motion:reduce){ #fobg .moon{animation:none} html.skin-foresta .fnav a:hover svg{animation:none} }
+
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-foresta[data-fx=off] :is(#skbg,#grbg,#fobg) :is(canvas,.rays,.beam),html.skin-foresta[data-fx=off] :is(#skfx,#grfx,#fofx){display:none!important}
+
+/* 0.10.1: the frame is drawn on ::before/::after: the card must be its containing block */
+:where(html.skin-foresta) :where(.card){position:relative}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-foresta :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:20px!important;padding-right:20px!important}

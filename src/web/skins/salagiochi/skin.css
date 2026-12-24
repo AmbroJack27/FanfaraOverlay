@@ -1,0 +1,65 @@
+/* Fanfara 0.11 — skin «Sala giochi '80»: una sala giochi al buio tra file di cabinati accesi: il menu è un cabinato con l'insegna luminosa, i pannelli hanno cornici cromate e neon azzurro, i pulsanti principali sono pulsanti rossi da arcade e la pagina attiva è indicata da una freccia di luce; luci colorate e coriandoli ai clic. */
+html.skin-salagiochi,html.skin-salagiochi #app{--bg:#0b0a12!important;--bg-2:#121019!important;--panel:rgba(14,12,22,.9)!important;--panel-2:rgba(20,17,30,.92)!important;--panel-3:rgba(30,26,44,.92)!important;--fg:#f2eef8!important;--muted:#b6acc8!important;--faint:#7b7292!important;--line:rgba(63,184,255,.24)!important;--chip:rgba(14,12,22,.88)!important;--bar:rgba(10,9,16,.92)!important;--acc:#ff3b4a!important;--accent:#ff3b4a!important;--accent-2:#3fb8ff!important;--ink:#ffffff!important;--on-acc:#ffffff!important;--gold:#ffcf4a!important;--glow1:rgba(255,59,74,.10)!important;--glow2:rgba(63,184,255,.08)!important;--tileA:rgba(22,19,32,.94)!important;--tileB:rgba(11,10,17,.95)!important;--fan-acc:#ff3b4a!important;--fan-acc2:#3fb8ff!important;--fan-onacc:#ffffff!important;--fan-bg:#0b0a12!important;--display:'Bungee','Segoe UI',sans-serif;--body:'Rajdhani','Segoe UI',sans-serif;color-scheme:dark;--fside:calc(410px + (var(--fs,1) - 1) * 200px)}
+html.skin-salagiochi body{background:#0b0a12;font-family:var(--body)}
+html.skin-salagiochi #fan-bg,html.skin-salagiochi #fan-fx,html.skin-salagiochi .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#0b0a12}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:none}
+#skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,18,.25),rgba(11,10,18,.6))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-salagiochi .fnav{left:44px;top:60px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 80px);padding:116px 44px 46px 44px;border-radius:0;overflow:visible;
+  color:#e9e4f4;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 225 82 80 82 fill / 104px 38px 37px 38px stretch;border-image-outset:0px 0px 0px 0px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-salagiochi .fnav::before,html.skin-salagiochi .fnav::after{display:none!important}
+html.skin-salagiochi .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Bungee',sans-serif;color:#ffe08a;text-shadow:0 0 10px rgba(255,140,60,.7)}
+html.skin-salagiochi .fnav .fb svg,html.skin-salagiochi.fan-on .fnav .fb svg{color:#3fb8ff!important;width:30px;height:30px;filter:none!important}
+html.skin-salagiochi .fnav a{font:600 calc(17px*var(--fs,1)) 'Rajdhani','Segoe UI',sans-serif;color:#e9e4f4;opacity:.9;border:0;border-radius:8px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-salagiochi .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-salagiochi .fnav a .fnew,html.skin-salagiochi .fnav a .ncount{flex-shrink:0}
+html.skin-salagiochi .fnav a svg,html.skin-salagiochi.fan-on .fnav a svg{color:#3fb8ff!important}
+html.skin-salagiochi .fnav a:hover{opacity:1;background:rgba(63,184,255,.10);transform:translateX(2px)}
+html.skin-salagiochi.skin-salagiochi .fnav a.on{opacity:1;color:#ffe08a;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-24px;padding-right:34px}
+html.skin-salagiochi.skin-salagiochi .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 40 120 40 170 fill / 5px 28px 5px 34px stretch;filter:drop-shadow(0 0 8px rgba(255,200,80,.55))}
+html.skin-salagiochi.skin-salagiochi .fnav a.on svg{color:#ffe08a!important}
+html.skin-salagiochi .fnav a .fnew{background:#ff3b4a;color:#ffffff;box-shadow:none}
+html.skin-salagiochi .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(63,184,255,.3)}
+html.skin-salagiochi .fnav small.fsep::before,html.skin-salagiochi .fnav small.fsep::after{content:none!important}
+html.skin-salagiochi .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-salagiochi{--fside:120px} html.skin-salagiochi .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-salagiochi.skin-salagiochi .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-salagiochi) :where(.card){position:relative}
+html.skin-salagiochi .card{border:0;border-radius:10px;background:linear-gradient(180deg,rgba(20,17,30,.92),rgba(10,9,16,.94))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
+html.skin-salagiochi .card::before{background:radial-gradient(ellipse at 50% -20%,rgba(63,184,255,.10),transparent 60%)}
+html.skin-salagiochi .card::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 52 / 20px stretch}
+html.skin-salagiochi .card.link.in:hover{box-shadow:0 0 0 1px rgba(63,184,255,.45),0 16px 36px rgba(0,0,0,.5),0 0 24px rgba(63,184,255,.22)!important}
+html.skin-salagiochi .ct{padding:0 10px}
+html.skin-salagiochi .ct h3{font-family:'Bungee','Segoe UI',sans-serif;color:#ffe08a;letter-spacing:.14em}
+html.skin-salagiochi .ct svg{color:#3fb8ff}
+html.skin-salagiochi .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#ffe08a!important;font-family:'Bungee','Segoe UI',sans-serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-salagiochi .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 40 120 40 170 fill / 5px 30px 5px 36px stretch}
+html.skin-salagiochi h1{color:#ffe08a!important;font-family:'Bungee','Segoe UI',sans-serif;text-shadow:0 0 14px rgba(255,140,60,.55)}
+html.skin-salagiochi :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#cfc6de!important}
+html.skin-salagiochi :is(.thsec,.panel-title){color:#ffe08a!important}
+html.skin-salagiochi .hello .greet{color:#ffe08a;font-family:'Bungee','Segoe UI',sans-serif}
+/* buttons */
+html.skin-salagiochi :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#ffffff!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-salagiochi :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 120 150 fill / 16px 20px stretch;filter:drop-shadow(0 0 10px rgba(255,59,74,.5))}
+html.skin-salagiochi :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:12px 15px}
+html.skin-salagiochi :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-salagiochi :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-salagiochi .cta b,html.skin-salagiochi .cta small{color:#ffffff}
+html.skin-salagiochi .cta .ci{background:rgba(0,0,0,.12);color:#ffffff}
+html.skin-salagiochi :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#d8f0ff!important}
+html.skin-salagiochi :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 90 120 fill / 11px 15px stretch}
+html.skin-salagiochi :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-salagiochi :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:21px!important;padding-right:21px!important}
+html.skin-salagiochi input[type=range]{accent-color:#ff3b4a}
+html.skin-salagiochi input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-salagiochi[data-fx=off] #skbg :is(canvas,.rays),html.skin-salagiochi[data-fx=off] #skfx{display:none!important}
+
+html.skin-salagiochi.skin-salagiochi .fnav a.on::before{inset:auto -6px -9px 0;height:18px}
+html.skin-salagiochi.skin-salagiochi .fnav a.on{background:rgba(255,200,80,.12)!important;border-radius:8px}
+html.skin-salagiochi .sec{padding:4px 30px 12px 2px}
+html.skin-salagiochi .sec::before{inset:auto 0 -4px 0!important;height:18px!important}

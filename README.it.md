@@ -43,6 +43,17 @@ configurare.
 
 ## 🆕 Novità
 
+**0.10.1** — arrivano le **Cronache**: da dicembre a fine gennaio, nella Home, il tuo anno raccontato in una
+storia a capitoli (obiettivi, costellazioni dei mesi, giochi al 100%, trofeo più raro, amici e la tua **classe**),
+con una **carta dell'anno** da condividere su Discord, WhatsApp, Telegram e ovunque. Con il profilo Fanfara le
+Cronache restano nel profilo, un anno dopo l'altro. Il 2026 ha il tema «L'Osservatorio». Nuova **grandezza
+del testo** (da 100% a 145%, anche con Ctrl + / Ctrl −) per leggere bene anche da lontano. Arrivano i
+**temi completi**: non cambiano solo i colori ma lo stile di tutta l'app (menu laterale, cornici, pulsanti,
+effetti). Sono 14: **Fanfara** (il nuovo tema di partenza), **Grimorio**, **Foresta elfica**, **Forgia dei
+nani**, **Città tra le nuvole**, **Regno dell'abisso**, **Ponte di comando**, **Città al neon**, **Stazione
+orbitale**, **Pianeta alieno** e quattro retro (**Pixel 8-bit**, **Sala giochi ’80**, **Portatile LCD**, **Synthwave**); l'album della Collezione ora segue il tema. Nuova pagina **Progressi**: i giochi **quasi fatti** (sopra l'80%) con gli obiettivi
+che mancano, e le **statistiche** con il calendario degli sblocchi, i record e le Cronache degli anni passati.
+
 **0.10.0** — le fanfare 3D ora stanno nel **box Fanfara**, una cornice tutta nostra con una stella e una
 tromba negli angoli, nel colore della rarità, con testi più grandi che si leggono anche dal divano. Scegli la
 **grandezza** della notifica (Piccola, Media, Grande, Molto grande). Cinque nuove fanfare 3D: **Console Blu**,
@@ -153,11 +164,11 @@ passo:
    spegnerla);
 5. importa **tutti i tuoi obiettivi passati** di Steam, mostrando l'avanzamento.
 
-Puoi riaprirla quando vuoi da **Impostazioni → App**, dalla Guida o dal menu dell'icona di Fanfara
+Puoi riaprirla quando vuoi da **Impostazioni → Generale**, dalla Guida o dal menu dell'icona di Fanfara
 vicino all'orologio.
 
 Poi Fanfara vive in **una sola finestra** con un menu a sinistra — Home, Collezione, Cronologia,
-Classifica, Attività, Profilo, Impostazioni, Guida e Feedback — e resta attiva con un'icona vicino all'orologio quando la chiudi. Avvia un gioco e la fanfara
+Progressi, Classifica, Attività, Profilo, Fanfare, Super Fanfara, Temi, Impostazioni, Guida e Feedback — e resta attiva con un'icona vicino all'orologio quando la chiudi. Avvia un gioco e la fanfara
 comparirà al primo obiettivo. 🎮
 
 > **Consiglio:** per non avere due notifiche, spegni quella di Steam:
@@ -192,8 +203,8 @@ comparirà al primo obiettivo. 🎮
 ### 🏠 Home
 Una **barra di navigazione** in alto in ogni schermata ti porta ovunque con un clic. La Home ha due parti:
 - **Impostazioni rapide**, che si salvano da sole: la tua fanfara (anteprima dal vivo, **Prova**, gli
-  stili usati di recente, volume, posizione e durata), lo **stile degli album** con i suoi effetti e il
-  **tema** di tutta l'app con lo sfondo animato.
+  stili usati di recente, volume, posizione e durata), gli effetti degli album e il **tema** di tutta
+  l'app con lo sfondo animato (il tema sceglie anche l'album).
 - Nella barra ci sono **Attività** (con il numero rosso dei nuovi follower e mi piace) e **Profilo**.
 - **Come stai andando**: gli ultimi sblocchi con le icone vere, la posizione nelle classifiche Mondo e
   Amici, i giochi più vicini al 100% e gli ultimi 7 giorni. Ogni riquadro apre la sua sezione.
@@ -229,11 +240,8 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   gioco.
 - **📄 Pagine**: gli album sono disposti su due file per pagina, con ‹ › accanto all'ordinamento,
   frecce e pallini in fondo e i tasti ← →. Scegli libri **medi, grandi o molto grandi** (6, 5 o 4 per fila).
-- **📖 Stili degli album** (Impostazioni → Album): **Classico**, **Ferro e cuoio**,
-  **Grimorio reale**, **Archivio olografico**, **Lacca e oro** e **Ottone e ingranaggi** — ognuno con
-  copertina, pagine e cornice. Dietro gli album si vede il tema dell'app: dalla 0.9.0 gli album non hanno
-  più uno sfondo loro. I giochi completati al 100% hanno un nastro «100%»
-  sull'angolo del loro album.
+- **📖 Album abbinati al tema**: dalla 0.10.1 l'album segue il tema dell'app. Ogni tema
+  completi ha copertina, pagine e cornice sue. Per cambiare album basta scegliere un altro tema. I giochi completati al 100% hanno un nastro «100%» sull'angolo del loro album.
 
 ### 🏅 Super Fanfara e amici al 100%
 - **Super Fanfara**: quando sblocchi l'ultimo obiettivo di un gioco, una festa in 3D compare in alto al
@@ -266,12 +274,16 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   filtro per i giochi che avete entrambi.
 
 ### 🎨 Temi
-- **Un tema per tutta l'app** — colori, sfondo, pulsanti e caratteri di ogni schermata. Ogni tema ha un
-  aspetto fisso: **Classico**, **Classico chiaro**, **Aurora**, **Brace**, **Bosco**, **Pixel**,
-  **Nebulosa**, **Sala giochi**, **Dungeon**, **Mondo a piattaforme** e il 3D **Biblioteca arcana** con il
-  suo video.
-- **Sfondo animato**: Pieno, Leggero o Spento. Si ferma quando la finestra è nascosta o non è in primo
-  piano. Le notifiche degli obiettivi e gli album tengono il loro stile.
+- **Temi completi** — cambiano lo stile di tutta l'app, non solo i colori: il menu laterale ha la sua
+  forma, i pannelli la loro cornice, i pulsanti principali e la pagina attiva sono disegnati a mano, e
+  ogni tema ha i suoi effetti (polvere d'oro, lucciole, braci, bolle, pioggia, stelle). **Fanfara** (il
+  tema di partenza), **Grimorio**, **Foresta elfica**, **Forgia dei nani**, **Città tra le nuvole**,
+  **Regno dell'abisso**, **Ponte di comando**, **Città al neon**, **Stazione orbitale**, **Pianeta alieno**, **Pixel 8-bit**, **Sala giochi ’80**, **Portatile LCD** e **Synthwave**.
+- Temi chiari: **Grimorio**, **Città tra le nuvole** e **Stazione orbitale**. I temi di prima (Classico,
+  Aurora, Biblioteca arcana…) non ci sono più: chi li usava passa a Fanfara, o a Città tra le nuvole se
+  era un tema chiaro.
+- **Sfondo animato**: Pieno, Leggero (metà delle particelle) o Spento (niente particelle). Si ferma quando
+  la finestra è nascosta o non è in primo piano. Le notifiche degli obiettivi e gli album tengono il loro stile.
 
 ### 👤 Profilo, Attività e backup
 - **Profilo Fanfara facoltativo** con «Accedi con Steam»: la password la scrivi solo sulla pagina di
@@ -343,7 +355,7 @@ profilo** sia **Dettagli dei giochi**. Aspetta qualche minuto, poi premi **Ricon
   «esclusivo» (a volte si chiama **Finestra senza bordi**). Gira comunque alla frequenza del monitor.
 - Il gioco era già aperto quando Fanfara l'ha preparato: **riavvia il gioco** una volta.
 - Alcuni giochi con **Frame Generation** (DLSS 3, FSR 3) nascondono gli overlay: accendi
-  **«Compatibilità con Frame Generation»** in Impostazioni → App (servono i permessi di amministratore e un
+  **«Compatibilità con Frame Generation»** in Impostazioni → Giochi (servono i permessi di amministratore e un
   riavvio).
 - Con più monitor, scegli lo schermo nella **configurazione guidata**.
 
@@ -416,3 +428,5 @@ MIT — vedi [`LICENSE`](LICENSE). Libero da usare, modificare e condividere.
 ### Riconoscimenti
 La musica della Super Fanfara è un brano originale suonato con il soundfont **MuseScore General** di
 S. Christian Collins (licenza MIT). Tutti gli altri suoni ed emblemi sono originali.
+I caratteri dei temi (Cinzel, Nunito, Orbitron, Exo 2, Marcellus, Lato e gli altri in `src/web/fonts`) sono
+inclusi nell'app con la loro licenza **SIL Open Font License 1.1** (`src/web/fonts/LICENSES.txt`).

@@ -1,0 +1,71 @@
+/* Fanfara 0.11 — skin «Stazione orbitale»: un corridoio bianco e luminoso di una stazione spaziale sopra la Terra: il menu è un modulo bianco con l'oblò e la striscia arancione, i pannelli sono pareti bianche arrotondate, i pulsanti principali sono capsule arancioni; luce morbida che fluttua. */
+html.skin-stazione,html.skin-stazione #app{--bg:#eceae4!important;--bg-2:#e4e1d9!important;--panel:rgba(250,249,245,.93)!important;--panel-2:rgba(244,242,236,.94)!important;--panel-3:rgba(236,233,226,.95)!important;--fg:#23272f!important;--muted:#59606c!important;--faint:#8a909a!important;--line:rgba(240,120,42,.3)!important;--chip:rgba(250,249,245,.9)!important;--bar:rgba(244,242,236,.92)!important;--acc:#f0782a!important;--accent:#f0782a!important;--accent-2:#3a8fd0!important;--ink:#ffffff!important;--on-acc:#ffffff!important;--gold:#e2892f!important;--glow1:rgba(240,120,42,.10)!important;--glow2:rgba(58,143,208,.08)!important;--tileA:rgba(252,251,248,.95)!important;--tileB:rgba(240,237,230,.95)!important;--fan-acc:#f0782a!important;--fan-acc2:#3a8fd0!important;--fan-onacc:#ffffff!important;--fan-bg:#eceae4!important;--display:'Michroma','Segoe UI',sans-serif;--body:'Nunito Sans','Segoe UI',sans-serif;color-scheme:light;--fside:calc(374px + (var(--fs,1) - 1) * 200px)}
+html.skin-stazione body{background:#eceae4;font-family:var(--body)}
+html.skin-stazione #fan-bg,html.skin-stazione #fan-fx,html.skin-stazione .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#eceae4}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:none}
+#skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,244,239,.62),rgba(240,238,232,.45))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-stazione .fnav{left:44px;top:60px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 104px);padding:61px 8px 22px 44px;border-radius:0;overflow:visible;
+  color:#2c313b;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 420 60 90 140 fill / 193px 28px 41px 64px stretch;border-image-outset:30px 12px 24px 24px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-stazione .fnav::before,html.skin-stazione .fnav::after{display:none!important}
+html.skin-stazione .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Michroma',sans-serif;color:#2c313b;text-shadow:none}
+html.skin-stazione .fnav .fb svg,html.skin-stazione.fan-on .fnav .fb svg{color:#f0782a!important;width:30px;height:30px;filter:none!important}
+html.skin-stazione .fnav a{font:700 calc(15px*var(--fs,1)) 'Nunito Sans','Segoe UI',sans-serif;color:#2c313b;opacity:.9;border:0;border-radius:10px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-stazione .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-stazione .fnav a .fnew,html.skin-stazione .fnav a .ncount{flex-shrink:0}
+html.skin-stazione .fnav a svg,html.skin-stazione.fan-on .fnav a svg{color:#f0782a!important}
+html.skin-stazione .fnav a:hover{opacity:1;background:rgba(240,120,42,.10);transform:translateX(2px)}
+html.skin-stazione.skin-stazione .fnav a.on{opacity:1;color:#ffffff;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-16px;padding-right:26px}
+html.skin-stazione.skin-stazione .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 25 110 25 25 fill / 4px 26px 4px 4px stretch;filter:drop-shadow(0 2px 4px rgba(160,70,10,.3))}
+html.skin-stazione.skin-stazione .fnav a.on svg{color:#ffffff!important}
+html.skin-stazione .fnav a .fnew{background:#3a8fd0;color:#fff;box-shadow:none}
+html.skin-stazione .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(120,128,140,.35)}
+html.skin-stazione .fnav small.fsep::before,html.skin-stazione .fnav small.fsep::after{content:none!important}
+html.skin-stazione .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-stazione{--fside:120px} html.skin-stazione .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-stazione.skin-stazione .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-stazione) :where(.card){position:relative}
+html.skin-stazione .card{border:0;border-radius:0;background:none!important;box-shadow:none!important;isolation:isolate}
+html.skin-stazione .card::before{content:'';position:absolute;inset:-4px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pannello.webp) 100 fill / 26px stretch;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}
+html.skin-stazione .card.link.in:hover{box-shadow:0 0 0 1px rgba(240,120,42,.45),0 14px 30px rgba(60,60,60,.18)!important}
+html.skin-stazione .ct{padding:0 10px}
+html.skin-stazione .ct h3{font-family:'Michroma','Segoe UI',sans-serif;color:#c85f1a;letter-spacing:.14em}
+html.skin-stazione .ct svg{color:#f0782a}
+html.skin-stazione .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#ffffff!important;font-family:'Michroma','Segoe UI',sans-serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-stazione .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 25 110 25 25 fill / 5px 28px 5px 5px stretch}
+html.skin-stazione h1{color:#1f2a3a!important;font-family:'Michroma','Segoe UI',sans-serif;text-shadow:0 0 12px rgba(255,255,255,.95),0 1px 0 #fff}
+html.skin-stazione :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#3e4654!important}
+html.skin-stazione :is(.thsec,.panel-title){color:#1f2a3a!important}
+html.skin-stazione .hello .greet{color:#1f2a3a;font-family:'Michroma','Segoe UI',sans-serif}
+/* buttons */
+html.skin-stazione :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#ffffff!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-stazione :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 105 140 fill / 14px 16px stretch;filter:drop-shadow(0 4px 8px rgba(200,90,20,.3))}
+html.skin-stazione :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:12px 13px}
+html.skin-stazione :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-stazione :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-stazione .cta b,html.skin-stazione .cta small{color:#ffffff}
+html.skin-stazione .cta .ci{background:rgba(0,0,0,.12);color:#ffffff}
+html.skin-stazione :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#2c313b!important}
+html.skin-stazione :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 95 130 fill / 12px 14px stretch}
+html.skin-stazione :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-stazione input[type=range]{accent-color:#f0782a}
+html.skin-stazione input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-stazione[data-fx=off] #skbg :is(canvas,.rays),html.skin-stazione[data-fx=off] #skfx{display:none!important}
+html.skin-stazione .fnav .fb{gap:0}
+html.skin-stazione .fnav .fb{transform:translateX(-29px)}
+html.skin-stazione .fnav .fb svg{margin:6px 0 56px;color:#ffb070!important;filter:drop-shadow(0 0 8px #ff9a40)!important}
+html.skin-stazione .fnav .fb{letter-spacing:.1em;font-size:calc(17px*var(--fs,1))}
+html.skin-stazione :is(.cta,.btn.primary,.btn.pri) :is(b,span,small){text-shadow:0 1px 2px rgba(140,50,0,.45)}
+html.skin-stazione .cta .ci{background:rgba(255,255,255,.2);color:#fff}
+html.skin-stazione .sec{text-shadow:0 1px 2px rgba(140,50,0,.4)}
+html.skin-stazione .fnav a.on svg{color:#fff!important}
+html.skin-stazione :is(.hello,.hello *,h1 + p,#t-sub,#t-lead){text-shadow:0 0 10px rgba(255,255,255,.95),0 0 3px #fff}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-stazione :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:20px!important;padding-right:20px!important}
+html.skin-stazione :is(.chip,.btn,.pill,.badge){font-family:var(--num)!important}

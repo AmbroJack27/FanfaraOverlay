@@ -6,7 +6,7 @@
 //    shipping a Steam Web API key inside the (public) app. The key lives here as a server-side
 //    secret (STEAM_KEY). Read-only public Steam data only.
 //      GET /owned?steamid=                 -> the user's owned games
-//      GET /ach?steamid=&appid=&l=         -> unlocked achievements for one game (+ total/unlocked)
+//      GET /ach?steamid=&appid=&l=         -> unlocked achievements for one game (+ total/unlocked); &all=1 adds `locked` (0.10.1)
 //
 // 2) LEADERBOARD (ranking by number of games completed 100%). Each Fanfara user computes their OWN
 //    score locally (the app already scans all their games) and registers it here — so there is NO
@@ -85,6 +85,13 @@ export default {
       try { return await feedback(request, env, ctx); }
       catch (e) { return json({ ok: false, error: 'server' }, 500); }
     }
+    if (url.pathname === '/share/chron') {   // 0.10.1: the «Cronache» of a year, once per year
+      if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+      if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
+      if (!env.DISCORD_SHOWCASE_WEBHOOK) return json({ ok: false, error: 'noshowcase' }, 503);
+      try { return await shareChron(request, env); }
+      catch (e) { return json({ ok: false, error: 'server' }, 500); }
+    }
     if (url.pathname === '/share') {
       if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
       if (!env.DB) return json({ ok: false, error: 'nodb' }, 503);
@@ -133,7 +140,7 @@ export default {
       if (url.pathname === '/ach') {
         const appid = url.searchParams.get('appid') || '';
         if (!/^\d{1,8}$/.test(appid)) return json({ ok: false, error: 'appid' }, 400);
-        return await withCache(request, ctx, () => ach(steamid, appid, lang, env));
+        return await withCache(request, ctx, () => ach(steamid, appid, lang, env, url.searchParams.get('all') === '1'));   // 0.10.1: all=1 → also the locked ones («Progressi › Quasi fatti»)
       }
 
       if (url.pathname === '/coll/get' || url.pathname.startsWith('/lb/')) {
@@ -382,6 +389,75 @@ async function share(request, env) {
   return json({ ok: true });
 }
 
+// 0.10.1: «Cronache» — the yearly recap card, posted once per year per player to #bacheca-trofei
+const CHRON_CLS = { rare: '🔭 Cacciatore di rarità', comp: '🏁 Completista', coll: '🃏 Collezionista', expl: '🧭 Esploratore', mara: '🔥 Maratoneta' };
+const CHRON_TIER = { leg: ['★ Leggendaria', 0xffb02e], epi: ['◆ Epica', 0xb66dff], rar: ['● Rara', 0x4aa8ff] };
+async function shareChron(request, env) {
+  const len = Number(request.headers.get('content-length') || 0);
+  if (len > 6 * 1024 * 1024) return json({ ok: false, error: 'big' }, 413);
+  let form;
+  try { form = await request.formData(); } catch (e) { return json({ ok: false, error: 'form' }, 400); }
+  let meta;
+  try { meta = JSON.parse(String(form.get('meta') || '{}')); } catch (e) { return json({ ok: false, error: 'meta' }, 400); }
+  const img = form.get('image');
+  const steamid = String(meta.steamid || ''), y = parseInt(meta.y, 10);
+  if (!isId(steamid) || !(y >= 2000 && y <= new Date().getUTCFullYear() + 1)) return json({ ok: false, error: 'meta' }, 400);
+  const owner = await ownerProblem(request, env, steamid);
+  if (owner) return json({ ok: false, error: owner }, owner === 'auth' ? 401 : 403);
+  if (!img || typeof img === 'string' || img.size < 100 || img.size > 5 * 1024 * 1024) return json({ ok: false, error: 'image' }, 400);
+  const who = await sha16('sid:' + steamid + ':fanfara-share');
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS shares (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, who TEXT, appid INTEGER, api TEXT)`).run();
+  const key = 'chron:' + y;
+  const dup = await env.DB.prepare('SELECT id FROM shares WHERE who = ? AND appid = 0 AND api = ?').bind(who, key).first();
+  if (dup) return json({ ok: false, error: 'already' }, 409);
+  const t = now();
+  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM shares WHERE who = ? AND ts > ?').bind(who, t - 86400).first();
+  if (c && c.n >= SHARES_PER_DAY) return json({ ok: false, error: 'limit' }, 429);
+  const who2 = await summaries([steamid], env);
+  const player = who2[steamid] || { name: 'Un giocatore', avatar: '' };
+  const cls = CHRON_CLS[meta.cls] || '📜';
+  const tier = CHRON_TIER[meta.tier] || CHRON_TIER.rar;
+  const n = clampInt(meta.n, 0, 1000000), p100 = clampInt(meta.p100, 0, 100000);
+  const lines = ['**' + cls + '** · ' + tier[0], '🏆 ' + n + ' obiettivi · ✅ ' + p100 + ' giochi al 100%'];
+  if (meta.goty) lines.push('🎮 Gioco dell\'anno: **' + clip(meta.goty, 100) + '**');
+  const payload = {
+    username: 'Fanfara', allowed_mentions: { parse: [] },
+    embeds: [{
+      author: { name: clip(player.name, 80) || 'Un giocatore', icon_url: player.avatar || undefined },
+      title: '📜 Cronache ' + y, description: lines.join('\n'), color: tier[1],
+      image: { url: 'attachment://cronache.png' }, footer: { text: 'Condiviso con Fanfara' }
+    }]
+  };
+  const out = new FormData();
+  out.append('payload_json', JSON.stringify(payload));
+  out.append('files[0]', new Blob([await img.arrayBuffer()], { type: 'image/png' }), 'cronache.png');
+  const dr = await fetch(env.DISCORD_SHOWCASE_WEBHOOK, { method: 'POST', body: out });
+  if (!dr.ok) return json({ ok: false, error: 'discord' }, 502);
+  await env.DB.prepare('INSERT INTO shares (ts, who, appid, api) VALUES (?,?,?,?)').bind(t, who, 0, key).run();
+  return json({ ok: true });
+}
+
+// 0.10.1: the summary of a year's «Cronache», kept on the account and shown in the profile (shelf of years)
+async function sChronPut(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  if (!b || typeof b !== 'object') return json({ ok: false, error: 'body' }, 400);
+  const y = parseInt(b.y, 10);
+  if (!(y >= 2000 && y <= new Date().getUTCFullYear() + 1)) return json({ ok: false, error: 'year' }, 400);
+  const e = {
+    y, cls: ['rare', 'comp', 'coll', 'expl', 'mara'].includes(b.cls) ? b.cls : 'expl',
+    tier: ['leg', 'epi', 'rar'].includes(b.tier) ? b.tier : 'rar',
+    n: clampInt(b.n, 0, 1000000), p100: clampInt(b.p100, 0, 100000),
+    rare: (b.rare == null || b.rare === '') ? null : Math.max(0, Math.min(100, Math.round((Number(b.rare) || 0) * 10) / 10)),
+    goty: clip(b.goty, 100), ax: Array.isArray(b.ax) ? b.ax.slice(0, 5).map(v => clampInt(v, 0, 100)) : [],
+    ts: now()
+  };
+  const list = jparse(viewer.chron, []).filter(x => x && x.y !== y);
+  list.push(e); list.sort((p, q) => q.y - p.y);
+  await env.DB.prepare('UPDATE accounts SET chron=? WHERE id=?').bind(JSON.stringify(list.slice(0, 30)), viewer.id).run();
+  return json({ ok: true });
+}
+
 async function friendIds(steamid, env) {
   const u = `${STEAM}/ISteamUser/GetFriendList/v1/?key=${env.STEAM_KEY}&steamid=${steamid}&relationship=friend&format=json`;
   const j = await fetch(u).then(r => r.json()).catch(() => ({}));
@@ -429,7 +505,7 @@ async function names(appid, lang, env) {
   return json({ ok: true, appid: Number(appid), lang, names: out }, 200, 86400);
 }
 
-async function ach(steamid, appid, lang, env) {
+async function ach(steamid, appid, lang, env, all = false) {
   const pu = `${STEAM}/ISteamUserStats/GetPlayerAchievements/v1/?key=${env.STEAM_KEY}`
     + `&steamid=${steamid}&appid=${appid}&l=${lang}&format=json`;
   const gu = `${STEAM}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appid}&format=json`;
@@ -476,15 +552,19 @@ async function ach(steamid, appid, lang, env) {
   const garr = gj && gj.achievementpercentages && gj.achievementpercentages.achievements;
   if (Array.isArray(garr)) for (const a of garr) pct[a.name] = Number(a.percent);
 
-  const icons = {};
+  const icons = {}, grays = {}, hid = {};
   const sarr = sj && sj.game && sj.game.availableGameStats && sj.game.availableGameStats.achievements;
-  if (Array.isArray(sarr)) for (const a of sarr) if (a.name) icons[a.name] = a.icon || '';
+  if (Array.isArray(sarr)) for (const a of sarr) if (a.name) { icons[a.name] = a.icon || ''; grays[a.name] = a.icongray || ''; hid[a.name] = a.hidden === 1; }
 
   const total = ps.achievements.length;
   let unlocked = 0;
-  const out = [];
+  const out = [], locked = [];
   for (const a of ps.achievements) {
-    if (a.achieved !== 1) continue;
+    if (a.achieved !== 1) {
+      if (all) locked.push({ api: a.apiname, name: a.name || a.apiname, desc: a.description || '', hidden: !!hid[a.apiname],
+        percent: (a.apiname in pct) ? pct[a.apiname] : null, icon: grays[a.apiname] || icons[a.apiname] || '' });
+      continue;
+    }
     unlocked++;
     out.push({
       api: a.apiname,
@@ -495,7 +575,9 @@ async function ach(steamid, appid, lang, env) {
       icon: icons[a.apiname] || ''
     });
   }
-  return json({ ok: true, appid: Number(appid), game: ps.gameName || '', total, unlocked, achievements: out }, 200, 3600);
+  const res = { ok: true, appid: Number(appid), game: ps.gameName || '', total, unlocked, achievements: out };
+  if (all) res.locked = locked;
+  return json(res, 200, all ? 900 : 3600);
 }
 
 // ---------------------------------------------------------------------------
@@ -1208,7 +1290,7 @@ async function ensureSocial(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter TEXT NOT NULL, target TEXT NOT NULL, why TEXT NOT NULL, ts INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ratelim (account TEXT NOT NULL, kind TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (account, kind, day))')
   ]);
-  for (const col of ['prefs TEXT', 'showcase TEXT', 'notify TEXT']) {
+  for (const col of ['prefs TEXT', 'showcase TEXT', 'notify TEXT', 'chron TEXT']) {   // chron: 0.10.1
     try { await env.DB.prepare('ALTER TABLE accounts ADD COLUMN ' + col).run(); } catch (e) { /* already there */ }
   }
   SOC_OK = true;
@@ -1288,6 +1370,7 @@ async function sProfile(viewer, url, env, ctx) {
     if (sc && a.world && a.vis !== 'pri') { const r = await worldRank(a.steamid, env); if (r) o.stats.rank = r.rank; }
     o.perf = sc ? jparse(sc.perf, []) : [];
   }
+  if (rel.self || show.stats) o.chron = jparse(a.chron, []);   // 0.10.1: Cronache
   if (rel.self || show.coll) {
     try {
       await ensureColl(env);
@@ -1614,6 +1697,7 @@ async function socialRoute(url, request, env, ctx) {
   if (p === '/s/coll' && get) return sColl(viewer, url, env, c);
   if (p === '/s/season' && get) return sSeason(viewer, url, env);
   if (p === '/s/hof' && get) return sHof(viewer, env);
+  if (p === '/s/chron' && post) return sChronPut(viewer, request, env);   // 0.10.1
   return json({ ok: false, error: 'not_found' }, 404);
 }
 

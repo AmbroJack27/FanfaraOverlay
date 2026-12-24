@@ -34,23 +34,118 @@
     background:linear-gradient(145deg,var(--panel-3),var(--panel)); border:1px solid var(--line);
     display:grid;place-items:center; box-shadow:0 6px 16px rgba(0,0,0,.3)}
   .badge svg{width:25px;height:25px}
-  .head h1{font:800 20px var(--display); margin:0}
-  .head small{display:block; font:500 12px var(--body); color:var(--muted); margin-top:2px}
+  .head h1{font:800 calc(20px*var(--fs,1)) var(--display); margin:0}
+  .head small{display:block; font:500 calc(12px*var(--fs,1)) var(--body); color:var(--muted); margin-top:2px}
   .spacer{flex:1}
   .themebtn{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel);
-    color:var(--fg); font:700 12px var(--display); padding:9px 13px; border-radius:11px; cursor:pointer}
+    color:var(--fg); font:700 calc(12px*var(--fs,1)) var(--display); padding:9px 13px; border-radius:11px; cursor:pointer}
   .themebtn svg{width:15px;height:15px}
 
   .pane{flex:1; min-height:0; display:grid; grid-template-columns:1.7fr 1fr; gap:16px; padding:4px 20px 14px}
   /* 0.7.0: the settings in four tabs, saved by themselves */
-  .stabs{display:flex; gap:6px; padding:4px; margin:0 20px 12px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line); width:max-content; max-width:calc(100% - 40px); overflow-x:auto}
-  .stabs button{cursor:pointer; display:flex; align-items:center; gap:8px; padding:9px 16px; border-radius:10px; border:0; background:none; color:var(--muted); font:700 13.5px var(--display); white-space:nowrap}
+  .stabs{display:flex; gap:6px; padding:4px; margin:22px 20px 14px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line); width:max-content; max-width:calc(100% - 40px); overflow-x:auto}
+  .stabs button{cursor:pointer; display:flex; align-items:center; gap:8px; padding:9px 16px; border-radius:10px; border:0; background:none; color:var(--muted); font:700 calc(13.5px*var(--fs,1)) var(--display); white-space:nowrap}
   .stabs button svg{width:16px; height:16px} .stabs button.on{background:var(--panel); color:var(--fg); box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
   .stabs button.on svg{color:var(--accent)}
   #app:not([data-tab="n"]) .colL{display:none}
   #app:not([data-tab="n"]) .pane{grid-template-columns:minmax(0,820px)}
   #app[data-tab="n"] .colR [data-t]:not([data-t="n"]),#app[data-tab="a"] .colR [data-t]:not([data-t="a"]),#app[data-tab="f"] .colR [data-t]:not([data-t="f"]),#app[data-tab="p"] .colR [data-t]:not([data-t="p"]),#app[data-tab="t"] .colR [data-t]:not([data-t="t"]){display:none}
   #app:not([data-tab="n"]) #btnTest{display:none}
+  /* 0.10.1: «Fanfare», «Super Fanfara» and «Temi» are pages of their own (settings.html?view=…); «Impostazioni» keeps Generale · Giochi · Amici e privacy */
+  #app[data-tab="g"] .colR [data-t]:not([data-t="g"]),#app[data-tab="s"] .colR [data-t]:not([data-t="s"]){display:none}
+  body:is(.view-fan,.view-sup,.view-tem) #stabs{display:none}
+  body.view-set #stabs :is([data-tab="n"],[data-tab="t"],[data-tab="a"]){display:none}
+  body.view-set #stabs{order:-1}
+  #stabs [data-tab="p"]{order:1} #stabs [data-tab="g"]{order:2} #stabs [data-tab="f"]{order:3}
+
+  /* ---- 0.10.1: the pages «Fanfare», «Super Fanfara», «Temi» — a title in line with the menu, big pictures, little text ---- */
+  .vhead{display:none}
+  body:is(.view-fan,.view-sup,.view-tem) .vhead{display:flex; align-items:flex-end; gap:16px; padding:24px 24px 16px; max-width:1960px; box-sizing:border-box}
+  .vhead h1{margin:0; font:800 calc(30px*var(--fs,1))/1.1 var(--display)} .vhead p{margin:5px 0 0; color:var(--muted); font-size:calc(14px*var(--fs,1))} .vhead .sp{flex:1}
+  body:is(.view-fan,.view-sup,.view-tem) .pane{padding:0 24px 16px; max-width:1960px; box-sizing:border-box}
+  body.view-tem .foot .hint,body.view-sup .foot .hint{visibility:hidden}
+
+  /* Fanfare: categories · big style cards · the preview and its options */
+  body.view-fan #app[data-tab="n"] .pane{grid-template-columns:230px minmax(0,1fr) minmax(360px,440px); gap:24px}
+  body.view-fan #app .styles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); grid-auto-rows:auto; gap:16px}   /* #app: beats the old #app[data-tab="n"] .styles{grid-auto-rows:162px} */
+  body.view-fan .st{padding:8px 8px 10px; gap:8px}
+  body.view-fan .st .well{flex:none; aspect-ratio:16/9}
+  body.view-fan .st .lb b{font-size:calc(15px*var(--fs,1))}
+  body.view-fan .st .lb small.cn{display:none}
+
+  /* Super Fanfara: the switch, four big moving pictures, then the friends */
+  body.view-sup .pane{grid-template-columns:minmax(0,1fr)!important}
+  body.view-sup .colR{gap:16px; padding-right:4px}
+  body.view-sup #sfSeg,body.view-sup #sfStyleT{display:none}
+  .sfcards{display:none}
+  body.view-sup .sfcards{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px}
+  .sfc{position:relative; cursor:pointer; text-align:left; padding:0; border:2px solid var(--line); border-radius:16px; overflow:hidden; background:var(--panel-2); color:var(--fg); font:inherit; transition:transform .15s, border-color .15s, box-shadow .15s}
+  .sfc:hover{transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+  .sfc.on{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent),0 14px 30px -14px rgba(0,0,0,.7)}
+  .sfc .pic{position:relative; display:block; aspect-ratio:16/9; background:#05060c center/cover no-repeat}
+  .sfc video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .35s}
+  .sfc.play video{opacity:1}
+  .sfc .tt{display:flex; align-items:center; gap:10px; padding:12px 14px 13px; background:color-mix(in srgb,var(--panel,#151b2a) 94%,#000)}
+  .sfc .tt b{display:block; font:800 calc(17px*var(--fs,1)) var(--display)} .sfc .tt small{display:block; color:var(--muted); font-size:calc(12.5px*var(--fs,1)); margin-top:2px}
+  .sfc .tt span{flex:1; min-width:0}
+  .sfc .ck{position:absolute; z-index:2; top:10px; left:10px; width:26px; height:26px; border-radius:50%; display:none; place-items:center; background:var(--accent); color:var(--ink)}
+  .sfc.on .ck{display:grid} .sfc .ck svg{width:16px; height:16px}
+  .sfc .go{flex:none; padding:7px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:inherit; font:700 calc(12.5px*var(--fs,1)) var(--display); cursor:pointer}
+  .sfc .go:hover{border-color:var(--accent)}
+  body.view-sup .sfcards.off{opacity:.6; filter:saturate(.6)}
+  .sfsec{display:none} body.view-sup .sfsec{display:block; margin-top:10px}
+  body.view-sup .colR > .toggle{max-width:none}
+
+  /* Temi: big pictures of the real app in each theme */
+  body.view-tem #app[data-tab="t"] .pane{grid-template-columns:minmax(0,1fr)}
+  body.view-tem #pt-theme,body.view-tem .thsec,body.view-tem #thNote{display:none}
+  body.view-tem .thg{grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:18px; margin-bottom:22px}
+  body.view-tem .thc{border-radius:16px}
+  body.view-tem .thc .im{aspect-ratio:16/9; background-size:cover,cover; background-position:left top,center}
+  body.view-tem .thc .im::after{background:linear-gradient(180deg,transparent 70%,rgba(0,0,0,.25))}
+  body.view-tem .thc .tt{padding:11px 14px 12px; background:color-mix(in srgb,var(--panel,#151b2a) 94%,#000)}
+  body.view-tem .thc .tt b{font-size:calc(17px*var(--fs,1))}
+  body.view-tem .thc .tt small{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:calc(12.5px*var(--fs,1))}
+  body.view-tem .thc .ck{width:26px; height:26px; top:10px; left:10px} body.view-tem .thc .ck svg{width:16px; height:16px}
+  body.view-tem .colR{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-content:start}
+  body.view-tem .colR > [data-t="t"]:first-child{grid-column:1 / -1}
+
+  /* 0.10.1: Fanfare — position, size, duration and volume in a bar ABOVE the styles, the preview stays on the right */
+  .fopts{display:none}
+  body.view-fan .fopts{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-start;
+    padding:12px 16px; margin-bottom:12px; border-radius:14px; background:var(--panel); border:1px solid var(--line)}
+  body.view-fan .fopts > div{min-width:0; flex:0 0 auto}
+  body.view-fan .fopts > div:nth-child(n+3){flex:1 1 170px; max-width:340px}   /* duration and volume share what is left, and go to a new line rather than overlap */
+  body.view-fan .fopts .panel-title{margin:0 0 6px; white-space:nowrap}
+  body.view-fan .fopts .screen{width:132px!important; margin:0!important; padding:5px; gap:4px; border-radius:8px}
+  body.view-fan .fopts .screen::after{font-size:calc(7px*var(--fs,1)); letter-spacing:.2em}
+  body.view-fan .fopts .pos{border-radius:4px}
+  body.view-fan .fopts .poslab{margin-top:5px; max-width:150px}
+  body.view-fan .fopts #nszH{display:none}
+  body.view-fan .fopts .range{gap:8px} body.view-fan .fopts .range input{flex:1 1 auto; min-width:0; width:auto} body.view-fan .fopts .durv{min-width:40px; flex:none}
+  body.view-fan .fopts .nszseg{flex-wrap:nowrap; width:auto} body.view-fan .fopts .nszseg button{flex:0 0 auto; padding:6px 10px}
+  html body.view-fan :is(.fopts,.pvbox) .panel-title{color:var(--muted)!important; text-shadow:none!important}
+  /* Temi — the two options first, the themes below */
+  body.view-tem .colR > [data-t="t"]:first-child{order:2}
+  /* the three pages follow the room they really have (window size, display scaling, text size, menu width) */
+  body:is(.view-fan,.view-sup,.view-tem) #app{container:app / inline-size}
+  body.view-fan .nszseg{flex-wrap:wrap} body.view-fan .nszseg button{flex:1 1 auto}
+  @container app (max-width:1560px){
+    body.view-fan #app[data-tab="n"] .pane{grid-template-columns:200px minmax(0,1fr) minmax(290px,340px); gap:18px} }
+  @container app (max-width:1220px){
+    body.view-fan #app[data-tab="n"] .pane{grid-template-columns:minmax(0,1fr) minmax(280px,320px); grid-template-rows:auto minmax(0,1fr); row-gap:12px}
+    body.view-fan .colM{grid-column:1 / -1; flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px}
+    body.view-fan .colM .search{width:240px; margin:0}
+    body.view-fan .catmenu{flex-direction:row; flex-wrap:wrap; overflow:visible; gap:6px}
+    body.view-fan .cmi{width:auto} body.view-fan .cmsep{display:none}
+    body.view-sup .sfcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    body.view-tem .colR{grid-template-columns:1fr} }
+  @container app (max-width:800px){
+    body.view-fan #app[data-tab="n"] .pane{grid-template-columns:1fr; grid-template-rows:none; overflow:auto}
+    body.view-fan .colL .block{flex:none} body.view-fan .scroll{max-height:none; overflow:visible}
+    body.view-fan .colR{overflow:visible}
+    body.view-sup .sfcards{grid-template-columns:1fr} }
+
   #app[data-tab="a"] .albs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .szseg{width:auto; flex:0 0 auto}
   .htitle small{display:block}
@@ -59,7 +154,7 @@
   .colR{overflow-y:auto; overflow-x:hidden; min-height:0; padding-right:6px}
   .colL .block{display:flex; flex-direction:column; min-height:0; flex:1}
 
-  .panel-title{font:700 10.5px var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+  .panel-title{font:700 calc(10.5px*var(--fs,1)) var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
   /* ===== Style picker: category boxes -> style cards, each with a live preview ===== */
   #app[data-mode="dark"]{--well:linear-gradient(180deg,#0a0e18,#05070d); --wellline:rgba(255,255,255,.06)}
   #app[data-mode="light"]{--well:linear-gradient(180deg,#1a2133,#0c111c); --wellline:rgba(15,22,40,.25)}
@@ -69,7 +164,7 @@
   .search{display:flex; align-items:center; gap:8px; width:min(300px,55%); background:var(--panel-2); border:1px solid var(--line); border-radius:11px; padding:0 12px; color:var(--muted)}
   .search:focus-within{border-color:var(--accent)}
   .search svg{width:15px; height:15px; flex:0 0 auto; opacity:.75}
-  .search input{flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--fg); font:500 12.5px var(--body); padding:9px 0}
+  .search input{flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--fg); font:500 calc(12.5px*var(--fs,1)) var(--body); padding:9px 0}
   .search input::placeholder{color:var(--muted)}
 
   /* live preview frame: always dark, like the game screen behind a notification */
@@ -85,13 +180,13 @@
   .inuse{--c:var(--accent); display:flex; align-items:center; gap:16px; background:var(--panel); border:1px solid color-mix(in srgb,var(--accent) 45%, var(--line));
     border-radius:14px; padding:10px 14px 10px 10px; box-shadow:0 10px 28px -16px color-mix(in srgb,var(--accent) 50%, transparent)}
   .inuse .well{width:250px; height:84px; flex:0 0 auto}
-  .inuse .k{font:700 10px var(--display); letter-spacing:.18em; text-transform:uppercase; color:var(--accent)}
+  .inuse .k{font:700 calc(10px*var(--fs,1)) var(--display); letter-spacing:.18em; text-transform:uppercase; color:var(--accent)}
   .inuse.pending{border-style:dashed}
   .inuse.pending .k{letter-spacing:.06em}
-  .inuse .n{font:800 21px var(--display); margin:2px 0}
-  .inuse .m{font:500 12px var(--body); color:var(--muted)}
+  .inuse .n{font:800 calc(21px*var(--fs,1)) var(--display); margin:2px 0}
+  .inuse .m{font:500 calc(12px*var(--fs,1)) var(--body); color:var(--muted)}
   .inuse .tx{min-width:0; flex:1}
-  .mini{cursor:pointer; display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); font:700 12px var(--display); padding:9px 13px; border-radius:10px; white-space:nowrap}
+  .mini{cursor:pointer; display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); font:700 calc(12px*var(--fs,1)) var(--display); padding:9px 13px; border-radius:10px; white-space:nowrap}
   .mini svg{width:15px; height:15px}
   .mini:hover{background:var(--panel-3)}
 
@@ -101,22 +196,22 @@
   .cat::after{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c); box-shadow:0 0 14px var(--c)}
   .cat .well{flex:1; min-height:80px}
   .cat .row{display:flex; align-items:baseline; gap:10px; padding:0 4px}
-  .cat .nm{font:800 18px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .cat .ct{font:600 11.5px var(--body); color:var(--muted); white-space:nowrap}
-  .cat .go{margin-left:auto; display:flex; align-items:center; gap:3px; font:700 11px var(--display); color:var(--muted); white-space:nowrap}
+  .cat .nm{font:800 calc(18px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .cat .ct{font:600 calc(11.5px*var(--fs,1)) var(--body); color:var(--muted); white-space:nowrap}
+  .cat .go{margin-left:auto; display:flex; align-items:center; gap:3px; font:700 calc(11px*var(--fs,1)) var(--display); color:var(--muted); white-space:nowrap}
   .cat .go svg{width:13px; height:13px}
-  .cat .names{padding:0 4px; font:500 11px var(--body); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85}
+  .cat .names{padding:0 4px; font:500 calc(11px*var(--fs,1)) var(--body); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85}
   .cat:hover, .cat:focus-visible{border-color:color-mix(in srgb,var(--c) 60%, var(--line)); transform:translateY(-2px);
     box-shadow:0 16px 34px -18px color-mix(in srgb,var(--c) 70%, transparent)}
   .cat:hover .go, .cat:focus-visible .go{color:var(--c)}
-  .pill{position:absolute; top:18px; right:18px; z-index:3; font:800 10px var(--display); letter-spacing:.08em; text-transform:uppercase;
+  .pill{position:absolute; top:18px; right:18px; z-index:3; font:800 calc(10px*var(--fs,1)) var(--display); letter-spacing:.08em; text-transform:uppercase;
     background:var(--accent); color:var(--ink); padding:5px 9px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,.4)}
 
   .crumb{display:flex; align-items:center; gap:12px}
-  .back{cursor:pointer; display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); font:700 12px var(--display); padding:8px 12px; border-radius:10px}
+  .back{cursor:pointer; display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); font:700 calc(12px*var(--fs,1)) var(--display); padding:8px 12px; border-radius:10px}
   .back:hover{background:var(--panel-2)}
   .back svg{width:14px; height:14px}
-  .crumb .ttl{font:800 20px var(--display)} .crumb .ct{font:600 12px var(--body); color:var(--muted)}
+  .crumb .ttl{font:800 calc(20px*var(--fs,1)) var(--display)} .crumb .ct{font:600 calc(12px*var(--fs,1)) var(--body); color:var(--muted)}
   .crumb .dot{width:10px; height:10px; border-radius:3px; background:var(--c); box-shadow:0 0 10px var(--c)}
 
   .styles{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); grid-auto-rows:184px; gap:12px; padding-bottom:4px}
@@ -125,46 +220,46 @@
   .st:hover, .st:focus-visible{border-color:color-mix(in srgb,var(--fg) 30%, var(--line)); transform:translateY(-2px)}
   .st .well{flex:1}
   .st .lb{display:flex; align-items:center; gap:8px; padding:0 4px 1px; min-width:0}
-  .st .lb b{font:700 13.5px var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .st .lb small{font:700 10px var(--display); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-left:auto; white-space:nowrap}
+  .st .lb b{font:700 calc(13.5px*var(--fs,1)) var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .st .lb small{font:700 calc(10px*var(--fs,1)) var(--display); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-left:auto; white-space:nowrap}
   .st .lb small.use{display:none; color:var(--accent)}
   .st.active .lb small.use{display:inline}
   .st.active .lb small.cn{display:none}
   .st.sel{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%, var(--panel))}
   .st .tk{position:absolute; top:14px; right:14px; z-index:3; width:22px; height:22px; border-radius:50%; background:var(--accent); color:var(--ink);
-    font:900 12px var(--body); display:none; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,.5)}
+    font:900 calc(12px*var(--fs,1)) var(--body); display:none; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,.5)}
   .st.sel .tk{display:flex}
-  .st .feat{position:absolute; top:14px; left:14px; z-index:3; font:800 9.5px var(--display); letter-spacing:.08em; text-transform:uppercase; padding:4px 8px;
+  .st .feat{position:absolute; top:14px; left:14px; z-index:3; font:800 calc(9.5px*var(--fs,1)) var(--display); letter-spacing:.08em; text-transform:uppercase; padding:4px 8px;
     border-radius:999px; background:rgba(10,12,20,.78); color:#F5C242; border:1px solid rgba(245,194,66,.5)}
   /* hover = silent animation; the corner button replays it with sound */
-  .snd{display:inline-flex; align-items:center; gap:6px; cursor:pointer; border:1px solid rgba(255,255,255,.18); font:700 11px var(--display);
+  .snd{display:inline-flex; align-items:center; gap:6px; cursor:pointer; border:1px solid rgba(255,255,255,.18); font:700 calc(11px*var(--fs,1)) var(--display);
     padding:6px 10px; border-radius:999px; background:rgba(8,10,18,.82); color:#fff; white-space:nowrap; backdrop-filter:blur(4px)}
   .snd svg{width:14px; height:14px}
   .snd:hover{background:var(--accent); color:var(--ink); border-color:var(--accent)}
   .st .snd{position:absolute; right:14px; bottom:42px; z-index:4; opacity:0; transform:translateY(4px); transition:opacity .15s, transform .15s}
   .st:hover .snd, .st:focus-visible .snd, .st .snd:focus-visible{opacity:1; transform:none}
-  .noresults{padding:40px 10px; text-align:center; font:600 13px var(--body); color:var(--muted)}
+  .noresults{padding:40px 10px; text-align:center; font:600 calc(13px*var(--fs,1)) var(--body); color:var(--muted)}
 
   .screen{aspect-ratio:16/9; width:100%; background:linear-gradient(180deg,var(--panel-2),var(--panel-3));
     border:1px solid var(--line); border-radius:11px; padding:10px; display:grid;
     grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:8px; position:relative}
   .screen::after{content:var(--screenlbl,"SCHERMO"); position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font:800 11px var(--display); letter-spacing:.3em; color:color-mix(in srgb,var(--fg) 8%, transparent); pointer-events:none}
+    font:800 calc(11px*var(--fs,1)) var(--display); letter-spacing:.3em; color:color-mix(in srgb,var(--fg) 8%, transparent); pointer-events:none}
   .pos{border:1px dashed color-mix(in srgb,var(--fg) 16%, transparent); border-radius:7px; cursor:pointer}
   .pos:hover{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%, transparent)}
   .pos.empty{border:none;cursor:default;background:none}
   .pos.sel{border:1px solid var(--accent); background:color-mix(in srgb,var(--accent) 18%, transparent)}
-  .poslab{font:700 11px var(--display); color:var(--muted); margin-top:7px}
+  .poslab{font:700 calc(11px*var(--fs,1)) var(--display); color:var(--muted); margin-top:7px}
   .poslab b{color:var(--accent)}
   .sfpick{margin:-4px 0 14px}
   .nszseg{display:flex; width:100%} .nszseg button{flex:1; white-space:nowrap; padding:6px 4px}
 
   .range{display:flex; align-items:center; gap:12px}
   input[type=range]{flex:1; accent-color:var(--accent)}
-  .durv{font:800 14px var(--display); color:var(--accent); min-width:46px; text-align:right}
+  .durv{font:800 calc(14px*var(--fs,1)) var(--display); color:var(--accent); min-width:46px; text-align:right}
   .toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--panel-2);
     border:1px solid var(--line); border-radius:11px; padding:13px 14px}
-  .toggle b{font:700 13px var(--body)} .toggle small{display:block;font:500 11px var(--body);color:var(--muted);margin-top:1px}
+  .toggle b{font:700 calc(13px*var(--fs,1)) var(--body)} .toggle small{display:block;font:500 calc(11px*var(--fs,1)) var(--body);color:var(--muted);margin-top:1px}
   .switch{position:relative;width:44px;height:25px;flex:0 0 auto}
   .switch input{opacity:0;width:0;height:0}
   .slider{position:absolute;inset:0;cursor:pointer;background:color-mix(in srgb,var(--fg) 25%,transparent);border-radius:999px;transition:.18s}
@@ -178,15 +273,15 @@
   .alt.sel{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
   .alt .cv{position:absolute; top:10%; bottom:24%; left:50%; aspect-ratio:3/4; transform:translateX(-50%); background:center/100% 100% no-repeat; filter:drop-shadow(0 5px 7px rgba(0,0,0,.7))}
   .alt.classic .cv{background:linear-gradient(160deg,#2d3b74,#1b2346 45%,#0e1430); border-radius:2px 5px 5px 2px; box-shadow:inset 0 0 0 2px #c9a24a, inset 0 0 0 5px #1b2346, inset 0 0 0 6px rgba(201,162,74,.6)}
-  .alt .lb{position:absolute; left:0; right:0; bottom:0; padding:12px 8px 5px; font:800 11.5px var(--display); color:var(--fg); text-align:left}
+  .alt .lb{position:absolute; left:0; right:0; bottom:0; padding:12px 8px 5px; font:800 calc(11.5px*var(--fs,1)) var(--display); color:var(--fg); text-align:left}
   .segrow{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px}
-  .segrow > span{font:700 12px var(--body)} .segrow small{display:block; font:500 11px var(--body); color:var(--muted)}
+  .segrow > span{font:700 calc(12px*var(--fs,1)) var(--body)} .segrow small{display:block; font:500 calc(11px*var(--fs,1)) var(--body); color:var(--muted)}
   .seg3{display:inline-flex; flex:0 0 auto; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:2px; gap:2px}
-  .seg3 button{cursor:pointer; border:0; background:none; color:var(--muted); font:700 11.5px var(--display); padding:6px 9px; border-radius:7px}
+  .seg3 button{cursor:pointer; border:0; background:none; color:var(--muted); font:700 calc(11.5px*var(--fs,1)) var(--display); padding:6px 9px; border-radius:7px}
   .seg3 button.on{background:var(--accent); color:#1b1405}
   /* 0.9.0: «Aspetto» — the theme of the whole app */
   #app[data-tab="t"] .pane{grid-template-columns:minmax(0,1080px)}
-  .thsec{display:flex; align-items:baseline; gap:8px; margin:4px 0 9px; font:700 13px var(--display)} .thsec small{font:500 11.5px var(--body); color:var(--muted)}
+  .thsec{display:flex; align-items:baseline; gap:8px; margin:4px 0 9px; font:700 calc(13px*var(--fs,1)) var(--display)} .thsec small{font:500 calc(11.5px*var(--fs,1)) var(--body); color:var(--muted)}
   .thg{display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:11px; margin-bottom:16px}
   .thc{cursor:pointer; position:relative; text-align:left; padding:0; border:2px solid var(--line); border-radius:14px; overflow:hidden; background:var(--panel-2); color:var(--fg); font:inherit; transition:transform .15s, border-color .15s}
   .thc:hover{transform:translateY(-2px); border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
@@ -194,38 +289,38 @@
   .thc .im{display:block; aspect-ratio:16/9; background:#000 center/cover no-repeat; position:relative}
   .thc .im::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35))}
   .thc .tt{display:block; padding:9px 11px 10px}
-  .thc .tt b{display:block; font:700 14px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .thc .tt small{display:block; font:500 11.5px/1.35 var(--body); color:var(--muted); margin-top:2px}
+  .thc .tt b{display:block; font:700 calc(14px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .thc .tt small{display:block; font:500 calc(11.5px*var(--fs,1))/1.35 var(--body); color:var(--muted); margin-top:2px}
   .thc .bd{position:absolute; z-index:2; top:7px; right:7px; display:flex; gap:4px}
-  .thc .bd i{font:800 9.5px var(--display); font-style:normal; letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:6px; background:rgba(0,0,0,.6); color:#fff}
+  .thc .bd i{font:800 calc(9.5px*var(--fs,1)) var(--display); font-style:normal; letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:6px; background:rgba(0,0,0,.6); color:#fff}
   .thc .bd i.d3{background:linear-gradient(135deg,#ffe28a,#c9973c); color:#2a1805}
   .thc .ck{position:absolute; z-index:2; top:7px; left:7px; width:22px; height:22px; border-radius:50%; display:none; place-items:center; background:var(--accent); color:var(--ink)}
   .thc.sel .ck{display:grid} .thc .ck svg{width:14px; height:14px}
-  .thnote{font:500 12px var(--body); color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:11px; padding:11px 13px; margin-top:12px}
+  .thnote{font:500 calc(12px*var(--fs,1)) var(--body); color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:11px; padding:11px 13px; margin-top:12px}
 
   .foot{display:flex; align-items:center; gap:11px; padding:13px 20px; border-top:1px solid var(--line); background:var(--bar)}
-  .ver{font:600 11px var(--display); color:var(--muted); opacity:.75; letter-spacing:.03em}
-  .disc{font:500 10px var(--body); color:var(--muted); opacity:.65; text-align:center; padding:7px 20px 10px; line-height:1.4; background:var(--bar)}
-  .hint{flex:1; font:500 11.5px var(--body); color:var(--muted)}
-  .saved{font:600 12px var(--body); color:#4ac46a; opacity:0; transition:opacity .2s}
+  .ver{font:600 calc(11px*var(--fs,1)) var(--display); color:var(--muted); opacity:.75; letter-spacing:.03em}
+  .disc{font:500 calc(10px*var(--fs,1)) var(--body); color:var(--muted); opacity:.65; text-align:center; padding:7px 20px 10px; line-height:1.4; background:var(--bar)}
+  .hint{flex:1; font:500 calc(11.5px*var(--fs,1)) var(--body); color:var(--muted)}
+  .saved{font:600 calc(12px*var(--fs,1)) var(--body); color:#4ac46a; opacity:0; transition:opacity .2s}
   .saved.on{opacity:1}
-  .btn{cursor:pointer; border:1px solid var(--line); border-radius:11px; padding:12px 22px; font:700 13.5px var(--display)}
+  .btn{cursor:pointer; border:1px solid var(--line); border-radius:11px; padding:12px 22px; font:700 calc(13.5px*var(--fs,1)) var(--display)}
   .btn.test{background:var(--panel-2); color:var(--fg)} .btn.test:hover{background:var(--panel-3)}
-  .trybtn{cursor:pointer; flex:0 0 auto; margin-right:12px; padding:7px 12px; border-radius:9px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); font:700 12px var(--display); white-space:nowrap}
+  .trybtn{cursor:pointer; flex:0 0 auto; margin-right:12px; padding:7px 12px; border-radius:9px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); font:700 calc(12px*var(--fs,1)) var(--display); white-space:nowrap}
   .trybtn:hover{background:var(--panel-3)}
   .trybtn:disabled{opacity:.55; cursor:default}
   .updst{color:var(--fg)!important; font-weight:600!important; margin-top:5px!important}
-  .updst button{cursor:pointer; margin-left:8px; padding:4px 10px; border-radius:8px; border:0; font:800 11.5px var(--display); color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
+  .updst button{cursor:pointer; margin-left:8px; padding:4px 10px; border-radius:8px; border:0; font:800 calc(11.5px*var(--fs,1)) var(--display); color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242)}
   .btn.save{background:linear-gradient(145deg,var(--accent-2),var(--accent)); color:var(--ink); border-color:var(--accent)}
   .langsel{width:100%; background:var(--panel-2); color:var(--fg); border:1px solid var(--line);
-    border-radius:11px; padding:12px 13px; font:600 13px var(--body); cursor:pointer}
+    border-radius:11px; padding:12px 13px; font:600 calc(13px*var(--fs,1)) var(--body); cursor:pointer}
   .langsel:focus{outline:none; border-color:var(--accent)}
 
   /* In-app guide overlay */
   .guide{position:absolute; inset:0; z-index:50; background:var(--bg); display:none; flex-direction:column}
   .guide.on{display:flex}
   .guide-head{display:flex; align-items:center; gap:12px; padding:16px 22px; border-bottom:1px solid var(--line); background:var(--bar)}
-  .guide-head h2{margin:0; flex:1; font:800 19px var(--display)}
+  .guide-head h2{margin:0; flex:1; font:800 calc(19px*var(--fs,1)) var(--display)}
   .guide-body{flex:1; min-height:0; overflow:auto; padding:22px 24px 30px}
   .g-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:16px; max-width:1180px; margin:0 auto}
   .g-card{--ac:var(--accent); display:flex; gap:15px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:17px 18px; transition:border-color .15s, transform .15s}
@@ -233,8 +328,8 @@
   .g-ic{flex:0 0 auto; width:46px; height:46px; border-radius:13px; display:grid; place-items:center; color:var(--ac); background:color-mix(in srgb,var(--ac) 16%, transparent); border:1px solid color-mix(in srgb,var(--ac) 32%, transparent)}
   .g-ic svg{width:23px; height:23px}
   .g-tx{min-width:0}
-  .g-tx h3{margin:0 0 6px; font:800 16px var(--display); color:var(--fg)}
-  .g-tx p{margin:0 0 7px; font:400 13.5px/1.55 var(--body); color:var(--muted)}
+  .g-tx h3{margin:0 0 6px; font:800 calc(16px*var(--fs,1)) var(--display); color:var(--fg)}
+  .g-tx p{margin:0 0 7px; font:400 calc(13.5px*var(--fs,1))/1.55 var(--body); color:var(--muted)}
   .g-tx p:last-child{margin-bottom:0}
 
   /* ===== 0.8.0 · the fanfare page: categories on the left, styles in the middle, preview + settings on the right ===== */
@@ -245,32 +340,33 @@
   .cmi{--c:var(--accent); cursor:pointer; display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:11px; border:1px solid transparent; background:none; color:var(--fg); text-align:left; font:inherit}
   .cmi:hover{background:var(--panel-2)}
   .cmi .dt{width:10px; height:10px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c); flex:0 0 auto}
-  .cmi b{flex:1; min-width:0; font:700 14px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .cmi small{font:600 11.5px var(--body); color:var(--muted)}
-  .cmi .use{font:800 9.5px var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); background:var(--accent); padding:2px 7px; border-radius:99px}
-  .cmi .nw{font:800 9.5px var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--c); border:1px solid var(--c); padding:1px 6px; border-radius:99px}
+  .cmi b{flex:1; min-width:0; font:700 calc(14px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cmi small{font:600 calc(11.5px*var(--fs,1)) var(--body); color:var(--muted)}
+  .cmi .use{font:800 calc(9.5px*var(--fs,1)) var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); background:var(--accent); padding:2px 7px; border-radius:99px}
+  .cmi .nw{font:800 calc(9.5px*var(--fs,1)) var(--display); letter-spacing:.08em; text-transform:uppercase; color:var(--c); border:1px solid var(--c); padding:1px 6px; border-radius:99px}
   .cmi.on{background:color-mix(in srgb,var(--c) 13%,transparent); border-color:color-mix(in srgb,var(--c) 45%,transparent)}
   .cmsep{height:1px; background:var(--line); margin:7px 6px}
-  .crumb .hint3d{margin-left:auto; font:500 12px var(--body); color:var(--muted)}
+  .crumb .hint3d{margin-left:auto; font:500 calc(12px*var(--fs,1)) var(--body); color:var(--muted)}
   #app[data-tab="n"] .styles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); grid-auto-rows:162px}
   .pvbox{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px}
   .pvbox .big{aspect-ratio:16/10; width:100%}
   .pvname{display:flex; align-items:baseline; gap:9px; margin:11px 2px 2px; min-width:0}
-  .pvname b{font:800 19px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .pvname small{font:500 12px var(--body); color:var(--muted); white-space:nowrap}
+  .pvname b{font:800 calc(19px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pvname small{font:500 calc(12px*var(--fs,1)) var(--body); color:var(--muted); white-space:nowrap}
   .rar{display:flex; gap:4px; margin:10px 0 11px}
   .rar button{--c:var(--accent); flex:1; min-width:0; cursor:pointer; padding:6px 2px; border-radius:8px; border:1px solid var(--line); background:var(--panel-2); color:var(--muted);
-    font:700 10px var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    font:700 calc(10px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .rar button.on{background:var(--c); border-color:var(--c); color:#14100a}
   .pvplay{width:100%; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px; border:0; border-radius:11px;
-    font:800 14px var(--display); color:var(--ink); background:linear-gradient(145deg,var(--accent-2),var(--accent))}
+    font:800 calc(14px*var(--fs,1)) var(--display); color:var(--ink); background:linear-gradient(145deg,var(--accent-2),var(--accent))}
   .pvplay svg{width:16px; height:16px}
   #durRange[hidden], #dur3d[hidden]{display:none !important}
   #app[data-tab="n"] .colR .screen{width:72%; margin:0 auto}
-  .fixed6{font:600 12px var(--body); color:var(--muted); padding:8px 11px; border-radius:9px; background:var(--panel-2); border:1px dashed var(--line)}
+  .fixed6{font:600 calc(12px*var(--fs,1)) var(--body); color:var(--muted); padding:8px 11px; border-radius:9px; background:var(--panel-2); border:1px dashed var(--line)}
   @media (max-width:1180px){ #app[data-tab="n"] .pane{grid-template-columns:200px minmax(0,1fr) 300px} }
   @media (max-width:760px){ .pane{grid-template-columns:1fr; overflow:auto} .colL .block{flex:none} .scroll{max-height:420px}
     .cats{grid-template-columns:repeat(2,minmax(0,1fr)); height:auto} .cat{grid-column:auto !important} .inuse .well{width:170px} }
+  .uzseg{flex-wrap:wrap} .uzseg button{flex:1 1 40%;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -288,8 +384,10 @@
     <button data-tab="t" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.3a1.7 1.7 0 0 0-1.2 2.9c.3.3.5.7.5 1.2 0 1-.9 1.9-3 1.9z"/><circle cx="7.5" cy="10.5" r="1.3"/><circle cx="11" cy="6.8" r="1.3"/><circle cx="16" cy="8" r="1.3"/></svg><span id="tabT">Aspetto</span></button>
     <button data-tab="a" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg><span id="tabA">Album</span></button>
     <button data-tab="f" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span id="tabF">Amici e 100%</span></button>
+    <button data-tab="g" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span id="tabG">Giochi</span></button>
     <button data-tab="p" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="tabP">App</span></button>
   </div>
+  <div class="vhead" id="vhead"><div><h1 id="vhT"></h1><p id="vhS"></p></div><span class="sp"></span></div>
   <div class="pane">
     <div class="col colM">
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
@@ -317,10 +415,12 @@
       <div data-t="n"><div class="panel-title" id="voltitle">Volume</div><div class="range">
         <input type="range" id="vol" min="0" max="100" step="5" value="100"><span class="durv" id="volv">100%</span></div></div>
       <div data-t="p"><div class="panel-title" id="pt-lang">Lingua</div><select id="lang" class="langsel"></select></div>
+      <div class="toggle" data-t="p"><div><b id="uzT">Grandezza del testo</b><small id="uzS"></small></div>
+        <div class="seg3 szseg uzseg" id="uzSeg"><button data-v="1"></button><button data-v="1.15"></button><button data-v="1.3"></button><button data-v="1.45"></button></div></div>
       <div data-t="a"><div class="panel-title" id="pt-alb">Stile degli album</div>
         <div class="albs" id="albs"></div>
 </div>
-      <div class="toggle" data-t="a"><div><b id="szT">Grandezza dei libri nella Collezione</b><small id="szS">Quanti libri per fila: medi 6, grandi 5, molto grandi 4.</small></div>
+      <div class="toggle" data-t="t"><div><b id="szT">Grandezza dei libri nella Collezione</b><small id="szS">Quanti libri per fila: medi 6, grandi 5, molto grandi 4.</small></div>
         <div class="seg3 szseg" id="szSeg"><button data-v="m"></button><button data-v="l"></button><button data-v="xl"></button></div></div>
       <div class="toggle" data-t="p"><div><b id="wzT">Configurazione guidata</b><small id="wzS">Rifai i controlli di Steam, dello schermo e dei giochi.</small></div>
         <button class="trybtn" id="wzGo" type="button">Apri</button></div>
@@ -330,16 +430,17 @@
         <button class="trybtn" id="chkUpd" type="button">Cerca ora</button><label class="switch"><input type="checkbox" id="updates"><span class="slider"></span></label></div>
       <div class="toggle" data-t="f"><div><b id="shareT">Condividi la mia collezione con gli amici</b><small id="shareS">Gli amici di Steam che usano Fanfara possono sfogliare la tua Collezione e confrontarla con la loro.</small></div>
         <label class="switch"><input type="checkbox" id="share"><span class="slider"></span></label></div>
-      <div class="toggle" data-t="f"><div><b id="superT">Super Fanfara al 100%</b><small id="superS">Una grande celebrazione dorata quando completi un gioco al 100%.</small></div>
+      <div class="toggle" data-t="s"><div><b id="superT">Super Fanfara al 100%</b><small id="superS">Una grande celebrazione dorata quando completi un gioco al 100%.</small></div>
         <button class="trybtn" id="tryS" type="button">▶</button><label class="switch"><input type="checkbox" id="superfan"><span class="slider"></span></label></div>
-      <div data-t="f" class="sfpick"><div class="panel-title" id="sfStyleT">Stile della Super Fanfara</div><div class="seg3 nszseg" id="sfSeg"><button data-v="fuochi"></button><button data-v="fantasy"></button><button data-v="fantascienza"></button><button data-v="retro"></button></div></div>
-      <div class="toggle" data-t="f"><div><b id="friendT">Avvisami quando un amico arriva al 100%</b><small id="friendS">Una notifica in basso a destra, anche mentre giochi, quando un amico di Steam che usa Fanfara completa un gioco.</small></div>
+      <div data-t="s" class="sfpick"><div class="panel-title" id="sfStyleT">Stile della Super Fanfara</div><div class="sfcards" id="sfCards"></div><div class="seg3 nszseg" id="sfSeg"><button data-v="fuochi"></button><button data-v="fantasy"></button><button data-v="fantascienza"></button><button data-v="retro"></button></div></div>
+      <div data-t="s" class="panel-title sfsec" id="sfFrT">Amici al 100%</div>
+      <div class="toggle" data-t="s"><div><b id="friendT">Avvisami quando un amico arriva al 100%</b><small id="friendS">Una notifica in basso a destra, anche mentre giochi, quando un amico di Steam che usa Fanfara completa un gioco.</small></div>
         <button class="trybtn" id="tryF" type="button">▶</button><label class="switch"><input type="checkbox" id="friendal"><span class="slider"></span></label></div>
-      <div class="toggle" data-t="f"><div><b id="friendSndT">Suono per gli amici al 100%</b><small id="friendSndS">Due rintocchi leggeri insieme alla notifica.</small></div>
+      <div class="toggle" data-t="s"><div><b id="friendSndT">Suono per gli amici al 100%</b><small id="friendSndS">Due rintocchi leggeri insieme alla notifica.</small></div>
         <label class="switch"><input type="checkbox" id="friendsnd"><span class="slider"></span></label></div>
-      <div class="toggle" data-t="p"><div><b id="gamefixT">Mostra le notifiche nei giochi a schermo intero</b><small id="gamefixS">Prepara i giochi perché le notifiche compaiano anche in gioco (consigliato).</small></div>
+      <div class="toggle" data-t="g"><div><b id="gamefixT">Mostra le notifiche nei giochi a schermo intero</b><small id="gamefixS">Prepara i giochi perché le notifiche compaiano anche in gioco (consigliato).</small></div>
         <label class="switch"><input type="checkbox" id="gamefix"><span class="slider"></span></label></div>
-      <div class="toggle" data-t="p"><div><b id="framegenT">Compatibilità con Frame Generation (avanzato)</b><small id="framegenS">Fa comparire le notifiche anche nei giochi con Frame Generation o fullscreen esclusivo. Richiede permessi admin e un riavvio del PC.</small></div>
+      <div class="toggle" data-t="g"><div><b id="framegenT">Compatibilità con Frame Generation (avanzato)</b><small id="framegenS">Fa comparire le notifiche anche nei giochi con Frame Generation o fullscreen esclusivo. Richiede permessi admin e un riavvio del PC.</small></div>
         <label class="switch"><input type="checkbox" id="framegen"><span class="slider"></span></label></div>
     </div>
   </div>
@@ -424,6 +525,15 @@ function applyI18n(){
   if(U.tabN){ $('#tabN').textContent=U.tabN; $('#tabA').textContent=U.tabA; $('#tabF').textContent=U.tabF; $('#tabP').textContent=U.tabP;
     $('#szT').textContent=U.szT; $('#szS').textContent=U.szS; $('#wzT').textContent=U.wzT; $('#wzS').textContent=U.wzS; $('#wzGo').textContent=U.wzBtn;
     const sb=$('#szSeg').querySelectorAll('button'); sb[0].textContent=U.szM; sb[1].textContent=U.szL; sb[2].textContent=U.szXL; }
+  { const L=(typeof LANG!=='undefined'&&LANG)||'it', VT={
+      it:{fan:['Fanfare','Scegli come appare lo sblocco degli obiettivi'],sup:['Super Fanfara','La grande festa quando completi un gioco al 100%'],tem:['Temi','Lo stile di tutta l’app, con il suo libro della Collezione'],set:['Impostazioni','Lingua, avvio, giochi e amici'],p:'Generale',g:'Giochi',f:'Amici e privacy'},
+      en:{fan:['Fanfares','Choose how unlocking an achievement looks'],sup:['Super Fanfara','The big party when you complete a game 100%'],tem:['Themes','The style of the whole app, with its own Collection book'],set:['Settings','Language, startup, games and friends'],p:'General',g:'Games',f:'Friends & privacy'},
+      fr:{fan:['Fanfares','Choisis l’apparence d’un succès débloqué'],sup:['Super Fanfara','La grande fête quand tu termines un jeu à 100 %'],tem:['Thèmes','Le style de toute l’app, avec son livre de la Collection'],set:['Réglages','Langue, démarrage, jeux et amis'],p:'Général',g:'Jeux',f:'Amis et confidentialité'},
+      de:{fan:['Fanfaren','Wähle, wie ein freigeschalteter Erfolg aussieht'],sup:['Super-Fanfara','Das große Fest, wenn du ein Spiel zu 100 % abschließt'],tem:['Designs','Der Stil der ganzen App, mit ihrem eigenen Sammlungsbuch'],set:['Einstellungen','Sprache, Start, Spiele und Freunde'],p:'Allgemein',g:'Spiele',f:'Freunde & Privatsphäre'},
+      es:{fan:['Fanfarrias','Elige cómo se ve un logro desbloqueado'],sup:['Super Fanfara','La gran fiesta cuando completas un juego al 100 %'],tem:['Temas','El estilo de toda la app, con su libro de la Colección'],set:['Ajustes','Idioma, inicio, juegos y amigos'],p:'General',g:'Juegos',f:'Amigos y privacidad'}}[L]||null;
+    if(VT){ const h=document.querySelector('.htitle h1'); if(h) h.textContent=VT[VIEW][0]; const sb=$('#subtitle'); if(sb) sb.textContent=VT[VIEW][1]; $('#vhT').textContent=VT[VIEW][0]; $('#vhS').textContent=VT[VIEW][1];
+      $('#tabP').textContent=VT.p; $('#tabG').textContent=VT.g; $('#tabF').textContent=VT.f; document.title=VT[VIEW][0]+' — Fanfara'; } }
+  if(typeof sfCards==='function') sfCards();
   $('#saved').textContent=U.saved;
   $('#btnTest').textContent='▶ '+U.test;
   $('#btnSave').textContent=U.save;
@@ -478,7 +588,7 @@ function renderMenu(){
   $('#catmenu').innerHTML=CATS.map((c,i)=>(i===1&&CATS[0].id==='cine'?'<div class="cmsep"></div>':'')
     +`<button type="button" class="cmi${!q&&c.id===S.view?' on':''}" data-cat="${c.id}" style="--c:${c.c}"><span class="dt"></span><b>${esc(catName(c))}</b>`
     +(c.id==='cine'&&window.FanNav&&FanNav.isNew&&FanNav.isNew('v010-fan3d')?FanNav.tag('v010-fan3d'):'')
-    +(c.list.includes(act)?`<span class="use">${esc(U.inUseTag)}</span>`:(c.isNew&&!(c.id==='cine'&&window.FanNav&&FanNav.isNew)?`<span class="nw">${esc(U.newTag||'Nuovo')}</span>`:`<small>${c.list.length}</small>`))
+    +`<small>${c.list.length}</small>`+(c.list.includes(act)?`<span class="use">${esc(U.inUseTag)}</span>`:(c.isNew&&!(c.id==='cine'&&window.FanNav&&FanNav.isNew)?`<span class="nw">${esc(U.newTag||'Nuovo')}</span>`:''))
     +`</button>`).join('');
 }
 const NEW3D=['consoleblu','consoleverde','upgrade','scrigno','alchimia'];   // 0.10.0: shown with «Nuovo» until you look at them
@@ -525,8 +635,8 @@ function renderStyles(){
     bindCards(); return;
   }
   const k=CATS.find(x=>x.id===S.view);
-  $('#crumb').innerHTML=`<div class="crumb" style="--c:${k.c}"><span class="dot"></span><span class="ttl">${esc(catName(k))}</span><span class="ct">${nStyles(k.list.length)}</span>`
-    +(k.id==='cine'?`<span class="hint3d">${esc(U.hint3d||'')}</span>`:'')+`</div>`;
+  // 0.10.1: the category name and count are already in the menu on the left — only the 3D hint stays here
+  $('#crumb').innerHTML=k.id==='cine'&&U.hint3d?`<div class="crumb"><span class="hint3d" style="margin-left:0">${esc(U.hint3d)}</span></div>`:'';
   $('#stile').innerHTML=cardsHtml(k.list,false);
   bindCards();
   if(k.id==='cine' && window.FanNav && FanNav.isNew && FanNav.isNew('v010-fan3d')){ clearTimeout(window.__new3d); window.__new3d=setTimeout(function(){ FanNav.seen('v010-fan3d'); renderMenu(); }, 6000); }
@@ -540,25 +650,36 @@ function applyTheme(){ $('#app').dataset.mode=(window.FanTheme&&FanTheme.light)?
 
 // ---- 0.9.0: «Aspetto» — one theme for the whole app (no more light/dark switch) ----
 const AP={
-  it:{tab:'Aspetto', title:'Tema', d3:'Temi 3D', d3s:'scene animate, con video', base:'Temi base', bases:'un’immagine e particelle leggere', fxT:'Sfondo animato', fxS:'Si ferma da solo quando la finestra non è in primo piano o mentre giochi.', full:'Pieno', low:'Leggero', off:'Spento', light:'Chiaro', note:'Il tema cambia tutta l’app: Home, Collezione, Cronologia, Classifica, Profilo e Impostazioni. Le notifiche degli obiettivi restano quelle della fanfara che hai scelto.'},
-  en:{tab:'Appearance', title:'Theme', d3:'3D themes', d3s:'animated scenes with video', base:'Base themes', bases:'a picture and light particles', fxT:'Animated background', fxS:'It pauses by itself when the window is not in front or while you play.', full:'Full', low:'Light', off:'Off', light:'Light', note:'The theme changes the whole app: Home, Collection, History, Leaderboard, Profile and Settings. Achievement notifications keep the fanfare you chose.'},
-  fr:{tab:'Apparence', title:'Thème', d3:'Thèmes 3D', d3s:'scènes animées avec vidéo', base:'Thèmes de base', bases:'une image et des particules légères', fxT:'Fond animé', fxS:'Il se met en pause tout seul quand la fenêtre n’est pas au premier plan ou pendant que tu joues.', full:'Complet', low:'Léger', off:'Désactivé', light:'Clair', note:'Le thème change toute l’app : Accueil, Collection, Historique, Classement, Profil et Réglages. Les notifications de succès gardent la fanfare que tu as choisie.'},
-  de:{tab:'Aussehen', title:'Design', d3:'3D-Designs', d3s:'animierte Szenen mit Video', base:'Basis-Designs', bases:'ein Bild und leichte Partikel', fxT:'Animierter Hintergrund', fxS:'Er pausiert von selbst, wenn das Fenster nicht im Vordergrund ist oder während du spielst.', full:'Voll', low:'Leicht', off:'Aus', light:'Hell', note:'Das Design ändert die ganze App: Start, Sammlung, Verlauf, Rangliste, Profil und Einstellungen. Die Erfolgsbenachrichtigungen behalten die gewählte Fanfare.'},
-  es:{tab:'Apariencia', title:'Tema', d3:'Temas 3D', d3s:'escenas animadas con vídeo', base:'Temas básicos', bases:'una imagen y partículas ligeras', fxT:'Fondo animado', fxS:'Se pausa solo cuando la ventana no está en primer plano o mientras juegas.', full:'Completo', low:'Ligero', off:'Apagado', light:'Claro', note:'El tema cambia toda la app: Inicio, Colección, Historial, Clasificación, Perfil y Ajustes. Las notificaciones de logros mantienen la fanfarria que elegiste.'}
+  it:{fullT:'Temi completi', fulls:'cambiano tutta l’app: menu, cornici, pulsanti', tab:'Aspetto', title:'Tema', d3:'Temi 3D', d3s:'scene animate, con video', base:'Temi base', bases:'un’immagine e particelle leggere', fxT:'Sfondo animato', fxS:'Si ferma da solo quando la finestra non è in primo piano o mentre giochi.', full:'Pieno', low:'Leggero', off:'Spento', light:'Chiaro', note:'Il tema cambia tutta l’app: Home, Collezione, Cronologia, Classifica, Profilo e Impostazioni. Le notifiche degli obiettivi restano quelle della fanfara che hai scelto.'},
+  en:{fullT:'Full themes', fulls:'they change the whole app: menu, frames, buttons', tab:'Appearance', title:'Theme', d3:'3D themes', d3s:'animated scenes with video', base:'Base themes', bases:'a picture and light particles', fxT:'Animated background', fxS:'It pauses by itself when the window is not in front or while you play.', full:'Full', low:'Light', off:'Off', light:'Light', note:'The theme changes the whole app: Home, Collection, History, Leaderboard, Profile and Settings. Achievement notifications keep the fanfare you chose.'},
+  fr:{fullT:'Thèmes complets', fulls:'ils changent toute l’app : menu, cadres, boutons', tab:'Apparence', title:'Thème', d3:'Thèmes 3D', d3s:'scènes animées avec vidéo', base:'Thèmes de base', bases:'une image et des particules légères', fxT:'Fond animé', fxS:'Il se met en pause tout seul quand la fenêtre n’est pas au premier plan ou pendant que tu joues.', full:'Complet', low:'Léger', off:'Désactivé', light:'Clair', note:'Le thème change toute l’app : Accueil, Collection, Historique, Classement, Profil et Réglages. Les notifications de succès gardent la fanfare que tu as choisie.'},
+  de:{fullT:'Komplette Designs', fulls:'sie verändern die ganze App: Menü, Rahmen, Knöpfe', tab:'Aussehen', title:'Design', d3:'3D-Designs', d3s:'animierte Szenen mit Video', base:'Basis-Designs', bases:'ein Bild und leichte Partikel', fxT:'Animierter Hintergrund', fxS:'Er pausiert von selbst, wenn das Fenster nicht im Vordergrund ist oder während du spielst.', full:'Voll', low:'Leicht', off:'Aus', light:'Hell', note:'Das Design ändert die ganze App: Start, Sammlung, Verlauf, Rangliste, Profil und Einstellungen. Die Erfolgsbenachrichtigungen behalten die gewählte Fanfare.'},
+  es:{fullT:'Temas completos', fulls:'cambian toda la app: menú, marcos, botones', tab:'Apariencia', title:'Tema', d3:'Temas 3D', d3s:'escenas animadas con vídeo', base:'Temas básicos', bases:'una imagen y partículas ligeras', fxT:'Fondo animado', fxS:'Se pausa solo cuando la ventana no está en primer plano o mientras juegas.', full:'Completo', low:'Ligero', off:'Apagado', light:'Claro', note:'El tema cambia toda la app: Inicio, Colección, Historial, Clasificación, Perfil y Ajustes. Las notificaciones de logros mantienen la fanfarria que elegiste.'}
 };
 function renderThemes(){
   const box=$('#thBox'); if(!box || !window.FanTheme) return;
   const A=AP[LANG]||AP.en, cur=FanTheme.id, list=FanTheme.list(LANG);
   const ck='<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
   const card=t=>`<button class="thc${t.id===cur?' sel':''}" data-id="${t.id}" type="button" aria-pressed="${t.id===cur}">${ck}<span class="bd">${t.is3d?'<i class="d3">3D</i>':''}${t.gaming?'<i>Gaming</i>':''}${t.light?'<i>'+esc(A.light)+'</i>':''}</span>`
-    +`<span class="im" style="background-image:url('${t.thumb}')"></span><span class="tt"><b style="font-family:${t.font?t.font.replace(/"/g,"'"):'var(--display)'}">${esc(t.name)}</b><small>${esc(t.desc)}</small></span></button>`;
-  box.innerHTML=`<div class="thsec">${esc(A.d3)} <small>${esc(A.d3s)}</small></div><div class="thg">${list.filter(t=>t.is3d).map(card).join('')}</div>`
-    +`<div class="thsec">${esc(A.base)} <small>${esc(A.bases)}</small></div><div class="thg">${list.filter(t=>!t.is3d).map(card).join('')}</div>`;
+    +`<span class="im" style="background-image:url('themes/${t.id}/preview.webp'),url('${t.thumb}')"></span><span class="tt"><b style="font-family:${t.font?t.font.replace(/"/g,"'"):'var(--display)'}">${esc(t.name)}</b><small>${esc(t.desc)}</small></span></button>`;
+  const grp=(h,sub,arr)=>arr.length?`<div class="thsec">${esc(h)} <small>${esc(sub)}</small></div><div class="thg">${arr.map(card).join('')}</div>`:'';
+  box.innerHTML=grp(A.fullT,A.fulls,list.filter(t=>t.full))+grp(A.d3,A.d3s,list.filter(t=>t.is3d&&!t.full))+grp(A.base,A.bases,list.filter(t=>!t.is3d&&!t.full));
   $('#tabT').textContent=A.tab; $('#pt-theme').textContent=A.title; $('#thFxT').textContent=A.fxT; $('#thFxS').textContent=A.fxS; $('#thNote').textContent=A.note;
   document.querySelectorAll('#thFx button').forEach(b=>{ b.textContent=A[b.dataset.v]; b.classList.toggle('on', b.dataset.v===FanTheme.fx); });
+  if(typeof renderUz==='function') renderUz();
 }
 $('#thBox').onclick=e=>{ const b=e.target.closest('.thc'); if(!b || !window.FanTheme) return;
   FanTheme.set(b.dataset.id); S.theme=FanTheme.id; send({action:'theme', theme:FanTheme.id}); applyTheme(); };
+// 0.10.1: «Grandezza del testo» — only the text gets bigger, the app keeps its layout (the notification has its own size)
+const UZ={it:{t:'Grandezza del testo',s:'Scritte più grandi in tutta l’app, se guardi da lontano. Anche con Ctrl + e Ctrl −, Ctrl 0 per tornare normale.',v:['Normale','Grande','Molto grande','Enorme']},
+  en:{t:'Text size',s:'Bigger text across the app, if you sit far away. Also with Ctrl + and Ctrl −, Ctrl 0 to go back to normal.',v:['Normal','Large','Very large','Huge']},
+  fr:{t:'Taille du texte',s:'Textes plus grands dans toute l’app, si tu es loin de l’écran. Aussi avec Ctrl + et Ctrl −, Ctrl 0 pour revenir à la normale.',v:['Normale','Grande','Très grande','Énorme']},
+  de:{t:'Textgröße',s:'Größere Schrift in der ganzen App, wenn du weiter weg sitzt. Auch mit Strg + und Strg −, Strg 0 für normal.',v:['Normal','Groß','Sehr groß','Riesig']},
+  es:{t:'Tamaño del texto',s:'Textos más grandes en toda la app, si estás lejos. También con Ctrl + y Ctrl −, Ctrl 0 para volver a lo normal.',v:['Normal','Grande','Muy grande','Enorme']}};
+function renderUz(){ const U=UZ[LANG]||UZ.en; if(!$('#uzT')) return; const cur=window.FanTheme?FanTheme.fs:1; $('#uzT').textContent=U.t; $('#uzS').textContent=U.s;
+  document.querySelectorAll('#uzSeg button').forEach((b,i)=>{ b.textContent=U.v[i]+' · '+Math.round(+b.dataset.v*100)+'%'; b.classList.toggle('on', Math.abs(+b.dataset.v-cur)<0.01); }); }
+$('#uzSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b || !window.FanTheme) return; FanTheme.setFs(+b.dataset.v); send({action:'textsize', textSize:FanTheme.fs}); renderUz(); };
+window.addEventListener('fanfs',()=>{ try{ renderUz(); }catch(e){} });
 $('#thFx').onclick=e=>{ const b=e.target.closest('button'); if(!b || !window.FanTheme) return;
   FanTheme.setFx(b.dataset.v); send({action:'themefx', fx:FanTheme.fx}); renderThemes(); };
 
@@ -602,11 +723,14 @@ function renderGuide(){
 }
 
 // ---- 0.6.0: album styles ----
-function renderAlbs(){ const box=$('#albs'); if(!box) return;
-  box.innerHTML=['classic','ferro','reale','olografico','lacca','ottone'].map(k=>{ const bg='', cv=k==='classic'?'':`style="background-image:url(img/album/${k}/copertina.webp)"`;
-    return `<button class="alt ${k}${S.album===k?' sel':''}" data-k="${k}" ${bg}><span class="cv" ${cv}></span><span class="lb">${esc((U&&U['alb_'+k])||k)}</span></button>`; }).join('');
+function renderAlbs(){ const box=$('#albs'); if(!box) return;   // 0.10.1: the album follows the app theme (no separate choice)
+  const AT={fanfara:'fanfara',grimorio:'grimorio',foresta:'foresta',forgia:'forgia',nuvole:'nuvole',abisso:'abisso',ponte:'ponte',neon:'neon',stazione:'stazione',alieno:'alieno',pixel:'pixel',salagiochi:'salagiochi',lcd:'lcd',synthwave:'synthwave'};
+  const NOTE={it:'L’album della Collezione segue il tema dell’app: per cambiarlo, scegli un altro tema in Aspetto.',en:'The Collection’s album follows the app theme: to change it, pick another theme in Appearance.',fr:'L’album de la Collection suit le thème de l’appli : pour le changer, choisis un autre thème dans Apparence.',de:'Das Album der Sammlung folgt dem App-Design: Um es zu ändern, wähle unter Aussehen ein anderes Design.',es:'El álbum de la Colección sigue el tema de la app: para cambiarlo, elige otro tema en Apariencia.'};
+  const th=(window.FanTheme&&FanTheme.id)||'', k=AT[th]||'classic', l=(typeof LANG!=='undefined'&&LANG)||'it';
+  const nm=((window.FanTheme&&FanTheme.list(l).find(x=>x.id===th))||{}).name||'';
+  box.innerHTML=`<button class="alt ${k} sel" data-k="${k}" type="button"><span class="cv" ${k==='classic'?'':`style="background-image:url(img/album/${k}/copertina.webp)"`}></span><span class="lb">${esc(nm)}</span></button><p class="albnote" style="grid-column:2/-1;margin:0;align-self:center;color:var(--muted)">${esc(NOTE[l]||NOTE.en)}</p>`;
  }
-$('#albs').onclick=e=>{ const b=e.target.closest('.alt'); if(!b) return; S.album=b.dataset.k; renderAlbs(); };
+$('#albs').onclick=()=>{};
 
 window.initSettings = cfg => {
   if(!cfg) return;
@@ -631,6 +755,7 @@ window.initSettings = cfg => {
   if(typeof cfg.frameGenFix==='boolean') S.framegen=cfg.frameGenFix;
   if(cfg.theme){ S.theme=cfg.theme; if(window.FanTheme) FanTheme.set(cfg.theme); }
   if(cfg.themeFx && window.FanTheme) FanTheme.setFx(cfg.themeFx);
+  if(typeof cfg.textSize==='number' && window.FanTheme){ FanTheme.setFs(cfg.textSize); renderUz(); }
   if(cfg.osLang) S.osLang=cfg.osLang;
   if(cfg.language) S.language=cfg.language;
   if(cfg.version) $('#ver').textContent=cfg.version;
@@ -657,8 +782,27 @@ $('#vol').oninput=()=>{ S.volume=parseInt($('#vol').value||'100',10); $('#volv')
 $('#startup').onchange=()=>{ S.startup=$('#startup').checked; };
 $('#updates').onchange=()=>{ S.updates=$('#updates').checked; };
 $('#share').onchange=()=>{ S.share=$('#share').checked; };
-$('#superfan').onchange=()=>{ S.superfan=$('#superfan').checked; };
-function sfPaint(){ $('#sfSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.superStyle)); }
+$('#superfan').onchange=()=>{ S.superfan=$('#superfan').checked; sfCards(); };
+function sfPaint(){ $('#sfSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.superStyle)); sfCards(); }
+/* 0.10.1: the «Super Fanfara» page — four big pictures that come alive under the mouse */
+const SFD={it:{fuochi:'Fuochi d’oro e coriandoli sul palco',fantasy:'Ali dorate, farfalle e petali',fantascienza:'Un nucleo di energia e raggi di luce',retro:'Fuochi a pixel, monete e cuori',try:'▶ Prova',fr:'Amici al 100%'},
+  en:{fuochi:'Golden fireworks and confetti on stage',fantasy:'Golden wings, butterflies and petals',fantascienza:'An energy core and beams of light',retro:'Pixel fireworks, coins and hearts',try:'▶ Try',fr:'Friends at 100%'},
+  fr:{fuochi:'Feux d’or et confettis sur scène',fantasy:'Ailes dorées, papillons et pétales',fantascienza:'Un cœur d’énergie et des rayons de lumière',retro:'Feux en pixels, pièces et cœurs',try:'▶ Essayer',fr:'Amis à 100 %'},
+  de:{fuochi:'Goldenes Feuerwerk und Konfetti auf der Bühne',fantasy:'Goldene Flügel, Schmetterlinge und Blüten',fantascienza:'Ein Energiekern und Lichtstrahlen',retro:'Pixel-Feuerwerk, Münzen und Herzen',try:'▶ Testen',fr:'Freunde bei 100 %'},
+  es:{fuochi:'Fuegos dorados y confeti en el escenario',fantasy:'Alas doradas, mariposas y pétalos',fantascienza:'Un núcleo de energía y rayos de luz',retro:'Fuegos de píxeles, monedas y corazones',try:'▶ Probar',fr:'Amigos al 100 %'}};
+function sfCards(){ const box=$('#sfCards'); if(!box) return; const D=SFD[LANG]||SFD.en, N={fuochi:U.sfFuochi,fantasy:U.sfFantasy,fantascienza:U.sfScifi,retro:U.sfRetro};
+  const ck='<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+  if(!box.children.length) box.innerHTML=['fuochi','fantasy','fantascienza','retro'].map(k=>`<div class="sfc" role="button" tabindex="0" data-k="${k}">${ck}<span class="pic" style="background-image:url('img/super/${k}-big.webp'),url('img/super/${k}.webp')"><video muted loop playsinline preload="none" src="vid/super/${k}.webm"></video></span><span class="tt"><span><b></b><small></small></span><button class="go" type="button"></button></span></div>`).join('');
+  box.querySelectorAll('.sfc').forEach(c=>{ const k=c.dataset.k; c.classList.toggle('on',k===S.superStyle); c.querySelector('b').textContent=N[k]||k; c.querySelector('small').textContent=D[k]; c.querySelector('.go').textContent=D.try; });
+  box.classList.toggle('off', !$('#superfan').checked); const f=$('#sfFrT'); if(f) f.textContent=D.fr; }
+(function(){ const box=$('#sfCards'); if(!box) return;
+  const vid=(c,on)=>{ const v=c.querySelector('video'); if(!v) return; if(on){ c.classList.add('play'); try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} } else { c.classList.remove('play'); try{ v.pause(); }catch(e){} } };
+  box.addEventListener('click',e=>{ const c=e.target.closest('.sfc'); if(!c) return; S.superStyle=c.dataset.k; sfPaint();
+    if(e.target.closest('.go')) send({action:'test-super', superStyle:S.superStyle}); });
+  box.addEventListener('keydown',e=>{ const c=e.target.closest('.sfc'); if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); S.superStyle=c.dataset.k; sfPaint(); } });
+  box.addEventListener('mouseover',e=>{ const c=e.target.closest('.sfc'); if(c && !c.classList.contains('play')) vid(c,true); });
+  box.addEventListener('mouseout',e=>{ const c=e.target.closest('.sfc'); if(c && !c.contains(e.relatedTarget)) vid(c,false); });
+})();
 $('#sfSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.superStyle=b.dataset.v; sfPaint(); };
 sfPaint();
 $('#friendal').onchange=()=>{ S.friendal=$('#friendal').checked; };
@@ -711,11 +855,20 @@ $('#pvScreen').onclick=testNow;
 $('#bigWell').onmouseenter=()=>play($('#pvbox'),true);
 
 // ---- 0.7.0: four tabs, and every change is saved by itself (no more «Save») ----
-function setTab(t){ if(!/^[ntafp]$/.test(t)) t='n'; $('#app').dataset.tab=t;
+const VIEW=(location.search.match(/[?&]view=(fan|sup|tem)/)||[])[1]||'set';
+document.body.classList.add('view-'+VIEW);
+if(VIEW==='fan'){   // 0.10.1: the fanfare's options go in a bar above the styles (the same elements, so everything keeps working)
+  const blk=document.querySelector('.colL .block'), bar=document.createElement('div'); bar.className='fopts';
+  ['#screen','#nszSeg','#durRange','#vol'].forEach(q=>{ const e=document.querySelector(q); const box=e&&e.closest('[data-t="n"]'); if(box) bar.appendChild(box); });
+  if(blk) blk.insertBefore(bar, blk.firstChild); }
+function setTab(t){ if(!/^[ntafpgs]$/.test(t)) t='n'; $('#app').dataset.tab=t;
   document.querySelectorAll('#stabs button').forEach(b=>{ b.classList.toggle('on',b.dataset.tab===t); b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'); });
-  try{ sessionStorage.setItem('fanfara-set-tab',t); }catch(e){} }
+  if(VIEW==='set'){ try{ sessionStorage.setItem('fanfara-set-tab',t); }catch(e){} } }
 $('#stabs').onclick=e=>{ const b=e.target.closest('button[data-tab]'); if(b) setTab(b.dataset.tab); };
-setTab((location.search.match(/[?&]tab=([ntafp])/)||[])[1] || (()=>{ try{ return sessionStorage.getItem('fanfara-set-tab'); }catch(e){ return null; } })() || 'n');
+(function(){ var V={fan:'n',sup:'s',tem:'t'}[VIEW];
+  if(!V){ var q=(location.search.match(/[?&]tab=([pgf])/)||[])[1], m=null; try{ m=sessionStorage.getItem('fanfara-set-tab'); }catch(e){}
+    V=q || (/^[pgf]$/.test(m||'')?m:'p'); }
+  setTab(V); })();
 let lastSaved=null, autoT=null;
 function autoSave(){ clearTimeout(autoT); autoT=setTimeout(()=>{
   if(lastSaved===null) return;                       // the host has not sent the settings yet
@@ -735,6 +888,6 @@ $('#wzGo').onclick=()=>{ location.href='welcome.html?theme='+(window.FanTheme?Fa
 setUILang(window.resolveLang(S.language, (navigator.language||'it')));
 </script>
 <script>document.addEventListener('dragstart',function(e){ var t=e.target; if(!(t && t.closest && t.closest('input,textarea,[contenteditable]'))) e.preventDefault(); });</script>
-<script src="nav.js"></script><script>FanNav.mount('set', document.querySelector('.head')); if(typeof renderMenu==='function') renderMenu();   /* 0.10.0: redraw the «Nuovo» labels now that the menu code is here */</script>
+<script src="nav.js"></script><script>FanNav.mount(({fan:'fan',sup:'sup',tem:'tem'})[VIEW]||'set', document.querySelector('.head')); if(typeof renderMenu==='function') renderMenu();   /* 0.10.0: redraw the «Nuovo» labels now that the menu code is here */</script>
 </body>
 </html>

@@ -1,0 +1,62 @@
+/* Fanfara 0.11 — skin «Synthwave»: un tramonto anni '80 su una griglia al neon tra le palme: il menu ha il sole a righe in cima, i pannelli hanno cornici cromate iridescenti, i pulsanti principali sono capsule color tramonto e la pagina attiva è una freccia azzurra; stelle che pulsano e scie al neon ai clic. */
+html.skin-synthwave,html.skin-synthwave #app{--bg:#120a24!important;--bg-2:#180e2e!important;--panel:rgba(22,12,40,.88)!important;--panel-2:rgba(30,16,52,.9)!important;--panel-3:rgba(42,22,70,.9)!important;--fg:#f6e9ff!important;--muted:#c9b4e2!important;--faint:#8a76a6!important;--line:rgba(255,90,180,.26)!important;--chip:rgba(22,12,40,.86)!important;--bar:rgba(14,8,28,.9)!important;--acc:#ff5ab4!important;--accent:#ff5ab4!important;--accent-2:#38e8ff!important;--ink:#2a0626!important;--on-acc:#2a0626!important;--gold:#ffb347!important;--glow1:rgba(255,90,180,.12)!important;--glow2:rgba(56,232,255,.08)!important;--tileA:rgba(30,16,52,.92)!important;--tileB:rgba(14,8,28,.94)!important;--fan-acc:#ff5ab4!important;--fan-acc2:#38e8ff!important;--fan-onacc:#2a0626!important;--fan-bg:#120a24!important;--display:'Audiowide','Segoe UI',sans-serif;--body:'Exo 2','Segoe UI',sans-serif;color-scheme:dark;--fside:calc(410px + (var(--fs,1) - 1) * 200px)}
+html.skin-synthwave body{background:#120a24;font-family:var(--body)}
+html.skin-synthwave #fan-bg,html.skin-synthwave #fan-fx,html.skin-synthwave .aurora{display:none!important}
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#120a24}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center/cover no-repeat;filter:none}
+#skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,36,.2),rgba(18,10,36,.5))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* side menu: the painted piece */
+html.skin-synthwave .fnav{left:44px;top:50px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 70px);padding:124px 34px 46px 34px;border-radius:0;overflow:visible;
+  color:#f1defe;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(ui/menu.webp) 240 60 80 60 fill / 110px 28px 37px 28px stretch;border-image-outset:0px 0px 0px 0px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+html.skin-synthwave .fnav::before,html.skin-synthwave .fnav::after{display:none!important}
+html.skin-synthwave .fnav .fb{justify-content:center;flex-direction:column;gap:2px;padding:0 4px 10px;font:700 calc(21px*var(--fs,1)) 'Audiowide',sans-serif;color:#ffd1f0;text-shadow:0 0 10px #ff5ab4}
+html.skin-synthwave .fnav .fb svg,html.skin-synthwave.fan-on .fnav .fb svg{color:#38e8ff!important;width:30px;height:30px;filter:none!important}
+html.skin-synthwave .fnav a{font:600 calc(16px*var(--fs,1)) 'Exo 2','Segoe UI',sans-serif;color:#f1defe;opacity:.9;border:0;border-radius:8px;overflow:visible;transition:background .25s,opacity .2s,transform .2s}
+html.skin-synthwave .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-synthwave .fnav a .fnew,html.skin-synthwave .fnav a .ncount{flex-shrink:0}
+html.skin-synthwave .fnav a svg,html.skin-synthwave.fan-on .fnav a svg{color:#38e8ff!important}
+html.skin-synthwave .fnav a:hover{opacity:1;background:rgba(255,90,180,.10);transform:translateX(2px)}
+html.skin-synthwave.skin-synthwave .fnav a.on{opacity:1;color:#06222a;background:none!important;border:0!important;box-shadow:none;isolation:isolate;margin-right:-18px;padding-right:28px}
+html.skin-synthwave.skin-synthwave .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 50 110 50 50 fill / 5px 26px 5px 10px stretch;filter:drop-shadow(0 0 8px rgba(56,232,255,.6))}
+html.skin-synthwave.skin-synthwave .fnav a.on svg{color:#06222a!important}
+html.skin-synthwave .fnav a .fnew{background:#ff5ab4;color:#2a0626;box-shadow:none}
+html.skin-synthwave .fnav small.fsep{height:1px;padding:0;margin:8px 18px;opacity:.6;background:rgba(255,90,180,.35)}
+html.skin-synthwave .fnav small.fsep::before,html.skin-synthwave .fnav small.fsep::after{content:none!important}
+html.skin-synthwave .fnav .grow{flex:0 0 14px}
+@media (max-width:1100px){ :root.skin-synthwave{--fside:120px} html.skin-synthwave .fnav{left:28px;width:calc(var(--fside) - 56px);padding:30px 6px} html.skin-synthwave.skin-synthwave .fnav a.on{margin-right:0;padding-right:12px} }
+/* panels (the frame is drawn on ::before/::after: the card must be its containing block; :where keeps a page's own position rules) */
+:where(html.skin-synthwave) :where(.card){position:relative}
+html.skin-synthwave .card{border:0;border-radius:10px;background:linear-gradient(180deg,rgba(30,16,52,.9),rgba(14,8,28,.92))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
+html.skin-synthwave .card::before{background:radial-gradient(ellipse at 50% 120%,rgba(255,90,180,.10),transparent 60%)}
+html.skin-synthwave .card::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 50 / 18px stretch}
+html.skin-synthwave .card.link.in:hover{box-shadow:0 0 0 1px rgba(255,90,180,.45),0 16px 36px rgba(0,0,0,.5),0 0 26px rgba(255,90,180,.25)!important}
+html.skin-synthwave .ct{padding:0 10px}
+html.skin-synthwave .ct h3{font-family:'Audiowide','Segoe UI',sans-serif;color:#ffb8e4;letter-spacing:.14em}
+html.skin-synthwave .ct svg{color:#38e8ff}
+html.skin-synthwave .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#06222a!important;font-family:'Audiowide','Segoe UI',sans-serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-synthwave .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 50 110 50 50 fill / 5px 28px 5px 10px stretch}
+html.skin-synthwave h1{color:#ffe1f5!important;font-family:'Audiowide','Segoe UI',sans-serif;text-shadow:0 0 10px #ff5ab4,0 0 26px rgba(255,90,180,.5)}
+html.skin-synthwave :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#d8c4ec!important}
+html.skin-synthwave :is(.thsec,.panel-title){color:#ffe1f5!important}
+html.skin-synthwave .hello .greet{color:#ffe1f5;font-family:'Audiowide','Segoe UI',sans-serif}
+/* buttons */
+html.skin-synthwave :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg){position:relative;background:none!important;box-shadow:none!important;border:0;color:#ffffff!important;isolation:isolate;transition:transform .15s,filter .2s}
+html.skin-synthwave :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{content:'';position:absolute;inset:-2px;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante-principale.webp) 120 160 fill / 15px 20px stretch;filter:drop-shadow(0 0 12px rgba(255,90,180,.55))}
+html.skin-synthwave :is(.btn.primary,.btn.pri,.btn.gold,.chronb .cbg)::before{border-image-width:12px 16px}
+html.skin-synthwave :is(.cta,.btn.primary,.btn.pri,.btn.gold):hover{filter:brightness(1.08);transform:translateY(-1px)}
+html.skin-synthwave :is(.cta,.btn.primary,.btn.pri,.btn.gold):active{transform:translateY(1px) scale(.98)}
+html.skin-synthwave .cta b,html.skin-synthwave .cta small{color:#ffffff}
+html.skin-synthwave .cta .ci{background:rgba(0,0,0,.12);color:#ffffff}
+html.skin-synthwave :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate;color:#d8f8ff!important}
+html.skin-synthwave :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/pulsante.webp) 95 130 fill / 11px 15px stretch}
+html.skin-synthwave :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn):hover::before{filter:brightness(1.12)}
+html.skin-synthwave :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:21px!important;padding-right:21px!important}
+html.skin-synthwave input[type=range]{accent-color:#ff5ab4}
+html.skin-synthwave input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:0;background:url(ui/ornamento.webp) center/contain no-repeat!important;box-shadow:none}
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-synthwave[data-fx=off] #skbg :is(canvas,.rays),html.skin-synthwave[data-fx=off] #skfx{display:none!important}
+html.skin-synthwave .btn.primary,html.skin-synthwave .cta{text-shadow:0 1px 2px rgba(80,0,60,.6)}
+html.skin-synthwave .ct h3{text-shadow:0 0 8px rgba(255,90,180,.5)}

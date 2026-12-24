@@ -18,7 +18,8 @@ if rel.get('prerelease') or rel.get('draft'):
     raise SystemExit(0)
 body = (rel.get('body') or '').replace('\r\n', '\n')
 # announcements are Italian only: take the "## ... Novità" section of the bilingual notes
-m = re.search(r'##[^\n]*Novit[^\n]*\n(.*?)(?=\n##\s|\Z)', body, re.S)
+# (0.10.0: the notes may title it «## Italiano» instead: accept both, never fall back to the English part)
+m = re.search(r'##[^\n]*(?:Novit|Italiano)[^\n]*\n(.*?)(?=\n##\s|\Z)', body, re.S)
 it = (m.group(1) if m else body).strip()
 if len(it) > 3500:
     it = it[:3500].rsplit('\n', 1)[0] + '\n…'

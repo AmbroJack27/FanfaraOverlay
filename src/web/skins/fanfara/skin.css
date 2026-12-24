@@ -1,0 +1,190 @@
+/* Fanfara 0.11 — skin «Fanfara»: the house theme. A gala night for your trophies: night-blue velvet,
+   polished brass, gold stars and little trumpets. The side menu is a banner hanging from a brass rod;
+   panels are framed in brass with a star in the corners; the gold buttons shine and throw confetti. */
+html.skin-fanfara,html.skin-fanfara #app{
+  --sk-gold:#f5c242; --sk-gold2:#ffe9a3; --sk-brass:#c9902b; --sk-deep:#070b1d; --sk-velvet:#0f1630; --sk-velvet2:#172046;
+  --display:'Cinzel','Cinzel Decorative',Georgia,serif;
+  --acc:#f5c242; --accent:#f5c242; --gold:#f5c242;
+  --panel:rgba(15,22,48,.86); --panel-2:rgba(23,32,70,.9); --line:rgba(245,194,66,.28); --chip:rgba(15,22,48,.85);
+  --fside:calc(280px + (var(--fs,1) - 1) * 200px);
+}
+html.skin-fanfara body{background:var(--sk-deep)}
+html.skin-fanfara #fan-bg{display:none!important}
+html.skin-fanfara .aurora{display:none!important}
+
+/* ---------- the stage behind everything ---------- */
+#skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(38% 70% at 30% -8%,rgba(255,226,150,.20),transparent 70%),
+    radial-gradient(38% 70% at 72% -8%,rgba(255,226,150,.16),transparent 70%),
+    radial-gradient(70% 45% at 50% 108%,rgba(245,194,66,.16),transparent 70%),
+    linear-gradient(180deg,#0b1130 0%,#070b1d 55%,#05070f 100%)}
+#skbg .beam{position:absolute;top:-10%;width:34vw;height:130%;transform-origin:50% 0;opacity:.13;filter:blur(18px);
+  background:linear-gradient(180deg,rgba(255,236,180,.9),rgba(255,236,180,0) 75%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+#skbg .b1{left:8%;transform:rotate(14deg);animation:skbeam 14s ease-in-out infinite alternate}
+#skbg .b2{right:8%;transform:rotate(-14deg);animation:skbeam 17s ease-in-out infinite alternate-reverse}
+@keyframes skbeam{from{rotate:-4deg}to{rotate:5deg}}
+#skbg .cur{position:absolute;top:0;bottom:0;width:7vw;min-width:60px;
+  background:repeating-linear-gradient(90deg,#0a1028 0 14px,#16204a 22px,#0a1028 34px);box-shadow:inset -18px 0 30px rgba(0,0,0,.6)}
+#skbg .cur.l{left:0;border-right:2px solid rgba(245,194,66,.35)} #skbg .cur.r{right:0;transform:scaleX(-1);border-right:2px solid rgba(245,194,66,.35)}
+#skbg .val{position:absolute;left:0;right:0;top:0;height:46px;
+  background:radial-gradient(28px 22px at 28px 0,#16204a 96%,transparent 100%) 0 0/56px 46px repeat-x,linear-gradient(#0d1432,#0d1432) 0 0/100% 24px no-repeat;
+  filter:drop-shadow(0 3px 0 rgba(245,194,66,.45)) drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#skbg canvas{position:absolute;inset:0;width:100%;height:100%}
+#skbg.pic{background:#05070f}
+#skbg.pic::before{content:'';position:absolute;inset:0;background:var(--skpic) center top/cover no-repeat;filter:brightness(.78) saturate(1.05)}
+#skbg.pic::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 55% at 55% 55%,rgba(5,7,18,.55),transparent 80%),linear-gradient(180deg,rgba(5,7,18,.15),transparent 30%,rgba(5,7,18,.45))}
+#skbg.pic .beam,#skbg.pic .cur,#skbg.pic .val,#skbg.pic .floor{display:none}
+#skbg.pic canvas{z-index:1}
+#skbg .floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,rgba(245,194,66,.05) 60%,rgba(245,194,66,.09));}
+
+/* ---------- side menu: a banner hanging from a brass rod ---------- */
+html.skin-fanfara .fnav{left:14px;top:30px;bottom:auto;max-height:calc(100vh - 64px);width:calc(var(--fside) - 28px);overflow:visible;
+  padding:26px 14px 30px;border:0;border-radius:4px 4px 18px 18px;
+  background:
+    radial-gradient(120% 60% at 50% 0%,rgba(245,194,66,.10),transparent 60%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),
+    linear-gradient(180deg,#141d44,#0c1330 60%,#0a1029);
+  box-shadow:inset 0 0 0 1px rgba(245,194,66,.65),inset 0 0 0 5px #0c1330,inset 0 0 0 6px rgba(245,194,66,.35),0 18px 40px rgba(0,0,0,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+html.skin-fanfara .fnav::before{content:'';position:absolute;left:-16px;right:-16px;top:-12px;height:12px;border-radius:6px;
+  background:linear-gradient(180deg,#fff1bf,#d8a23c 45%,#8a5d14);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+html.skin-fanfara .fnav::after{content:'';position:absolute;left:10px;right:10px;bottom:-16px;height:18px;
+  background:repeating-linear-gradient(90deg,#e9b955 0 2px,transparent 2px 6px);
+  -webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}
+html.skin-fanfara .fnav .skstar{position:absolute;top:-22px;width:30px;height:30px;filter:drop-shadow(0 0 6px rgba(245,194,66,.6))}
+html.skin-fanfara .fnav .skstar.l{left:-30px} html.skin-fanfara .fnav .skstar.r{right:-30px}
+html.skin-fanfara .fnav .fb{justify-content:center;flex-direction:column;gap:4px;padding:2px 6px 14px;margin-bottom:6px;font:700 calc(22px*var(--fs,1)) 'Cinzel Decorative','Cinzel',Georgia,serif;
+  color:var(--sk-gold2);text-shadow:0 0 18px rgba(245,194,66,.35);border-bottom:1px solid rgba(245,194,66,.3);position:relative}
+html.skin-fanfara .fnav .fb::after{content:'✦';position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--sk-gold);background:#111a3d;padding:0 8px}
+html.skin-fanfara .fnav .fb svg{width:34px;height:34px}
+html.skin-fanfara .fnav small{text-align:center;opacity:.75;color:var(--sk-gold);letter-spacing:.22em;font-family:'Cinzel',Georgia,serif}
+html.skin-fanfara .fnav small::before,html.skin-fanfara .fnav small::after{content:' — ';opacity:.5}
+html.skin-fanfara .fnav a{overflow:hidden;border-radius:6px;font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.02em;opacity:.85;transition:color .2s,opacity .2s,transform .2s}
+html.skin-fanfara .fnav a svg{color:var(--sk-gold)}
+html.skin-fanfara .fnav a::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.28),transparent);transform:skewX(-20deg);pointer-events:none}
+html.skin-fanfara .fnav a:hover{background:rgba(245,194,66,.08);transform:translateX(3px);opacity:1}
+html.skin-fanfara .fnav a:hover::after{animation:sksheen .7s ease-out}
+@keyframes sksheen{to{left:130%}}
+html.skin-fanfara.skin-fanfara .fnav a.on{color:#1b1405;opacity:1;border:0;margin-right:-26px;padding-right:30px;border-radius:4px 0 0 4px;
+  background:linear-gradient(180deg,#ffe9a3,#f5c242 45%,#c9902b)!important;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+html.skin-fanfara.skin-fanfara .fnav a.on svg{color:#1b1405!important}
+html.skin-fanfara .fnav a svg,html.skin-fanfara .fnav .fb svg{color:var(--sk-gold)!important}
+html.skin-fanfara .fnav a.on .fnew{background:#1b1405;color:#ffe9a3;box-shadow:none}
+@media (max-width:1100px){ html.skin-fanfara .fnav{left:8px;width:calc(var(--fside) - 16px)} html.skin-fanfara .fnav a.on{margin-right:0;padding-right:12px;clip-path:none;border-radius:6px}
+  html.skin-fanfara .fnav .skstar{display:none} :root.skin-fanfara{--fside:84px} }
+
+/* ---------- panels: brass frame, a star in the top corners ---------- */
+html.skin-fanfara .card{border-radius:10px;border:1px solid rgba(245,194,66,.42);
+  background:linear-gradient(180deg,rgba(23,32,70,.92),rgba(12,18,42,.94));
+  box-shadow:inset 0 0 0 4px rgba(7,11,29,.6),inset 0 0 0 5px rgba(245,194,66,.18),0 14px 34px rgba(0,0,0,.45)}
+html.skin-fanfara .card::before{background:
+  radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--c) 10%,transparent),transparent 60%),
+  var(--sk-corner) left 7px top 7px/16px 16px no-repeat,var(--sk-corner) right 7px top 7px/16px 16px no-repeat}
+html.skin-fanfara,html.skin-fanfara #app{--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.6 6.9 7.4.4-5.7 4.7 1.9 7.2L12 16.6l-6.2 4.1 1.9-7.2-5.7-4.7 7.4-.4z' fill='%23f5c242' opacity='.85'/%3E%3C/svg%3E")}
+html.skin-fanfara .card.link.in:hover{border-color:rgba(255,233,163,.8);box-shadow:inset 0 0 0 4px rgba(7,11,29,.6),inset 0 0 0 5px rgba(245,194,66,.35),0 0 26px rgba(245,194,66,.25),0 18px 40px rgba(0,0,0,.5)}
+html.skin-fanfara .ct{padding:0 22px}
+html.skin-fanfara .ct h3{font-family:'Cinzel',Georgia,serif;font-weight:700;color:var(--sk-gold2);letter-spacing:.16em}
+html.skin-fanfara .ct svg{color:var(--sk-gold)}
+
+/* section labels: a little ribbon */
+html.skin-fanfara .sec{display:inline-block;position:relative;padding:5px 22px;margin-left:8px;color:#1b1405;font-family:'Cinzel',Georgia,serif;letter-spacing:.14em;
+  background:linear-gradient(180deg,#ffe9a3,#f5c242 50%,#c9902b);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
+
+/* gold buttons: polished brass, a shine passing every few seconds */
+html.skin-fanfara .cta{position:relative;overflow:hidden;border-radius:8px;background:linear-gradient(180deg,#ffe9a3,#f5c242 45%,#c9902b)!important;color:#1b1405!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(120,80,10,.5),0 8px 22px rgba(245,194,66,.25)!important}
+html.skin-fanfara .cta::after,html.skin-fanfara .chronb .cbg::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:skshine 5s ease-in-out infinite}
+@keyframes skshine{0%,70%{left:-40%}100%{left:140%}}
+html.skin-fanfara .cta b{font-family:'Cinzel',Georgia,serif}
+html.skin-fanfara .btn,html.skin-fanfara .ibtn,html.skin-fanfara .chip{border-color:rgba(245,194,66,.45);background:linear-gradient(180deg,rgba(30,40,84,.9),rgba(14,20,46,.9))}
+html.skin-fanfara .btn.primary,html.skin-fanfara .btn.pri{position:relative;overflow:hidden;border:0;color:#1b1405!important;background:linear-gradient(180deg,#ffe9a3,#f5c242 45%,#c9902b)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(245,194,66,.25)!important}
+html.skin-fanfara .btn.primary::after,html.skin-fanfara .btn.pri::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg)}
+html.skin-fanfara .btn.primary:hover::after,html.skin-fanfara .btn.pri:hover::after{animation:sksheen .6s ease-out}
+html.skin-fanfara .btn:hover,html.skin-fanfara .ibtn:hover,html.skin-fanfara .chip:hover{border-color:var(--sk-gold2);box-shadow:0 0 14px rgba(245,194,66,.3)}
+html.skin-fanfara .chronb{border-radius:10px}
+html.skin-fanfara .chronb .cbg{position:relative;overflow:hidden;border-radius:8px}
+html.skin-fanfara .hello .greet b,html.skin-fanfara .greet{font-family:'Cinzel',Georgia,serif}
+
+/* sliders: a brass rail and a star to drag */
+html.skin-fanfara input[type=range]{accent-color:var(--sk-gold)}
+html.skin-fanfara input[type=range]::-webkit-slider-thumb{width:22px;height:22px;border:0;border-radius:0;background:none;box-shadow:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.6 6.9 7.4.4-5.7 4.7 1.9 7.2L12 16.6l-6.2 4.1 1.9-7.2-5.7-4.7 7.4-.4z' fill='%23ffe9a3' stroke='%238a5d14' stroke-width='1.2'/%3E%3C/svg%3E");background-size:contain;filter:drop-shadow(0 0 5px rgba(245,194,66,.7))}
+
+/* confetti and the trumpet flourish drawn by skin.js */
+#skfx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+@media (prefers-reduced-motion:reduce){ #skbg .beam,html.skin-fanfara .cta::after{animation:none} }
+
+/* Cinzel is a wide capital font: a bit smaller in the menu, and the «Nuovo» label never gets cut */
+html.skin-fanfara .fnav a{font-size:calc(14px*var(--fs,1));letter-spacing:0;gap:10px}
+html.skin-fanfara .fnav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.skin-fanfara .fnav a .fnew,html.skin-fanfara .fnav a .ncount{flex-shrink:0}
+
+/* the whole palette of the skin, whatever theme was chosen before (otherwise its colours leak in) */
+html.skin-fanfara,html.skin-fanfara #app{--bg:#070b1d!important;--bg-2:#0b1130!important;--panel:rgba(15,22,48,.86)!important;--panel-2:rgba(23,32,70,.9)!important;--panel-3:rgba(30,40,84,.9)!important;
+  --fg:#eef0fa!important;--muted:#aab1c9!important;--faint:#727b98!important;--line:rgba(245,194,66,.28)!important;--chip:rgba(15,22,48,.85)!important;--bar:rgba(11,17,48,.85)!important;
+  --acc:#f5c242!important;--accent:#f5c242!important;--accent-2:#ffe9a3!important;--ink:#1b1405!important;--on-acc:#1b1405!important;--gold:#f5c242!important;
+  --glow1:rgba(245,194,66,.14)!important;--glow2:rgba(255,190,90,.10)!important;--tileA:rgba(23,32,70,.92)!important;--tileB:rgba(12,18,42,.94)!important;
+  --fan-acc:#f5c242!important;--fan-acc2:#ffe9a3!important;--fan-onacc:#1b1405!important;--fan-bg:#070b1d!important;color-scheme:dark}
+html.skin-fanfara #fan-fx{display:none!important}
+
+/* =====================================================================================
+   0.11 — the painted pieces (Gemini, in the style of the stage): used «in 9 slices», so the
+   corners keep their ornaments and the sides stretch. Text and icons stay drawn by the app.
+   ===================================================================================== */
+html.skin-fanfara{--fside:calc(300px + (var(--fs,1) - 1) * 200px)}
+/* side menu: the painted banner, drawn a little outside the menu box so the whole velvet is usable */
+html.skin-fanfara .fnav{left:40px;top:52px;width:calc(var(--fside) - 80px);max-height:calc(100vh - 108px);padding:22px 16px 26px;border-radius:0;
+  background:none!important;box-shadow:none!important;border-style:solid;border-width:0;border-color:transparent;
+  border-image-source:url(ui/stendardo.webp);border-image-slice:200 210 180 210 fill;border-image-width:44px 46px 40px 46px;border-image-outset:40px 30px 34px 30px;border-image-repeat:stretch;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
+html.skin-fanfara .fnav::before,html.skin-fanfara .fnav::after,html.skin-fanfara .fnav .skstar{display:none!important}
+html.skin-fanfara .fnav .fb::after{background:transparent}
+/* the page you are on: the painted gold ribbon, coming out of the banner */
+html.skin-fanfara.skin-fanfara .fnav a.on{background:none!important;clip-path:none;box-shadow:none;isolation:isolate;margin-right:-34px;padding-right:40px}
+html.skin-fanfara.skin-fanfara .fnav a.on::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/nastro.webp) 30 170 30 30 fill / 5px 28px 5px 5px stretch}
+/* panels: the painted brass frame on top of the velvet */
+html.skin-fanfara .card{border:0;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+html.skin-fanfara .card::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-style:solid;border-width:0;
+  border-image:url(ui/cornice.webp) 90 / 26px stretch}
+html.skin-fanfara .card::before{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--c) 10%,transparent),transparent 60%)}
+html.skin-fanfara .ct{padding:0 12px}
+/* gold buttons: the painted trophy plate */
+html.skin-fanfara :is(.cta,.btn.primary,.btn.pri,.btn.gold){background:none!important;box-shadow:0 8px 20px rgba(0,0,0,.35)!important;isolation:isolate;border:0}
+html.skin-fanfara :is(.cta,.btn.primary,.btn.pri,.btn.gold)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pulsante-oro.webp) 120 150 fill / 26px 34px stretch}
+html.skin-fanfara :is(.btn.primary,.btn.pri,.btn.gold)::before{border-image-width:16px 22px}
+html.skin-fanfara .cta .ci{background:rgba(120,80,10,.18)}
+/* other buttons and chips: velvet with a brass rim */
+html.skin-fanfara :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn){position:relative;background:none!important;border-color:transparent!important;isolation:isolate}
+html.skin-fanfara :is(.btn:not(.primary):not(.pri):not(.gold),.chip,.ibtn)::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;
+  border-image:url(ui/pulsante.webp) 120 130 fill / 14px 16px stretch}
+/* section labels: the painted ribbon */
+html.skin-fanfara .sec{background:none;clip-path:none;isolation:isolate;padding:6px 34px 6px 16px}
+html.skin-fanfara .sec::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 170 30 30 fill / 5px 26px 5px 5px stretch}
+/* sliders: the painted gold star */
+html.skin-fanfara input[type=range]::-webkit-slider-thumb{width:24px;height:24px;background:url(ui/stella.webp) center/contain no-repeat!important;filter:drop-shadow(0 0 4px rgba(245,194,66,.6))}
+@media (max-width:1100px){ html.skin-fanfara .fnav{left:30px;width:calc(var(--fside) - 60px);border-image-outset:40px 22px 34px 22px} :root.skin-fanfara{--fside:110px} }
+html.skin-fanfara{--fside:calc(318px + (var(--fs,1) - 1) * 200px)}
+html.skin-fanfara .fnav{padding:22px 10px 26px}
+html.skin-fanfara .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#1b1405!important;opacity:1}
+html.skin-fanfara .sec::before{width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+/* the banner is as long as its items: it grows by itself when new pages arrive */
+html.skin-fanfara .fnav .grow{flex:0 0 14px}
+/* groups in the menu have no title any more: a thin line between them */
+html.skin-fanfara .fnav small.fsep{height:1px;padding:0;margin:8px 16px;opacity:.6;background:linear-gradient(90deg,transparent,rgba(240,200,110,.7),transparent)}
+html.skin-fanfara .fnav small.fsep::before,html.skin-fanfara .fnav small.fsep::after{content:none!important}
+
+/* 0.10.1: «Sfondo animato» Spento = no moving particles or light effects */
+html.skin-fanfara[data-fx=off] :is(#skbg,#grbg,#fobg) :is(canvas,.rays,.beam),html.skin-fanfara[data-fx=off] :is(#skfx,#grfx,#fofx){display:none!important}
+
+/* 0.10.1: the frame is drawn on ::before/::after: the card must be its containing block */
+:where(html.skin-fanfara) :where(.card){position:relative}
+
+html.skin-fanfara .btn.gold{color:#1b1405!important}
+html.skin-fanfara .btn.gold{position:relative;overflow:visible}
+
+/* 0.10.1: room for text inside the framed buttons and chips */
+html.skin-fanfara :is(.btn:not(.primary):not(.pri):not(.gold),.chip){padding-left:22px!important;padding-right:22px!important}

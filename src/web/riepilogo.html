@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fanfara — Cronache</title>
+<style>
+@font-face{font-family:'Cinzel';src:url('fonts/cinzel-700.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Cinzel';src:url('fonts/cinzel-800.woff2') format('woff2');font-weight:800}
+/* Cronache 2026 · «L'Osservatorio»: ogni anno ha i suoi colori, il suo sfondo e il suo sigillo */
+:root{--acc:#f0c46a;--accent-2:#ffe3a1;--star:#9cc8ff;--fg:#eef2ff;--muted:#9aa6c8;--bg:#050817;--display:'Cinzel',Georgia,serif;
+  --c0:#9aa3b5;--c1:#4fd18b;--c2:#4aa8ff;--c3:#b66dff;--c4:#ffb02e;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+.disp{font-family:var(--display,'Segoe UI Black','Segoe UI',sans-serif);font-weight:800;letter-spacing:.01em}
+#stage{position:fixed;inset:0;overflow:hidden;z-index:5;cursor:pointer}
+#stage .acts,#stage button{cursor:pointer}
+/* velo cinematografico sopra lo sfondo del tema */
+#ybg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(60% 50% at 70% 20%,rgba(70,90,200,.35),transparent 70%),radial-gradient(50% 40% at 20% 75%,rgba(120,60,170,.28),transparent 70%),linear-gradient(180deg,#070b22,#050817 60%,#0a0b1c)}
+#ybg .orr{position:absolute;left:50%;top:50%;width:min(150vh,140vw);aspect-ratio:1;transform:translate(-50%,-50%);opacity:.22}
+#ybg .orr g{transform-origin:500px 500px}
+#ybg .o1{animation:spin 120s linear infinite}#ybg .o2{animation:spin 80s linear infinite reverse}#ybg .o3{animation:spin 50s linear infinite}
+#ybg img,#ybg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}
+#ybg .ok{opacity:1}
+#ybg .clouds{position:absolute;left:0;right:0;bottom:0;height:28%;background:radial-gradient(60% 100% at 30% 100%,rgba(120,140,200,.18),transparent 70%),radial-gradient(50% 90% at 80% 100%,rgba(150,120,200,.14),transparent 70%)}
+#veil{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 0,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 100%)}
+html[data-theme=light] #veil{background:radial-gradient(120% 90% at 50% 40%,rgba(255,255,255,.2) 0,rgba(0,0,0,.35) 75%,rgba(0,0,0,.6) 100%)}
+#glow{position:fixed;inset:-20%;z-index:0;pointer-events:none;transition:background 1.2s ease;
+  background:radial-gradient(40% 40% at 50% 45%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%)}
+canvas#sp{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* barre di avanzamento */
+#bars{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 140px));display:flex;gap:6px;z-index:20}
+#bars i.gone{display:none}
+#bars i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+#bars i b{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--acc),var(--accent-2));border-radius:3px}
+#bars i.done b{width:100%}
+.tool{position:fixed;top:10px;z-index:21;display:flex;gap:8px}
+.tool.l{left:16px}.tool.r{right:16px}
+.tbtn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;
+  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);font-size:15px}
+.tbtn:hover{background:rgba(255,255,255,.12)}
+#bm.off{opacity:.55;text-decoration:line-through}
+.tbtn.wide{width:auto;padding:0 16px;border-radius:999px;gap:6px;display:flex;align-items:center;font-weight:700;font-size:14px}
+.brand{position:fixed;bottom:16px;left:20px;z-index:20;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.hint{position:fixed;bottom:16px;right:20px;z-index:20;font-size:13px;color:rgba(255,255,255,.5)}
+.zone{position:fixed;top:70px;bottom:60px;z-index:10;cursor:pointer}
+.zone.p{left:0;width:28%}.zone.n{right:0;width:72%}
+
+/* scene */
+.sc{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 6vw 70px;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+.sc.on{opacity:1;visibility:visible;transition:opacity .6s ease}
+.kick{font-size:clamp(14px,1.4vw,18px);letter-spacing:.32em;text-transform:uppercase;color:var(--accent-2);font-weight:700}
+.big{font-size:clamp(40px,6vw,88px);line-height:1.02;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.mid{font-size:clamp(24px,2.8vw,40px);line-height:1.15;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.sub{font-size:clamp(16px,1.6vw,22px);color:rgba(255,255,255,.78);max-width:760px;line-height:1.45}
+html[data-theme=light] .sub{color:rgba(255,255,255,.9)}
+.acc{color:var(--acc)}
+/* comparsa a cascata */
+.sc .up{opacity:0;transform:translateY(26px) scale(.98)}
+.sc.on .up{animation:up .8s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes up{to{opacity:1;transform:none}}
+.sc .pop{opacity:0;transform:scale(.6)}
+.sc.on .pop{animation:pop .9s cubic-bezier(.2,1.4,.3,1) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes pop{to{opacity:1;transform:none}}
+
+/* 1 — apertura */
+.sigil{width:min(220px,30vh);aspect-ratio:1;position:relative;margin-bottom:26px}
+.sigil svg{width:100%;height:100%;overflow:visible}
+.sigil .r1{animation:spin 26s linear infinite;transform-origin:50% 50%}
+.sigil .r2{animation:spin 40s linear infinite reverse;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.year{font-size:clamp(70px,11vw,170px);line-height:.9;background:linear-gradient(180deg,#fff 10%,var(--accent-2) 55%,var(--acc));
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 30px rgba(0,0,0,.5))}
+.startbtn{margin-top:30px;padding:14px 34px;border-radius:999px;border:0;cursor:pointer;font-size:18px;font-weight:800;
+  background:linear-gradient(90deg,var(--acc),var(--accent-2));color:#1a1205;box-shadow:0 10px 40px color-mix(in srgb,var(--acc) 45%,transparent)}
+
+/* 2 — numeri e rarità */
+.counter{font-size:clamp(90px,15vw,220px);line-height:.95;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rbar{display:flex;width:min(820px,90%);height:22px;border-radius:12px;overflow:hidden;margin:26px auto 12px;background:rgba(255,255,255,.08)}
+.rbar span{width:0;transition:width 1.4s cubic-bezier(.2,.9,.2,1)}
+.rleg{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;font-size:16px}
+.rleg b{font-size:20px;margin-right:4px}
+.rleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:1px}
+
+/* 3 — mappa dei mesi */
+.mapw{width:min(1100px,94%);position:relative;margin-top:18px}
+.mapw svg{width:100%;height:auto;overflow:visible}
+.mapw .path{fill:none;stroke:var(--star);stroke-opacity:.75;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.sc.on .mapw .path{animation:draw 2.8s .4s ease-in-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mapw .shadow{fill:none;stroke:rgba(156,200,255,.12);stroke-width:8;stroke-linecap:round}
+.node{opacity:0;transform-box:fill-box;transform-origin:center}
+.sc.on .node{animation:pop .6s cubic-bezier(.2,1.4,.3,1) forwards}
+.mlab{font-size:15px;fill:rgba(255,255,255,.75);font-weight:700;text-anchor:middle}
+.mval{font-size:13px;fill:rgba(220,232,255,.85);font-weight:700;text-anchor:middle}
+.flag{position:absolute;transform:translate(-50%,-100%);opacity:0;white-space:nowrap}
+.sc.on .flag{animation:up .7s forwards;animation-delay:calc(var(--d) * 1s)}
+.flag .fb{padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);font-size:15px;text-align:left}
+.flag .fb b{display:block;font-size:17px}
+.flag.gold .fb{border-color:var(--accent-2);box-shadow:0 0 30px color-mix(in srgb,var(--accent-2) 35%,transparent)}
+.flag::after{content:'';display:block;width:2px;height:22px;margin:0 auto;background:linear-gradient(var(--accent-2),transparent)}
+
+/* 4 — giochi al 100% */
+.fan{position:relative;width:min(900px,95%);height:clamp(190px,30vh,290px);margin:28px auto 10px}
+.gcard{position:absolute;left:50%;top:50%;width:clamp(200px,22vw,300px);aspect-ratio:460/215;border-radius:12px;overflow:hidden;
+  border:2px solid rgba(255,215,120,.7);box-shadow:0 18px 40px rgba(0,0,0,.6);opacity:0;
+  transform:translate(-50%,-50%) rotate(0) translateY(60px)}
+.sc.on .gcard{animation:fanout 1s cubic-bezier(.2,1.1,.3,1) forwards;animation-delay:calc(.3s + var(--i) * .12s)}
+@keyframes fanout{to{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r))}}
+.gcard img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:10px 12px;font-weight:800;font-size:17px;text-align:left;
+  text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.gcard .p100{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:900;background:linear-gradient(90deg,#ffd76a,#ffb02e);color:#2a1a05}
+
+/* 5 — gioco dell'anno */
+.goty{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.goty .cov{background:linear-gradient(135deg,#3a1c1c,#0b0b12);width:min(520px,80vw);aspect-ratio:460/215;border-radius:16px;overflow:hidden;position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 2px var(--accent-2);transform:perspective(900px) rotateY(-12deg)}
+.sc.on .goty .cov{animation:tilt 6s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:perspective(900px) rotateY(-12deg)}to{transform:perspective(900px) rotateY(8deg)}}
+.goty .cov img{width:100%;height:100%;object-fit:cover}
+.goty .cov .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:42px}
+.stats{display:grid;gap:14px;text-align:left}
+.stat{padding:14px 20px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);min-width:260px}
+.stat b{display:block;font-size:30px;color:var(--accent-2)}
+.stat span{font-size:15px;color:rgba(255,255,255,.75)}
+
+/* 6 — obiettivo più raro */
+.gem{width:clamp(130px,18vh,180px);aspect-ratio:1;border-radius:22px;position:relative;margin:26px auto 22px;
+  background:linear-gradient(135deg,#3a2a08,#1a1204);border:3px solid #ffb02e;display:grid;place-items:center;font-size:64px;
+  box-shadow:0 0 0 6px rgba(255,176,46,.18),0 0 80px rgba(255,176,46,.55)}
+.gem::before{content:'';position:absolute;inset:-40%;z-index:-1;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent,rgba(255,200,80,.45),transparent 30%,rgba(255,200,80,.45),transparent 60%,rgba(255,200,80,.45),transparent 90%);
+  animation:spin 9s linear infinite;filter:blur(6px)}
+.pct{font-size:clamp(60px,9vw,130px);line-height:1;color:#ffcf5a;text-shadow:0 0 50px rgba(255,176,46,.6)}
+.leg{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;font-weight:900;letter-spacing:.2em;font-size:13px;
+  background:linear-gradient(90deg,#ffd76a,#ffb02e);color:#2a1a05}
+
+/* 7 — collezione */
+.cards3{display:flex;gap:26px;justify-content:center;align-items:flex-end;margin:28px 0 18px;perspective:1000px}
+.tcard{width:clamp(130px,14vw,190px);aspect-ratio:5/7;border-radius:14px;position:relative;transform-style:preserve-3d;opacity:0}
+.sc.on .tcard{animation:flipin 1.1s cubic-bezier(.2,1,.3,1) forwards;animation-delay:calc(.4s + var(--i) * .25s)}
+@keyframes flipin{0%{opacity:1;transform:rotateY(180deg) translateY(40px)}100%{opacity:1;transform:rotateY(0) translateY(var(--ty,0))}}
+.tcard .f{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;overflow:hidden;border:3px solid var(--rc);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 40%,#111),#0b0b12);box-shadow:0 0 40px color-mix(in srgb,var(--rc) 50%,transparent)}
+.tcard .f::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);
+  background-size:250% 100%;animation:shine 3.5s linear infinite}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+.tcard .ic{position:absolute;top:14%;left:50%;transform:translateX(-50%);font-size:clamp(40px,4vw,60px)}
+.tcard .nm{position:absolute;bottom:10%;left:8%;right:8%;font-size:14px;font-weight:800;text-align:center}
+.tcard .rr{position:absolute;bottom:3%;left:0;right:0;font-size:12px;letter-spacing:.2em;text-align:center;color:var(--rc);font-weight:900}
+.tcard .b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;transform:rotateY(180deg);
+  background:repeating-linear-gradient(45deg,#2a1d0b 0 10px,#33240e 10px 20px);border:3px solid #b08a3c}
+.cnums{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+/* 8 — amici */
+.race{width:min(820px,94%);display:grid;gap:10px;margin:24px auto 18px}
+.row{display:grid;grid-template-columns:46px 120px 1fr 74px;align-items:center;gap:12px;opacity:0}
+.sc.on .row{animation:up .6s forwards;animation-delay:calc(.3s + var(--i) * .12s)}
+.row img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.25)}
+.row .n{text-align:left;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{height:24px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden}
+.row .t b{display:block;height:100%;width:0;border-radius:12px;background:rgba(255,255,255,.35);transition:width 1.6s cubic-bezier(.2,.9,.2,1)}
+.row .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:17px}
+.row.me .n,.row.me .v{color:var(--accent-2)}
+.row.me .t b{background:linear-gradient(90deg,var(--acc),var(--accent-2));box-shadow:0 0 20px var(--acc)}
+.row.me img{border-color:var(--accent-2)}
+.row.riv .t b{background:#ff5d6c}
+.rival{display:inline-flex;gap:14px;align-items:center;padding:12px 22px;border-radius:16px;background:rgba(255,93,108,.14);border:1px solid rgba(255,93,108,.5);font-size:17px}
+.rival b{color:#ff8a95}
+
+/* 9 — classe */
+.classw{display:flex;gap:50px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.radar{width:min(380px,70vw)}
+.radar svg{width:100%;overflow:visible}
+.radar .poly{fill:color-mix(in srgb,var(--acc) 35%,transparent);stroke:var(--accent-2);stroke-width:3;transform-origin:200px 200px;transform:scale(0)}
+.sc.on .radar .poly{animation:grow 1.4s .5s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes grow{to{transform:scale(1)}}
+.radar .ax{font-size:15px;font-weight:700;fill:rgba(255,255,255,.8)}
+.radar .ax.top{fill:var(--accent-2)}
+.emblem{width:clamp(170px,22vh,230px);aspect-ratio:1;margin:0 auto 14px;position:relative}
+.emblem svg{width:100%;height:100%;filter:drop-shadow(0 0 30px color-mix(in srgb,var(--accent-2) 60%,transparent))}
+.cname{font-size:clamp(34px,4.4vw,60px);line-height:1.05}
+.ctext{max-width:430px;margin:12px auto 0}
+.reveal{opacity:0;filter:blur(14px);transform:scale(1.2)}
+.sc.on .reveal{animation:rev 1.3s 2.1s forwards}
+@keyframes rev{to{opacity:1;filter:none;transform:none}}
+.drum{font-size:20px;color:rgba(255,255,255,.7)}
+.sc.on .drum{animation:fadeout .5s 1.9s forwards}
+@keyframes fadeout{to{opacity:0}}
+
+/* 10 — carta-ritratto */
+.final{display:flex;gap:56px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pcard{width:clamp(270px,26vw,350px);border-radius:22px;position:relative;padding:12px;opacity:0;
+  background:linear-gradient(135deg,#ffe9a3,#c9902b 30%,#fff2c4 50%,#b07a1c 70%,#ffe29a);
+  box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 70px rgba(255,190,70,.45);transform-style:preserve-3d}
+.sc.on .pcard{animation:cardin 1.4s .3s cubic-bezier(.2,1.1,.3,1) forwards}
+@keyframes cardin{0%{opacity:0;transform:perspective(1000px) rotateY(-540deg) scale(.4)}100%{opacity:1;transform:perspective(1000px) rotateY(0) scale(1)}}
+.pcard .in{position:relative;border-radius:14px;overflow:hidden;background:#0d0b14;display:flex;flex-direction:column}
+.pcard .holo{position:absolute;inset:0;border-radius:22px;pointer-events:none;mix-blend-mode:color-dodge;opacity:.35;
+  background:linear-gradient(115deg,transparent 20%,#ff7ad9 35%,#7af0ff 45%,#ffe97a 55%,transparent 70%);background-size:300% 100%;animation:shine 5s linear infinite}
+.pcard .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:12px;font-weight:900;letter-spacing:.18em;color:#ffd76a}
+.pcard .pic{flex-shrink:0;position:relative;margin:0 12px;border-radius:10px;overflow:hidden;aspect-ratio:1;border:2px solid #ffd76a}
+.pcard .pic video,.pcard .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .pic .cls{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:800;letter-spacing:.12em;color:#ffd76a;text-transform:uppercase}
+.pcard .who{padding:10px 14px 4px;font-size:22px;font-weight:900;color:#fff;text-align:left}
+.pcard .ttl{padding:0 14px;font-size:13px;color:#cbb98f;text-align:left}
+.pcard .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 12px;margin-top:auto}
+.pcard .grid div{background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.25);border-radius:8px;padding:6px 8px;text-align:left}
+.pcard .grid b{display:block;font-size:18px;color:#ffe29a}
+.pcard .grid span{font-size:12px;color:#bfae86}
+.acts{display:grid;gap:12px;min-width:270px;text-align:left}
+.act{display:flex;align-items:center;gap:12px;padding:15px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(0,0,0,.45);color:#fff;font-size:17px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+.act:hover{background:rgba(255,255,255,.1)}
+.act.main{background:linear-gradient(90deg,#5865F2,#7983f5);border:0}
+.act small{display:block;font-weight:500;font-size:13px;opacity:.75}
+.acts{gap:9px}.act{padding:11px 18px;font-size:16px}
+.fmt{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.fmt span{font-size:13px;color:rgba(255,255,255,.6);margin-right:2px}
+.fmt button{flex:1;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.4);color:#fff;font-weight:700;font-size:14px;cursor:pointer;text-align:left}
+.fmt button small{display:block;font-weight:500;font-size:12px;opacity:.7}
+.fmt button.on{border-color:var(--accent-2);box-shadow:0 0 0 1px var(--accent-2) inset;background:color-mix(in srgb,var(--accent-2) 14%,rgba(0,0,0,.4))}
+
+
+#shp{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;gap:30px;flex-wrap:wrap}
+#shp.on{display:flex}
+#shp .x{position:absolute;top:16px;right:16px}
+.shimg{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7);
+  background:radial-gradient(80% 50% at 50% 30%,color-mix(in srgb,var(--acc) 40%,#120c08),#07060a 80%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
+.shimg.story{width:360px;height:640px;padding:30px 22px 18px}
+.shimg.sq{width:540px;height:540px;padding:26px;flex-direction:row;gap:5%;justify-content:center}
+.shimg .h{font-size:13px;letter-spacing:.3em;color:var(--accent-2);font-weight:800}
+.shimg .y{font-size:56px;line-height:1;margin:2px 0 4%}
+.shimg .pc{width:300px;zoom:.72;flex-shrink:0;opacity:1!important;animation:none!important;transform:none!important}
+.shimg.sq .pc{zoom:.74}
+.shimg.story .pc{zoom:.62}
+.shimg.sq .kv b{font-size:16px}
+.shimg.story .y{margin-bottom:3%}
+.shimg .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:5%}
+.shimg.sq .kv{width:46%;margin:0;align-content:center;grid-template-columns:1fr}
+.shimg .kv div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 8px}
+.shimg .kv b{display:block;font-size:20px;color:var(--accent-2)}.shimg .kv span{font-size:12px;color:rgba(255,255,255,.75)}
+.shimg .ft{margin-top:auto;font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.12em}
+.shimg.sq .ft{position:absolute;bottom:3%;left:0;right:0}
+.shcap{width:100%;text-align:center;color:rgba(255,255,255,.7);font-size:14px}
+
+@media (max-width:900px){.goty,.classw,.final{gap:24px}.row{grid-template-columns:40px 90px 1fr 60px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* 0.10.1 — real data */
+.gname{max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goty .cov .ph{font-size:20px;padding:12px;display:flex;align-items:flex-end}
+.gcard .ph{z-index:0}.gcard img{position:relative;z-index:1}
+.gem img{width:72%;height:72%;border-radius:12px;object-fit:cover}
+.tcard{width:clamp(140px,14vw,190px)}.tcard.big{width:clamp(160px,16vw,220px);--ty:-24px}
+.tcard .art{position:absolute;left:8%;right:8%;top:7%;aspect-ratio:460/215;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 50%,#111),#0b0b12);border:1px solid rgba(255,255,255,.2)}
+.tcard .art img{width:100%;height:100%;object-fit:cover;display:block}
+.tcard .nm{bottom:auto;top:44%;font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tcard .gm{position:absolute;bottom:14%;left:8%;right:8%;font-size:12px;color:rgba(255,255,255,.7);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:8px}
+.row .avw{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;background:#1a1f33}
+.row.me .avw{border-color:var(--accent-2)}
+.row .avw img,.row .avw video,.row .avw svg,.row .avw .sav{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.row .avw .sav>*{width:100%;height:100%;object-fit:cover}
+.row .ini{font-weight:800;font-size:18px}
+.pcard .pic svg{width:100%;height:100%;display:block}
+.pcard .pic .nopic{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#1b2350,#0b0d1e)}.pcard .pic .nopic svg{width:70%;height:70%}
+.pcard.epi{background:linear-gradient(135deg,#e2c4ff,#7d3fd1 30%,#f0e0ff 50%,#6a2fbf 70%,#d9b8ff);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 70px rgba(182,109,255,.45)}
+.pcard.rar{background:linear-gradient(135deg,#bfe3ff,#2f7fd6 30%,#e3f2ff 50%,#2462b0 70%,#b5dcff);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 70px rgba(74,168,255,.45)}
+.pcard.epi .top,.pcard.epi .pic .cls,.pcard.epi .grid b{color:#e2c4ff}.pcard.epi .pic{border-color:#d6b0ff}
+.pcard.rar .top,.pcard.rar .pic .cls,.pcard.rar .grid b{color:#bfe3ff}.pcard.rar .pic{border-color:#8cc8ff}
+.act.ghost{cursor:default;background:rgba(0,0,0,.25);font-weight:600}
+.shacts{display:flex;flex-direction:column;gap:10px;min-width:280px;max-width:340px}
+#shp{flex-wrap:wrap;align-content:center}
+#shp .shcap{width:100%}
+#shp.cap .shcap,#shp.cap .shacts,#shp.cap .x{visibility:hidden}
+.shimg.sq{flex-direction:row}.shimg .sqr{width:46%;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.shimg .sqr .kv{width:100%;grid-template-columns:1fr 1fr;margin:0}
+.shimg .kv b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:70px;transform:translate(-50%,20px);z-index:60;padding:12px 20px;border-radius:14px;background:rgba(10,14,30,.92);border:1px solid rgba(255,255,255,.18);
+  font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.ok{border-color:#4fd18b}#toast.ko{border-color:#ff5d6c}
+#wait{opacity:.7}
+</style>
+</head>
+<body>
+<div id="ybg">
+  <svg class="orr" viewBox="0 0 1000 1000" fill="none" stroke="#f0c46a">
+    <g class="o1"><circle cx="500" cy="500" r="470" stroke-width="2"/><circle cx="500" cy="500" r="455" stroke-width="1" stroke-dasharray="2 14"/><circle cx="500" cy="30" r="14" fill="#9cc8ff" stroke="none"/></g>
+    <g class="o2"><circle cx="500" cy="500" r="360" stroke-width="2"/><circle cx="860" cy="500" r="22" fill="#f0c46a" stroke="none"/><circle cx="500" cy="500" r="330" stroke-width="1" stroke-dasharray="1 8"/></g>
+    <g class="o3"><circle cx="500" cy="500" r="230" stroke-width="2.5"/><circle cx="270" cy="500" r="12" fill="#ffe3a1" stroke="none"/><path d="M500 260v-30M500 740v30M260 500h-30M740 500h30" stroke-width="3"/></g>
+    <circle cx="500" cy="500" r="60" stroke-width="3"/><circle cx="500" cy="500" r="26" fill="#f0c46a" stroke="none" opacity=".6"/>
+  </svg>
+  <div class="clouds"></div>
+</div>
+<div id="veil"></div><div id="glow"></div><canvas id="sp"></canvas>
+<div id="bars"></div>
+<div class="tool l"><button class="tbtn wide" id="bx">✕ <span id="bxt"></span></button></div>
+<div class="tool r"><button class="tbtn" id="bm">♪</button><button class="tbtn" id="bp">❚❚</button></div>
+<div class="brand" id="brand"></div>
+<div class="hint" id="hint"></div>
+<div id="toast"></div>
+<div id="shp"><button class="tbtn x" id="shx">✕</button><div class="shcap" id="shcap"></div><div class="shimg story" id="shi"></div>
+  <div class="shacts" id="shacts"></div></div>
+<div id="stage"><section class="sc on" data-t="0"><div class="sub" id="wait"></div></section></div>
+<script src="social.js"></script>
+<script src="nav.js"></script>
+<script>
+/* Fanfara 0.10.1 — «Cronache»: the story of a player's year (chapters, then the year card to share).
+   Data: window.fanfaraInit(payload) — the same payload as the Collection (items with unlock time and global %,
+   games with unlocked/total); window.fanfaraAccount(state) — name and avatar; window.fanfaraFriends(board).
+   Each year has its own look: 2026 = «L'Osservatorio», drawn in code (sharp at any size).
+   The summary of the year is saved on the account (POST /s/chron) and shown in the profile. */
+(function(){
+  var HOST=!!(window.chrome && window.chrome.webview);
+  function post(o){ if(HOST){ try{ window.chrome.webview.postMessage(JSON.stringify(o)); }catch(e){} } }
+  var L5=function(it,en,fr,de,es){ return {it:it,en:en,fr:fr,de:de,es:es}; };
+  var STR={
+    wait:L5('Sto preparando le tue Cronache…','Preparing your Chronicles…','Préparation de tes Chroniques…','Deine Chroniken werden vorbereitet…','Preparando tus Crónicas…'),
+    brand:L5('Fanfara · Cronache {y} · L’Osservatorio','Fanfara · Chronicles {y} · The Observatory','Fanfara · Chroniques {y} · L’Observatoire','Fanfara · Chroniken {y} · Das Observatorium','Fanfara · Crónicas {y} · El Observatorio'),
+    hint:L5('clic o → per andare avanti','click or → to go on','clic ou → pour continuer','Klick oder → für weiter','clic o → para seguir'),
+    close:L5('Chiudi','Close','Fermer','Schließen','Cerrar'), pause:L5('Pausa','Pause','Pause','Pause','Pausa'), musOff:L5('Togli la musica','Music off','Couper la musique','Musik aus','Quitar la música'), musOn:L5('Metti la musica','Music on','Remettre la musique','Musik an','Poner la música'),
+    k0:L5('Le tue cronache','Your chronicles','Tes chroniques','Deine Chroniken','Tus crónicas'),
+    s0:L5('Dodici mesi di obiettivi, fanfare e carte. Ecco com’è andata{n}.','Twelve months of achievements, fanfares and cards. Here is how it went{n}.','Douze mois de succès, de fanfares et de cartes. Voici comment ça s’est passé{n}.','Zwölf Monate voller Erfolge, Fanfaren und Karten. So ist es gelaufen{n}.','Doce meses de logros, fanfarrias y cartas. Así te ha ido{n}.'),
+    start:L5('▶ Inizia','▶ Start','▶ Commencer','▶ Los geht’s','▶ Empezar'),
+    k1:L5('Quest’anno hai sbloccato','This year you unlocked','Cette année tu as débloqué','Dieses Jahr hast du freigeschaltet','Este año has desbloqueado'),
+    ach:L5('obiettivi','achievements','succès','Erfolge','logros'),
+    s1:L5('Sono <b class="acc">{d} al giorno</b>, e per ognuno è partita una fanfara. Ecco di che rarità:','That is <b class="acc">{d} a day</b>, and each one got its fanfare. Here is how rare they were:','Soit <b class="acc">{d} par jour</b>, et chacun a eu sa fanfare. Voici leur rareté :','Das sind <b class="acc">{d} pro Tag</b>, und jeder bekam seine Fanfare. So selten waren sie:','Son <b class="acc">{d} al día</b>, y cada uno tuvo su fanfarria. Así de raros fueron:'),
+    rar1:{it:['COMUNE','NON COMUNE','RARO','EPICO','LEGGENDARIO'],en:['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'],fr:['COMMUN','PEU COMMUN','RARE','ÉPIQUE','LÉGENDAIRE'],de:['GEWÖHNLICH','UNGEWÖHNLICH','SELTEN','EPISCH','LEGENDÄR'],es:['COMÚN','POCO COMÚN','RARO','ÉPICO','LEGENDARIO']},
+    rar:{it:['Comuni','Non comuni','Rari','Epici','Leggendari'],en:['Common','Uncommon','Rare','Epic','Legendary'],fr:['Communs','Peu communs','Rares','Épiques','Légendaires'],de:['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär'],es:['Comunes','Poco comunes','Raros','Épicos','Legendarios']},
+    k2:L5('Dodici mesi, dodici stelle','Twelve months, twelve stars','Douze mois, douze étoiles','Zwölf Monate, zwölf Sterne','Doce meses, doce estrellas'),
+    t2:L5('Le costellazioni del tuo anno','The constellations of your year','Les constellations de ton année','Die Sternbilder deines Jahres','Las constelaciones de tu año'),
+    gold:L5('👑 Il mese d’oro','👑 Your golden month','👑 Ton mois d’or','👑 Dein goldener Monat','👑 Tu mes de oro'),
+    first:L5('🏁 Primo 100%','🏁 First 100%','🏁 Premier 100 %','🏁 Erste 100 %','🏁 Primer 100 %'),
+    streak:L5('🔥 Serie record','🔥 Record streak','🔥 Série record','🔥 Rekordserie','🔥 Racha récord'),
+    days:L5('{n} giorni di fila','{n} days in a row','{n} jours d’affilée','{n} Tage am Stück','{n} días seguidos'),
+    nach:L5('{n} obiettivi','{n} achievements','{n} succès','{n} Erfolge','{n} logros'),
+    k3:L5('Portati fino in fondo','All the way to the end','Jusqu’au bout','Bis zum Schluss','Hasta el final'),
+    t3:L5('<span class="acc">{n}</span> giochi al 100%','<span class="acc">{n}</span> games at 100%','<span class="acc">{n}</span> jeux à 100 %','<span class="acc">{n}</span> Spiele auf 100 %','<span class="acc">{n}</span> juegos al 100 %'),
+    t3one:L5('<span class="acc">1</span> gioco al 100%','<span class="acc">1</span> game at 100%','<span class="acc">1</span> jeu à 100 %','<span class="acc">1</span> Spiel auf 100 %','<span class="acc">1</span> juego al 100 %'),
+    s3:L5('Il più veloce: <b class="acc">{a}</b>, in <b>{ad}</b>. Il più lungo: <b class="acc">{b}</b>, dopo <b>{bd}</b>.','Fastest: <b class="acc">{a}</b>, in <b>{ad}</b>. Longest: <b class="acc">{b}</b>, after <b>{bd}</b>.','Le plus rapide : <b class="acc">{a}</b>, en <b>{ad}</b>. Le plus long : <b class="acc">{b}</b>, après <b>{bd}</b>.','Am schnellsten: <b class="acc">{a}</b>, in <b>{ad}</b>. Am längsten: <b class="acc">{b}</b>, nach <b>{bd}</b>.','El más rápido: <b class="acc">{a}</b>, en <b>{ad}</b>. El más largo: <b class="acc">{b}</b>, tras <b>{bd}</b>.'),
+    s3one:L5('<b class="acc">{a}</b>, completato in <b>{ad}</b>.','<b class="acc">{a}</b>, completed in <b>{ad}</b>.','<b class="acc">{a}</b>, terminé en <b>{ad}</b>.','<b class="acc">{a}</b>, abgeschlossen in <b>{ad}</b>.','<b class="acc">{a}</b>, completado en <b>{ad}</b>.'),
+    dN:L5('{n} giorni','{n} days','{n} jours','{n} Tagen','{n} días'), d1:L5('1 giorno','1 day','1 jour','1 Tag','1 día'),
+    mN:L5('{n} mesi','{n} months','{n} mois','{n} Monaten','{n} meses'),
+    k4:L5('Il tuo gioco dell’anno','Your game of the year','Ton jeu de l’année','Dein Spiel des Jahres','Tu juego del año'),
+    g1:L5('obiettivi sbloccati qui ({p}% del tuo anno)','achievements unlocked here ({p}% of your year)','succès débloqués ici ({p} % de ton année)','Erfolge hier freigeschaltet ({p} % deines Jahres)','logros desbloqueados aquí ({p} % de tu año)'),
+    g2:L5('il mese in cui non l’hai mollato','the month you couldn’t put it down','le mois où tu ne l’as pas lâché','der Monat, in dem du nicht aufhören konntest','el mes en que no lo soltaste'),
+    g3:L5('completato il {d}','completed on {d}','terminé le {d}','abgeschlossen am {d}','completado el {d}'),
+    g3b:L5('del gioco completato','of the game completed','du jeu terminé','des Spiels geschafft','del juego completado'),
+    k5:L5('Il tuo trofeo più raro','Your rarest trophy','Ton trophée le plus rare','Deine seltenste Trophäe','Tu trofeo más raro'),
+    s5a:L5('{g} · sbloccato il {d}','{g} · unlocked on {d}','{g} · débloqué le {d}','{g} · freigeschaltet am {d}','{g} · desbloqueado el {d}'),
+    s5b:L5('dei giocatori ce l’ha. Sei in compagnia di pochissimi.','of players have it. You are in very small company.','des joueurs l’ont. Tu es en très petit comité.','der Spieler haben ihn. Du bist in sehr kleiner Gesellschaft.','de los jugadores lo tiene. Estás en muy poca compañía.'),
+    k6:L5('La tua collezione','Your collection','Ta collection','Deine Sammlung','Tu colección'),
+    t6:L5('<span class="acc">{n}</span> carte nuove','<span class="acc">{n}</span> new cards','<span class="acc">{n}</span> nouvelles cartes','<span class="acc">{n}</span> neue Karten','<span class="acc">{n}</span> cartas nuevas'),
+    c1:L5('leggendarie','legendary','légendaires','legendär','legendarias'), c2:L5('epiche','epic','épiques','episch','épicas'), c3:L5('album completati','albums completed','albums terminés','Alben vollständig','álbumes completados'),
+    k7:L5('Tra amici','Among friends','Entre amis','Unter Freunden','Entre amigos'),
+    t7:L5('Sei <span class="acc">{r}°</span> su {n} nella classifica degli amici','You are <span class="acc">#{r}</span> of {n} on the friends board','Tu es <span class="acc">{r}e</span> sur {n} chez tes amis','Du bist <span class="acc">{r}.</span> von {n} unter Freunden','Eres <span class="acc">{r}.º</span> de {n} entre tus amigos'),
+    you:L5('Tu','You','Toi','Du','Tú'), g100:L5('giochi al 100%','games at 100%','jeux à 100 %','Spiele auf 100 %','juegos al 100 %'),
+    riv:L5('Il tuo rivale è <b>{n}</b>: ti supera di <b>{d}</b> {u}. Rivincita nel {y}?','Your rival is <b>{n}</b>: ahead of you by <b>{d}</b> {u}. Rematch in {y}?','Ton rival est <b>{n}</b> : il te devance de <b>{d}</b> {u}. Revanche en {y} ?','Dein Rivale ist <b>{n}</b>: <b>{d}</b> {u} vor dir. Revanche {y}?','Tu rival es <b>{n}</b>: te supera por <b>{d}</b> {u}. ¿Revancha en {y}?'),
+    lead:L5('Sei in testa! <b>{n}</b> ti insegue a <b>{d}</b> {u}.','You are in the lead! <b>{n}</b> is <b>{d}</b> {u} behind.','Tu es en tête ! <b>{n}</b> te suit à <b>{d}</b> {u}.','Du führst! <b>{n}</b> ist <b>{d}</b> {u} hinter dir.','¡Vas en cabeza! <b>{n}</b> te sigue a <b>{d}</b> {u}.'),
+    gu1:L5('gioco','game','jeu','Spiel','juego'), guN:L5('giochi','games','jeux','Spiele','juegos'),
+    k8:L5('Il tuo modo di giocare','Your way of playing','Ta façon de jouer','Deine Art zu spielen','Tu forma de jugar'),
+    drum:L5('La tua classe è…','Your class is…','Ta classe est…','Deine Klasse ist…','Tu clase es…'),
+    ax:{it:['Rarità','Completamento','Collezione','Esplorazione','Costanza'],en:['Rarity','Completion','Collection','Exploration','Consistency'],fr:['Rareté','Complétion','Collection','Exploration','Régularité'],de:['Seltenheit','Abschluss','Sammlung','Entdeckung','Ausdauer'],es:['Rareza','Completado','Colección','Exploración','Constancia']},
+    cls:{
+      rare:L5('Cacciatore di rarità','Rarity hunter','Chasseur de raretés','Raritätenjäger','Cazador de rarezas'),
+      comp:L5('Completista','Completionist','Complétionniste','Komplettierer','Completista'),
+      coll:L5('Collezionista','Collector','Collectionneur','Sammler','Coleccionista'),
+      expl:L5('Esploratore','Explorer','Explorateur','Entdecker','Explorador'),
+      mara:L5('Maratoneta','Marathoner','Marathonien','Marathonläufer','Maratoniano')},
+    clsd:{
+      rare:L5('Non ti accontenti dei trofei facili: il <b>{x}%</b> dei tuoi obiettivi lo ha meno del 10% dei giocatori.','Easy trophies are not enough for you: <b>{x}%</b> of your achievements are owned by under 10% of players.','Les trophées faciles ne te suffisent pas : <b>{x} %</b> de tes succès sont détenus par moins de 10 % des joueurs.','Leichte Trophäen reichen dir nicht: <b>{x} %</b> deiner Erfolge haben weniger als 10 % der Spieler.','Los trofeos fáciles no te bastan: el <b>{x} %</b> de tus logros lo tiene menos del 10 % de los jugadores.'),
+      comp:L5('Quello che inizi lo finisci: <b>{x}</b> giochi portati al 100%.','What you start, you finish: <b>{x}</b> games taken to 100%.','Ce que tu commences, tu le finis : <b>{x}</b> jeux à 100 %.','Was du anfängst, bringst du zu Ende: <b>{x}</b> Spiele auf 100 %.','Lo que empiezas lo terminas: <b>{x}</b> juegos al 100 %.'),
+      coll:L5('Le carte rare non ti sfuggono: <b>{x}</b> epiche e leggendarie quest’anno.','Rare cards never get away: <b>{x}</b> epic and legendary ones this year.','Les cartes rares ne t’échappent pas : <b>{x}</b> épiques et légendaires cette année.','Seltene Karten entgehen dir nicht: <b>{x}</b> epische und legendäre dieses Jahr.','Las cartas raras no se te escapan: <b>{x}</b> épicas y legendarias este año.'),
+      expl:L5('Sempre in cerca di mondi nuovi: obiettivi in <b>{x}</b> giochi diversi.','Always looking for new worlds: achievements in <b>{x}</b> different games.','Toujours en quête de nouveaux mondes : des succès dans <b>{x}</b> jeux différents.','Immer auf der Suche nach neuen Welten: Erfolge in <b>{x}</b> verschiedenen Spielen.','Siempre buscando mundos nuevos: logros en <b>{x}</b> juegos distintos.'),
+      mara:L5('Costanza da campione: <b>{x}</b> giorni di gioco, con una serie di <b>{s}</b> di fila.','A champion’s consistency: <b>{x}</b> days of play, with a streak of <b>{s}</b> in a row.','Une régularité de champion : <b>{x}</b> jours de jeu, avec une série de <b>{s}</b> d’affilée.','Ausdauer eines Champions: <b>{x}</b> Spieltage, mit einer Serie von <b>{s}</b> am Stück.','Constancia de campeón: <b>{x}</b> días de juego, con una racha de <b>{s}</b> seguidos.')},
+    k9:L5('La tua carta del {y}','Your {y} card','Ta carte {y}','Deine Karte {y}','Tu carta de {y}'),
+    tier:{leg:L5('★ LEGGENDARIA','★ LEGENDARY','★ LÉGENDAIRE','★ LEGENDÄR','★ LEGENDARIA'),epi:L5('◆ EPICA','◆ EPIC','◆ ÉPIQUE','◆ EPISCH','◆ ÉPICA'),rar:L5('● RARA','● RARE','● RARE','● SELTEN','● RARA')},
+    fr:L5('{r}° tra gli amici','#{r} among friends','{r}e entre amis','{r}. unter Freunden','{r}.º entre amigos'),
+    tot100:L5('{n} giochi al 100% in tutto','{n} games at 100% overall','{n} jeux à 100 % au total','{n} Spiele auf 100 % insgesamt','{n} juegos al 100 % en total'),
+    gp1:L5('obiettivi','achievements','succès','Erfolge','logros'), gp2:L5('giochi al 100%','games at 100%','jeux à 100 %','Spiele auf 100 %','juegos al 100 %'),
+    gp3:L5('il più raro','the rarest','le plus rare','der seltenste','el más raro'), gp4:L5('giorni di gioco','days of play','jours de jeu','Spieltage','días de juego'),
+    fmt:L5('Formato','Format','Format','Format','Formato'),
+    story:L5('📱 Storia 9:16','📱 Story 9:16','📱 Story 9:16','📱 Story 9:16','📱 Historia 9:16'), storyS:L5('WhatsApp, Instagram, Telegram','WhatsApp, Instagram, Telegram','WhatsApp, Instagram, Telegram','WhatsApp, Instagram, Telegram','WhatsApp, Instagram, Telegram'),
+    sq:L5('⬛ Quadrata','⬛ Square','⬛ Carrée','⬛ Quadratisch','⬛ Cuadrada'), sqS:L5('post e chat','posts and chats','posts et discussions','Posts und Chats','publicaciones y chats'),
+    share:L5('📤 Condividi l’immagine…','📤 Share the picture…','📤 Partager l’image…','📤 Bild teilen…','📤 Compartir la imagen…'), shareS:L5('Discord, WhatsApp, Telegram e gli altri','Discord, WhatsApp, Telegram and others','Discord, WhatsApp, Telegram et les autres','Discord, WhatsApp, Telegram und andere','Discord, WhatsApp, Telegram y los demás'),
+    back:L5('← Torna a Fanfara','← Back to Fanfara','← Retour à Fanfara','← Zurück zu Fanfara','← Volver a Fanfara'),
+    again:L5('↺ Rivedi dall’inizio','↺ Watch again','↺ Revoir','↺ Nochmal ansehen','↺ Ver de nuevo'),
+    prof:L5('👤 Nel tuo profilo','👤 In your profile','👤 Dans ton profil','👤 In deinem Profil','👤 En tu perfil'), profS:L5('le Cronache restano lì, anche per gli amici','the Chronicles stay there, for friends too','les Chroniques y restent, aussi pour tes amis','die Chroniken bleiben dort, auch für Freunde','las Crónicas se quedan ahí, también para tus amigos'),
+    profNo:L5('Crea il profilo Fanfara per tenerle nel profilo','Create a Fanfara profile to keep them in your profile','Crée un profil Fanfara pour les garder dans ton profil','Erstelle ein Fanfara-Profil, um sie dort zu behalten','Crea un perfil de Fanfara para guardarlas en tu perfil'),
+    cap:L5('Ecco l’immagine. Scegli dove mandarla:','Here is the picture. Choose where to send it:','Voici l’image. Choisis où l’envoyer :','Hier ist das Bild. Wähle, wohin es gehen soll:','Aquí está la imagen. Elige dónde enviarla:'),
+    dsc:L5('💬 Discord','💬 Discord','💬 Discord','💬 Discord','💬 Discord'), dscS:L5('nel canale vetrina di Fanfara','in the Fanfara showcase channel','dans le salon vitrine de Fanfara','im Fanfara-Schaukasten-Kanal','en el canal escaparate de Fanfara'),
+    cpy:L5('📋 Copia l’immagine','📋 Copy the picture','📋 Copier l’image','📋 Bild kopieren','📋 Copiar la imagen'), cpyS:L5('poi Ctrl+V in WhatsApp, Telegram o qualsiasi chat','then Ctrl+V in WhatsApp, Telegram or any chat','puis Ctrl+V dans WhatsApp, Telegram ou n’importe quel chat','dann Strg+V in WhatsApp, Telegram oder jedem Chat','luego Ctrl+V en WhatsApp, Telegram o cualquier chat'),
+    sav:L5('🖼️ Salva l’immagine','🖼️ Save the picture','🖼️ Enregistrer l’image','🖼️ Bild speichern','🖼️ Guardar la imagen'), savS:L5('in Immagini › Fanfara, da mandare dove vuoi','in Pictures › Fanfara, to send anywhere','dans Images › Fanfara, à envoyer où tu veux','in Bilder › Fanfara, zum Versenden überallhin','en Imágenes › Fanfara, para enviarla donde quieras'),
+    okC:L5('Copiata! Ora incollala con Ctrl+V dove vuoi.','Copied! Now paste it with Ctrl+V anywhere.','Copiée ! Colle-la avec Ctrl+V où tu veux.','Kopiert! Jetzt mit Strg+V einfügen.','¡Copiada! Pégala con Ctrl+V donde quieras.'),
+    okS:L5('Salvata in Immagini › Fanfara.','Saved in Pictures › Fanfara.','Enregistrée dans Images › Fanfara.','In Bilder › Fanfara gespeichert.','Guardada en Imágenes › Fanfara.'),
+    okD:L5('Pubblicata nella vetrina su Discord!','Posted to the Discord showcase!','Publiée dans la vitrine Discord !','Im Discord-Schaukasten gepostet!','¡Publicada en el escaparate de Discord!'),
+    eAl:L5('Le Cronache di quest’anno sono già nella vetrina.','This year’s Chronicles are already in the showcase.','Les Chroniques de cette année sont déjà dans la vitrine.','Die Chroniken dieses Jahres sind schon im Schaukasten.','Las Crónicas de este año ya están en el escaparate.'),
+    eAu:L5('Per Discord serve il profilo Fanfara: crealo dal Profilo.','Discord needs a Fanfara profile: create it from Profile.','Discord nécessite un profil Fanfara : crée-le depuis Profil.','Für Discord brauchst du ein Fanfara-Profil: erstelle es unter Profil.','Discord necesita un perfil de Fanfara: créalo desde Perfil.'),
+    eGen:L5('Non è riuscito, riprova tra poco.','That didn’t work, try again shortly.','Ça n’a pas marché, réessaie bientôt.','Das hat nicht geklappt, versuch es gleich nochmal.','No ha funcionado, inténtalo en un rato.'),
+    foot:L5('FANFARA · fai suonare i tuoi obiettivi','FANFARA · make your achievements sing','FANFARA · fais sonner tes succès','FANFARA · lass deine Erfolge erklingen','FANFARA · haz sonar tus logros'),
+    kvG:L5('il mese d’oro','golden month','mois d’or','goldener Monat','mes de oro'), kvY:L5('gioco dell’anno','game of the year','jeu de l’année','Spiel des Jahres','juego del año'),
+    kvS:L5('serie record','record streak','série record','Rekordserie','racha récord'), kvC:L5('la mia classe','my class','ma classe','meine Klasse','mi clase'),
+    myC:L5('LE MIE CRONACHE','MY CHRONICLES','MES CHRONIQUES','MEINE CHRONIKEN','MIS CRÓNICAS'),
+    none:L5('Nel {y} non hai ancora sbloccato obiettivi su questo PC.','In {y} you haven’t unlocked achievements on this PC yet.','En {y} tu n’as pas encore débloqué de succès sur ce PC.','{y} hast du auf diesem PC noch keine Erfolge freigeschaltet.','En {y} aún no has desbloqueado logros en este PC.'),
+    noneS:L5('Gioca e torna qui: le Cronache si scrivono da sole.','Play and come back: the Chronicles write themselves.','Joue et reviens : les Chroniques s’écrivent toutes seules.','Spiel und komm zurück: die Chroniken schreiben sich selbst.','Juega y vuelve: las Crónicas se escriben solas.')
+  };
+  var LANG='it', LOC='it-IT', LOCMAP={it:'it-IT',en:'en-GB',fr:'fr-FR',de:'de-DE',es:'es-ES'};
+  function t(k){ var v=STR[k]; return v ? (v[LANG]||v.it) : k; }
+  function tf(k,o){ return String(t(k)).replace(/\{(\w+)\}/g,function(_,x){ return o && o[x]!=null ? o[x] : ''; }); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function num(n){ return Number(n||0).toLocaleString(LOC); }
+  function pct(p){ return (p<10? p.toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1}) : Math.round(p).toLocaleString(LOC))+'%'; }
+  function dLong(ts){ try{ return new Date(ts*1000).toLocaleDateString(LOC,{day:'numeric',month:'long'}); }catch(e){ return ''; } }
+  function mName(i,long){ try{ return new Date(2026,i,15).toLocaleDateString(LOC,{month:long?'long':'short'}).replace('.',''); }catch(e){ return String(i+1); } }
+  function cap1(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
+  function hdr(appid){ var fa=window.FAN_ART&&window.FAN_ART[appid]; return (fa&&fa.header)||'https://cdn.cloudflare.steamstatic.com/steam/apps/'+appid+'/header.jpg'; }
+  function dur(days){ if(days<1) return t('d1'); if(days<61) return days===1?t('d1'):tf('dN',{n:days}); return tf('mN',{n:Math.round(days/30.4)}); }
+  function tierIdx(p){ if(p==null) return 0; if(p<1)return 4; if(p<5)return 3; if(p<10)return 2; if(p<40)return 1; return 0; }
+  var RCOL=['#9aa3b5','#4fd18b','#4aa8ff','#b66dff','#ffb02e'];
+
+  /* ---------------- the year ---------------- */
+  var Q=new URLSearchParams(location.search), NOW=new Date();
+  var Y=+(Q.get('y')||0) || (NOW.getMonth()===11 ? NOW.getFullYear() : NOW.getFullYear()-1);
+  var DATA=null, ACC=null, FR=null, ST=null, SAVED=false;
+
+  function compute(p){
+    var y0=new Date(Y,0,1).getTime()/1000, y1=new Date(Y+1,0,1).getTime()/1000;
+    var all=(p.items||[]).filter(function(r){ return r && r.unlock>0; });
+    var yi=all.filter(function(r){ return r.unlock>=y0 && r.unlock<y1; });
+    var S={y:Y, n:yi.length};
+    if(!yi.length) return S;
+    var endTs=Math.min(Date.now()/1000, y1), daysSoFar=Math.max(1, Math.ceil((endTs-y0)/86400));
+    S.perDay=(yi.length/daysSoFar);
+    S.tiers=[0,0,0,0,0]; yi.forEach(function(r){ S.tiers[tierIdx(r.p)]++; });
+    S.months=[0,0,0,0,0,0,0,0,0,0,0,0]; yi.forEach(function(r){ S.months[new Date(r.unlock*1000).getMonth()]++; });
+    S.gold=S.months.indexOf(Math.max.apply(null,S.months));
+    // games
+    var GN={}; (p.games||[]).forEach(function(g){ if(g&&g.appid) GN[g.appid]=g; });
+    var by={}; yi.forEach(function(r){ var k=r.appid||r.game; if(!by[k]) by[k]={appid:r.appid, name:(GN[r.appid]&&GN[r.appid].n)||r.game||'', n:0, m:[0,0,0,0,0,0,0,0,0,0,0,0]}; by[k].n++; by[k].m[new Date(r.unlock*1000).getMonth()]++; });
+    var games=Object.keys(by).map(function(k){ return by[k]; });
+    S.distinct=games.length;
+    games.sort(function(a,b){ return b.n-a.n; });
+    S.goty=games[0]; S.goty.month=S.goty.m.indexOf(Math.max.apply(null,S.goty.m));
+    // completions: games at 100% whose last unlock falls in the year
+    var first={}, last={};
+    all.forEach(function(r){ if(!r.appid) return; if(!first[r.appid]||r.unlock<first[r.appid]) first[r.appid]=r.unlock; if(!last[r.appid]||r.unlock>last[r.appid]) last[r.appid]=r.unlock; });
+    S.done=[];
+    Object.keys(GN).forEach(function(id){ var g=GN[id]; if(g.t>0 && g.u>=g.t && last[id]>=y0 && last[id]<y1) S.done.push({appid:+id, name:g.n||'', end:last[id], days:Math.max(0,Math.round((last[id]-first[id])/86400))}); });
+    S.done.sort(function(a,b){ return a.end-b.end; });
+    S.firstDone=S.done[0]||null;
+    if(S.goty){ var gd=S.done.filter(function(d){ return d.appid===S.goty.appid; })[0]; S.goty.done=gd||null; var gg=GN[S.goty.appid]; S.goty.pct=gg&&gg.t? Math.floor(100*gg.u/gg.t):null; }
+    // rarest
+    var withP=yi.filter(function(r){ return r.p!=null; }).sort(function(a,b){ return a.p-b.p; });
+    S.rarest=withP[0]||null; S.top=withP.slice(0,3);
+    // days and streak
+    var dayset={}; yi.forEach(function(r){ var d=new Date(r.unlock*1000); dayset[d.getFullYear()*10000+d.getMonth()*100+d.getDate()]=d; });
+    var keys=Object.keys(dayset).map(function(k){ var d=dayset[k]; return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/86400000); }).sort(function(a,b){ return a-b; });
+    S.active=keys.length; var best=1, cur=1, bestEnd=keys[0];
+    for(var i=1;i<keys.length;i++){ if(keys[i]===keys[i-1]+1){ cur++; if(cur>best){ best=cur; bestEnd=keys[i]; } } else cur=1; }
+    S.streak=best; S.streakMonth=new Date(bestEnd*86400000+43200000).getMonth();
+    // class axes 0–100
+    var rareShare=yi.filter(function(r){ return r.p!=null && r.p<10; }).length/yi.length;
+    S.rareShare=Math.round(rareShare*100);
+    S.ax=[ Math.min(100,Math.round(rareShare*300)), Math.min(100,S.done.length*14), Math.min(100,(S.tiers[3]+S.tiers[4])*3),
+           Math.min(100,S.distinct*5), Math.min(100,Math.round(S.active/daysSoFar*250)) ];
+    var KEYS=['rare','comp','coll','expl','mara'], bi=0; S.ax.forEach(function(v,i){ if(v>S.ax[bi]) bi=i; });
+    S.cls=KEYS[bi];
+    var avg=S.ax.reduce(function(a,b){ return a+b; },0)/5;
+    S.tier= avg>=65?'leg':(avg>=35?'epi':'rar');
+    S.p100all=(p.games||[]).filter(function(g){ return g && g.t>0 && g.u>=g.t; }).length;
+    return S;
+  }
+
+  /* ---------------- chapters ---------------- */
+  var CH=[];   // {id, html(), t (seconds, 0 = wait), glow, enter(el), skip()}
+  function emblem(k){
+    var inner={
+      rare:'<path d="M100 48 L126 92 L100 156 L74 92 Z" fill="url(#ge)"/><path d="M100 48 L113 92 L100 156 Z" fill="rgba(255,255,255,.35)"/>',
+      comp:'<path d="M78 52v104" stroke="url(#ge)" stroke-width="7" stroke-linecap="round"/><path d="M82 56h52l-12 20 12 20H82z" fill="url(#ge)"/><path d="M96 56v40M110 56v40" stroke="rgba(0,0,0,.35)" stroke-width="4"/>',
+      coll:'<rect x="66" y="62" width="44" height="62" rx="6" fill="rgba(255,255,255,.25)" stroke="url(#ge)" stroke-width="3" transform="rotate(-14 88 93)"/><rect x="90" y="62" width="44" height="62" rx="6" fill="url(#ge)" transform="rotate(12 112 93)"/><path d="M112 82l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="rgba(0,0,0,.45)" transform="rotate(12 112 93)"/>',
+      expl:'<circle cx="100" cy="100" r="42" fill="none" stroke="url(#ge)" stroke-width="5"/><path d="M100 64 L112 100 L100 136 L88 100 Z" fill="url(#ge)"/><path d="M100 64 L112 100 L88 100 Z" fill="rgba(255,255,255,.4)"/><circle cx="100" cy="100" r="5" fill="#1a1205"/>',
+      mara:'<path d="M100 50c8 22 34 34 30 66-3 24-18 38-30 38s-28-12-30-34c-2-18 8-28 14-38 2 12 8 16 12 16-6-18 0-34 4-48z" fill="url(#ge)"/><path d="M100 104c6 10 14 16 12 28-2 10-8 14-12 14s-11-5-12-13c-1-9 6-13 12-29z" fill="rgba(255,255,255,.45)"/>'
+    }[k]||'';
+    return '<svg viewBox="0 0 200 200"><defs><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#ffe3a1"/><stop offset="1" stop-color="#f0c46a"/></linearGradient></defs>'+
+      '<path d="M100 8 L180 40 V100 C180 150 140 180 100 194 C60 180 20 150 20 100 V40 Z" fill="rgba(0,0,0,.55)" stroke="url(#ge)" stroke-width="5"/>'+inner+
+      '<circle cx="100" cy="100" r="70" fill="none" stroke="url(#ge)" stroke-width="1.5" stroke-dasharray="2 6"/></svg>';
+  }
+  function sigil(){
+    return '<svg viewBox="0 0 200 200"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe3a1"/><stop offset="1" stop-color="#f0c46a"/></linearGradient></defs>'+
+      '<g class="r1"><circle cx="100" cy="100" r="92" fill="none" stroke="url(#gs)" stroke-width="2"/><circle cx="100" cy="100" r="86" fill="none" stroke="url(#gs)" stroke-width="6" stroke-dasharray="1 6.2" opacity=".7"/></g>'+
+      '<g class="r2"><circle cx="100" cy="100" r="78" fill="none" stroke="url(#gs)" stroke-width="1.5"/><g fill="url(#gs)"><circle cx="100" cy="22" r="5"/><circle cx="178" cy="100" r="5"/><circle cx="100" cy="178" r="5"/><circle cx="22" cy="100" r="5"/></g></g>'+
+      '<circle cx="100" cy="100" r="58" fill="rgba(0,0,0,.45)" stroke="url(#gs)" stroke-width="3"/><path d="M100 58 l10 26 28 2 -22 17 8 27 -24 -16 -24 16 8 -27 -22 -17 28 -2z" fill="url(#gs)"/></svg>';
+  }
+  function accName(){ var a=ACC&&ACC.signedIn&&ACC.account; return a&&a.name ? a.name : ''; }
+  function accAv(){ var a=ACC&&ACC.signedIn&&ACC.account; return a&&a.avatar ? a.avatar : ''; }
+  function avPic(){
+    var code=accAv();
+    if(code && window.FanUI) return FanUI.avInner(code, true);
+    return '<div class="nopic">'+sigil()+'</div>';
+  }
+  function cover(appid, name){ return '<img src="'+esc(hdr(appid))+'" alt="" onerror="this.remove()"><div class="ph">'+esc(name)+'</div>'; }
+  function friendRows(){
+    if(Y < (NOW.getMonth()===11 ? NOW.getFullYear() : NOW.getFullYear()-1)) return null;   // 0.10.1: a past year (from Progressi): today's friends board would not be about that year
+    if(!FR || FR.ok===false || FR.friendsPrivate) return null;
+    var fr=(FR.friends||[]).filter(function(r){ return r && r.ready!==false; });
+    var me=fr.filter(function(r){ return r.you; })[0];
+    if(!me || fr.length<2) return null;
+    fr.sort(function(a,b){ return (b.perfect||0)-(a.perfect||0) || (b.total||0)-(a.total||0); });
+    var r=fr.indexOf(me);
+    return {rows:fr, me:me, rank:r+1};
+  }
+
+  function build(){
+    var S=ST; CH=[];
+    CH.push({id:'intro', t:0, glow:'acc', html:function(){ var nm=accName();
+      return '<div class="sigil pop" style="--d:.1">'+sigil()+'</div><div class="kick up" style="--d:.4">'+t('k0')+'</div>'+
+        '<div class="year disp up" style="--d:.6">'+Y+'</div><div class="sub up" style="--d:1">'+(S.n? tf('s0',{n:nm?', '+esc(nm):''}) : tf('none',{y:Y})+'<br>'+t('noneS'))+'</div>'+
+        (S.n?'<button class="startbtn up" style="--d:1.4" id="go">'+t('start')+'</button>':''); }});
+    if(!S.n){ mount(); return; }
+    CH.push({id:'count', t:9, glow:'acc2', html:function(){
+      var leg='', bar=''; S.tiers.forEach(function(v,i){ bar+='<span data-w="'+(v/S.n*100)+'" style="background:'+RCOL[i]+'"></span>'; leg+='<span><i style="background:'+RCOL[i]+'"></i><b>'+num(v)+'</b>'+STR.rar[LANG][i]+'</span>'; });
+      return '<div class="kick up" style="--d:.1">'+t('k1')+'</div><div class="counter disp" data-to="'+S.n+'">0</div><div class="mid disp up" style="--d:.5">'+t('ach')+'</div>'+
+        '<div class="sub up" style="--d:1">'+tf('s1',{d:S.perDay.toLocaleString(LOC,{maximumFractionDigits:1})})+'</div><div class="rbar up" style="--d:1.3">'+bar+'</div><div class="rleg up" style="--d:1.6">'+leg+'</div>'; },
+      enter:function(el){ count(el.querySelector('.counter'), S.n, 2200); var sp=el.querySelectorAll('.rbar span'); sp.forEach(function(s){ s.style.width=0; });
+        setTimeout(function(){ sp.forEach(function(s){ s.style.width=s.dataset.w+'%'; }); },1400); }});
+    CH.push({id:'map', t:11, glow:'acc', html:function(){ return '<div class="kick up" style="--d:.1">'+t('k2')+'</div><div class="mid disp up" style="--d:.3">'+t('t2')+'</div><div class="mapw">'+starMap(S)+'</div>'; }});
+    if(S.done.length) CH.push({id:'done', t:9, glow:'acc2', html:function(){
+      var n=S.done.length, show=S.done.slice(-9), k0=(show.length-1)/2, sp=Math.min(115,Math.max(60,innerWidth*0.075))*(show.length>7?.8:1), cards='';
+      show.forEach(function(g,i){ var k=i-k0; cards+='<div class="gcard" style="--i:'+i+';--x:'+(k*sp)+'px;--y:'+(Math.abs(k)*14)+'px;--r:'+(k*6)+'deg;z-index:'+(20-Math.abs(Math.round(k)))+'">'+cover(g.appid,g.name)+'<div class="p100">100%</div></div>'; });
+      var f=S.done.slice().sort(function(a,b){ return a.days-b.days; }), a=f[0], b=f[f.length-1];
+      var sub = n===1 ? tf('s3one',{a:esc(a.name),ad:dur(a.days)}) : tf('s3',{a:esc(a.name),ad:dur(a.days),b:esc(b.name),bd:dur(b.days)});
+      return '<div class="kick up" style="--d:.1">'+t('k3')+'</div><div class="big disp up" style="--d:.2">'+(n===1?t('t3one'):tf('t3',{n:n}))+'</div><div class="fan">'+cards+'</div><div class="sub up" style="--d:1.4">'+sub+'</div>'; }});
+    CH.push({id:'goty', t:9, glow:'acc', html:function(){ var g=S.goty;
+      var third = g.done ? '<div class="stat up" style="--d:1.4"><b>100%</b><span>'+tf('g3',{d:dLong(g.done.end)})+'</span></div>'
+        : (g.pct!=null ? '<div class="stat up" style="--d:1.4"><b>'+g.pct+'%</b><span>'+t('g3b')+'</span></div>' : '');
+      return '<div class="kick up" style="--d:.1">'+t('k4')+'</div><div class="big disp up gname" style="--d:.3">'+esc(g.name)+'</div><div class="goty"><div class="cov pop" style="--d:.6">'+cover(g.appid,'')+'</div><div class="stats">'+
+        '<div class="stat up" style="--d:1"><b>'+num(g.n)+'</b><span>'+tf('g1',{p:Math.round(g.n/S.n*100)})+'</span></div>'+
+        '<div class="stat up" style="--d:1.2"><b>'+cap1(mName(g.month,true))+'</b><span>'+t('g2')+'</span></div>'+third+'</div></div>'; }});
+    if(S.rarest) CH.push({id:'rare', t:9, glow:'gold', html:function(){ var r=S.rarest, ti=tierIdx(r.p);
+      var ic=/^https?:/.test(r.icon||'') ? '<img src="'+esc(r.icon)+'" alt="">' : '🏆';
+      return '<div class="kick up" style="--d:.1">'+t('k5')+'</div><div class="gem pop" style="--d:.5;border-color:'+RCOL[ti]+'">'+ic+'</div><div class="mid disp up" style="--d:.9">«'+esc(r.name)+'»</div>'+
+        '<div class="sub up" style="--d:1.1">'+tf('s5a',{g:esc(r.game),d:dLong(r.unlock)})+'</div><div class="pct disp up" style="--d:1.6">'+pct(r.p)+'</div><div class="sub up" style="--d:1.9">'+t('s5b')+'</div>'+
+        '<div class="leg up" style="--d:2.1;background:'+RCOL[ti]+'">'+STR.rar1[LANG][ti]+'</div>'; }});
+    CH.push({id:'coll', t:9, glow:'acc2', html:function(){
+      var order=[1,0,2], cards='';
+      order.forEach(function(j,pos){ var r=S.top[j]; if(!r) return; var ti=tierIdx(r.p);
+        cards+='<div class="tcard'+(j===0?' big':'')+'" style="--i:'+pos+';--rc:'+RCOL[ti]+'"><div class="f"><div class="art"><img src="'+esc(hdr(r.appid))+'" alt="" onerror="this.remove()"></div>'+
+          '<div class="nm">'+esc(r.name)+'</div><div class="gm">'+esc(r.game)+'</div><div class="rr">'+STR.rar1[LANG][ti]+' · '+pct(r.p)+'</div></div><div class="b"></div></div>'; });
+      return '<div class="kick up" style="--d:.1">'+t('k6')+'</div><div class="big disp up" style="--d:.2">'+tf('t6',{n:num(S.n)})+'</div><div class="cards3">'+cards+'</div>'+
+        '<div class="cnums"><div class="stat up" style="--d:1.4"><b>'+num(S.tiers[4])+'</b><span>'+t('c1')+'</span></div><div class="stat up" style="--d:1.55"><b>'+num(S.tiers[3])+'</b><span>'+t('c2')+'</span></div>'+
+        '<div class="stat up" style="--d:1.7"><b>'+num(S.done.length)+'</b><span>'+t('c3')+'</span></div></div>'; }});
+    CH.push({id:'friends', t:10, glow:'red', skip:function(){ return !friendRows(); }, html:function(){ return ''; }, enter:function(el){
+      var F=friendRows(); if(!F) return;
+      var rows=F.rows, me=F.me, show=rows.slice(0,6); if(show.indexOf(me)<0) show[5]=me;
+      var max=Math.max(1, rows[0].perfect||0), html='';
+      show.forEach(function(r,i){ var av = (r.fav && window.FanUI) ? FanUI.av(r.fav) : (r.avatar? '<img src="'+esc(r.avatar)+'" alt="">' : '<span class="ini">'+esc((r.name||'?').charAt(0))+'</span>');
+        var cls=r===me?'me':(F.rank>1 && r===rows[F.rank-2]?'riv':'');
+        html+='<div class="row '+cls+'" style="--i:'+i+'"><span class="avw">'+av+'</span><div class="n">'+esc(r===me?t('you'):r.name)+'</div><div class="t"><b data-w="'+((r.perfect||0)/max*100)+'"></b></div><div class="v" data-to="'+(r.perfect||0)+'">0</div></div>'; });
+      var other = F.rank>1 ? rows[F.rank-2] : rows[1], d=Math.abs((other.perfect||0)-(me.perfect||0)), u=d===1?t('gu1'):t('guN');
+      var line = F.rank>1 ? tf('riv',{n:esc(other.name),d:d,u:u,y:Y+1}) : tf('lead',{n:esc(other.name),d:d,u:u});
+      el.innerHTML='<div class="kick up" style="--d:.1">'+t('k7')+'</div><div class="mid disp up" style="--d:.3">'+tf('t7',{r:F.rank,n:rows.length})+'</div>'+
+        '<div class="legend up" style="--d:.4">'+t('g100')+'</div><div class="race">'+html+'</div><div class="rival up" style="--d:2.2">⚔️ <span>'+line+'</span></div>';
+      void el.offsetWidth;
+      el.querySelectorAll('.row').forEach(function(r){ var b=r.querySelector('.t b'), v=r.querySelector('.v'); setTimeout(function(){ b.style.width=b.dataset.w+'%'; count(v,+v.dataset.to,1600); },700); }); }});
+    CH.push({id:'class', t:11, glow:'acc', html:function(){
+      var x={rare:S.rareShare, comp:S.done.length, coll:S.tiers[3]+S.tiers[4], expl:S.distinct, mara:S.active}[S.cls];
+      return '<div class="kick up" style="--d:.1">'+t('k8')+'</div><div class="classw"><div class="radar up" style="--d:.2">'+radar(S.ax)+'</div><div>'+
+        '<div class="drum">'+t('drum')+'</div><div class="reveal"><div class="emblem">'+emblem(S.cls)+'</div><div class="cname disp acc">'+esc(STR.cls[S.cls][LANG])+'</div>'+
+        '<div class="sub ctext">'+String(STR.clsd[S.cls][LANG]).replace('{x}',num(x)).replace('{s}',S.streak)+'</div></div></div></div>'; }});
+    CH.push({id:'card', t:0, glow:'gold', html:function(){ return ''; }, enter:function(el){
+      el.innerHTML='<div class="kick up" style="--d:.1">'+tf('k9',{y:Y})+'</div><div class="final">'+cardHtml('')+
+        '<div class="acts"><div class="fmt up" style="--d:1.2"><span>'+t('fmt')+'</span><button class="on" data-f="story">'+t('story')+'<small>'+t('storyS')+'</small></button><button data-f="sq">'+t('sq')+'<small>'+t('sqS')+'</small></button></div>'+
+        '<button class="act main up" style="--d:1.35" data-act="share">'+t('share')+'<small>'+t('shareS')+'</small></button>'+
+        '<div class="act ghost up" style="--d:1.5">'+t('prof')+'<small>'+(ACC&&ACC.signedIn?t('profS'):t('profNo'))+'</small></div>'+
+        '<button class="act up" style="--d:1.65" data-act="again">'+t('again')+'</button><button class="act up" style="--d:1.8" data-act="leave">'+t('back')+'</button></div></div>';
+      burst(160); }});
+    mount();
+  }
+  function cardHtml(extra){
+    var S=ST, F=friendRows(), nm=accName()||t('you');
+    var sub = F ? tf('fr',{r:F.rank}) : tf('tot100',{n:S.p100all});
+    return '<div class="pcard '+S.tier+' '+extra+'"><div class="in"><div class="top"><span>FANFARA · '+Y+'</span><span>'+STR.tier[S.tier][LANG]+'</span></div>'+
+      '<div class="pic">'+avPic()+'<div class="cls">'+esc(STR.cls[S.cls][LANG])+'</div></div><div class="who">'+esc(nm)+'</div><div class="ttl">'+esc(sub)+'</div>'+
+      '<div class="grid"><div><b>'+num(S.n)+'</b><span>'+t('gp1')+'</span></div><div><b>'+num(S.done.length)+'</b><span>'+t('gp2')+'</span></div>'+
+      '<div><b>'+(S.rarest?pct(S.rarest.p):'—')+'</b><span>'+t('gp3')+'</span></div><div><b>'+num(S.active)+'</b><span>'+t('gp4')+'</span></div></div></div><div class="holo"></div></div>';
+  }
+  function starMap(S){
+    var W=1100,H=330, MV=S.months, max=Math.max.apply(null,MV.concat([1]));
+    var pts=MV.map(function(v,i){ return [50+i*(W-100)/11, 250-(v/max)*170 + (i%2?14:-14)]; });
+    var d='M'+pts.map(function(p){ return p.join(' '); }).join(' L'), nodes='';
+    var star=function(x,y,r){ var k=r*.28; return 'M'+x+' '+(y-r)+' Q'+(x+k)+' '+(y-k)+' '+(x+r)+' '+y+' Q'+(x+k)+' '+(y+k)+' '+x+' '+(y+r)+' Q'+(x-k)+' '+(y+k)+' '+(x-r)+' '+y+' Q'+(x-k)+' '+(y-k)+' '+x+' '+(y-r)+'Z'; };
+    pts.forEach(function(p,i){ var v=MV[i], r=v? 10+v/max*20 : 5, gold=i===S.gold && v>0, col=gold?'#ffd77a':(v?'#dfeaff':'rgba(223,234,255,.35)');
+      nodes+='<g class="node" style="animation-delay:'+(.5+i*.22)+'s"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r*1.3)+'" fill="'+(gold?'rgba(255,200,90,.30)':'rgba(156,200,255,.14)')+'"/>'+
+        '<path d="'+star(p[0],p[1],r)+'" fill="'+col+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r*.22)+'" fill="#fff"/>'+
+        (v?'<text class="mval" x="'+p[0]+'" y="'+(p[1]+r+18)+'">'+num(v)+'</text>':'')+'<text class="mlab" x="'+p[0]+'" y="318">'+cap1(mName(i))+'</text></g>'; });
+    var flags='', used={};
+    function flag(i,cls,dl,html){ if(used[i]) return; var up=0; Object.keys(used).forEach(function(k){ if(Math.abs(k-i)<=1) up+=16; }); used[i]=1; var p=pts[i];
+      flags+='<div class="flag '+cls+'" style="left:'+(p[0]/W*100)+'%;top:'+((p[1]-30)/H*100-up)+'%;--d:'+dl+';z-index:'+(5+up)+'"><div class="fb">'+html+'</div></div>'; }
+    flag(S.gold,'gold',2.6,'<b>'+t('gold')+'</b>'+cap1(mName(S.gold,true))+' · '+tf('nach',{n:num(MV[S.gold])}));
+    if(S.firstDone){ var fm=new Date(S.firstDone.end*1000).getMonth(); flag(fm,'',3.1,'<b>'+t('first')+'</b>'+dLong(S.firstDone.end)+' · '+esc(S.firstDone.name)); }
+    if(S.streak>=3) flag(S.streakMonth,'',3.6,'<b>'+t('streak')+'</b>'+tf('days',{n:S.streak}));
+    return '<svg viewBox="0 0 '+W+' '+H+'"><path class="shadow" d="'+d+'"/><path class="path" pathLength="1" d="'+d+'"/>'+nodes+'</svg>'+flags;
+  }
+  function radar(ax){
+    var c=200,R=140,pt=function(i,v){ var a=-Math.PI/2+i*2*Math.PI/5; return [c+Math.cos(a)*R*v,c+Math.sin(a)*R*v]; }, g='', names=STR.ax[LANG];
+    var top=ax.indexOf(Math.max.apply(null,ax));
+    [.25,.5,.75,1].forEach(function(k){ g+='<polygon points="'+ax.map(function(_,i){ return pt(i,k).join(','); }).join(' ')+'" fill="none" stroke="rgba(255,255,255,.14)"/>'; });
+    ax.forEach(function(_,i){ var p=pt(i,1); g+='<line x1="'+c+'" y1="'+c+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="rgba(255,255,255,.14)"/>'; });
+    g+='<polygon class="poly" points="'+ax.map(function(v,i){ return pt(i,Math.max(.06,v/100)).join(','); }).join(' ')+'"/>';
+    ax.forEach(function(v,i){ var p=pt(i,1.24); g+='<text class="ax'+(i===top?' top':'')+'" x="'+p[0]+'" y="'+(p[1]+5)+'" text-anchor="middle">'+names[i]+' '+v+'</text>'; });
+    return '<svg viewBox="0 0 400 400">'+g+'</svg>';
+  }
+
+  /* ---------------- player ---------------- */
+  var cur=-1, t0=0, paused=false, SC=[], B=[];
+  function mount(){
+    var st=document.getElementById('stage'), bars=document.getElementById('bars');
+    st.innerHTML=''; bars.innerHTML='';
+    CH.forEach(function(c,i){ var s=document.createElement('section'); s.className='sc'; s.dataset.t=c.t; s.dataset.glow=c.glow; s.dataset.i=i; s.innerHTML=c.html(); st.appendChild(s);
+      var b=document.createElement('i'); b.appendChild(document.createElement('b')); bars.appendChild(b); });
+    SC=[].slice.call(st.children); B=[].slice.call(bars.children); cur=-1;
+    var gb=document.getElementById('go'); if(gb) gb.onclick=function(e){ e.stopPropagation(); next(); };
+    go(Math.min(+(Q.get('s')||0), SC.length-1));
+  }
+  function glow(k){ var c={acc:'#f0c46a',acc2:'#9cc8ff',gold:'#ffb02e',red:'#ff5d6c'}[k]||'#f0c46a';
+    document.getElementById('glow').style.background='radial-gradient(40% 40% at 50% 45%,'+hexA(c,.26)+',transparent 70%)'; }
+  function hexA(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
+  function go(n,dir){
+    if(n<0||n>=SC.length) return;
+    var c=CH[n]; if(c.skip && c.skip()){ if(B[n]) B[n].classList.add('gone'); var nn=n+(dir||1); if(nn<0||nn>=SC.length) return; return go(nn,dir||1); }
+    if(B[n]) B[n].classList.remove('gone');
+    if(cur>=0) SC[cur].classList.remove('on');
+    cur=n; var s=SC[cur];
+    if(c.enter) c.enter(s);
+    void s.offsetWidth; s.classList.add('on');
+    B.forEach(function(b,i){ var full=i<cur || (i===cur && !(+SC[cur].dataset.t)); b.classList.toggle('done',full); b.firstChild.style.width=full?'100%':'0'; });
+    glow(c.glow); MUS.chapter(n, n===SC.length-1); t0=performance.now(); burst(n===SC.length-1?0:(c.id==='rare'?110:40));
+  }
+  function next(){ if(cur<SC.length-1) go(cur+1,1); }
+  function prev(){ if(cur>0) go(cur-1,-1); }
+  (function tick(){
+    if(cur>=0 && SC[cur]){ var d=+SC[cur].dataset.t*1000;
+      if(d && !paused && !document.getElementById('shp').classList.contains('on')){ var p=(performance.now()-t0)/d; B[cur].firstChild.style.width=Math.min(100,p*100)+'%'; if(p>=1) next(); }
+      else t0+=16; }
+    requestAnimationFrame(tick);
+  })();
+  // a click on the story: left part = back, the rest = forward (buttons and links do their own thing)
+  document.getElementById('stage').addEventListener('click',function(e){
+    if(!ST || (e.target.closest && e.target.closest('button,a,.acts,.fmt,.pcard'))) return;
+    if(e.clientX < innerWidth*.28) prev(); else next();
+  });
+  document.getElementById('bp').onclick=function(){ paused=!paused; this.textContent=paused?'▶':'❚❚'; MUS.duck(paused); };
+  function leave(){
+    var th=''; try{ th=localStorage.getItem('fan-theme-id')||''; }catch(e){}
+    // like the side menu: back to the Home without the opening animation (home=1)
+    var url='home.html?theme='+encodeURIComponent(th||'fanfara')+'&lang='+LANG+'&home=1';
+    MUS.stop(function(){ location.href=url; });
+  }
+  document.getElementById('bx').onclick=function(e){ e.stopPropagation(); leave(); };
+  document.addEventListener('keydown',function(e){
+    if(document.getElementById('shp').classList.contains('on')){ if(e.key==='Escape') closeShare(); return; }
+    if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); next(); }
+    if(e.key==='ArrowLeft') prev();
+    if(e.key==='Escape') leave();
+  });
+
+  /* ---------------- music: an original soundtrack generated live (Web Audio, no files, nothing to license) ----------------
+     A slow, starry piece in D Lydian for «L'Osservatorio»: a soft pad, a deep bass, a music-box arpeggio and rare bells.
+     The layers come in chapter by chapter; on the year card everything opens up. Volume follows Fanfara's volume. */
+  var MUS=(function(){
+    var ctx=null, master=null, bus=null, dly=null, on=true, lvl=0, timer=null, step=0, bar=0, vol=.6, duck=1;
+    try{ on=localStorage.getItem('fan-chr-music')!=='off'; }catch(e){}
+    var BPM=84, SPB=60/BPM/2;                       // eighth notes
+    // chords (MIDI notes): Dmaj9 · Bm9 · Gmaj7#11 · Asus4 → A
+    var CH=[[50,57,62,66,69,64],[47,54,62,66,69,61],[43,55,59,62,66,61],[45,52,57,62,64,67]];
+    var ARP=[0,2,4,3,5,4,2,3];
+    function hz(m){ return 440*Math.pow(2,(m-69)/12); }
+    function init(){
+      if(ctx) return true;
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+      ctx=new AC(); master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+      bus=ctx.createBiquadFilter(); bus.type='lowpass'; bus.frequency.value=5200; bus.connect(master);
+      dly=ctx.createDelay(1.5); dly.delayTime.value=SPB*3; var fb=ctx.createGain(); fb.gain.value=.38; var dl=ctx.createBiquadFilter(); dl.type='lowpass'; dl.frequency.value=2600;
+      dly.connect(dl); dl.connect(fb); fb.connect(dly); dl.connect(bus);
+      return true;
+    }
+    function tone(t,f,dur,g,type,att,toDelay){
+      var o=ctx.createOscillator(), e=ctx.createGain(); o.type=type||'sine'; o.frequency.value=f;
+      e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(g,t+(att||.01)); e.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(e); e.connect(bus); if(toDelay) e.connect(dly); o.start(t); o.stop(t+dur+.05);
+    }
+    function pad(t,ch,dur){
+      ch.slice(0,4).forEach(function(m,i){ [-4,4].forEach(function(dt){
+        var o=ctx.createOscillator(), e=ctx.createGain(), lp=ctx.createBiquadFilter(); o.type='triangle'; o.frequency.value=hz(m+12); o.detune.value=dt;
+        lp.type='lowpass'; lp.frequency.value=900+lvl*500; e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(.028,t+1.6); e.gain.linearRampToValueAtTime(.022,t+dur-.6); e.gain.linearRampToValueAtTime(0,t+dur+.8);
+        o.connect(lp); lp.connect(e); e.connect(bus); o.start(t); o.stop(t+dur+.9); }); });
+    }
+    function tick(){
+      if(!ctx) return;
+      var t=ctx.currentTime+.08, ch=CH[bar%4];
+      if(step%16===0){ pad(t,ch,SPB*16);
+        if(lvl>=1) tone(t,hz(ch[0]-12),SPB*15,.11,'sine',.4); }
+      if(lvl>=2){ var m=ch[ARP[step%8]%ch.length]+(lvl>=3?24:12); if(step%2===0||lvl>=3) tone(t,hz(m),1.6,lvl>=3?.06:.045,'sine',.005,true); }
+      if(lvl>=2 && step%8===4 && Math.random()<.35){ var sc=[74,76,78,81,83,86]; tone(t,hz(sc[Math.floor(Math.random()*sc.length)]),3.2,.03,'sine',.01,true); }
+      if(lvl>=3 && step%16===15) tone(t,hz(ch[1]+24),4,.05,'triangle',.02,true);
+      step++; if(step%16===0) bar++;
+    }
+    function level(){ return on ? vol*duck*.55 : 0; }
+    function fade(to,s){ if(!ctx) return; var g=master.gain, n=ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value,n); g.linearRampToValueAtTime(to,n+(s||1.2)); }
+    return {
+      start:function(){ if(!on||!init()) return; if(ctx.state==='suspended') ctx.resume(); if(!timer){ timer=setInterval(tick,SPB*1000); } fade(level(),2.5); },
+      chapter:function(i,last){ lvl= last ? 3 : (i<=0 ? 0 : i<=2 ? 1 : 2); if(ctx){ bus.frequency.setTargetAtTime(last?7200:5200,ctx.currentTime,.8); if(last) fade(level()*1.15,2); } },
+      setVol:function(v){ if(typeof v==='number' && v>=0) vol=Math.max(0,Math.min(1,v/100)); if(ctx) fade(level(),.4); },
+      duck:function(d){ duck=d?.35:1; if(ctx) fade(level(),.6); },
+      toggle:function(){ on=!on; try{ localStorage.setItem('fan-chr-music',on?'on':'off'); }catch(e){} if(on) this.start(); else fade(0,.5); return on; },
+      isOn:function(){ return on; },
+      stop:function(cb){ if(!ctx){ cb&&cb(); return; } fade(0,.45); setTimeout(function(){ clearInterval(timer); timer=null; cb&&cb(); },480); }
+    };
+  })();
+  (function(){ var b=document.getElementById('bm'); function paint(){ b.classList.toggle('off',!MUS.isOn()); b.title=t(MUS.isOn()?'musOff':'musOn'); }
+    b.onclick=function(e){ e.stopPropagation(); MUS.toggle(); paint(); }; paint();
+    // browsers start sound only after a click or a key: the first one starts the music
+    function first(){ MUS.start(); document.removeEventListener('pointerdown',first,true); document.removeEventListener('keydown',first,true); }
+    document.addEventListener('pointerdown',first,true); document.addEventListener('keydown',first,true); MUS.start();
+  })();
+  function count(el,to,ms){ if(!el) return; var a=performance.now();
+    (function f(){ var p=Math.min(1,(performance.now()-a)/ms), e=1-Math.pow(1-p,4); el.textContent=num(Math.round(to*e)); if(p<1) requestAnimationFrame(f); })(); }
+
+  /* ---------------- share ---------------- */
+  var FMT='story', BUSY=false;
+  document.addEventListener('click',function(e){
+    var f=e.target.closest && e.target.closest('.fmt button'); if(f){ e.stopPropagation(); FMT=f.dataset.f; document.querySelectorAll('.fmt button').forEach(function(x){ x.classList.toggle('on',x===f); }); return; }
+    var a=e.target.closest && e.target.closest('[data-act]'); if(!a) return; e.stopPropagation();
+    var k=a.dataset.act;
+    if(k==='again') go(1,1);
+    else if(k==='share') openShare();
+    else if(k==='leave') leave();
+    else if(k==='x-copy'||k==='x-save'||k==='x-discord') capture(k.slice(2));
+  },true);
+  function openShare(){
+    var S=ST, shi=document.getElementById('shi'), shp=document.getElementById('shp');
+    var kv='<div class="kv"><div><b>'+cap1(mName(S.gold,true))+'</b><span>'+t('kvG')+'</span></div><div><b>'+esc(S.goty.name)+'</b><span>'+t('kvY')+'</span></div>'+
+      '<div><b>'+esc(STR.cls[S.cls][LANG])+'</b><span>'+t('kvC')+'</span></div><div><b>'+tf('days',{n:S.streak})+'</b><span>'+t('kvS')+'</span></div></div>';
+    var head='<div><div class="h">'+t('myC')+'</div><div class="y disp">'+Y+'</div></div>';
+    shi.className='shimg '+FMT;
+    shi.innerHTML = FMT==='story' ? head+cardHtml('pc')+kv : cardHtml('pc')+'<div class="sqr">'+head+kv+'</div>';
+    shi.insertAdjacentHTML('beforeend','<div class="ft">'+t('foot')+'</div>');
+    shi.style.zoom=Math.min(1,(innerHeight-230)/(FMT==='story'?640:540));
+    document.getElementById('shcap').textContent=t('cap');
+    document.getElementById('shacts').innerHTML='<button class="act main" data-act="x-discord">'+t('dsc')+'<small>'+t('dscS')+'</small></button>'+
+      '<button class="act" data-act="x-copy">'+t('cpy')+'<small>'+t('cpyS')+'</small></button><button class="act" data-act="x-save">'+t('sav')+'<small>'+t('savS')+'</small></button>';
+    shp.classList.add('on'); MUS.duck(true);
+  }
+  function closeShare(){ document.getElementById('shp').classList.remove('on'); MUS.duck(false); }
+  document.getElementById('shx').onclick=function(e){ e.stopPropagation(); closeShare(); };
+  function capture(mode){
+    if(BUSY) return; BUSY=true;
+    var el=document.getElementById('shi'), z=parseFloat(el.style.zoom||'1')||1, r=el.getBoundingClientRect();
+    // getBoundingClientRect already includes the zoom in current Chromium; older builds do not: check against the box
+    var w=r.width, h=r.height; if(Math.abs(w-el.offsetWidth*z)>2 && Math.abs(w-el.offsetWidth)<2){ w*=z; h*=z; }
+    var S=ST, meta={y:Y, cls:S.cls, tier:S.tier, n:S.n, p100:S.done.length, rare:S.rarest?S.rarest.p:null, goty:S.goty.name};
+    if(!HOST){ setTimeout(function(){ BUSY=false; done({ok:true, mode:mode}); },400); return; }
+    document.getElementById('shp').classList.add('cap');
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      post({action:'chron-capture', mode:mode, page:FMT, x:r.left, y:r.top, w:w, h:h, vw:innerWidth, body:meta});
+    }); });
+  }
+  window.fanfaraChronCaptured=function(r){ BUSY=false; document.getElementById('shp').classList.remove('cap'); done(r||{ok:false}); };
+  function done(r){
+    var m = r.ok ? ({copy:'okC', save:'okS', discord:'okD'}[r.mode]||'okC') : (r.error==='already'?'eAl':(r.error==='auth'||r.error==='nosteamid'?'eAu':'eGen'));
+    toast(t(m), r.ok);
+  }
+  function toast(msg, ok){ var e=document.getElementById('toast'); e.textContent=msg; e.className='on '+(ok?'ok':'ko'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.className=''; },4200); }
+
+  /* ---------------- save the summary on the account (profile shelf) ---------------- */
+  function saveSummary(){
+    if(SAVED || !ST || !ST.n || !(ACC && ACC.signedIn) || !window.FanSocial) return;
+    SAVED=true;
+    var S=ST;
+    FanSocial.call('POST','/s/chron',{y:Y, cls:S.cls, tier:S.tier, n:S.n, p100:S.done.length, rare:S.rarest?S.rarest.p:null, goty:S.goty.name, ax:S.ax});
+  }
+
+  /* ---------------- data from the app ---------------- */
+  function setLang(l){ LANG=STR.k0[l]?l:'en'; LOC=LOCMAP[LANG]||'en-GB'; document.documentElement.lang=LANG;
+    if(window.FanUI && FanUI.setLang) FanUI.setLang(LANG);
+    document.getElementById('brand').textContent=tf('brand',{y:Y}); document.getElementById('hint').textContent=t('hint');
+    document.getElementById('bx').title=t('close'); document.getElementById('bxt').textContent=t('close'); document.getElementById('bp').title=t('pause');
+    var w=document.getElementById('wait'); if(w) w.textContent=t('wait'); }
+  window.fanfaraInit=function(p){
+    try{
+      if(!p) return;
+      setLang(p.lang||Q.get('lang')||'it');
+      if(typeof p.volume==='number') MUS.setVol(p.volume);
+      var first=!ST; DATA=p; ST=compute(p);
+      if(first) build();      // later refreshes (a live unlock) keep the story where it is
+      saveSummary();
+    }catch(e){ try{ post({action:'log', text:'[cronache] '+e}); }catch(_){ } }
+  };
+  function redraw(){ if(cur>=0 && CH[cur] && (CH[cur].id==='card'||CH[cur].id==='friends') && CH[cur].enter) CH[cur].enter(SC[cur]); }
+  window.fanfaraAccount=function(a){ ACC=a||null; saveSummary(); redraw(); };
+  window.fanfaraFriends=function(f){ var had=!!friendRows(); FR=f; if(!had && friendRows()) redraw(); };
+  window.fanfaraBackup=function(){};
+  setLang(Q.get('lang')||'it');
+
+  /* ---------------- stars ---------------- */
+  var cv=document.getElementById('sp'), cx=cv.getContext('2d'), P=[], SH=null;
+  function rs(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; } rs(); addEventListener('resize',rs);
+  function burst(n){ for(var i=0;i<n;i++) P.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.55,vx:(Math.random()-.5)*7,vy:-Math.random()*9-2,l:1,c:Math.random()<.5?'#ffe3a1':'#f0c46a',s:Math.random()*3+1}); }
+  for(var i=0;i<260;i++) P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:0,vy:0,l:-1,tw:Math.random()*6.28,sp:.01+Math.random()*.04,c:Math.random()<.15?'#ffe3a1':(Math.random()<.3?'#9cc8ff':'#ffffff'),s:Math.random()*1.3+.3});
+  setInterval(function(){ if(!SH && Math.random()<.5) SH={x:Math.random()*innerWidth*.7,y:Math.random()*innerHeight*.35,l:1}; },4000);
+  var still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  (function loop(){
+    if(!document.hidden){
+      cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+      P=P.filter(function(p){ p.x+=p.vx; p.y+=p.vy;
+        if(p.l>0){ p.vy+=.18; p.l-=.012; if(p.l<=0) return false; cx.globalAlpha=p.l; }
+        else { if(!still) p.tw+=p.sp; cx.globalAlpha=.25+.65*Math.abs(Math.sin(p.tw)); }
+        cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,p.s,0,7); cx.fill(); return true; });
+      if(SH && !still){ cx.globalAlpha=SH.l; var g=cx.createLinearGradient(SH.x,SH.y,SH.x-140,SH.y-50); g.addColorStop(0,'#fff'); g.addColorStop(1,'rgba(255,255,255,0)');
+        cx.strokeStyle=g; cx.lineWidth=2; cx.beginPath(); cx.moveTo(SH.x,SH.y); cx.lineTo(SH.x-140,SH.y-50); cx.stroke(); SH.x+=9; SH.y+=3.2; SH.l-=.02; if(SH.l<=0) SH=null; }
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* ---------------- outside the app: a demo with made-up data ---------------- */
+  if(!HOST) setTimeout(function(){
+    var G=[[1092790,'Inscryption',50],[107100,'Bastion',24],[1145360,'Hades',49],[504230,'Celeste',32],[367520,'Hollow Knight',63],[413150,'Stardew Valley',40],[397540,'Borderlands 3',81],[620,'Portal 2',51],[730,'Counter-Strike 2',1]];
+    var items=[], games=[], y0=new Date(Y,0,1).getTime()/1000, rnd=function(a,b){ return a+Math.random()*(b-a); };
+    G.forEach(function(g,gi){ var n=gi<7?g[2]:Math.floor(g[2]*.4), start=y0+rnd(0,200)*86400;
+      for(var k=0;k<n;k++){ var p=Math.random()<.08?rnd(.4,4):rnd(5,90); items.push({appid:g[0],game:g[1],name:'Obiettivo '+(k+1),api:'A'+k,p:+p.toFixed(1),unlock:Math.floor(start+rnd(0,150)*86400),icon:''}); }
+      games.push({appid:g[0],n:g[1],t:g[2],u:gi<7?g[2]:n}); });
+    items.forEach(function(r){ if(r.unlock>y0+364*86400) r.unlock=y0+rnd(300,360)*86400; });
+    window.fanfaraInit({lang:Q.get('lang')||'it', items:items, games:games});
+    window.fanfaraAccount({signedIn:true, account:{name:'Giacomo', avatar:'a:16'}});
+    window.fanfaraFriends({ok:true, friends:[{name:'Luca',perfect:9,total:1301},{name:'Giacomo',you:true,perfect:7,total:1284},{name:'Marco',perfect:5},{name:'Sara',perfect:4},{name:'Dario',perfect:2},{name:'Elena',perfect:1}]});
+  },300);
+})();
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
             Shutdown();
             return;
         }
+        WinToast.Init();   // 0.10.1: our AppUserModelID, so Windows shows Fanfara's notifications (and keeps them)
 
         // Did Windows launch us automatically at boot? (see StartupManager)
         bool autoStarted = Array.Exists(e.Args, a =>
@@ -320,7 +321,8 @@ public partial class App : System.Windows.Application
         RefreshData();
         if (silent)
         {
-            if (isNew) UpdateToast(info.Version);
+            // 0.10.1: also remind once a day while the new version is still waiting to be installed
+            if (isNew || DateTime.UtcNow - _lastUpdateToast > TimeSpan.FromHours(24)) UpdateToast(info.Version);
             return;
         }
         var r = System.Windows.MessageBox.Show(
@@ -593,9 +595,20 @@ public partial class App : System.Windows.Application
 
     // 0.8.1: the Windows notification for a new version; clicking it opens the Home, where the big banner is
     private bool _balloonIsUpdate;
+    private DateTime _lastUpdateToast = DateTime.MinValue;
     private void UpdateToast(string version)
     {
         var lang = _config.EffectiveLanguage;
+        _lastUpdateToast = DateTime.UtcNow;
+        // 0.10.1: a real Windows notification first (stays in the notification centre, with «Aggiorna ora»)
+        bool shown = WinToast.ShowUpdate(string.Format(Loc.S(lang, "updateToastTitle"), version), Loc.S(lang, "updateToastBody2"),
+            Loc.S(lang, "updateNow"), Loc.S(lang, "updateLater"),
+            a => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                ShowSettings("home.html");
+                if (a == "update") _ = InstallUpdateAsync();
+            })));
+        if (shown) return;
         try
         {
             Dispatcher.Invoke(() =>
