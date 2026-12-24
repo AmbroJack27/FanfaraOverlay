@@ -456,7 +456,7 @@ VIEWS.name=function(){
 VIEWS.avatar=function(){
   var a=acc(), d=V.draft, grid='', note='';
   if(V.avTab==='char'){ FanUI.CHARS.forEach(function(c,i){ var code='a:'+(i+1); grid+='<button class="avpick ch'+(d.avatar===code?' sel':'')+'" data-av="'+code+'" title="'+esc(c[1][LANG]||c[1].en)+'">'+avEl(code)+'<span class="nm">'+esc(c[1][LANG]||c[1].en)+'</span>'+(i>=9&&window.FanNav&&FanNav.tag?'<span class="avnew">'+FanNav.tag('v010-avatars')+'</span>':'')+'</button>'; }); note=S.avCharNote;
-    if(window.FanNav && FanNav.isNew && FanNav.isNew('v010-avatars')){ clearTimeout(window.__newAv); window.__newAv=setTimeout(function(){ FanNav.seen('v010-avatars'); }, 8000); } }
+    if(window.FanNav && FanNav.isNew && FanNav.isNew('v010-avatars')){ clearTimeout(window.__newAv); window.__newAv=setTimeout(function(){ FanNav.seen('v010-avatars'); }, 1500); } }   // 0.10.1: a glance at the characters is enough
   else if(V.avTab==='fan'){ for(var i=0;i<12;i++) grid+='<button class="avpick'+(d.avatar==='f:'+i?' sel':'')+'" data-av="f:'+i+'">'+avEl('f:'+i)+'</button>'; note=S.avFanNote; }
   else { D.perfect.forEach(function(g){ grid+='<button class="avpick'+(d.avatar==='g:'+g.appid?' sel':'')+'" data-av="g:'+g.appid+'" title="'+esc(g.n)+'">'+avEl('g:'+g.appid)+'<span class="b100">100%</span></button>'; });
     D.near.forEach(function(g){ grid+='<span class="avpick lock" title="'+esc(g.n)+' · '+g.p+'%">'+avEl('g:'+g.appid)+'<span class="lk">'+ic('lock')+'</span><span class="prog"><i style="width:'+g.p+'%"></i></span></span>'; });

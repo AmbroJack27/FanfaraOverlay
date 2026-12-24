@@ -639,7 +639,7 @@ function renderStyles(){
   $('#crumb').innerHTML=k.id==='cine'&&U.hint3d?`<div class="crumb"><span class="hint3d" style="margin-left:0">${esc(U.hint3d)}</span></div>`:'';
   $('#stile').innerHTML=cardsHtml(k.list,false);
   bindCards();
-  if(k.id==='cine' && window.FanNav && FanNav.isNew && FanNav.isNew('v010-fan3d')){ clearTimeout(window.__new3d); window.__new3d=setTimeout(function(){ FanNav.seen('v010-fan3d'); renderMenu(); }, 6000); }
+  if(k.id==='cine' && window.FanNav && FanNav.isNew && FanNav.isNew('v010-fan3d')){ clearTimeout(window.__new3d); window.__new3d=setTimeout(function(){ FanNav.seen('v010-fan3d'); renderMenu(); }, 1500); }
 }
 function renderPos(){
   $('#screen').innerHTML = POSGRID.flat().map(p=>p?`<div class="pos ${S.position===p?'sel':''}" data-pos="${p}" title="${POSLAB[p]}"></div>`:`<div class="pos empty"></div>`).join('');

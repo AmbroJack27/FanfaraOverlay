@@ -1099,6 +1099,8 @@ window.FAN_HOME_DEMO=function(){
 <script>/* 0.10.1: «Cronache» banner — December (this year) and January (last year) */
 (function(){ var d=new Date(), m=d.getMonth(), y = m===11 ? d.getFullYear() : (m===0 ? d.getFullYear()-1 : 0);
   var el=document.getElementById('chronb'); if(!el || !y) return;
+  // 0.10.1: once watched, the banner leaves the Home — the Chronicles stay in Profilo and in Progressi › Statistiche
+  try{ if(localStorage.getItem('fan-chr-done-'+y)) return; }catch(e){}
   var L5=function(it,en,fr,de,es){ return {it:it,en:en,fr:fr,de:de,es:es}; };
   var T=L5('Le tue Cronache {y} sono pronte','Your {y} Chronicles are ready','Tes Chroniques {y} sont prêtes','Deine Chroniken {y} sind fertig','Tus Crónicas {y} están listas'),
       S=L5('Il tuo anno raccontato in una storia, con la carta da condividere.','Your year told as a story, with a card to share.','Ton année racontée en histoire, avec une carte à partager.','Dein Jahr als Geschichte, mit einer Karte zum Teilen.','Tu año contado como una historia, con una carta para compartir.'),

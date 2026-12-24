@@ -311,6 +311,7 @@ html[data-theme=light] .sub{color:rgba(255,255,255,.9)}
 <div id="stage"><section class="sc on" data-t="0"><div class="sub" id="wait"></div></section></div>
 <script src="social.js"></script>
 <script src="nav.js"></script>
+<script>try{ if(window.FanNav && FanNav.seen) FanNav.seen('v0101-chron'); }catch(e){}   /* opening the Chronicles, from anywhere, makes them «seen» */</script>
 <script>
 /* Fanfara 0.10.1 — «Cronache»: the story of a player's year (chapters, then the year card to share).
    Data: window.fanfaraInit(payload) — the same payload as the Collection (items with unlock time and global %,
@@ -641,9 +642,11 @@ html[data-theme=light] .sub{color:rgba(255,255,255,.9)}
     if(c.enter) c.enter(s);
     void s.offsetWidth; s.classList.add('on');
     B.forEach(function(b,i){ var full=i<cur || (i===cur && !(+SC[cur].dataset.t)); b.classList.toggle('done',full); b.firstChild.style.width=full?'100%':'0'; });
+    if(n===SC.length-1) watched();   // seen to the end: the Home banner leaves (the Chronicles stay in Profilo and Progressi)
     glow(c.glow); MUS.chapter(n, n===SC.length-1); t0=performance.now(); burst(n===SC.length-1?0:(c.id==='rare'?110:40));
   }
   function next(){ if(cur<SC.length-1) go(cur+1,1); }
+  function watched(){ try{ localStorage.setItem('fan-chr-done-'+Y,'1'); }catch(e){} }
   function prev(){ if(cur>0) go(cur-1,-1); }
   (function tick(){
     if(cur>=0 && SC[cur]){ var d=+SC[cur].dataset.t*1000;
@@ -658,6 +661,7 @@ html[data-theme=light] .sub{color:rgba(255,255,255,.9)}
   });
   document.getElementById('bp').onclick=function(){ paused=!paused; this.textContent=paused?'▶':'❚❚'; MUS.duck(paused); };
   function leave(){
+    if(cur>=3) watched();   // closed after most of the story: counts as seen too
     var th=''; try{ th=localStorage.getItem('fan-theme-id')||''; }catch(e){}
     // like the side menu: back to the Home without the opening animation (home=1)
     var url='home.html?theme='+encodeURIComponent(th||'fanfara')+'&lang='+LANG+'&home=1';

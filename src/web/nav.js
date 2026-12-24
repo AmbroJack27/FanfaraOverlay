@@ -32,7 +32,7 @@
   var NEWS=[
     {k:'v010-avatars',  page:'prof'},              // 7 more animated characters (seen: opening the avatar picker)
     {k:'v010-fan3d',    page:'fan'},               // Console, Upgrade, Scrigno, Alchimia (seen: opening «3D Cinematici»)
-    {k:'v010-super',    page:'home'},              // the Super Fanfara card and its 4 styles (seen: touching the card)
+    {k:'v010-super',    page:'sup', auto:true},    // the Super Fanfara and its 4 styles (seen: opening its page, or touching the Home card)
     {k:'v010-seasons',  page:'rank', auto:true},   // seasons, medals (seen: opening the Leaderboard)
     {k:'v0101-chron',   page:'home'},              // 0.10.1: «Cronache» banner (seen: opening it)
     {k:'v0101-prog',    page:'prog', auto:true},   // 0.10.1: the new «Progressi» page (seen: opening it)

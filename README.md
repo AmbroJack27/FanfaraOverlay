@@ -43,6 +43,9 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.10.2** — small fixes: once you have watched your Chronicles, the Home banner leaves (they stay in Profile and
+in Progress › Stats), and the «New» labels go away as soon as you look at the new thing.
+
 **0.10.1** — here come the **Chronicles**: from December to the end of January, on the Home, your year told
 as a story in chapters (achievements, constellations of the months, games at 100%, rarest trophy, friends and
 your **class**), with a **card of the year** to share on Discord, WhatsApp, Telegram and anywhere. With a Fanfara

@@ -43,6 +43,9 @@ configurare.
 
 ## 🆕 Novità
 
+**0.10.2** — piccole correzioni: dopo aver visto le Cronache il riquadro sparisce dalla Home (restano nel Profilo
+e in Progressi › Statistiche), e le scritte «Nuovo» se ne vanno appena guardi la novità.
+
 **0.10.1** — arrivano le **Cronache**: da dicembre a fine gennaio, nella Home, il tuo anno raccontato in una
 storia a capitoli (obiettivi, costellazioni dei mesi, giochi al 100%, trofeo più raro, amici e la tua **classe**),
 con una **carta dell'anno** da condividere su Discord, WhatsApp, Telegram e ovunque. Con il profilo Fanfara le
