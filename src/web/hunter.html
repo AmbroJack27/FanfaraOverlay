@@ -318,7 +318,7 @@
   var SEL='', TAB='tips', LANGF=LANG, FIL=0, ACH=null, MOD=0, COMPOSE='msg', REPLY=0;
 
   function art(appid){ var fa=window.FAN_ART&&window.FAN_ART[appid]; return (fa&&fa.header)||('https://cdn.cloudflare.steamstatic.com/steam/apps/'+appid+'/header.jpg'); }
-  function icon(a){ var i=a.icon||''; if(!i) return ''; if(/^https?:/.test(i)) return i; return 'https://shared.fastly.steamstatic.com/community_assets/images/apps/'+a.appid+'/'+i; }
+  function icon(a){ var i=a.icon||''; if(!i) return ''; if(/^(https?|data):/.test(i)) return i; return 'https://shared.fastly.steamstatic.com/community_assets/images/apps/'+a.appid+'/'+i; }
   var TIER=function(p){ return p==null?'--common':p<5?'--legendary':p<10?'--epic':p<20?'--rare':p<50?'--uncommon':'--common'; };
   var TNAME=function(p){ var r=window.FanUI&&FanUI.rar?FanUI.rar(p):null; return r?r.n:''; };
   var pc=function(p){ return p==null?'—':(window.FanUI&&FanUI.pct?FanUI.pct(p):p.toFixed(1)+'%'); };

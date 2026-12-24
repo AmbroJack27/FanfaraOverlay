@@ -55,6 +55,24 @@
   .art .gk{ font:700 calc(11px*var(--fs,1)) var(--display); letter-spacing:.12em; text-transform:uppercase; color:color-mix(in srgb,var(--ac) 78%, var(--fg)) }
   .art h2{ margin:2px 0 0; font:800 calc(26px*var(--fs,1))/1.2 var(--display) }
   .art p{ margin:0 0 14px; font:400 calc(15.5px*var(--fs,1))/1.7 var(--body); color:color-mix(in srgb,var(--fg) 82%, var(--muted)); max-width:72ch }
+  /* 0.11: illustrated guide — a real screenshot, a ring on what to look at, a mouse pointer that «clicks», the step below */
+  .tour{ margin:4px 0 22px; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#05070d; box-shadow:0 18px 40px -22px rgba(0,0,0,.7) }
+  .tour .scr{ position:relative; aspect-ratio:16/10; overflow:hidden; cursor:pointer }
+  .tour .scr img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .35s }
+  .tour .hl{ position:absolute; border-radius:12px; border:2px solid var(--ac); box-shadow:0 0 0 9999px rgba(3,5,10,.5), 0 0 22px color-mix(in srgb,var(--ac) 70%,transparent); transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, opacity .3s; pointer-events:none }
+  .tour .hl i{ position:absolute; left:-12px; top:-12px; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--ac); color:#0b0e16; font:800 13px var(--display); font-style:normal; box-shadow:0 4px 10px rgba(0,0,0,.5) }
+  .tour .cur{ position:absolute; width:26px; height:26px; margin:-3px 0 0 -4px; transition:left .7s cubic-bezier(.5,0,.25,1), top .7s cubic-bezier(.5,0,.25,1); pointer-events:none; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); z-index:3 }
+  .tour .rip{ position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:3px solid #fff; opacity:0; pointer-events:none; z-index:2 }
+  .tour .rip.go{ animation:trip .7s ease-out }
+  @keyframes trip{ 0%{ opacity:.95; transform:scale(.4) } 100%{ opacity:0; transform:scale(3.2) } }
+  .tour .bar{ display:flex; align-items:center; gap:14px; padding:12px 16px; background:var(--panel); border-top:1px solid var(--line) }
+  .tour .cap{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; font:600 calc(14.5px*var(--fs,1))/1.45 var(--body); color:var(--fg); min-height:42px }
+  .tour .cap b{ flex:0 0 auto; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb,var(--ac) 22%,transparent); color:var(--ac); font:800 13px var(--display) }
+  .tour .ctl{ display:flex; align-items:center; gap:6px }
+  .tour .ctl button{ cursor:pointer; width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--fg); font:700 14px var(--display) }
+  .tour .dots{ display:flex; gap:5px; padding:0 16px 12px; background:var(--panel) }
+  .tour .dots i{ flex:1; height:4px; border-radius:3px; background:var(--line); cursor:pointer } .tour .dots i.on{ background:var(--ac) } .tour .dots i.done{ background:color-mix(in srgb,var(--ac) 45%,var(--line)) }
+  @media (prefers-reduced-motion: reduce){ .tour .hl,.tour .cur{ transition:none } }
   .g-btn{ display:inline-flex; align-items:center; gap:8px; margin-top:4px; padding:11px 18px; border-radius:11px; text-decoration:none; font:700 calc(14px*var(--fs,1)) var(--display); color:#fff; background:var(--ac); box-shadow:0 8px 18px -10px var(--ac) }
   .g-btn:hover{ filter:brightness(1.08) }
   .pn{ display:flex; gap:10px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line) }
@@ -95,6 +113,7 @@
 </div>
 
 <script src="guide.js"></script>
+<script src="guide/tours.js"></script>
 <script>
   var TITLES={ it:['Guida di Fanfara','Tutto quello che puoi fare, spiegato semplice.'],
     en:['Fanfara Guide','Everything you can do, explained simply.'],
@@ -189,13 +208,52 @@
     var g=grpOf(s.k), i=ORDER.indexOf(s.k), pv=sec(ORDER[i-1]), nx=sec(ORDER[i+1]);
     var art=document.getElementById('art'); art.style.setProperty('--ac',GAC[g]);
     art.innerHTML='<div class="hd"><div class="bi">'+svgI(s.k)+'</div><div><div class="gk">'+esc((GNAMES[LANGX]||GNAMES.it)[g])+'</div><h2>'+esc(s.h)+'</h2></div></div>'
+      +tourHtml(s.k)
       +(s.p||[]).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')
       +(s.a && s.href ? '<a class="g-btn" href="'+esc(s.href)+'?theme='+themeNow()+'&lang='+LANGX+'">'+esc(s.a)+'</a>' : '')
       +'<div class="pn"><button class="pv" data-k="'+(pv?pv.k:'')+'"'+(pv?'':' disabled')+'><small>← '+esc(PREV[LANGX]||PREV.it)+'</small><b>'+esc(pv?pv.h:'')+'</b></button>'
       +'<button class="nx" data-k="'+(nx?nx.k:'')+'"'+(nx?'':' disabled')+'><small>'+esc(NEXT[LANGX]||NEXT.it)+' →</small><b>'+esc(nx?nx.h:'')+'</b></button></div>';
-    renderList();
+    renderList(); tourStart(s.k);
     try{ history.replaceState(null,'','#'+s.k); }catch(e){}
   }
+  /* ---------- 0.11: the illustrated tour of a topic (guide/tours.js, made by tools/guide-shots) ---------- */
+  var TR={k:'',steps:[],i:0,play:true,t:null};
+  var CURSOR='<svg class="cur" viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6 4.2 7.6-3 1.6-4.2-7.7L4 19.5z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  var TPLAY={it:['Riproduci','Pausa','Precedente','Successivo'],en:['Play','Pause','Previous','Next'],fr:['Lire','Pause','Précédent','Suivant'],de:['Abspielen','Pause','Zurück','Weiter'],es:['Reproducir','Pausa','Anterior','Siguiente']};
+  function tourHtml(k){ var T=window.FAN_TOURS&&FAN_TOURS[k]; if(!T) return '';
+    var n=0; T.scenes.forEach(function(sc){ n+=sc.steps.length; });
+    var tp=TPLAY[LANGX]||TPLAY.it;
+    return '<div class="tour" id="tour"><div class="scr" id="tScr"><img id="tImg" alt=""><div class="hl" id="tHl"><i id="tN">1</i></div><span class="rip" id="tRip"></span>'+CURSOR+'</div>'
+      +'<div class="bar"><div class="cap" id="tCap"></div><div class="ctl"><button id="tPrev" title="'+esc(tp[2])+'">‹</button><button id="tPlay" title="'+esc(tp[1])+'">❚❚</button><button id="tNext" title="'+esc(tp[3])+'">›</button></div></div>'
+      +'<div class="dots" id="tDots">'+new Array(n+1).join('<i></i>')+'</div></div>'; }
+  function tourStart(k){ clearTimeout(TR.t); var T=window.FAN_TOURS&&FAN_TOURS[k]; TR.k=k; TR.steps=[]; TR.i=0; TR.play=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!T || !document.getElementById('tour')) return;
+    T.scenes.forEach(function(sc){ sc.steps.forEach(function(st){ var b=st.b[LANGX]||st.b.it; if(b) TR.steps.push({img:sc.img.replace('{L}', st.b[LANGX]?LANGX:'it'), b:b, t:st.t[LANGX]||st.t.it}); }); });
+    if(!TR.steps.length){ document.getElementById('tour').remove(); return; }
+    var cur=document.querySelector('#tour .cur'); cur.style.left='88%'; cur.style.top='92%';
+    tourStep(0, true); }
+  function tourStep(i, first){
+    clearTimeout(TR.t); if(!TR.steps.length) return; TR.i=(i+TR.steps.length)%TR.steps.length; var st=TR.steps[TR.i];
+    var img=document.getElementById('tImg'); if(!img) return;
+    var b=st.b, hl=document.getElementById('tHl'), cur=document.querySelector('#tour .cur'), rip=document.getElementById('tRip');
+    if(img.getAttribute('src')!==st.img){ img.style.opacity=0; setTimeout(function(){ img.src=st.img; img.onload=function(){ img.style.opacity=1; }; }, first?0:200); }
+    hl.style.left=(b[0]*100)+'%'; hl.style.top=(b[1]*100)+'%'; hl.style.width=(b[2]*100)+'%'; hl.style.height=(b[3]*100)+'%';
+    document.getElementById('tN').textContent=TR.i+1;
+    document.getElementById('tCap').innerHTML='<b>'+(TR.i+1)+'</b><span>'+esc(st.t)+'</span>';
+    var cx=(b[0]+b[2]/2)*100, cy=(b[1]+Math.min(b[3]/2, 0.04))*100;
+    cur.style.left=cx+'%'; cur.style.top=cy+'%';
+    setTimeout(function(){ rip.style.left=cx+'%'; rip.style.top=cy+'%'; rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go'); }, 760);
+    document.querySelectorAll('#tDots i').forEach(function(d,j){ d.classList.toggle('on', j===TR.i); d.classList.toggle('done', j<TR.i); });
+    var tp=TPLAY[LANGX]||TPLAY.it, pb=document.getElementById('tPlay'); pb.textContent=TR.play?'❚❚':'▶'; pb.title=TR.play?tp[1]:tp[0];
+    if(TR.play) TR.t=setTimeout(function(){ if(document.getElementById('tour')) tourStep(TR.i+1); }, 4200);
+  }
+  document.getElementById('art').addEventListener('click',function(e){
+    if(!document.getElementById('tour')) return;
+    if(e.target.closest('#tPrev')){ TR.play=false; tourStep(TR.i-1); }
+    else if(e.target.closest('#tNext') || e.target.closest('#tScr')){ TR.play=false; tourStep(TR.i+1); }
+    else if(e.target.closest('#tPlay')){ TR.play=!TR.play; tourStep(TR.play?TR.i+1:TR.i); }
+    else { var d=e.target.closest('#tDots i'); if(d){ TR.play=false; tourStep(Array.prototype.indexOf.call(d.parentNode.children,d)); } }
+  });
   function render(){
     LANGX = (window.FAN_GUIDE && FAN_GUIDE[L()]) ? L() : 'it';
     SECS = (window.FAN_GUIDE && FAN_GUIDE[LANGX]) || [];
