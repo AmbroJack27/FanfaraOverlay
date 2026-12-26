@@ -432,6 +432,7 @@ public partial class App : System.Windows.Application
         menu.Items.Add(Loc.S(lang, "syncNow"), null, (_, _) => _ = RunBackfillAsync(manual: true));
         menu.Items.Add(Loc.S(lang, "feedback"), null, (_, _) => ShowSettings("feedback.html"));
         menu.Items.Add(Loc.S(lang, "setup"), null, (_, _) => ShowSettings("welcome.html"));
+        menu.Items.Add("Discord", null, (_, _) => OpenDiscord());
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add(Loc.S(lang, "testNotif"), null, (_, _) =>
             _overlay?.ShowPreview(_config.Style, _config.Sound, _config.Position, 0.6,
@@ -648,6 +649,14 @@ public partial class App : System.Windows.Application
     {
         _balloonIsUpdate = false;
         try { Dispatcher.Invoke(() => _tray?.ShowBalloonTip(8000, "Fanfara", text, System.Windows.Forms.ToolTipIcon.Info)); }
+        catch { }
+    }
+
+    /// <summary>Opens Fanfara's Discord server in the browser (or in the Discord app if installed).</summary>
+    public const string DiscordUrl = "https://discord.gg/UmdBjkkBAM";
+    public static void OpenDiscord()
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = DiscordUrl, UseShellExecute = true }); }
         catch { }
     }
 

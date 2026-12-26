@@ -38,6 +38,11 @@
   :root{ --blue:#4C8DFF; --red:#ff6b8b; --gold:#F5C242; --green:#4ac46a }
   .wrap.narrow{ max-width:760px }
   .intro{ margin:26px 0 18px } .intro h1{ margin:0; font:800 calc(26px*var(--fs,1)) var(--display) } .intro p{ margin:6px 0 0; color:var(--muted); font-size:calc(14.5px*var(--fs,1)); line-height:1.5 }
+  .dc{ cursor:pointer; margin-top:14px; display:flex; align-items:center; gap:14px; width:100%; text-align:left; font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px 18px }
+  .dc:hover{ border-color:color-mix(in srgb,#5865F2 60%, var(--line)) }
+  .dc .di{ flex:none; width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:#5865F2; color:#fff }
+  .dc b{ display:block; font-size:calc(15px*var(--fs,1)) } .dc span{ display:block; opacity:.72; font-size:calc(13px*var(--fs,1)); margin-top:2px }
+  .dc .ar{ margin-left:auto; opacity:.6 }
   .card{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 18px 40px -30px rgba(0,0,0,.5) }
   .lbl{ display:block; font:700 calc(13px*var(--fs,1)) var(--display); letter-spacing:.02em; margin:0 0 9px }
   .lbl small{ font:500 calc(12px*var(--fs,1)) var(--body); color:var(--muted); letter-spacing:0; margin-left:6px }
@@ -101,6 +106,8 @@
     <div class="actions"><button class="send" id="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><span id="l-send"></span></button><span class="msg" id="msg"></span></div>
   </div>
 
+  <button class="dc" id="dc"><span class="di"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1a15.7 15.7 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.8-.9l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3c-.6.4-1.2.7-1.8.9l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-2.1-11.7zM8.5 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg></span><div><b id="dc-t"></b><span id="dc-s"></span></div><svg class="ar" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+
   <div class="card done" id="done" hidden>
     <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="d-title"></h2><p id="d-sub"></p>
@@ -110,35 +117,35 @@
 
 <script>
 var T={
- it:{sub:'Feedback',title:'Invia un feedback',subt:'Un problema, un’idea o un saluto: il tuo messaggio arriva direttamente a chi sviluppa Fanfara.',kind:'Di cosa si tratta?',bug:'Problema',idea:'Idea',other:'Altro',
+ it:{dcT:'Preferisci parlare con noi?',dcS:'Entra nel server Discord di Fanfara: community, novità in anteprima e aiuto.',sub:'Feedback',title:'Invia un feedback',subt:'Un problema, un’idea o un saluto: il tuo messaggio arriva direttamente a chi sviluppa Fanfara.',kind:'Di cosa si tratta?',bug:'Problema',idea:'Idea',other:'Altro',
      text:'Il tuo messaggio',ph_bug:'Cosa è successo? Cosa stavi facendo (gioco, schermata)? Succede sempre?',ph_idea:'Cosa ti piacerebbe vedere in Fanfara?',ph_other:'Scrivi qui…',
      contact:'Come ricontattarti',contactS:'facoltativo',contactPh:'Email o nome Discord, se vuoi una risposta',
      log:'Allega il registro tecnico',logS:'Le ultime righe del registro di Fanfara, utili per capire i problemi. I dati personali (SteamID, nome utente di Windows) vengono tolti prima dell’invio.',
      info:'Insieme al messaggio inviamo solo la versione di Fanfara, la lingua e la versione di Windows.',send:'Invia',sending:'Invio…',
      errEmpty:'Scrivi almeno qualche parola.',errLimit:'Hai già inviato molti messaggi oggi: riprova domani.',errNet:'Non sono riuscito a inviarlo. Controlla la connessione e riprova.',
      dTitle:'Grazie!',dSub:'Il tuo messaggio è arrivato. Ogni feedback aiuta a rendere Fanfara migliore.',dHome:'Torna alla Home',dAgain:'Invia un altro'},
- en:{sub:'Feedback',title:'Send feedback',subt:'A problem, an idea or just a hello: your message goes straight to Fanfara’s developer.',kind:'What is it about?',bug:'Problem',idea:'Idea',other:'Other',
+ en:{dcT:'Rather chat with us?',dcS:'Join the Fanfara Discord server: community, early news and help.',sub:'Feedback',title:'Send feedback',subt:'A problem, an idea or just a hello: your message goes straight to Fanfara’s developer.',kind:'What is it about?',bug:'Problem',idea:'Idea',other:'Other',
      text:'Your message',ph_bug:'What happened? What were you doing (game, screen)? Does it always happen?',ph_idea:'What would you like to see in Fanfara?',ph_other:'Write here…',
      contact:'How to reach you',contactS:'optional',contactPh:'Email or Discord name, if you’d like a reply',
      log:'Attach the technical log',logS:'The last lines of Fanfara’s log, useful to understand problems. Personal data (SteamID, Windows user name) is removed before sending.',
      info:'Along with your message we only send Fanfara’s version, the language and the Windows version.',send:'Send',sending:'Sending…',
      errEmpty:'Please write at least a few words.',errLimit:'You’ve already sent a lot of messages today: try again tomorrow.',errNet:'Couldn’t send it. Check your connection and try again.',
      dTitle:'Thank you!',dSub:'Your message has arrived. Every piece of feedback helps make Fanfara better.',dHome:'Back to Home',dAgain:'Send another'},
- fr:{sub:'Avis',title:'Envoyer un avis',subt:'Un problème, une idée ou un simple bonjour : ton message arrive directement au développeur de Fanfara.',kind:'De quoi s’agit-il ?',bug:'Problème',idea:'Idée',other:'Autre',
+ fr:{dcT:'Tu préfères discuter avec nous ?',dcS:'Rejoins le serveur Discord de Fanfara : communauté, nouveautés en avant-première et aide.',sub:'Avis',title:'Envoyer un avis',subt:'Un problème, une idée ou un simple bonjour : ton message arrive directement au développeur de Fanfara.',kind:'De quoi s’agit-il ?',bug:'Problème',idea:'Idée',other:'Autre',
      text:'Ton message',ph_bug:'Que s’est-il passé ? Que faisais-tu (jeu, écran) ? Ça arrive toujours ?',ph_idea:'Qu’aimerais-tu voir dans Fanfara ?',ph_other:'Écris ici…',
      contact:'Comment te recontacter',contactS:'facultatif',contactPh:'E-mail ou pseudo Discord, si tu veux une réponse',
      log:'Joindre le journal technique',logS:'Les dernières lignes du journal de Fanfara, utiles pour comprendre les problèmes. Les données personnelles (SteamID, nom d’utilisateur Windows) sont retirées avant l’envoi.',
      info:'Avec ton message, nous n’envoyons que la version de Fanfara, la langue et la version de Windows.',send:'Envoyer',sending:'Envoi…',
      errEmpty:'Écris au moins quelques mots.',errLimit:'Tu as déjà envoyé beaucoup de messages aujourd’hui : réessaie demain.',errNet:'Impossible de l’envoyer. Vérifie ta connexion et réessaie.',
      dTitle:'Merci !',dSub:'Ton message est bien arrivé. Chaque avis aide à améliorer Fanfara.',dHome:'Retour à l’accueil',dAgain:'En envoyer un autre'},
- de:{sub:'Feedback',title:'Feedback senden',subt:'Ein Problem, eine Idee oder einfach ein Hallo: Deine Nachricht geht direkt an den Entwickler von Fanfara.',kind:'Worum geht es?',bug:'Problem',idea:'Idee',other:'Sonstiges',
+ de:{dcT:'Lieber direkt mit uns reden?',dcS:'Tritt dem Discord-Server von Fanfara bei: Community, Neuigkeiten vorab und Hilfe.',sub:'Feedback',title:'Feedback senden',subt:'Ein Problem, eine Idee oder einfach ein Hallo: Deine Nachricht geht direkt an den Entwickler von Fanfara.',kind:'Worum geht es?',bug:'Problem',idea:'Idee',other:'Sonstiges',
      text:'Deine Nachricht',ph_bug:'Was ist passiert? Was hast du gemacht (Spiel, Bildschirm)? Passiert es immer?',ph_idea:'Was würdest du gern in Fanfara sehen?',ph_other:'Schreib hier…',
      contact:'Wie wir dich erreichen',contactS:'optional',contactPh:'E-Mail oder Discord-Name, falls du eine Antwort möchtest',
      log:'Technisches Protokoll anhängen',logS:'Die letzten Zeilen des Fanfara-Protokolls, hilfreich bei Problemen. Persönliche Daten (SteamID, Windows-Benutzername) werden vor dem Senden entfernt.',
      info:'Mit deiner Nachricht senden wir nur die Fanfara-Version, die Sprache und die Windows-Version.',send:'Senden',sending:'Wird gesendet…',
      errEmpty:'Bitte schreib wenigstens ein paar Worte.',errLimit:'Du hast heute schon viele Nachrichten gesendet: versuch es morgen wieder.',errNet:'Senden fehlgeschlagen. Prüfe deine Verbindung und versuch es erneut.',
      dTitle:'Danke!',dSub:'Deine Nachricht ist angekommen. Jedes Feedback hilft, Fanfara besser zu machen.',dHome:'Zur Startseite',dAgain:'Noch eins senden'},
- es:{sub:'Comentarios',title:'Enviar comentarios',subt:'Un problema, una idea o un simple saludo: tu mensaje llega directamente al desarrollador de Fanfara.',kind:'¿De qué se trata?',bug:'Problema',idea:'Idea',other:'Otro',
+ es:{dcT:'¿Prefieres hablar con nosotros?',dcS:'Únete al servidor de Discord de Fanfara: comunidad, novedades antes que nadie y ayuda.',sub:'Comentarios',title:'Enviar comentarios',subt:'Un problema, una idea o un simple saludo: tu mensaje llega directamente al desarrollador de Fanfara.',kind:'¿De qué se trata?',bug:'Problema',idea:'Idea',other:'Otro',
      text:'Tu mensaje',ph_bug:'¿Qué pasó? ¿Qué estabas haciendo (juego, pantalla)? ¿Pasa siempre?',ph_idea:'¿Qué te gustaría ver en Fanfara?',ph_other:'Escribe aquí…',
      contact:'Cómo contactarte',contactS:'opcional',contactPh:'Email o nombre de Discord, si quieres respuesta',
      log:'Adjuntar el registro técnico',logS:'Las últimas líneas del registro de Fanfara, útiles para entender los problemas. Los datos personales (SteamID, nombre de usuario de Windows) se quitan antes de enviar.',
@@ -149,12 +156,13 @@ var T={
 function qp(k){ var m=location.search.match(new RegExp('[?&]'+k+'=([^&]+)')); return m?decodeURIComponent(m[1]):''; }
 var LANG=T[qp('lang')]?qp('lang'):'it', S=T[LANG], KIND='bug', BUSY=false;
 var HOST=!!(window.chrome && window.chrome.webview);
+document.getElementById('dc').addEventListener('click',function(){ if(HOST){ try{ window.chrome.webview.postMessage(JSON.stringify({action:'open-discord'})); }catch(e){} } else window.open('https://discord.gg/UmdBjkkBAM','_blank'); });
 function $(id){ return document.getElementById(id); }
 function themeNow(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
 function homeHref(){ return 'home.html?home=1&theme='+themeNow()+'&lang='+LANG; }
 function labels(){
   document.documentElement.lang=LANG;
-  $('s-sub').textContent=S.sub; $('t-title').textContent=S.title; $('t-sub').textContent=S.subt; $('l-kind').textContent=S.kind;
+  $('s-sub').textContent=S.sub; $('t-title').textContent=S.title; $('t-sub').textContent=S.subt; $('dc-t').textContent=S.dcT; $('dc-s').textContent=S.dcS; $('l-kind').textContent=S.kind;
   document.querySelectorAll('.kind').forEach(function(b){ b.querySelector('span').textContent=S[b.dataset.k]; });
   $('l-text').textContent=S.text; $('l-contact').innerHTML=S.contact+' <small>('+S.contactS+')</small>'; $('contact').placeholder=S.contactPh;
   $('l-log').textContent=S.log; $('l-logS').textContent=S.logS; $('l-info').textContent=S.info; $('l-send').textContent=S.send;

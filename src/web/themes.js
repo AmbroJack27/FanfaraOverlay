@@ -22,11 +22,11 @@
   if(IN_PANEL){   // see-through: no scene, no menu; the page draws its own half-transparent panel
     var RP=document.documentElement; RP.classList.add('in-panel');
     var stp=document.createElement('style'); stp.id='fan-in-panel';
-    stp.textContent='html.in-panel,html.in-panel body{background:transparent!important;background-image:none!important}'
+    stp.textContent='html:root.in-panel.in-panel,html:root.in-panel.in-panel body{background:transparent!important;background-image:none!important}'
       +'html.in-panel{--fside:0px!important} html.in-panel body{padding-left:0!important}'
-      +'html.in-panel #skbg,html.in-panel #fan-bg,html.in-panel #fan-fx{display:none!important}';
+      +'html.in-panel #skbg,html.in-panel #fobg,html.in-panel #grbg,html.in-panel #fan-bg,html.in-panel #fan-fx{display:none!important}';
     (document.head||RP).appendChild(stp);
-    var php=document.createElement('div'); php.id='skbg'; php.hidden=true; RP.appendChild(php);
+    ['skbg','fobg','grbg'].forEach(function(id){ var php=document.createElement('div'); php.id=id; php.hidden=true; RP.appendChild(php); });
   }
   if(window.parent===window && !IN_PANEL && SHELL_PAGES.indexOf(FILE)>=0 && !/[?&]noshell=1/.test(location.search)){
     var keep=[], page=FILE+'.html', rest=location.search.replace(/^\?/,'');
@@ -38,12 +38,13 @@
   if(IN_SHELL){
     var R0=document.documentElement; R0.classList.add('in-shell');
     var st0=document.createElement('style'); st0.id='fan-in-shell';
-    st0.textContent='html.in-shell,html.in-shell body{background:transparent!important;background-image:none!important}'
+    st0.textContent='html:root.in-shell.in-shell,html:root.in-shell.in-shell body{background:transparent!important;background-image:none!important}'
       +'html.in-shell{--fside:0px!important} html.in-shell body{padding-left:0!important}'
-      +'html.in-shell #skbg,html.in-shell #fan-bg,html.in-shell #fan-fx{display:none!important}';
+      +'html.in-shell #skbg,html.in-shell #fobg,html.in-shell #grbg,html.in-shell #fan-bg,html.in-shell #fan-fx{display:none!important}';
     (document.head||R0).appendChild(st0);
     // the theme's scene lives in the shell: a placeholder stops the skin from drawing a second one in here
-    var ph=document.createElement('div'); ph.id='skbg'; ph.hidden=true; R0.appendChild(ph);
+    // (Foresta and Grimorio name their scene #fobg / #grbg: they get a placeholder too, or the page showed a second, misaligned grove)
+    ['skbg','fobg','grbg'].forEach(function(id){ var ph=document.createElement('div'); ph.id=id; ph.hidden=true; R0.appendChild(ph); });
     var up=function(o){ try{ window.parent.postMessage(o,'*'); }catch(e){} };
     // messages for the app go through the shell (only the main page can talk to the app)
     // (WebView2 gives frames their own chrome.webview, but the app only listens to the main page: replace it, always)
@@ -298,7 +299,7 @@
       document.documentElement.classList.add('skin-'+want);
       var c=th.c||{}, bs=document.createElement('style'); bs.id='fan-skin-bg';
       bs.textContent='html.skin-'+want+'.skin-'+want+'{background:'+(want==='fanfara'?'linear-gradient(rgba(5,7,15,.25),rgba(5,7,15,.25)),':'')+'url("skins/'+want+'/sfondo.webp") '+(want==='fanfara'?'center top':'center')+'/cover no-repeat fixed,'+(c.bg||'#000')+'!important}';   /* beats html.fan-img{background:…!important} */
-      document.head.appendChild(bs);
+      if(!window.FanInShell && !window.FanInPanel) document.head.appendChild(bs);   // inside the app's window the scene is the shell's: painting it here too showed a second, misaligned picture
       var f=document.createElement('link'); f.rel='stylesheet'; f.id='fan-fonts'; f.href='fonts/fonts.css'; f.setAttribute('blocking','render'); document.head.appendChild(f);   // 0.10.1: the themes' fonts are inside the app
       var l=document.createElement('link'); l.rel='stylesheet'; l.id='fan-skin-css'; l.href='skins/'+want+'/skin.css'; l.setAttribute('blocking','render'); document.head.appendChild(l);
       var sc=document.createElement('script'); sc.id='fan-skin-js'; sc.src='skins/'+want+'/skin.js'; document.head.appendChild(sc);

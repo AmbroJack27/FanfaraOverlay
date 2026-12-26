@@ -9,6 +9,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-4c8dff">
   <img alt="5 lingue" src="https://img.shields.io/badge/lingue-IT%20%C2%B7%20EN%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20ES-b078ff">
   <a href="LICENSE"><img alt="Licenza MIT" src="https://img.shields.io/badge/licenza-MIT-4ac46a"></a>
+  <a href="https://discord.gg/UmdBjkkBAM"><img alt="Discord" src="https://img.shields.io/badge/Discord-entra-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
 [🇬🇧 Read in English](README.md) · **🇮🇹 Italiano**
@@ -337,6 +338,8 @@ tutto ogni 12 ore, anche se resta aperta.
 - Un **avviso rosso** chiaro nella Home se Steam nasconde i tuoi obiettivi, con *Come risolvere*.
 - **💬 Invia feedback** dalla barra in alto, dalla Guida o dal menu dell'icona (problema / idea / altro), se vuoi
   con il registro tecnico ripulito dai dati personali.
+- **💬 Discord**: entra nel [server di Fanfara](https://discord.gg/UmdBjkkBAM) per aiuto, novità e la vetrina delle carte
+  (anche dalla pagina Feedback e dal menu dell'icona).
 - Una **Guida** nell'app, in 5 lingue, che spiega ogni funzione.
 
 ---
@@ -386,6 +389,8 @@ profilo** sia **Dettagli dei giochi**. Aspetta qualche minuto, poi premi **Ricon
 **Non vedo il pulsante «Collezione» accanto a un amico.**
 Serve che abbia Fanfara **0.5.3 o successiva** con la condivisione accesa, e che abbia sincronizzato
 almeno una volta.
+
+**Ti serve una mano?** Chiedi nel [server Discord di Fanfara](https://discord.gg/UmdBjkkBAM).
 
 **Dov'è il registro?** `C:\Users\<tuo nome>\fanfara-log.txt` — oppure usa **Invia feedback** e
 allegalo.

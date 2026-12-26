@@ -139,6 +139,8 @@
   html.in-panel .acts,html.in-panel .compose,html.in-panel .lock,html.in-panel [data-seat],html.in-panel #det .tabs+.langs~.rules{display:none!important}
   html.in-panel .det .top .ico{width:54px;height:54px} html.in-panel .det h2{font-size:calc(19px*var(--fs,1))}
   html.in-panel .reps{margin-left:16px}
+  /* themes that frame the boxes (Foresta, Abisso, Neon…: up to 24px of frame inside the edge): in the narrow panel the text sat under the frame */
+  html.in-panel[class*="skin-"] .card.now{padding:26px 28px 24px} html.in-panel[class*="skin-"] .alist{padding:26px 26px 22px} html.in-panel[class*="skin-"] .det.card{padding:26px 26px 22px}
   html.in-panel .ach.kf{background:var(--panel-2);border-color:color-mix(in srgb,var(--acc) 70%,transparent)}
   .pback{cursor:pointer;border:0;background:none;color:var(--acc);font:700 calc(13.5px*var(--fs,1)) var(--display);padding:4px 0 10px}
   .pwrite{width:100%;margin-top:12px}

@@ -851,6 +851,11 @@ public partial class SettingsWindow : Window
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true }); }
                 catch { }
             }
+            else if (msg.action == "open-discord")
+            {
+                // Fanfara's Discord server (fixed address)
+                App.OpenDiscord();
+            }
             else if (msg.action == "open-profile")
             {
                 // 0.9.0: another player's Steam profile (only a SteamID64, from a Fanfara profile that shows it)

@@ -9,6 +9,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-4c8dff">
   <img alt="5 languages" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20IT%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20ES-b078ff">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-4ac46a"></a>
+  <a href="https://discord.gg/UmdBjkkBAM"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
 **🇬🇧 English** · [🇮🇹 Leggi in italiano](README.it.md)
@@ -321,6 +322,8 @@ everything again every 12 hours, even while it stays open.
 - A clear **red notice** on the Home if Steam hides your achievements, with *How to fix it*.
 - **💬 Send feedback** from the bar at the top, the Guide or the tray menu (problem / idea / other), optionally
   with the technical log, cleaned of personal data.
+- **💬 Discord**: join the [Fanfara server](https://discord.gg/UmdBjkkBAM) for help, news and the card showcase
+  (also from the Feedback page and the tray menu).
 - An in-app **Guide** in 5 languages that explains every feature.
 
 ---
@@ -368,6 +371,8 @@ to **Public**. Wait a few minutes, then press **Check again** on the Home.
 
 **I don't see the «Collection» button next to a friend.**
 They need Fanfara **0.5.3 or later** with sharing on, and to have synced once.
+
+**Need a hand?** Ask on the [Fanfara Discord server](https://discord.gg/UmdBjkkBAM).
 
 **Where is the log?** `C:\Users\<you>\fanfara-log.txt` — or use **Send feedback** and attach it.
 
