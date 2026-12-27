@@ -30,7 +30,8 @@ html.skin-alieno .fnav .grow{flex:0 0 14px}
 :where(html.skin-alieno) :where(.card){position:relative}
 html.skin-alieno .card{border:0;border-radius:16px;background:linear-gradient(180deg,rgba(28,18,46,.88),rgba(14,9,24,.92))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
 html.skin-alieno .card::before{background:radial-gradient(ellipse at 50% 120%,rgba(141,255,122,.08),transparent 60%)}
-html.skin-alieno .card::after{content:'';position:absolute;inset:-4px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 110 / 28px stretch}
+/* 0.11.2: a slimmer frame that sits more outside the card, so it never runs over the text */
+html.skin-alieno .card::after{content:'';position:absolute;inset:-6px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 110 / 24px stretch}
 html.skin-alieno .card.link.in:hover{box-shadow:0 0 0 1px rgba(141,255,122,.35),0 16px 36px rgba(0,0,0,.5),0 0 24px rgba(141,255,122,.2)!important}
 html.skin-alieno .ct{padding:0 10px}
 html.skin-alieno .ct h3{font-family:'Syne','Segoe UI',sans-serif;color:#cfffbf;letter-spacing:.14em}

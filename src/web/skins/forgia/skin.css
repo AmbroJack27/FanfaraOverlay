@@ -30,7 +30,8 @@ html.skin-forgia .fnav .grow{flex:0 0 14px}
 :where(html.skin-forgia) :where(.card){position:relative}
 html.skin-forgia .card{border:0;border-radius:4px;background:linear-gradient(180deg,rgba(34,25,19,.93),rgba(20,15,12,.95))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
 html.skin-forgia .card::before{background:radial-gradient(ellipse at 50% 120%,rgba(255,110,30,.10),transparent 60%)}
-html.skin-forgia .card::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 64 / 22px stretch}
+/* 0.11.2: a slimmer frame that sits more outside the card, so it never runs over the text */
+html.skin-forgia .card::after{content:'';position:absolute;inset:-6px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 64 / 17px stretch}
 html.skin-forgia .card.link.in:hover{box-shadow:0 0 0 1px rgba(255,140,50,.35),0 16px 36px rgba(0,0,0,.5),0 0 24px rgba(255,110,30,.22)!important}
 html.skin-forgia .ct{padding:0 10px}
 html.skin-forgia .ct h3{font-family:'Metamorphous','Cinzel',Georgia,serif;color:#ffc070;letter-spacing:.14em}

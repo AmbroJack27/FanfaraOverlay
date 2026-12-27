@@ -10,6 +10,9 @@
   html,body{margin:0; height:100%; overflow:hidden}
   body{font-family:var(--body,"Segoe UI",sans-serif); color:var(--fg,#e8ebf3)}
   #fan-shell-stage{position:fixed; top:0; right:0; bottom:0; left:var(--fside,232px); z-index:5}
+  #fan-shell-stage.full{left:0; z-index:60}   /* 0.11.2: the pack opening covers the menu too */
+  body.fan-dim .fnav{filter:blur(5px) brightness(.35); transition:filter .4s}
+  body .fnav{transition:filter .4s}
   #fan-shell-stage iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; opacity:1; transition:opacity .16s ease-out .05s}
   #fan-shell-stage iframe.entering{opacity:0; pointer-events:none; transition:none}
   /* the old section goes first and fast, the new one follows: never two pages on top of each other */

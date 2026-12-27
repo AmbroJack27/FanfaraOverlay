@@ -44,6 +44,8 @@ configurare.
 
 ## 🆕 Novità
 
+**0.11.2** — una bustina tutta nuova da aprire nella Collezione (si strappa trascinando, luce, carte che escono, epiche e leggendarie scoperte con un clic), tutti i 14 temi controllati pagina per pagina, il server Discord nel menu e la nuova icona con la medaglia F.
+
 **0.11.1** — il pannello Ctrl+F1 sta sempre tutto nello schermo: niente più pagina da far scorrere, scorre solo l'elenco dentro la sua cornice.
 
 **0.11.0** — **Hunter**: consigli e discussioni per ogni obiettivo, scritti da chi gioca (con il profilo

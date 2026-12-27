@@ -3,11 +3,11 @@
    page's old «Home» button and title, inside its sticky top bar. Theme and language travel in the link. */
 (function(){
   var T={
-    it:{hunt:'Hunter',fan:'Fanfare',sup:'Super Fanfara',tem:'Temi',g1:'La tua raccolta',g2:'Insieme agli altri',back:'Indietro',home:'Home',coll:'Collezione',hist:'Cronologia',prog:'Progressi',rank:'Classifica',act:'Attività',prof:'Profilo',set:'Impostazioni',guide:'Guida',fb:'Feedback'},
-    en:{hunt:'Hunter',fan:'Fanfares',sup:'Super Fanfara',tem:'Themes',g1:'Your collection',g2:'With others',back:'Back',home:'Home',coll:'Collection',hist:'History',prog:'Progress',rank:'Leaderboard',act:'Activity',prof:'Profile',set:'Settings',guide:'Guide',fb:'Feedback'},
-    fr:{hunt:'Hunter',fan:'Fanfares',sup:'Super Fanfara',tem:'Thèmes',g1:'Ta collection',g2:'Avec les autres',back:'Retour',home:'Accueil',coll:'Collection',hist:'Historique',prog:'Progression',rank:'Classement',act:'Activité',prof:'Profil',set:'Réglages',guide:'Guide',fb:'Avis'},
-    de:{hunt:'Hunter',fan:'Fanfaren',sup:'Super-Fanfara',tem:'Designs',g1:'Deine Sammlung',g2:'Mit anderen',back:'Zurück',home:'Start',coll:'Sammlung',hist:'Verlauf',prog:'Fortschritt',rank:'Rangliste',act:'Aktivität',prof:'Profil',set:'Einstellungen',guide:'Anleitung',fb:'Feedback'},
-    es:{hunt:'Hunter',fan:'Fanfarrias',sup:'Super Fanfara',tem:'Temas',g1:'Tu colección',g2:'Con los demás',back:'Atrás',home:'Inicio',coll:'Colección',hist:'Historial',prog:'Progreso',rank:'Clasificación',act:'Actividad',prof:'Perfil',set:'Ajustes',guide:'Guía',fb:'Opinión'}
+    it:{dc:'Discord',hunt:'Hunter',fan:'Fanfare',sup:'Super Fanfara',tem:'Temi',g1:'La tua raccolta',g2:'Insieme agli altri',back:'Indietro',home:'Home',coll:'Collezione',hist:'Cronologia',prog:'Progressi',rank:'Classifica',act:'Attività',prof:'Profilo',set:'Impostazioni',guide:'Guida',fb:'Feedback'},
+    en:{dc:'Discord',hunt:'Hunter',fan:'Fanfares',sup:'Super Fanfara',tem:'Themes',g1:'Your collection',g2:'With others',back:'Back',home:'Home',coll:'Collection',hist:'History',prog:'Progress',rank:'Leaderboard',act:'Activity',prof:'Profile',set:'Settings',guide:'Guide',fb:'Feedback'},
+    fr:{dc:'Discord',hunt:'Hunter',fan:'Fanfares',sup:'Super Fanfara',tem:'Thèmes',g1:'Ta collection',g2:'Avec les autres',back:'Retour',home:'Accueil',coll:'Collection',hist:'Historique',prog:'Progression',rank:'Classement',act:'Activité',prof:'Profil',set:'Réglages',guide:'Guide',fb:'Avis'},
+    de:{dc:'Discord',hunt:'Hunter',fan:'Fanfaren',sup:'Super-Fanfara',tem:'Designs',g1:'Deine Sammlung',g2:'Mit anderen',back:'Zurück',home:'Start',coll:'Sammlung',hist:'Verlauf',prog:'Fortschritt',rank:'Rangliste',act:'Aktivität',prof:'Profil',set:'Einstellungen',guide:'Anleitung',fb:'Feedback'},
+    es:{dc:'Discord',hunt:'Hunter',fan:'Fanfarrias',sup:'Super Fanfara',tem:'Temas',g1:'Tu colección',g2:'Con los demás',back:'Atrás',home:'Inicio',coll:'Colección',hist:'Historial',prog:'Progreso',rank:'Clasificación',act:'Actividad',prof:'Perfil',set:'Ajustes',guide:'Guía',fb:'Opinión'}
   };
   var P='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
   var IC={
@@ -24,7 +24,8 @@
     tem:'<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.3a1.7 1.7 0 0 0-1.2 2.9c.3.3.5.7.5 1.2 0 1-.9 1.9-3 1.9z"/><circle cx="7.5" cy="10.5" r="1.3"/><circle cx="11" cy="6.8" r="1.3"/><circle cx="16" cy="8" r="1.3"/>',
     set:'<path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h7M15 17h5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>',
     guide:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',
-    fb:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'
+    fb:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    dc:'<path fill="currentColor" stroke="none" d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1a15.7 15.7 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.8-.9l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3c-.6.4-1.2.7-1.8.9l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-2.1-11.7zM8.5 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/>'
   };
   var TROPHY=P+'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
   /* 0.10.0: «Nuovo» badges. When an update adds things (avatars, themes, fanfares…), the menu shows «Nuovo» next to
@@ -44,7 +45,7 @@
   function seenSet(){ try{ return JSON.parse(localStorage.getItem('fan-new-seen')||'{}')||{}; }catch(e){ return {}; } }
   function isNew(k){ var s=seenSet(); return !!NEWS.filter(function(n){ return n.k===k; }).length && !s[k] && !s.__all; }
   var PAGES={act:'attivita.html',home:'home.html',coll:'collection.html',hist:'history.html',prog:'progressi.html',rank:'classifica.html',prof:'profilo.html',hunt:'hunter.html',set:'settings.html',fan:'settings.html?view=fan',sup:'settings.html?view=sup',tem:'settings.html?view=tem',guide:'guide.html',fb:'feedback.html'};
-  var ORDER=['home','g1','coll','hist','prog','g2','rank','act','hunt','prof','grow','fan','sup','tem','set','g3','guide','fb'];   // 0.10.1: Fanfare · Super Fanfara · Temi have their own pages   // 0.10.0: side bar with groups
+  var ORDER=['home','g1','coll','hist','prog','g2','rank','act','hunt','prof','grow','fan','sup','tem','set','g3','guide','fb','dc'];   // 0.10.1: Fanfare · Super Fanfara · Temi have their own pages   // 0.10.0: side bar with groups
 
   /* 0.9.0: social calls go through the app, which adds the account's token (the page never sees it):
      FanSocial.call('GET','/s/profile?id=…').then(function(r){ … }). Outside the app a page may set FanSocialDemo. */
@@ -81,8 +82,10 @@
   /* 0.10.1: the shell (app.html) keeps the menu; the sections load inside it (see themes.js) */
   var INSHELL=!!window.FanInShell, UP=function(o){ try{ window.parent.postMessage(o,'*'); }catch(e){} };
   var ACTIVE=null;
+  // 0.11.2: «Discord» opens Fanfara's server in the browser (or the Discord app), the page stays where it is
+  function openDiscord(){ if(window.chrome && window.chrome.webview){ try{ window.chrome.webview.postMessage(JSON.stringify({action:'open-discord'})); }catch(e){} } else window.open('https://discord.gg/UmdBjkkBAM','_blank'); }
   function urlFor(key){ var b=PAGES[key], u=b+(b.indexOf('?')>=0?'&':'?')+'theme='+theme()+'&lang='+lang(); if(key==='home') u+='&home=1'; return u; }
-  function go(key){ var u=urlFor(key);
+  function go(key){ if(key==='dc'){ openDiscord(); return; } var u=urlFor(key);
     if(window.FanShell){ window.FanShell.go(u); return; }
     /* 0.10.1: a short fade towards the theme's scene, the next page fades in on the other side (themes.js) */
     var still=false; try{ still=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
@@ -114,6 +117,8 @@
     '.fnav .grow{flex:1; min-height:12px}'+
     '.fnav a .fnew{margin-left:auto; padding:2px 7px; border-radius:999px; font:800 calc(10px*var(--fs,1))/1.4 var(--display,"Oxanium",sans-serif); letter-spacing:.04em; text-transform:uppercase; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); box-shadow:0 0 10px rgba(245,194,66,.45); font-style:normal}'+
     '.fnav a .ncount + .fnew{margin-left:6px}'+
+    /* 0.11.2: when a long name and «Nuovo» don't fit side by side, the badge becomes a dot and the name stays readable */
+    '.fnav a .fnew.fnew-dot{width:9px!important; height:9px!important; min-width:0!important; padding:0!important; font-size:0!important; line-height:0!important; border-radius:50%!important; margin-left:6px!important; flex:none!important}'+
     '.fnew-tag{display:inline-block; vertical-align:middle; margin-left:6px; padding:2px 7px; border-radius:999px; font:800 calc(10px*var(--fs,1))/1.4 var(--display,"Oxanium",sans-serif); letter-spacing:.04em; text-transform:uppercase; color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); box-shadow:0 0 10px rgba(245,194,66,.45); font-style:normal; white-space:nowrap}'+
     '.fnav small.fsep{height:1px; padding:0; margin:8px 12px; background:var(--line,rgba(255,255,255,.1)); opacity:.7}'+
     '.fnav-gone{display:none!important}'+
@@ -155,10 +160,10 @@
         if(k==='g1'||k==='g2'||k==='g3') return '<small class="fsep" data-g="'+k+'" aria-hidden="true"></small>';   // 0.11: groups without a title, just a small gap
         return '<a role="link" tabindex="0" data-k="'+k+'"'+(k===active?' class="on" aria-current="page"':'')+' title="'+t[k]+'">'+P+IC[k]+'</svg><span>'+t[k]+'</span></a>';
       }).join('');
-      nav.addEventListener('click',function(e){ var a=e.target.closest('a[data-k]'); if(!a) return; e.preventDefault(); if(window.FanShell || a.dataset.k!==ACTIVE || ACTIVE==='coll' || location.search.indexOf('id=')>=0) go(a.dataset.k); });
+      nav.addEventListener('click',function(e){ var a=e.target.closest('a[data-k]'); if(!a) return; e.preventDefault(); if(a.dataset.k==='dc' || window.FanShell || a.dataset.k!==ACTIVE || ACTIVE==='coll' || location.search.indexOf('id=')>=0) go(a.dataset.k); });
       nav.addEventListener('keydown',function(e){ var a=e.target.closest('a[data-k]'); if(a && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); go(a.dataset.k); } });
       // 0.10.1: in the shell, resting the mouse on an entry starts loading that section, so the click shows it at once
-      var hovT=0; nav.addEventListener('mouseover',function(e){ var a=e.target.closest('a[data-k]'); if(!a || !window.FanShell) return; clearTimeout(hovT);
+      var hovT=0; nav.addEventListener('mouseover',function(e){ var a=e.target.closest('a[data-k]'); if(!a || !window.FanShell || a.dataset.k==='dc') return; clearTimeout(hovT);
         hovT=setTimeout(function(){ if(window.FanShell) window.FanShell.prefetch(urlFor(a.dataset.k)); }, 80); });
       nav.addEventListener('mouseout',function(e){ if(!nav.contains(e.relatedTarget)) clearTimeout(hovT); });
       document.body.insertBefore(nav, document.body.firstChild);
@@ -171,7 +176,8 @@
           ['fnav-tight','fnav-tighter','fnav-tightest'].some(function(c){ if(!over()) return true; R.classList.add(c); return false; });
           busy=0; }
         fit(); setTimeout(fit,400); setTimeout(fit,1500); window.addEventListener('resize',fit);
-        if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        window.addEventListener('resize',function(){ window.FanNav.fitNew(); }); setTimeout(function(){ window.FanNav.fitNew(); },500); setTimeout(function(){ window.FanNav.fitNew(); },1600);
+        if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fit(); window.FanNav.fitNew(); });
         try{ new MutationObserver(fit).observe(R,{attributes:true,attributeFilter:['style']}); }catch(e){} })();
       // the page's old top bar: hide what the menu now does (old Home buttons, the brand); if nothing else is left, hide the bar
       host=host||document.querySelector('.top .wrap')||document.querySelector('.top')||document.querySelector('.head');
@@ -219,7 +225,11 @@
       document.querySelectorAll('.fnav a[data-k]').forEach(function(a){
         var on=NEWS.some(function(x){ return x.page===a.dataset.k && isNew(x.k); }), b=a.querySelector('.fnew');
         if(on && !b){ b=document.createElement('i'); b.className='fnew'; b.textContent=t; a.appendChild(b); }
-        if(!on && b) b.remove(); }); },
+        if(!on && b) b.remove(); }); window.FanNav.fitNew(); },
+    fitNew:function(){ document.querySelectorAll('.fnav a[data-k]').forEach(function(a){ var b=a.querySelector('.fnew'), sp=a.querySelector('span'); if(!b || !sp) return;
+        b.classList.remove('fnew-dot'); if(!sp.offsetWidth) return;
+        var rg=document.createRange(); rg.selectNodeContents(sp); var tw=rg.getBoundingClientRect().width, w=sp.getBoundingClientRect().width;
+        if(sp.scrollWidth>sp.clientWidth || tw>w+0.5 || a.scrollWidth>a.clientWidth+1) b.classList.add('fnew-dot'); }); },
     // 0.8.1: a golden dot on «Home» while a new version is waiting there (the Home keeps this up to date)
     updDot:function(on){
       if(INSHELL){ UP({fanShell:'nav', fn:'updDot', args:[!!on]}); return; }
@@ -245,7 +255,7 @@
       try{ sessionStorage.setItem('fan-notes',JSON.stringify({t:Date.now(),n:n||0})); }catch(e){}
     },
     // pages that change language without reloading can call this to relabel the bar
-    relabel:function(l){ if(INSHELL){ UP({fanShell:'nav', fn:'relabel', args:[l]}); return; } var t=T[l]||T.en; document.querySelectorAll('.fnav a[data-k]').forEach(function(a){ a.title=t[a.dataset.k]; a.querySelector('span').textContent=t[a.dataset.k]; }); },   // (the groups have no title since 0.11)
+    relabel:function(l){ if(INSHELL){ UP({fanShell:'nav', fn:'relabel', args:[l]}); return; } var t=T[l]||T.en; document.querySelectorAll('.fnav a[data-k]').forEach(function(a){ a.title=t[a.dataset.k]; a.querySelector('span').textContent=t[a.dataset.k]; }); window.FanNav.fitNew(); },   // (the groups have no title since 0.11)
     // 0.10.1: the shell lights up the section that is showing
     setActive:function(k){ ACTIVE=k; document.querySelectorAll('.fnav a[data-k]').forEach(function(a){ var on=a.dataset.k===k; a.classList.toggle('on',on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
       NEWS.forEach(function(x){ if(x.auto && x.page===k) window.FanNav.seen(x.k); }); },

@@ -79,7 +79,7 @@
   .pn button{ flex:1; min-width:0; cursor:pointer; display:flex; flex-direction:column; gap:2px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel-2); color:var(--fg); text-align:left; font:700 calc(14px*var(--fs,1)) var(--display) }
   .pn button small{ font:600 calc(11px*var(--fs,1)) var(--body); color:var(--faint) } .pn button.nx{ text-align:right }
   .pn button:hover{ border-color:color-mix(in srgb,var(--ac) 50%, var(--line)) } .pn button[disabled]{ visibility:hidden }
-  .pn button b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .pn button b{ white-space:normal; overflow-wrap:anywhere; line-height:1.25 }   /* 0.11.2: long titles go on two lines instead of «Geführte Ein…» */
   @media (max-width:900px){ .gl{ grid-template-columns:1fr } .side{ position:static; max-height:none } .list{ max-height:300px } .art{ padding:22px } }
   /* 0.10.1: in line with the other pages (left, title at the menu's height), and a short list: one group open at a time */
   body > .wrap{ max-width:1560px; margin:0; padding:0 24px }

@@ -59,7 +59,8 @@ html.skin-foresta .fnav .grow{flex:0 0 14px}
 html.skin-foresta .card{border:0;border-radius:6px;background:linear-gradient(180deg,rgba(16,44,38,.9),rgba(8,26,22,.93))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important;
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 html.skin-foresta .card::before{background:radial-gradient(80% 70% at 100% 0%,rgba(159,227,195,.10),transparent 60%)}
-html.skin-foresta .card::after{content:'';position:absolute;inset:-4px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 70 / 24px stretch}
+/* 0.11.2: a slimmer frame that sits more outside the card, so it never runs over the text */
+html.skin-foresta .card::after{content:'';position:absolute;inset:-6px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 70 / 18px stretch}
 html.skin-foresta .card.link.in:hover{box-shadow:0 0 26px rgba(159,227,195,.22),0 18px 40px rgba(0,0,0,.5)!important}
 html.skin-foresta .ct{padding:0 10px}
 html.skin-foresta .ct h3{font-family:'Cinzel',Georgia,serif;color:var(--fo-jade2);letter-spacing:.14em}

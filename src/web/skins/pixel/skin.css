@@ -30,7 +30,8 @@ html.skin-pixel .fnav .grow{flex:0 0 14px}
 :where(html.skin-pixel) :where(.card){position:relative}
 html.skin-pixel .card{border:0;border-radius:0px;background:linear-gradient(180deg,rgba(18,26,56,.93),rgba(10,15,36,.95))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
 html.skin-pixel .card::before{background:none}
-html.skin-pixel .card::after{content:'';position:absolute;inset:-4px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 46 / 18px stretch}
+/* 0.11.2: a slimmer frame that sits more outside the card, so it never runs over the text */
+html.skin-pixel .card::after{content:'';position:absolute;inset:-6px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 46 / 16px stretch}
 html.skin-pixel .card.link.in:hover{box-shadow:0 0 0 2px #f6c431,6px 6px 0 rgba(0,0,0,.35)!important}
 html.skin-pixel .ct{padding:0 10px}
 html.skin-pixel .ct h3{font-family:'Pixelify Sans','Segoe UI',sans-serif;color:#ffd84a;letter-spacing:.14em}

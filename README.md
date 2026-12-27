@@ -44,6 +44,8 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.11.2** — a brand-new pack to open in the Collection (drag to tear it, light, cards rising out, epic and legendary cards revealed with a click), all 14 themes checked page by page, the Discord server in the menu, and the new F medal icon.
+
 **0.11.1** — the Ctrl+F1 panel always fits the screen: no more scrolling the page, only the list scrolls inside its frame.
 
 **0.11.0** — **Hunter**: tips and discussions for every achievement, written by players (with a Fanfara

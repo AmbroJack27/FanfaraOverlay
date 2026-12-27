@@ -11,7 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Fanfara</AssemblyName>
     <RootNamespace>Fanfara</RootNamespace>
-    <Version>0.11.1</Version>
+    <Version>0.11.2</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <!-- Single self-contained .exe for end users (see README / GitHub Actions) -->
@@ -141,6 +141,10 @@
     </None>
     <!-- Album styles (0.6.0): cover, pages, frame and backdrop of each picture style -->
     <None Update="web\img\album\**\*.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- 0.11.2: the new pack (front, back, the medal on the card backs) -->
+    <None Update="web\img\bustina\*.webp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- 0.9.0: the character avatars (picture; the looping videos are in web\vid\avatar) -->

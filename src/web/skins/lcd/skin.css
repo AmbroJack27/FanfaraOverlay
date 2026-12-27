@@ -1,5 +1,5 @@
 /* Fanfara 0.11 — skin «Portatile LCD»: una scrivania color crema con vecchie console portatili: il menu è una console con lo schermo LCD verde, i pannelli hanno la cornice di uno schermo, i pulsanti principali sono tasti verde acqua e la pagina attiva è un'etichetta corallo; pixel morbidi che fluttuano. */
-html.skin-lcd,html.skin-lcd #app{--bg:#efe9dc!important;--bg-2:#e7e0d1!important;--panel:rgba(250,247,240,.95)!important;--panel-2:rgba(244,240,231,.95)!important;--panel-3:rgba(236,231,220,.96)!important;--fg:#2e3a36!important;--muted:#5b6964!important;--faint:#8a9690!important;--line:rgba(94,154,158,.32)!important;--chip:rgba(250,247,240,.92)!important;--bar:rgba(244,240,231,.94)!important;--acc:#4f8f93!important;--accent:#4f8f93!important;--accent-2:#ec8f7a!important;--ink:#ffffff!important;--on-acc:#ffffff!important;--gold:#c99a3c!important;--glow1:rgba(94,154,158,.10)!important;--glow2:rgba(240,154,134,.08)!important;--tileA:rgba(252,250,245,.96)!important;--tileB:rgba(240,235,225,.96)!important;--fan-acc:#4f8f93!important;--fan-acc2:#ec8f7a!important;--fan-onacc:#ffffff!important;--fan-bg:#efe9dc!important;--display:'Quicksand','Segoe UI',sans-serif;--body:'Quicksand','Segoe UI',sans-serif;color-scheme:light;--fside:calc(410px + (var(--fs,1) - 1) * 200px)}
+html.skin-lcd,html.skin-lcd #app{--bg:#efe9dc!important;--bg-2:#e7e0d1!important;--panel:rgba(250,247,240,.95)!important;--panel-2:rgba(244,240,231,.95)!important;--panel-3:rgba(236,231,220,.96)!important;--fg:#2e3a36!important;--muted:#4d5a55!important;--faint:#66726d!important;--line:rgba(94,154,158,.32)!important;--chip:rgba(250,247,240,.92)!important;--bar:rgba(244,240,231,.94)!important;--acc:#4f8f93!important;--accent:#4f8f93!important;--accent-2:#ec8f7a!important;--ink:#ffffff!important;--on-acc:#ffffff!important;--gold:#c99a3c!important;--glow1:rgba(94,154,158,.10)!important;--glow2:rgba(240,154,134,.08)!important;--tileA:rgba(252,250,245,.96)!important;--tileB:rgba(240,235,225,.96)!important;--fan-acc:#4f8f93!important;--fan-acc2:#ec8f7a!important;--fan-onacc:#ffffff!important;--fan-bg:#efe9dc!important;--display:'Quicksand','Segoe UI',sans-serif;--body:'Quicksand','Segoe UI',sans-serif;color-scheme:light;--fside:calc(410px + (var(--fs,1) - 1) * 200px)}
 html.skin-lcd body{background:#efe9dc;font-family:var(--body)}
 html.skin-lcd #fan-bg,html.skin-lcd #fan-fx,html.skin-lcd .aurora{display:none!important}
 #skbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#efe9dc}
@@ -7,7 +7,8 @@ html.skin-lcd #fan-bg,html.skin-lcd #fan-fx,html.skin-lcd .aurora{display:none!i
 #skbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,252,245,.12),rgba(239,233,220,.35))}
 #skbg canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 /* side menu: the painted piece */
-html.skin-lcd .fnav{left:44px;top:60px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 80px);padding:74px 42px 56px 42px;border-radius:0;overflow:visible;
+/* 0.11.2: more room at the bottom of the screen: the last entry («Discord») touched the edge of the LCD */
+html.skin-lcd .fnav{left:44px;top:60px;bottom:auto;width:calc(var(--fside) - 88px);max-height:calc(100vh - 80px);padding:74px 42px 72px 42px;border-radius:0;overflow:visible;
   color:#2f3d33;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-style:solid;border-width:0;border-color:transparent;
   border-image:url(ui/menu.webp) 140 75 100 75 fill / 64px 35px 46px 35px stretch;border-image-outset:0px 0px 0px 0px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
 html.skin-lcd .fnav::before,html.skin-lcd .fnav::after{display:none!important}
@@ -30,7 +31,8 @@ html.skin-lcd .fnav .grow{flex:0 0 14px}
 :where(html.skin-lcd) :where(.card){position:relative}
 html.skin-lcd .card{border:0;border-radius:14px;background:linear-gradient(180deg,rgba(250,248,241,.96),rgba(241,237,226,.96))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
 html.skin-lcd .card::before{background:none}
-html.skin-lcd .card::after{content:'';position:absolute;inset:-4px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 60 / 22px stretch}
+/* 0.11.2: a slimmer frame that sits more outside the card, so it never runs over the text */
+html.skin-lcd .card::after{content:'';position:absolute;inset:-6px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 60 / 16px stretch}
 html.skin-lcd .card.link.in:hover{box-shadow:0 0 0 1px rgba(79,143,147,.45),0 14px 30px rgba(60,50,30,.18)!important}
 html.skin-lcd .ct{padding:0 10px}
 html.skin-lcd .ct h3{font-family:'Quicksand','Segoe UI',sans-serif;color:#3f6f5f;letter-spacing:.14em}
@@ -63,3 +65,6 @@ html.skin-lcd h1{font-family:'VT323',monospace!important;font-size:calc(40px*var
 html.skin-lcd :is(.hello .greet,.greet){font-family:'VT323',monospace!important;font-size:calc(28px*var(--fs,1))}
 html.skin-lcd :is(.sec,.ct h3,.card h2,.card h3){font-family:'VT323',monospace!important;font-size:1.25em;letter-spacing:.06em}
 html.skin-lcd .fnav a .fnew{font-family:'Quicksand',sans-serif;font-weight:700}
+
+/* 0.11.2: white text on the light buttons needed a little shadow to stand out */
+html.skin-lcd :is(.cta,.btn.primary,.btn.pri,.btn.gold,.chronb .cbg),html.skin-lcd .cta :is(b,small){text-shadow:0 1px 2px rgba(20,50,48,.75),0 0 6px rgba(20,50,48,.3)}

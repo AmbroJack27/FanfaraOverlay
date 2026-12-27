@@ -1154,7 +1154,8 @@ window.FAN_HOME_DEMO=function(){
   var T=L5('Le tue Cronache {y} sono pronte','Your {y} Chronicles are ready','Tes Chroniques {y} sont prêtes','Deine Chroniken {y} sind fertig','Tus Crónicas {y} están listas'),
       S=L5('Il tuo anno raccontato in una storia, con la carta da condividere.','Your year told as a story, with a card to share.','Ton année racontée en histoire, avec une carte à partager.','Dein Jahr als Geschichte, mit einer Karte zum Teilen.','Tu año contado como una historia, con una carta para compartir.'),
       G=L5('▶ Guarda','▶ Watch','▶ Voir','▶ Ansehen','▶ Ver');
-  function draw(){ var l=(typeof LANG!=='undefined' && T[LANG])?LANG:'it';
+  // 0.11.2: the page's language is kept inside its own script, so read it from <html lang> (it was always Italian)
+  function draw(){ var l=document.documentElement.lang, q=(location.search.match(/[?&]lang=(\w\w)/)||[])[1]; if(!T[l]) l=T[q]?q:'it';
     document.getElementById('chronT').textContent=T[l].replace('{y}',y); document.getElementById('chronS').textContent=S[l]; document.getElementById('chronG').textContent=G[l];
     el.href='riepilogo.html?y='+y+'&lang='+l;
     var n=document.getElementById('newChron'); if(n && window.FanNav && FanNav.tag) n.innerHTML=FanNav.tag('v0101-chron'); }

@@ -238,6 +238,73 @@
 /* ===================== MAIN PAGE (B + C) ===================== */
 .pack-area{max-height:520px; transition:max-height .6s ease, opacity .5s, margin .6s, padding .6s, border-width .6s}
 .pack-area.bye{max-height:0; min-height:0; opacity:0; margin:0; padding-top:0; padding-bottom:0; border-width:0}
+
+/* ================= 0.11.2: the new pack, opened in the whole window (drag to tear) ================= */
+.pack.img{width:172px; height:279px; background:none; filter:drop-shadow(0 22px 26px rgba(0,0,0,.55)); animation:bfloat 3.2s ease-in-out infinite}
+.pack.img img{width:100%; height:100%; display:block; pointer-events:none}
+.pack.img:hover{transform:translateY(-6px) rotate(-2deg)}
+@keyframes bfloat{0%,100%{translate:0 0} 50%{translate:0 -7px}}
+.bov{position:fixed; inset:0; z-index:200; opacity:0; visibility:hidden; transition:opacity .5s, visibility 0s .5s; user-select:none; -webkit-user-select:none;
+  background:radial-gradient(70% 70% at 50% 45%,rgba(16,22,52,.74),rgba(3,4,10,.95)); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px)}
+.bov.on{opacity:1; visibility:visible; transition:opacity .5s}
+.bov .b-rays{position:absolute; left:50%; top:44%; width:1400px; height:1400px; margin:-700px 0 0 -700px; pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(245,194,66,.07) 0deg 6deg,transparent 6deg 18deg); -webkit-mask:radial-gradient(circle,#000 0,transparent 62%); mask:radial-gradient(circle,#000 0,transparent 62%); animation:bspin 60s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
+.bov canvas{position:absolute; inset:0; pointer-events:none}
+.bov .b-ttl{position:absolute; left:0; right:0; top:6%; text-align:center; font:700 calc(26px*var(--fs,1)) 'Cinzel',var(--display),serif; letter-spacing:.06em; color:#ffe6a6; text-shadow:0 2px 14px rgba(0,0,0,.6); opacity:0; transform:translateY(-10px); transition:opacity .5s, transform .5s; pointer-events:none}
+.bov .b-ttl small{display:block; margin-top:6px; font:500 calc(14px*var(--fs,1)) var(--body,'Segoe UI'),sans-serif; letter-spacing:0; color:#b9c0dc}
+.bov .b-ttl.on{opacity:1; transform:none}
+.bov .b-hint{position:absolute; left:0; right:0; bottom:7%; text-align:center; font:600 calc(15px*var(--fs,1)) var(--body,'Segoe UI'),sans-serif; color:#dfe4f5; opacity:0; transition:opacity .4s; pointer-events:none; padding:0 20px}
+.bov .b-hint b{color:#ffd97a}
+.bov .b-hint.on{opacity:.95} .bov .b-hint.up{bottom:calc(6% + 74px)}
+.bov .b-stage{position:absolute; left:50%; top:50%; width:var(--pw); height:var(--ph); margin:calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2); perspective:1400px}
+.bov .b-pk{position:absolute; inset:0; transform-style:preserve-3d; will-change:transform; cursor:grab; touch-action:none}
+.bov .b-pk.drag{cursor:grabbing}
+.bov .b-face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform-style:preserve-3d}
+.bov .b-back{transform:rotateY(180deg) translateZ(1px); background:url(img/bustina/pack-back.webp) center/100% 100% no-repeat; filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.bov .b-front{transform:translateZ(1px)}
+.bov .b-lay{position:absolute; inset:0; background:url(img/bustina/pack-front.webp) center/100% 100% no-repeat}
+.bov .b-body{filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.bov .b-sheen{position:absolute; inset:0; pointer-events:none; -webkit-mask:url(img/bustina/pack-front.webp) center/100% 100% no-repeat; mask:url(img/bustina/pack-front.webp) center/100% 100% no-repeat;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 47%,rgba(255,240,200,.08) 52%,transparent 62%) no-repeat; background-size:250% 100%; background-position:var(--sx,120%) 0; mix-blend-mode:screen}
+.bov .b-slit{position:absolute; height:14px; border-radius:50%; background:radial-gradient(ellipse at center,#fff8d8 0,#ffd56b 35%,rgba(255,170,40,0) 72%); filter:blur(2px); opacity:0; pointer-events:none; mix-blend-mode:screen}
+.bov .b-slit.g2{height:60px; filter:blur(10px); background:radial-gradient(ellipse at center,rgba(255,220,120,.85) 0,rgba(255,170,40,0) 70%)}
+.bov .b-tline{position:absolute; left:0; right:0; height:2px; pointer-events:none}
+.bov .b-tline i{position:absolute; top:-9px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:radial-gradient(circle,#fff 0,#ffe08a 30%,rgba(255,200,80,0) 70%); opacity:0}
+.bov .b-hand{position:absolute; width:34px; height:34px; margin-left:-17px; opacity:0; pointer-events:none; filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.bov video.b-fx{position:absolute; pointer-events:none; opacity:0; -webkit-mask:radial-gradient(closest-side,#000 55%,transparent 100%); mask:radial-gradient(closest-side,#000 55%,transparent 100%)}
+.bov video.b-open{left:50%; transform:translateX(-50%); -webkit-mask:radial-gradient(50% 50% at 50% 54%,#000 50%,transparent 100%); mask:radial-gradient(50% 50% at 50% 54%,#000 50%,transparent 100%)}
+.bov .b-cards{position:absolute; inset:0; pointer-events:none}
+.bov .b-cd{position:absolute; left:50%; top:50%; width:var(--cw); height:calc(var(--cw) * 1.4545); margin:calc(var(--cw) * -0.727) 0 0 calc(var(--cw) / -2); transform-style:preserve-3d; pointer-events:auto; cursor:pointer; will-change:transform}
+.bov .b-cd .b-fl{position:absolute; inset:0; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.bov .b-cd.up .b-fl{transform:rotateY(180deg)}
+.bov .b-cd .b-f{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:calc(var(--cw) * .055)}
+.bov .b-cd .b-fb{background:radial-gradient(circle at 50% 46%,rgba(245,194,66,.25),transparent 34%), url(img/bustina/medaglia.webp) center 46%/58% no-repeat,
+    repeating-linear-gradient(45deg,rgba(245,194,66,.05) 0 2px,transparent 2px 9px), linear-gradient(160deg,#1b2a66,#0c1433 60%,#070b1f);
+  box-shadow:inset 0 0 0 2px #c9973c,inset 0 0 0 5px #0b1230,inset 0 0 0 6px rgba(245,194,66,.6),0 14px 26px rgba(0,0,0,.55)}
+.bov .b-cd .b-fb::after{content:'FANFARA'; position:absolute; left:0; right:0; bottom:9%; text-align:center; font:700 calc(var(--cw) * .085) 'Cinzel',serif; letter-spacing:.14em; color:#e9c46a; text-shadow:0 1px 0 #4a3510}
+.bov .b-cd .b-ff{transform:rotateY(180deg); filter:drop-shadow(0 16px 26px rgba(0,0,0,.6))}
+.bov .b-cd .b-ff .mc{width:100% !important; --k:calc(var(--cw) / 224px)}
+.bov .b-cd .b-ff::after{content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; z-index:3;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,rgba(255,120,220,.18) 52%,rgba(120,220,255,.18) 58%,transparent 70%); background-size:260% 100%; background-position:var(--hx,100%) 0; mix-blend-mode:screen}
+.bov .b-cd.holo .b-ff::after{opacity:1}
+.bov .b-cd .b-aura{position:absolute; inset:-14%; border-radius:20%; pointer-events:none; opacity:0; background:radial-gradient(closest-side,var(--rc) 0,transparent 100%); filter:blur(8px); transform:translateZ(-2px)}
+.bov .b-cd.tease .b-aura{animation:baura 1.3s ease-in-out infinite}
+@keyframes baura{0%,100%{opacity:.35; transform:translateZ(-2px) scale(.96)} 50%{opacity:.9; transform:translateZ(-2px) scale(1.06)}}
+.bov .b-cd.tease .b-fb{box-shadow:inset 0 0 0 2px var(--rc),inset 0 0 0 5px #0b1230,inset 0 0 0 6px var(--rc),0 0 26px var(--rc),0 14px 26px rgba(0,0,0,.55)}
+.bov .b-cd .b-tap{position:absolute; left:-20px; right:-20px; bottom:-30px; text-align:center; font:700 calc(12px*var(--fs,1)) var(--body,'Segoe UI'),sans-serif; color:var(--rc); opacity:0; transition:opacity .3s; text-shadow:0 1px 4px #000; pointer-events:none}
+.bov .b-cd.tease .b-tap{opacity:1}
+.bov video.b-rare{width:calc(var(--cw) * 4.2); left:50%; top:50%; transform:translate(-50%,-50%) translateZ(-300px)}
+.bov .b-more{position:absolute; left:50%; transform:translateX(-50%); padding:8px 14px; border-radius:12px; font:800 calc(14px*var(--fs,1)) var(--display); color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); opacity:0; transition:opacity .4s; pointer-events:none}
+.bov .b-more.on{opacity:1}
+.bov .b-store{position:absolute; left:50%; bottom:6%; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:opacity .4s, transform .4s}
+.bov .b-store.on{opacity:1; transform:translateX(-50%); pointer-events:auto}
+.bov .b-skip,.bov .b-later{position:absolute; background:rgba(10,14,32,.4); border:1px solid rgba(255,255,255,.22); color:#cfd5ea; border-radius:10px; padding:8px 14px; font:600 calc(13px*var(--fs,1)) var(--body,'Segoe UI'),sans-serif; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s}
+.bov .b-skip{right:22px; bottom:22px} .bov .b-later{right:22px; top:22px}
+.bov .b-skip.on,.bov .b-later.on{opacity:.85; pointer-events:auto}
+.bov .b-skip:hover,.bov .b-later:hover{opacity:1; border-color:rgba(245,194,66,.6)}
+.bov.shake,.bov .shake{animation:bshk .35s}
+@keyframes bshk{20%{transform:translate(-6px,3px)} 40%{transform:translate(5px,-4px)} 60%{transform:translate(-4px,2px)} 80%{transform:translate(3px,-1px)}}
 .sec-hd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:6px 0 14px}
 .sec-hd h2{margin:0; font:800 20px var(--display)} .sec-hd .sp{flex:1}
 .mtoast{position:fixed; left:50%; bottom:26px; z-index:200; transform:translate(-50%,24px); opacity:0; transition:.35s; padding:12px 18px; border-radius:12px; font:700 14px var(--display); color:var(--fg); background:var(--panel); border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line)); box-shadow:0 18px 30px -14px rgba(0,0,0,.6)}
@@ -979,7 +1046,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
 
   // ---- strings for the new Collection page (album, pack, showcase), merged into STR ----
   var NSTR={
-    it:{lvl:'LIVELLO',lvlSub:'Collezionista di livello {l} · {p} punti al livello {n} (le carte rare valgono di più)',kSets:'set completi su {n}',kPts:'punti',
+    it:{bT1:'1 carta nuova',bTn:'{n} carte nuove',bSub:'Fresche dalle tue ultime partite',bDrag:'Tieni premuto e <b>trascina lungo la linea tratteggiata</b> per strappare la bustina',bMore:'Continua a <b>trascinare</b> fino in fondo',bTease:'Qualcosa di <b>raro</b> ti aspetta… clicca la carta che brilla',bTap:'Clicca per scoprirla',bDone:'Passa il mouse sulle carte · clicca per vederle da vicino',bAll:'Scopri tutte',bLater:'Più tardi',lvl:'LIVELLO',lvlSub:'Collezionista di livello {l} · {p} punti al livello {n} (le carte rare valgono di più)',kSets:'set completi su {n}',kPts:'punti',
         packN:'{n} NUOVE CARTE',pack1:'1 NUOVA CARTA',packT:'Hai {n} carte nuove da aprire!',packT1:'Hai una carta nuova da aprire!',
         packP:'Sono gli obiettivi che hai sbloccato dall’ultima volta che hai aperto la Collezione. Apri la bustina per scoprirli.',
         packOpen:'✨ Apri la bustina',packStore:'Metti nella collezione ›',packMore:'+{n} altre',packDone:'✓ {n} carte aggiunte ai loro album',packDone1:'✓ 1 carta aggiunta al suo album',
@@ -990,7 +1057,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
         albHint:'Clicca una carta per aprirla · clicca la pagina o usa ← → per sfogliare · Esc per chiudere',
         plU:'Carte raccolte',plUv:'{u} su {t}',plC:'Completamento',plH:'Ore di gioco',plR:'Carta più rara',plF:'Prima carta',plSig:'Collezione di un giocatore Fanfara',plSigMe:'Collezione di {f}',
         hrs:'{n} ore',hrs1:'1 ora',no:'N°',findAlb:'Vedi nel suo album',theme:'Tema'},
-    en:{lvl:'LEVEL',lvlSub:'Level {l} collector · {p} points to level {n} (rare cards are worth more)',kSets:'complete sets of {n}',kPts:'points',
+    en:{bT1:'1 new card',bTn:'{n} new cards',bSub:'Fresh from your latest games',bDrag:'Press and <b>drag along the dotted line</b> to tear the pack open',bMore:'Keep <b>dragging</b> all the way',bTease:'Something <b>rare</b> is waiting… click the glowing card',bTap:'Click to reveal',bDone:'Hover over the cards · click one for a closer look',bAll:'Reveal all',bLater:'Later',lvl:'LEVEL',lvlSub:'Level {l} collector · {p} points to level {n} (rare cards are worth more)',kSets:'complete sets of {n}',kPts:'points',
         packN:'{n} NEW CARDS',pack1:'1 NEW CARD',packT:'You have {n} new cards to open!',packT1:'You have a new card to open!',
         packP:'These are the achievements you unlocked since you last opened the Collection. Open the pack to reveal them.',
         packOpen:'✨ Open the pack',packStore:'Add to the collection ›',packMore:'+{n} more',packDone:'✓ {n} cards added to their albums',packDone1:'✓ 1 card added to its album',
@@ -1001,7 +1068,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
         albHint:'Click a card to open it · click the page or use ← → to turn · Esc to close',
         plU:'Cards collected',plUv:'{u} of {t}',plC:'Completion',plH:'Hours played',plR:'Rarest card',plF:'First card',plSig:'Collection of a Fanfara player',plSigMe:'Collection of {f}',
         hrs:'{n} hours',hrs1:'1 hour',no:'No.',findAlb:'See it in its album',theme:'Theme'},
-    fr:{lvl:'NIVEAU',lvlSub:'Collectionneur niveau {l} · {p} points avant le niveau {n} (les cartes rares valent plus)',kSets:'sets complets sur {n}',kPts:'points',
+    fr:{bT1:'1 nouvelle carte',bTn:'{n} nouvelles cartes',bSub:'Tout droit sorties de vos dernières parties',bDrag:'Maintenez et <b>glissez le long des pointillés</b> pour déchirer le paquet',bMore:'Continuez à <b>glisser</b> jusqu’au bout',bTease:'Quelque chose de <b>rare</b> vous attend… cliquez sur la carte qui brille',bTap:'Cliquez pour la découvrir',bDone:'Survolez les cartes · cliquez pour les voir de près',bAll:'Tout révéler',bLater:'Plus tard',lvl:'NIVEAU',lvlSub:'Collectionneur niveau {l} · {p} points avant le niveau {n} (les cartes rares valent plus)',kSets:'sets complets sur {n}',kPts:'points',
         packN:'{n} NOUVELLES CARTES',pack1:'1 NOUVELLE CARTE',packT:'Vous avez {n} nouvelles cartes à ouvrir !',packT1:'Vous avez une nouvelle carte à ouvrir !',
         packP:'Ce sont les succès débloqués depuis votre dernière visite de la Collection. Ouvrez le paquet pour les découvrir.',
         packOpen:'✨ Ouvrir le paquet',packStore:'Ranger dans la collection ›',packMore:'+{n} autres',packDone:'✓ {n} cartes rangées dans leurs albums',packDone1:'✓ 1 carte rangée dans son album',
@@ -1012,7 +1079,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
         albHint:'Cliquez sur une carte pour l’ouvrir · cliquez sur la page ou utilisez ← → pour tourner · Échap pour fermer',
         plU:'Cartes collectées',plUv:'{u} sur {t}',plC:'Progression',plH:'Heures de jeu',plR:'Carte la plus rare',plF:'Première carte',plSig:'Collection d’un joueur Fanfara',plSigMe:'Collection de {f}',
         hrs:'{n} heures',hrs1:'1 heure',no:'N°',findAlb:'Voir dans son album',theme:'Thème'},
-    de:{lvl:'STUFE',lvlSub:'Sammler Stufe {l} · noch {p} Punkte bis Stufe {n} (seltene Karten zählen mehr)',kSets:'komplette Sets von {n}',kPts:'Punkte',
+    de:{bT1:'1 neue Karte',bTn:'{n} neue Karten',bSub:'Frisch aus deinen letzten Spielen',bDrag:'Gedrückt halten und <b>an der gestrichelten Linie entlang ziehen</b>, um das Päckchen aufzureißen',bMore:'Weiter <b>ziehen</b> bis zum Ende',bTease:'Etwas <b>Seltenes</b> wartet… klicke auf die leuchtende Karte',bTap:'Klicken zum Aufdecken',bDone:'Fahre über die Karten · klicke für eine Nahansicht',bAll:'Alle aufdecken',bLater:'Später',lvl:'STUFE',lvlSub:'Sammler Stufe {l} · noch {p} Punkte bis Stufe {n} (seltene Karten zählen mehr)',kSets:'komplette Sets von {n}',kPts:'Punkte',
         packN:'{n} NEUE KARTEN',pack1:'1 NEUE KARTE',packT:'Du hast {n} neue Karten zum Öffnen!',packT1:'Du hast eine neue Karte zum Öffnen!',
         packP:'Das sind die Erfolge seit deinem letzten Besuch in der Sammlung. Öffne das Päckchen, um sie aufzudecken.',
         packOpen:'✨ Päckchen öffnen',packStore:'In die Sammlung ›',packMore:'+{n} weitere',packDone:'✓ {n} Karten in ihre Alben gelegt',packDone1:'✓ 1 Karte in ihr Album gelegt',
@@ -1023,7 +1090,7 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
         albHint:'Klicke auf eine Karte, um sie zu öffnen · klicke auf die Seite oder nutze ← → zum Blättern · Esc zum Schließen',
         plU:'Gesammelte Karten',plUv:'{u} von {t}',plC:'Fortschritt',plH:'Spielzeit',plR:'Seltenste Karte',plF:'Erste Karte',plSig:'Sammlung eines Fanfara-Spielers',plSigMe:'Sammlung von {f}',
         hrs:'{n} Std.',hrs1:'1 Std.',no:'Nr.',findAlb:'Im Album zeigen',theme:'Design'},
-    es:{lvl:'NIVEL',lvlSub:'Coleccionista de nivel {l} · {p} puntos para el nivel {n} (las cartas raras valen más)',kSets:'sets completos de {n}',kPts:'puntos',
+    es:{bT1:'1 carta nueva',bTn:'{n} cartas nuevas',bSub:'Recién salidas de tus últimas partidas',bDrag:'Mantén pulsado y <b>arrastra por la línea de puntos</b> para rasgar el sobre',bMore:'Sigue <b>arrastrando</b> hasta el final',bTease:'Algo <b>raro</b> te espera… haz clic en la carta que brilla',bTap:'Haz clic para descubrirla',bDone:'Pasa el ratón por las cartas · haz clic para verlas de cerca',bAll:'Descubrir todas',bLater:'Más tarde',lvl:'NIVEL',lvlSub:'Coleccionista de nivel {l} · {p} puntos para el nivel {n} (las cartas raras valen más)',kSets:'sets completos de {n}',kPts:'puntos',
         packN:'{n} CARTAS NUEVAS',pack1:'1 CARTA NUEVA',packT:'¡Tienes {n} cartas nuevas por abrir!',packT1:'¡Tienes una carta nueva por abrir!',
         packP:'Son los logros que desbloqueaste desde la última vez que abriste la Colección. Abre el sobre para descubrirlos.',
         packOpen:'✨ Abrir el sobre',packStore:'Guardar en la colección ›',packMore:'+{n} más',packDone:'✓ {n} cartas guardadas en sus álbumes',packDone1:'✓ 1 carta guardada en su álbum',
@@ -1521,38 +1588,211 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
     HOSTSEEN={seen:w, keys:sk};
     try{ window.chrome.webview.postMessage(JSON.stringify({action:'coll-seen', body:{seen:w, keys:sk}})); }catch(e){}
   }
+  /* 0.11.2: the pack. On the page a small teaser (the pack and a button); the opening happens in the whole window:
+     the pack flies in, you tear it by dragging along the dotted line, light pours out, the cards rise out of the pack,
+     the common ones turn by themselves and the epic/legendary ones wait for a click. */
+  var BAUTO=true;   // opens by itself once per visit to the page
   function renderPack(){
     var box=byId('pack'), seen=getSeen(), sk=seenKeys();
     if(seen==null){ markSeen([]); box.innerHTML=''; NEWC=[]; return; }   // first visit: nothing is "new" (0.9.1: the app remembers it too)
     NEWC=CARDS.filter(function(c){ return c.unlock>seen && !cardKeys(c).some(function(k){ return sk[k]; }); });   // already rarest first
     if(!NEWC.length){ box.innerHTML=''; return; }
     // 0.9.1: a line in the technical log, so a «the pack keeps coming back» report shows why
-    try{ var f0=NEWC[0]; window.chrome.webview.postMessage(JSON.stringify({action:'log', text:'[bustina] '+NEWC.length+' carte nuove · visto fino a '+seen+' · app '+(HOSTSEEN?HOSTSEEN.seen:'-')+' · chiavi '+Object.keys(sk).length+' · prima: '+f0.key+' «'+f0.name+'» '+f0.unlock})); }catch(e){}
-    var n=NEWC.length, show=NEWC.slice(0,7), ww=(document.querySelector('.wrap')||document.body).clientWidth||1100;
-    var w=Math.round(Math.max(96, Math.min(176, (ww-90)/(show.length+(n>7?1:0)) - 22)));
-    box.innerHTML='<div class="pack-area" id="pa" style="min-height:'+Math.max(300,Math.round(w*1.46+70))+'px">'
-      +'<div class="pack" id="packEl"><div class="top"></div><div class="body"><div class="logo">'+TROPHY+'</div><div class="pn">FANFARA</div><div class="pq">'+esc(n===1?S.pack1:fmt(S.packN,{n:fmtN(n)}))+'</div></div></div>'
-      +'<div class="pack-txt" id="ptxt"><h2>'+esc(n===1?S.packT1:fmt(S.packT,{n:fmtN(n)}))+'</h2><p>'+esc(S.packP)+'</p><button class="btn-gold" id="packOpen">'+esc(S.packOpen)+'</button></div>'
-      +'<div class="reveal" id="rev">'+show.map(function(c){ return '<div class="flipc tier-'+c.tier+'" style="--w:'+w+'px"><div class="fl"><div class="fa">'+mini(c,'p'+c.idx,w)+'</div><div class="bk">'+TROPHY+'</div></div><div class="flash"></div></div>'; }).join('')
-      +(n>7?'<div class="more-n" id="moreN">'+esc(fmt(S.packMore,{n:fmtN(n-7)}))+'</div>':'')+'</div>'
-      +'<div class="after" id="after"><button class="btn-gold" id="packStore">'+esc(S.packStore)+'</button></div></div>';
-    markLowRes(box);
-    var opened=false;
-    function open(){ if(opened) return; opened=true; PACKBUSY=true; byId('ptxt').style.opacity='0'; sfx('pack');
-      markSeen(NEWC);   // opened = seen, even if the page is left before «put them in the album»
-      var p=byId('packEl'); p.classList.add('shake');
-      setTimeout(function(){ p.classList.add('torn'); sfx('tear'); }, 520); setTimeout(function(){ p.classList.add('gone'); }, 900);
-      var fc=box.querySelectorAll('.flipc'), step=REDUCE?0:Math.max(260, 650-fc.length*40);
-      Array.prototype.forEach.call(fc,function(el,k){ setTimeout(function(){ el.classList.add('out'); }, 1250+k*140); setTimeout(function(){ el.classList.add('shown'); sfx('pop'); }, 1900+k*step); });
-      setTimeout(function(){ var m=byId('moreN'); if(m) m.classList.add('on'); byId('after').classList.add('on'); }, 2000+fc.length*step); }
-    byId('packOpen').onclick=open; byId('packEl').onclick=open;
-    byId('packStore').onclick=function(){
-      Array.prototype.forEach.call(box.querySelectorAll('.flipc,.more-n'),function(el,k){ el.style.transition='transform .7s cubic-bezier(.5,0,.75,0) '+(k*.08)+'s, opacity .7s '+(k*.08)+'s'; el.style.transform='translateY(320px) scale(.4)'; el.style.opacity='0'; });
-      byId('after').classList.remove('on'); markSeen(NEWC);
-      setTimeout(function(){ var pa=byId('pa'); if(pa) pa.classList.add('bye'); mtoast(n===1?S.packDone1:fmt(S.packDone,{n:fmtN(n)})); }, 900);
-      setTimeout(function(){ box.innerHTML=''; PACKBUSY=false; flush(); }, 1700);
-    };
+    try{ var f0=NEWC[0]; window.chrome.webview.postMessage(JSON.stringify({action:'log', text:'[bustina] '+NEWC.length+' carte nuove · visto fino a '+seen+' · app '+(HOSTSEEN?HOSTSEEN.seen:'-')+' · chiavi '+Object.keys(sk).length+' · prima: '+f0.key+' «'+String(f0.name||'').slice(0,40)+'» '+f0.unlock})); }catch(e){}
+    var n=NEWC.length;
+    box.innerHTML='<div class="pack-area" id="pa">'
+      +'<div class="pack img" id="packEl" title="'+esc(S.packOpen)+'"><img src="img/bustina/pack-front.webp" alt=""></div>'
+      +'<div class="pack-txt" id="ptxt"><h2>'+esc(n===1?S.packT1:fmt(S.packT,{n:fmtN(n)}))+'</h2><p>'+esc(S.packP)+'</p><button class="btn-gold" id="packOpen">'+esc(S.packOpen)+'</button></div></div>';
+    byId('packOpen').onclick=function(){ BPACK.open(NEWC); }; byId('packEl').onclick=function(){ BPACK.open(NEWC); };
+    if(BAUTO){ BAUTO=false; setTimeout(function(){ if(NEWC.length && byId('packEl') && !cur && !(A&&A.set)) BPACK.open(NEWC); }, 700); }
   }
+
+  var BPACK=(function(){
+    var TEAR=148/1006, RANK={common:0,uncommon:1,rare:2,epic:3,legendary:4}, RCOL={legendary:'#F5C242',epic:'#B078FF',rare:'#4C8DFF',uncommon:'#4AC46A',common:'#8A93A6'};
+    var ov=null, pk, st='off', prog=0, dir=0, tilt={x:0,y:0}, raf=0, drag=null, EL=[], LIST=[], SHOWN=[], Z=null, fin=false, handA=null, T0=[];
+    function $q(sel){ return ov.querySelector(sel); }
+    function later(fn,ms){ T0.push(setTimeout(fn,ms)); }
+    function tierOf(c){ return RANK[c.tier]!=null ? c.tier : 'common'; }
+    function build(){
+      ov=document.createElement('div'); ov.className='bov'; ov.setAttribute('role','dialog');
+      ov.innerHTML='<div class="b-rays"></div><canvas></canvas><div class="b-ttl"></div>'
+        +'<video class="b-fx b-open" src="vid/bustina/luce-apertura.webm" muted playsinline preload="auto"></video>'
+        +'<div class="b-stage"><div class="b-pk"><div class="b-face b-back"></div><div class="b-face b-front">'
+        +'<div class="b-lay b-body"></div><div class="b-slit g2"></div><div class="b-slit s1"></div><div class="b-lay b-topa"></div><div class="b-lay b-topt"></div>'
+        +'<div class="b-sheen"></div><div class="b-tline"><i></i></div>'
+        +'<svg class="b-hand" viewBox="0 0 24 24"><path fill="#fff" stroke="#1b1405" stroke-width="1.2" d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v1.5m0 0a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.6-2.2L4 16.5a1.6 1.6 0 0 1 2.4-2.1L8 16V11"/></svg>'
+        +'</div></div></div><div class="b-cards"></div><div class="b-more"></div><div class="b-hint"></div>'
+        +'<button class="btn-gold b-store"></button><button class="b-skip"></button><button class="b-later"></button>';
+      document.body.appendChild(ov); pk=$q('.b-pk');
+      $q('.b-later').onclick=close; $q('.b-skip').onclick=revealAll; $q('.b-store').onclick=store;
+      ov.addEventListener('pointermove',function(e){ var r=$q('.b-stage').getBoundingClientRect(); tilt.x=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width*1.4))); tilt.y=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(r.height*1.2))); });
+      pk.addEventListener('pointerdown',down); pk.addEventListener('pointermove',move); pk.addEventListener('pointerup',up); pk.addEventListener('pointercancel',up);
+      $q('.b-cards').addEventListener('click',cardClick); $q('.b-cards').addEventListener('pointermove',cardHover);
+      document.addEventListener('keydown',key,true);
+      addEventListener('resize',sizes);
+      dust();
+    }
+    function sizes(){ if(!ov) return; var ph=Math.round(Math.min(innerHeight*0.62,560)), pw=Math.round(ph*620/1006); ov.style.setProperty('--ph',ph+'px'); ov.style.setProperty('--pw',pw+'px'); }
+    function full(on){ if(!window.FanInShell) return; try{ window.parent.postMessage({fanShell:'full', on:!!on},'*'); }catch(e){} }
+
+    /* ---- the jagged tear line ---- */
+    var J=[]; (function(){ var n=46; for(var i=0;i<=n;i++) J.push([i/n, TEAR+(i%2?0.006:-0.004)+(Math.random()-.5)*0.006]); })();
+    function jy(x){ for(var i=1;i<J.length;i++){ if(J[i][0]>=x){ var a=J[i-1],b=J[i],k=(x-a[0])/(b[0]-a[0]||1); return a[1]+(b[1]-a[1])*k; } } return J[J.length-1][1]; }
+    function pc(x,y){ return (x*100).toFixed(2)+'% '+(y*100).toFixed(2)+'%'; }
+    function pTop(xa,xb){ if(xb-xa<0.0005) return 'polygon(0 0,0 0,0 0)'; var p=[pc(xa,-0.05),pc(xb,-0.05),pc(xb,jy(xb))]; for(var i=J.length-1;i>=0;i--) if(J[i][0]<xb && J[i][0]>xa) p.push(pc(J[i][0],J[i][1])); p.push(pc(xa,jy(xa))); return 'polygon('+p.join(',')+')'; }
+    function pBody(){ var p=[pc(0,jy(0))]; J.forEach(function(q){ p.push(pc(q[0],q[1])); }); p.push(pc(1,1.02),pc(0,1.02)); return 'polygon('+p.join(',')+')'; }
+    function tear(){ var a,b; if(dir>=0){ a=0; b=prog; } else { a=1-prog; b=1; }
+      $q('.b-body').style.clipPath=pBody(); $q('.b-topa').style.clipPath = dir>=0 ? pTop(prog,1) : pTop(0,1-prog); var t=$q('.b-topt'); t.style.clipPath=pTop(a,b);
+      var piv=dir>=0?prog:1-prog, ang=Math.min(16,prog*24)*(dir>=0?-1:1);
+      t.style.transformOrigin=(piv*100)+'% '+(jy(piv)*100)+'%'; t.style.transform='translateY('+(-prog*10)+'px) rotate('+ang+'deg)';
+      [$q('.b-slit.s1'),$q('.b-slit.g2')].forEach(function(e,k){ e.style.left=(a*100)+'%'; e.style.width=((b-a)*100)+'%'; e.style.top='calc('+(TEAR*100)+'% - '+(k?30:7)+'px)'; e.style.opacity=prog>0.01?Math.min(1,.35+prog):0; });
+      $q('.b-tline').style.top=(jy(piv)*100)+'%'; var sp=$q('.b-tline i'); sp.style.left=(piv*100)+'%'; sp.style.opacity=(st==='tearing'&&prog>0&&prog<1)?1:0; }
+    function pose(){ if(st!=='ready' && st!=='tearing') return; var t=performance.now()/1000;
+      pk.style.transform='translateY('+(Math.sin(t*1.6)*6)+'px) rotateX('+(-tilt.y*7)+'deg) rotateY('+(tilt.x*9)+'deg)';
+      $q('.b-sheen').style.setProperty('--sx',(60-tilt.x*50+Math.sin(t*.5)*25)+'%'); raf=requestAnimationFrame(pose); }
+
+    /* ---- sounds: synthesized ones go through the page's volume (OUT); the two recorded ones follow VOL ---- */
+    var lastG=0, AUD={};
+    function snd(name){ if(VOL<=0) return; var a=AUD[name]; if(!a){ a=AUD[name]=new Audio(name==='open'?'snd/bustina-apertura.ogg':'snd/bustina-rara.ogg'); } try{ a.volume=Math.min(1,VOL*1.05); a.currentTime=0; a.play().catch(function(){}); }catch(e){} }
+    function nz(ctx,t0,dur,type,f0,f1,q,vol,att){ var s=ctx.createBufferSource(); s.buffer=noise(ctx); var f=ctx.createBiquadFilter(); f.type=type; f.frequency.setValueAtTime(f0,t0); if(f1) f.frequency.exponentialRampToValueAtTime(f1,t0+dur); f.Q.value=q||0.8;
+      var g=ctx.createGain(); g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+(att||0.006)); g.gain.exponentialRampToValueAtTime(0.0008,t0+dur); s.connect(f); f.connect(g); g.connect(OUT); s.start(t0,Math.random()*0.8,dur+0.05); }
+    function tap(ctx,t0,f0,f1,dur,vol){ var o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+0.004); g.gain.exponentialRampToValueAtTime(0.0008,t0+dur); o.connect(g); g.connect(OUT); o.start(t0); o.stop(t0+dur+0.05); }
+    function sCrinkle(amount){ if(VOL<=0) return; var ctx=audio(); if(!ctx) return; var now=ctx.currentTime; if(now-lastG<0.022) return; lastG=now;
+      nz(ctx,now,0.035+Math.random()*0.05,'bandpass',2200+Math.random()*3800,0,1.4,Math.min(0.5,0.08+amount/35),0.004); }
+    function sWhoosh(){ if(VOL<=0) return; var ctx=audio(); if(!ctx) return; nz(ctx,ctx.currentTime+0.01,0.35,'lowpass',400,3000,0.7,0.18,0.08); }
+    function sFlip(rank){ if(VOL<=0) return; var ctx=audio(); if(!ctx) return; var t=ctx.currentTime+0.01, v=0.9+Math.random()*0.2;
+      nz(ctx,t,0.11,'bandpass',1400,5200,0.9,0.20*v,0.03); nz(ctx,t+0.085,0.03,'highpass',2600,0,0.7,0.30*v); tap(ctx,t+0.09,190,110,0.09,0.20*v);
+      if(rank>=1) nz(ctx,t+0.10,rank>=2?0.55:0.3,'highpass',6500,9000,0.5,rank>=2?0.07:0.035,0.04); }
+    function sDeal(k){ if(VOL<=0) return; var ctx=audio(); if(!ctx) return; var t=ctx.currentTime+0.01; nz(ctx,t,0.14,'lowpass',700,2600,0.7,0.12,0.04); tap(ctx,t+0.11,150+(k%3)*12,95,0.07,0.12); }
+
+    /* ---- gold dust and bursts ---- */
+    var cv, cx, P=[], BU=[], drawing=false;
+    function dust(){ cv=$q('canvas'); cx=cv.getContext('2d'); for(var i=0;i<70;i++) P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.0006+.0002,a:Math.random()}); }
+    function burst(x,y,n,col,spd){ if(REDUCE) n=Math.round(n/4); for(var i=0;i<n;i++){ var a=Math.random()*Math.PI*2, s2=(Math.random()*.8+.2)*(spd||6); BU.push({x:x,y:y,vx:Math.cos(a)*s2,vy:Math.sin(a)*s2-2,l:1,c:col||'#ffd56b',r:Math.random()*2.4+1}); } }
+    function frame(){ if(st==='off'){ drawing=false; return; } if(cv.width!==innerWidth||cv.height!==innerHeight){ cv.width=innerWidth; cv.height=innerHeight; }
+      cx.clearRect(0,0,cv.width,cv.height);
+      P.forEach(function(p){ p.y-=p.v; if(p.y<-0.02) p.y=1.02; p.a+=.02; cx.globalAlpha=.25+.25*Math.sin(p.a); cx.fillStyle='#ffd98a'; cx.beginPath(); cx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7); cx.fill(); });
+      BU=BU.filter(function(b){ b.x+=b.vx; b.y+=b.vy; b.vy+=.16; b.vx*=.985; b.l-=.016; if(b.l<=0) return false; cx.globalAlpha=b.l; cx.fillStyle=b.c; cx.beginPath(); cx.arc(b.x,b.y,b.r,0,7); cx.fill(); return true; });
+      cx.globalAlpha=1; requestAnimationFrame(frame); }
+    function shake(){ if(REDUCE) return; ov.classList.remove('shake'); void ov.offsetWidth; ov.classList.add('shake'); setTimeout(function(){ ov.classList.remove('shake'); },400); }
+
+    /* ---- open: the pack flies in ---- */
+    function open(list){ if(st!=='off' || !list || !list.length) return; if(!ov) build(); sizes();
+      LIST=list.slice(); SHOWN=LIST.slice(0,7); PACKBUSY=true; fin=false; Z=null; prog=0; dir=0; T0=[];
+      var n=LIST.length;
+      $q('.b-ttl').innerHTML=esc(n===1?S.bT1:fmt(S.bTn,{n:fmtN(n)}))+'<small>'+esc(S.bSub)+'</small>'; $q('.b-ttl').classList.remove('on');
+      $q('.b-hint').className='b-hint'; $q('.b-hint').innerHTML=S.bDrag;
+      $q('.b-store').textContent=S.packStore; $q('.b-skip').textContent=S.bAll; $q('.b-later').textContent=S.bLater;
+      ['.b-store','.b-skip','.b-more'].forEach(function(q){ $q(q).classList.remove('on'); }); $q('.b-later').classList.add('on');
+      $q('.b-more').textContent = n>7 ? fmt(S.packMore,{n:fmtN(n-7)}) : '';
+      $q('.b-cards').innerHTML=''; EL=[];
+      var t=$q('.b-topt'); t.style.transition='none'; t.style.opacity=1; t.style.transform='none';
+      ov.querySelectorAll('.b-slit').forEach(function(e){ e.style.transition='none'; e.style.transform='none'; e.style.opacity=0; });
+      var v=$q('.b-open'); v.style.transition='none'; v.style.opacity=0;
+      pk.getAnimations().forEach(function(a){ a.cancel(); }); pk.style.opacity=1; pk.style.transform=''; $q('.b-stage').style.zIndex=2;
+      st='intro'; tear(); ov.classList.add('on'); setTimeout(function(){ full(true); }, 280);
+      if(!drawing){ drawing=true; requestAnimationFrame(frame); }
+      var a=pk.animate([{transform:'translateY('+innerHeight*0.75+'px) rotateY(-200deg) rotateZ(-14deg) scale(.7)',opacity:0},
+                        {transform:'translateY(-40px) rotateY(-30deg) rotateZ(4deg) scale(1.04)',opacity:1,offset:.6},
+                        {transform:'translateY(8px) rotateY(6deg) rotateZ(-1deg) scale(.99)',offset:.82},
+                        {transform:'translateY(0px) rotateY(0deg) rotateZ(0deg) scale(1)'}],{duration:REDUCE?10:1500,easing:'cubic-bezier(.2,.7,.2,1)'});
+      later(sWhoosh,120);
+      a.onfinish=function(){ if(st!=='intro') return; st='ready'; pose(); $q('.b-ttl').classList.add('on'); later(function(){ if(st==='ready'){ $q('.b-hint').classList.add('on'); hand(true); } },500); };
+    }
+    function hand(on){ var h=$q('.b-hand'); if(handA){ handA.cancel(); handA=null; } h.style.opacity=0; if(!on || REDUCE) return;
+      h.style.top='calc('+(TEAR*100)+'% - 8px)';
+      handA=h.animate([{left:'6%',opacity:0},{left:'10%',opacity:1,offset:.15},{left:'88%',opacity:1,offset:.75},{left:'94%',opacity:0}],{duration:2200,iterations:Infinity,delay:400,easing:'ease-in-out'}); }
+    function nudge(){ var b=pk.style.transform; pk.animate([{transform:b},{transform:b+' rotateZ(3deg)'},{transform:b+' rotateZ(-3deg)'},{transform:b}],{duration:300}); hand(true); }
+
+    /* ---- tearing ---- */
+    function down(e){ if(st!=='ready' && st!=='tearing') return; var r=$q('.b-stage').getBoundingClientRect(); if((e.clientY-r.top)/r.height>0.42){ nudge(); return; }
+      audio(); drag={x:e.clientX,w:r.width}; try{ pk.setPointerCapture(e.pointerId); }catch(x){} pk.classList.add('drag');
+      if(st==='ready'){ st='tearing'; dir=(e.clientX<r.left+r.width/2)?1:-1; hand(false); $q('.b-hint').classList.remove('on'); $q('.b-later').classList.remove('on'); } }
+    function move(e){ if(!drag || st!=='tearing') return; var dx=(e.clientX-drag.x)*dir; drag.x=e.clientX; if(dx<=0) return;
+      prog=Math.min(1,prog+dx/drag.w*1.05); sCrinkle(dx); tear();
+      if(Math.random()<.55){ var r=$q('.b-stage').getBoundingClientRect(), piv=dir>=0?prog:1-prog; burst(r.left+piv*r.width, r.top+jy(piv)*r.height, 2, Math.random()<.5?'#f5c242':'#2d3f86', 3); }
+      if(prog>=0.94) done1(); }
+    function up(){ drag=null; pk.classList.remove('drag'); if(st==='tearing' && prog<0.94){ $q('.b-hint').innerHTML=S.bMore; $q('.b-hint').classList.add('on'); } }
+    function autoTear(){ if(st==='ready'){ st='tearing'; dir=1; hand(false); $q('.b-hint').classList.remove('on'); $q('.b-later').classList.remove('on'); }
+      var t0=performance.now(), p0=prog; (function a(){ if(st!=='tearing') return; var k=Math.min(1,(performance.now()-t0)/650); prog=p0+(1-p0)*k; sCrinkle(8); tear(); if(k<1) requestAnimationFrame(a); else done1(); })(); }
+    function best(){ return LIST.reduce(function(m,c){ var t=tierOf(c); return RANK[t]>RANK[m]?t:m; },'common'); }
+
+    /* ---- open: the strip flies, light, the cards rise ---- */
+    function done1(){ if(st!=='tearing') return; st='open'; prog=1; tear(); drag=null; pk.classList.remove('drag');
+      markSeen(LIST);   // opened = seen, even if the window is closed before «put them in the collection»
+      $q('.b-hint').classList.remove('on'); $q('.b-ttl').classList.remove('on'); $q('.b-tline i').style.opacity=0;
+      var t=$q('.b-topt'); t.style.transition='transform .8s cubic-bezier(.2,.7,.3,1), opacity .8s';
+      requestAnimationFrame(function(){ t.style.transform='translate('+(dir*160)+'px,-240px) rotate('+(dir*-70)+'deg)'; t.style.opacity='0'; });
+      var v=$q('.b-open'), r=$q('.b-stage').getBoundingClientRect(), vw=r.width*3.4, vh=vw*450/800;
+      v.style.width=vw+'px'; v.style.top=(r.top+TEAR*r.height-vh*(244/450))+'px'; v.style.left=(r.left+r.width/2)+'px';
+      var b=best(); v.style.filter = b==='epic' ? 'hue-rotate(225deg) saturate(1.25)' : (b==='rare' ? 'hue-rotate(175deg) saturate(1.1)' : 'none');
+      try{ v.currentTime=0; }catch(x){} v.style.opacity=1; v.play().catch(function(){}); snd('open');
+      ov.querySelectorAll('.b-slit').forEach(function(e){ e.style.transition='opacity .3s, transform .3s'; e.style.opacity=1; e.style.transform='scaleY(1.8)'; });
+      burst(r.left+r.width/2, r.top+TEAR*r.height, 90, '#ffd56b', 9); shake();
+      later(cardsOut, 650); }
+    function cardW(n){ return Math.round(Math.max(96, Math.min(200, (innerWidth-240)/Math.max(n,3)-26, innerHeight*0.3))); }
+    function cardsOut(){ var box=$q('.b-cards'); box.innerHTML=''; EL=[]; var n=SHOWN.length, cw=cardW(n); box.style.setProperty('--cw',cw+'px');
+      var r=$q('.b-stage').getBoundingClientRect(), x0=r.left+r.width/2-innerWidth/2, top=r.top+TEAR*r.height-innerHeight/2;
+      SHOWN.slice().sort(function(a,b){ return RANK[tierOf(a)]-RANK[tierOf(b)]; }).forEach(function(c){ var t=tierOf(c), d=document.createElement('div'); d.className='b-cd'; d.style.setProperty('--rc',RCOL[t]); d.dataset.t=t;
+        d.innerHTML='<div class="b-aura"></div><div class="b-fl"><div class="b-f b-fb"></div><div class="b-f b-ff">'+mini(c,'b'+c.idx,cw)+'</div></div><div class="b-tap">'+esc(S.bTap)+'</div>';
+        box.appendChild(d); EL.push(d); d.style.transform='translate('+x0+'px,'+(top+cw*0.9)+'px) scale(.92)'; });
+      markLowRes(box);
+      $q('.b-stage').style.zIndex=2; box.style.zIndex=1;
+      EL.forEach(function(d,k){ d.animate([{transform:'translate('+x0+'px,'+(top+cw*0.9)+'px) scale(.92)'},{transform:'translate('+x0+'px,'+(top-cw*0.85-k*3)+'px) scale(.92) rotate('+((k-n/2)*1.2)+'deg)'}],{duration:REDUCE?10:700,delay:k*60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}); });
+      later(sWhoosh,150);
+      later(function(){ st='deal'; cancelAnimationFrame(raf);
+        pk.animate([{transform:pk.style.transform},{transform:'translateY('+innerHeight*0.7+'px) rotateZ(-10deg) scale(.85)',opacity:0}],{duration:800,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});
+        var v=$q('.b-open'); v.style.transition='opacity 1.2s'; later(function(){ v.style.opacity=0; },1600);
+        $q('.b-stage').style.zIndex=0; box.style.zIndex=3; deal(x0, top-cw*0.85, cw); }, 700+n*60+150); }
+    function deal(x0,y0,cw){ var n=EL.length, gap=Math.round(cw*0.16), w=n*cw+(n-1)*gap, S0=[];
+      for(var k=0;k<n;k++) S0.push({x:-w/2+cw/2+k*(cw+gap), y:Math.abs(k-(n-1)/2)*cw*0.05, r:(k-(n-1)/2)*2.2});
+      var mid=(n-1)/2, near=S0.map(function(_,i){ return i; }).sort(function(a,b){ return Math.abs(a-mid)-Math.abs(b-mid) || b-a; });
+      EL.slice().reverse().forEach(function(d,k){ d._pos=S0[near[k]]; });   // the rarest cards in the middle
+      EL.forEach(function(d,k){ var s=d._pos; d.getAnimations().forEach(function(a){ a.cancel(); });
+        d.animate([{transform:'translate('+x0+'px,'+y0+'px) scale(.92)'},{transform:'translate('+((x0+s.x)/2)+'px,'+(y0-cw*0.3)+'px) scale(1.05) rotate('+(s.r*3)+'deg)',offset:.5},{transform:'translate('+s.x+'px,'+s.y+'px) rotate('+s.r+'deg)'}],{duration:REDUCE?10:650,delay:k*110,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+        later(function(){ sDeal(k); }, k*110+300); });
+      var mo=$q('.b-more'); mo.style.top='calc(50% + '+(cw*0.9+20)+'px)';
+      later(autoFlip, 650+n*110+250); }
+    function place(d,extra){ var s=d._pos; d.getAnimations().forEach(function(a){ try{ a.commitStyles(); }catch(x){} a.cancel(); }); d.style.transform='translate('+s.x+'px,'+s.y+'px) rotate('+s.r+'deg)'+(extra||''); }
+    function autoFlip(){ st='reveal'; $q('.b-skip').classList.add('on'); if(LIST.length>7) $q('.b-more').classList.add('on');
+      EL.forEach(function(d){ place(d); d.style.transition='transform .35s cubic-bezier(.3,1.4,.5,1)'; });
+      var auto=EL.filter(function(d){ return RANK[d.dataset.t]<=2; }), wait=EL.filter(function(d){ return RANK[d.dataset.t]>2; });
+      auto.forEach(function(d,i){ later(function(){ flip(d,false); }, i*420); });
+      later(function(){ wait.forEach(function(d){ d.classList.add('tease'); }); if(!wait.length) allUp(); else { $q('.b-hint').innerHTML=S.bTease; $q('.b-hint').classList.add('on'); } }, auto.length*420+300); }
+    function flip(d,big){ if(d.classList.contains('up')) return; d.classList.remove('tease'); var t=d.dataset.t, r=d.getBoundingClientRect();
+      if(!big){ d.classList.add('up'); sFlip(RANK[t]); if(RANK[t]===2) burst(r.left+r.width/2, r.top+r.height/2, 24, RCOL[t], 5); check(); return; }
+      place(d,' scale(1.12)'); d.style.zIndex=5;
+      if(!REDUCE){ var b=d.style.transform; d.animate([{transform:b},{transform:b+' rotate(2deg)'},{transform:b+' rotate(-2deg)'},{transform:b+' rotate(1deg)'},{transform:b}],{duration:420}); }
+      var v=document.createElement('video'); v.className='b-fx b-rare'; v.src='vid/bustina/luce-rara.webm'; v.muted=true; v.playsInline=true; if(t==='epic') v.style.filter='hue-rotate(228deg) saturate(1.3)'; d.appendChild(v);
+      v.play().then(function(){ v.style.transition='opacity .25s'; v.style.opacity=.92; }).catch(function(){});
+      snd('rare');
+      later(function(){ d.classList.add('up','holo'); burst(r.left+r.width/2, r.top+r.height/2, t==='legendary'?120:70, RCOL[t], t==='legendary'?10:7); if(t==='legendary') shake(); }, 850);
+      later(function(){ v.style.transition='opacity 1.4s'; v.style.opacity=0; place(d); d.style.zIndex=''; later(function(){ v.remove(); },1500); }, 3600);
+      later(check, 1200); }
+    function check(){ if(EL.every(function(d){ return d.classList.contains('up'); })) allUp(); }
+    function allUp(){ if(fin) return; fin=true; st='done'; $q('.b-skip').classList.remove('on'); $q('.b-hint').innerHTML=S.bDone; $q('.b-hint').classList.add('on','up'); later(function(){ $q('.b-store').classList.add('on'); try{ $q('.b-store').focus({preventScroll:true}); }catch(x){} }, 600); }
+    function revealAll(){ EL.forEach(function(d){ if(!d.classList.contains('up')){ d.classList.remove('tease'); d.classList.add('up'); if(RANK[d.dataset.t]>=3) d.classList.add('holo'); } }); allUp(); }
+    function cardClick(e){ var d=e.target.closest('.b-cd'); if(!d) return; if(!d.classList.contains('up')){ if(d.classList.contains('tease')) flip(d,true); return; } zoom(d); }
+    function cardHover(e){ var d=e.target.closest('.b-cd.up'); EL.forEach(function(x){ if(x!==d && !x._z && x.classList.contains('up')) x.querySelector('.b-fl').style.transform=''; });
+      if(!d || d._z) return; var r=d.getBoundingClientRect(), mx=(e.clientX-r.left)/r.width-.5, my=(e.clientY-r.top)/r.height-.5;
+      d.querySelector('.b-fl').style.transform='rotateY('+(180-mx*22)+'deg) rotateX('+(my*16)+'deg)'; d.style.setProperty('--hx',(100-mx*120)+'%'); if(RANK[d.dataset.t]>=3) d.classList.add('holo'); }
+    function zoom(d){ if(Z && Z!==d) unzoom(); if(d._z){ unzoom(); return; } d._z=true; Z=d; d.style.zIndex=9; d.style.transition='transform .45s cubic-bezier(.3,1.2,.5,1)';
+      d.style.transform='translate(0px,-10px) scale('+Math.min(innerHeight*0.62/d.offsetHeight,2.4).toFixed(2)+')'; d.querySelector('.b-fl').style.transform=''; }
+    function unzoom(){ if(!Z) return; var d=Z; Z=null; d._z=false; d.style.zIndex=''; place(d); }
+    function store(){ unzoom(); $q('.b-store').classList.remove('on'); $q('.b-hint').classList.remove('on'); $q('.b-more').classList.remove('on'); var n=LIST.length;
+      EL.forEach(function(d,k){ d.style.transition='transform .7s cubic-bezier(.5,0,.75,0) '+(k*.07)+'s, opacity .7s '+(k*.07)+'s'; d.style.transform='translate(0px,'+innerHeight*0.6+'px) scale(.35)'; d.style.opacity=0; });
+      later(function(){ close(true); mtoast(n===1?S.packDone1:fmt(S.packDone,{n:fmtN(n)})); var pa=byId('pa'); if(pa) pa.classList.add('bye'); later(function(){ byId('pack').innerHTML=''; },800); }, 900); }
+    function close(stored){ if(st==='off') return; if(!stored && st!=='ready' && st!=='intro'){ return; }
+      T0.forEach(clearTimeout); T0=[]; cancelAnimationFrame(raf); hand(false); full(false);
+      setTimeout(function(){ ov.classList.remove('on'); st='off'; var v=$q('.b-open'); try{ v.pause(); }catch(x){} ov.querySelectorAll('video.b-rare').forEach(function(x){ x.remove(); }); PACKBUSY=false; flush(); }, 250); }
+    function key(e){ if(st==='off') return;
+      if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); if(Z) unzoom(); else if(st==='ready') close(); else if(st==='done') store(); return; }
+      if((e.key==='Enter'||e.key===' ') && (st==='ready'||st==='tearing')){ e.preventDefault(); e.stopPropagation(); autoTear(); return; }
+      if(e.key==='Enter' && st==='reveal'){ e.preventDefault(); e.stopPropagation(); var w=EL.filter(function(d){ return d.classList.contains('tease'); })[0]; if(w) flip(w,true); return; }
+      e.stopPropagation(); }
+    return {open:open};
+  })();
   function mtoast(m){ var el=byId('mtoast'); el.textContent=m; el.classList.add('on'); clearTimeout(mtoast.t); mtoast.t=setTimeout(function(){ el.classList.remove('on'); },2800); }
 
   // ---- showcase: the 5 rarest cards on a glass shelf ----

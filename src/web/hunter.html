@@ -62,7 +62,7 @@
   .grid{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
   .alist{padding:10px;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
   .alist .scroll{overflow:auto;min-height:0}
-  #aFil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} #aFil .chip{justify-content:center;padding:6px 4px!important;font-size:calc(12px*var(--fs,1))!important;white-space:nowrap}
+  #aFil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} #aFil .chip{justify-content:center;padding:6px 4px!important;font-size:calc(12px*var(--fs,1))!important;white-space:normal;text-align:center;line-height:1.15;overflow-wrap:anywhere;min-width:0}   /* 0.11.2: long labels («Am leichtesten») go on two lines instead of spilling out */
   .ach{cursor:pointer;display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;border:1px solid transparent}
   .ach:hover{background:var(--panel-2)} .ach.on{background:var(--panel-2);border-color:var(--acc)}
   .ico{width:46px;height:46px;flex:none;border-radius:11px;background:var(--panel-2) center/cover no-repeat;border:2px solid var(--t)}

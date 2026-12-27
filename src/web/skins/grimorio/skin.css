@@ -125,7 +125,8 @@ html.skin-grimorio.skin-grimorio .fnav a.on::before{content:'';position:absolute
 html.skin-grimorio .card{background:none!important;box-shadow:none!important;isolation:isolate;border-radius:0}
 html.skin-grimorio .card::before{content:'';position:absolute;inset:-4px;z-index:-1;border-style:solid;border-width:0;
   border-image:url(ui/pagina.webp) 110 fill / 30px stretch;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
-html.skin-grimorio .card::after{background:url(ui/sigillo.webp) center/contain no-repeat;width:40px;height:40px;right:12px;bottom:10px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+/* 0.11.2: the seal sits on the corner and BEHIND the page's content: it covered buttons such as «Cerca» and «Segui» */
+html.skin-grimorio .card::after{background:url(ui/sigillo.webp) center/contain no-repeat;width:38px;height:38px;right:-9px;bottom:-9px;z-index:-1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 html.skin-grimorio .card.link.in:hover::before{filter:drop-shadow(0 0 16px rgba(255,190,90,.35)) drop-shadow(0 12px 20px rgba(0,0,0,.55))}
 html.skin-grimorio .card.link.in:hover{box-shadow:none!important}
 /* main buttons: the painted wax plate */
@@ -177,3 +178,9 @@ html.skin-grimorio :is(.lpg span,.foot-note){color:#f1e4c3!important;text-shadow
 html.skin-grimorio .pgdots i{background:#f1e4c3}
 html.skin-grimorio .catmenu .cmi small{color:#d9c49a!important}
 html.skin-grimorio .crumb .hint3d{color:#e8d6a8!important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+/* 0.11.2: texts that sit on the dark wood (not on a parchment page) need light ink */
+html.skin-grimorio .crumb{color:#e9d6ad!important} html.skin-grimorio .crumb a{color:#f1c66d!important}
+html.skin-grimorio #pHead .kbd{color:#e9d6ad!important;border-color:rgba(233,214,173,.4)!important}
+html.skin-grimorio .alb-bar .ab-tt b{color:#f6e7c4!important} html.skin-grimorio .alb-bar .ab-tt span{color:#d9bf8c!important}
+html.skin-grimorio .alb-bar .ab-pg{color:#e9d6ad!important} html.skin-grimorio .alb-hint{color:#e9d6ad!important}
+html.skin-grimorio .count b{color:#9a5b0e!important}

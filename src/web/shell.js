@@ -30,7 +30,7 @@
     return f+(q.length?'?'+q.join('&'):''); }
   function frameSrc(page){ return page+(page.indexOf('?')>=0?'&':'?')+ctx()+'&shell=1'+(HOST?'&host=1':''); }
 
-  function go(u, how){
+  function go(u, how){ var stg0=document.getElementById('fan-shell-stage'); if(stg0) stg0.classList.remove('full'); document.body.classList.remove('fan-dim');
     var f=fileOf(u).replace(/\.html$/,'');
     if(SECTIONS.indexOf(f)<0){   // Cronache, the welcome pages…: they take the whole window
       location.href=u.indexOf('theme=')>=0 ? u : u+(u.indexOf('?')>=0?'&':'?')+ctx(); return; }
@@ -102,6 +102,7 @@
       case 'nav': if(window.FanNav && typeof window.FanNav[d.fn]==='function'){ try{ window.FanNav[d.fn].apply(window.FanNav, d.args||[]); }catch(x){} } break;
       case 'theme': if(window.FanTheme && d.id) window.FanTheme.set(String(d.id)); break;   // the shell reloads in the new theme (themes.js)
       case 'fx': if(window.FanTheme && d.v) window.FanTheme.setFx(String(d.v)); break;
+      case 'full': if(fr===cur){ var stg=document.getElementById('fan-shell-stage'); if(stg) stg.classList.toggle('full',!!d.on); document.body.classList.toggle('fan-dim',!!d.on); } break;   // 0.11.2: the pack opens over the whole window, menu included
       case 'fs': if(window.FanTheme && d.v){ window.FanTheme.setFs(d.v, true); framesAll().forEach(function(x){ if(x!==fr){ try{ x.contentWindow.postMessage({fanSet:'fs', v:d.v}, '*'); }catch(e){} } }); } break;
     }
   });

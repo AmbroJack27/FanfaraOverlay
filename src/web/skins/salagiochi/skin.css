@@ -30,7 +30,8 @@ html.skin-salagiochi .fnav .grow{flex:0 0 14px}
 :where(html.skin-salagiochi) :where(.card){position:relative}
 html.skin-salagiochi .card{border:0;border-radius:10px;background:linear-gradient(180deg,rgba(20,17,30,.92),rgba(10,9,16,.94))!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}
 html.skin-salagiochi .card::before{background:radial-gradient(ellipse at 50% -20%,rgba(63,184,255,.10),transparent 60%)}
-html.skin-salagiochi .card::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 52 / 20px stretch}
+/* 0.11.2: a slimmer frame that sits more outside the card, so it never runs over the text */
+html.skin-salagiochi .card::after{content:'';position:absolute;inset:-6px;z-index:3;pointer-events:none;border-style:solid;border-width:0;border-image:url(ui/cornice.webp) 52 / 16px stretch}
 html.skin-salagiochi .card.link.in:hover{box-shadow:0 0 0 1px rgba(63,184,255,.45),0 16px 36px rgba(0,0,0,.5),0 0 24px rgba(63,184,255,.22)!important}
 html.skin-salagiochi .ct{padding:0 10px}
 html.skin-salagiochi .ct h3{font-family:'Bungee','Segoe UI',sans-serif;color:#ffe08a;letter-spacing:.14em}
