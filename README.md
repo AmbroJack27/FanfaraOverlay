@@ -44,6 +44,8 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 
 ## 🆕 What's new
 
+**0.12.0** — **✨ Ask the AI** in Hunter (Google's Gemini searches the web and explains how to unlock an achievement, in your language, saved for everyone), **labels** on every achievement (missable, online, co-op, long and a 1–5 difficulty, first proposed by one AI check per game and confirmed by players' votes), a warning when you start a game with **missable achievements**, a tidier profile, and every button now looks like a button.
+
 **0.11.2** — a brand-new pack to open in the Collection (drag to tear it, light, cards rising out, epic and legendary cards revealed with a click), all 14 themes checked page by page, the Discord server in the menu, and the new F medal icon.
 
 **0.11.1** — the Ctrl+F1 panel always fits the screen: no more scrolling the page, only the list scrolls inside its frame.
@@ -290,6 +292,13 @@ the real icon over the game artwork, and effects that grow with rarity.
   missing come first; each one has **Tips** (written only by people who unlocked it — checked on Steam — one each,
   the most useful on top) and a **Discussion** for whoever owns the game, with replies, spoilers behind a click and
   tabs per language.
+- **✨ Ask the AI**: if an achievement has no tips yet (or you want another opinion), Google's AI (Gemini) explains how
+  to unlock it, in the app's language. The answer is saved for everyone, labelled «AI answer», with 👍 / 👎 and
+  «Report a mistake»; Gemini only receives the game and achievement name.
+- **Labels**: ⚠️ Missable, 🌐 Online, 👥 Co-op, ⏳ Long and a difficulty from 1 to 5 on every achievement, with filters
+  («Easiest», only the missable ones…). The first labels come from one AI check per game (Gemini + Google search,
+  shown dashed with ✨) and players confirm them with a Yes/No vote; the difficulty is voted by those who unlocked
+  it. When you start a game with missable achievements still to do, a small card warns you (once per game).
 - **🤝 Looking for group** for online achievements: now or a day and time up to 14 days ahead, how many people you
   need; whoever says «Count me in» shows up in your Activity.
 - **Ctrl+F1 over the game**: a panel on the side of the game with the running game's achievements and their tips,
@@ -344,6 +353,8 @@ everything again every 12 hours, even while it stays open.
 | Updates | GitHub | Checks for a new release and reads its notes |
 | Notifications (bell) | **Only on your PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
 | Fanfara profile (optional) | Fanfara's database | Your public SteamID, the name#code and avatar you choose, your privacy choices. The sign-in happens on Steam's page: Fanfara never sees your password. On your PC the sign-in is kept encrypted by Windows (`account.dat`) |
+| Hunter, labels | Fanfara's service → Google Gemini + database | Gemini gets only the game's achievement list (names and descriptions, from Steam); in the database the labels proposed per game and your Yes/No and difficulty votes |
+| Hunter, «Ask the AI» | Fanfara's service → Google Gemini + database | Only the game and achievement name (from Steam) goes to Gemini; in the database the answer per achievement and language, your 👍/👎, reports and how many questions you ask per day |
 | Hunter | Fanfara's database | Your tips, messages, votes, «Count me in» and reports, with the game and achievement they belong to; whether you own the game and which of its achievements you unlocked (read from Steam, kept 6 hours) — tips and messages are public to Fanfara profiles |
 | Follow, likes, Activity | Fanfara's database | Who you follow, your likes, your unlocks of the last 14 days — shown according to your privacy (Public / Friends only / Private) |
 | Seasons | Fanfara's service → Steam + database | For your games completed during a season: when the 100% happened, how many achievements, unlock times and play time (read from Steam to check it), and whether it counts. Medals and the donkey are public |

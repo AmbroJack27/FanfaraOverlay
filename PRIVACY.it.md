@@ -34,6 +34,8 @@ segreta la chiave della Steam Web API, così tu non ne hai mai bisogno.
 | **Stagioni** (dal 1° gennaio 2027): per ogni gioco che completi al 100% durante una stagione, il servizio chiede a Steam i suoi obiettivi (con gli orari di sblocco) e il tuo tempo di gioco, e conserva quando è arrivato il 100%, quanti obiettivi ha il gioco e se conta (o perché è stato messo da parte); una fotografia settimanale della tua posizione; le medaglie vinte; il segno di «sospetto» o di «asino» messo dai controlli o dallo staff | Quando viene inviato il punteggio, con il profilo | La gara della stagione e i controlli contro i programmi che sbloccano gli obiettivi | Classifiche della stagione, medaglie e asino sono pubblici come la classifica mondiale; i giochi messi da parte e i motivi li vedi solo tu e lo staff |
 | **Backup delle impostazioni**: solo le preferenze dell'app (fanfara, tema, album, suoni, lingua, posizione, durata, volume) | Con il profilo | Ripristinare le impostazioni e tenere allineati due PC | Solo tu |
 | **Hunter** (0.11): i tuoi consigli, messaggi, richieste «Cerco gruppo», voti, «Ci sto» e segnalazioni, con il gioco e l'obiettivo; se hai il gioco e quali suoi obiettivi hai sbloccato (letto da Steam, tenuto circa 6 ore) | Se usi Hunter | Consigli e discussioni, controllare chi può scrivere, moderazione | Consigli e messaggi: tutti i profili Fanfara; voti, segnalazioni e quello che dice Steam: nessuno (le segnalazioni: i moderatori) |
+| **Hunter, «✨ Chiedi all'IA»** (0.12): le risposte dell'IA per ogni obiettivo e lingua (testo, fonti, data), i tuoi 👍/👎 e le tue segnalazioni, quante domande nuove fai al giorno | Solo quando tocchi «Chiedi all'IA» | Mostrare la risposta a tutti senza richiederla ogni volta, rifare le risposte sbagliate, limitare l'uso | Le risposte: tutti i profili Fanfara; voti, segnalazioni e contatori: nessuno |
+| **Hunter, etichette** (0.12): le etichette proposte dall'IA per ogni gioco, i tuoi voti Sì/No sulle etichette e i tuoi voti di difficoltà | Quando apri un gioco in Hunter (il controllo dell'IA, una volta per gioco) e quando voti | Mostrare etichette, filtri e l'avviso degli obiettivi mancabili | Etichette e totali: tutti i profili Fanfara; i tuoi voti: nessuno |
 | Sessioni di accesso: un'impronta SHA-256 del token, date | Con il profilo | Riconoscere la tua app | Nessuno |
 | **Feedback**, post nella **bacheca** e **segnalazioni** | Solo quando li invii | Migliorare Fanfara, la bacheca su Discord, la moderazione | Chi gestisce Fanfara (su Discord); per il feedback lo SteamID solo come codice anonimo |
 
@@ -44,6 +46,7 @@ di pagamento, né le cose legate a un solo PC (avvio con Windows, correzioni per
 - **Steam (Valve)**: l'accesso (OpenID) e la fonte dei dati degli obiettivi, secondo i
   [Termini d'uso della Steam Web API](https://steamcommunity.com/dev/apiterms).
 - **Cloudflare**: ospita il servizio online e il suo database.
+- **Google (Gemini API)**: quando tocchi «✨ Chiedi all'IA» in Hunter, il servizio di Fanfara (non la tua app) manda a Gemini solo il **nome del gioco e dell'obiettivo** (presi da Steam, in inglese), per sapere come si sblocca; e, una volta per gioco, l'**elenco degli obiettivi** del gioco (nomi e descrizioni), per proporre le etichette (mancabile, online, co-op, lungo). Niente nome, SteamID o altri tuoi dati. Senza la ricerca Google si usa il livello gratuito di Gemini, dove Google può usare queste domande per migliorare i suoi prodotti; con la ricerca Google, Gemini cerca sul web e la risposta mostra le fonti. Vedi i [Termini dell'API di Gemini](https://ai.google.dev/gemini-api/terms).
 - **Discord**: riceve feedback, post nella bacheca e segnalazioni che scegli di inviare.
 - **GitHub**: Fanfara controlla su GitHub Releases le nuove versioni e scarica da lì gli aggiornamenti.
 
@@ -51,7 +54,7 @@ di pagamento, né le cose legate a un solo PC (avvio con Windows, correzioni per
 - Profilo, dati social, backup e copia della collezione: finché non li cambi o li cancelli, o elimini l'account.
 - Attività: si aggiungono solo gli sblocchi degli ultimi 14 giorni; se ne tengono al massimo 300 per giocatore.
 - Stagioni: giochi, posizioni settimanali, medaglie e segni restano come storia delle stagioni, finché non elimini l'account.
-- Hunter: consigli e messaggi finché non li cancelli tu o elimini l'account; quello che dice Steam sui tuoi giochi si aggiorna ogni 6 ore.
+- Hunter: consigli e messaggi finché non li cancelli tu o elimini l'account; quello che dice Steam sui tuoi giochi si aggiorna ogni 6 ore. Le risposte dell'IA restano finché servono (vengono rifatte se ricevono tanti 👎 o segnalazioni); i tuoi voti e segnalazioni si cancellano con l'account.
 - Notifiche: tolte dopo circa 60 giorni. Contatori anti-spam giornalieri: circa 2 giorni.
 - Accessi non completati: 10 minuti. Sessioni di accesso: finché non esci da quel PC o elimini l'account.
 - Feedback, post nella bacheca e segnalazioni: finché servono a risolvere problemi e a moderare.

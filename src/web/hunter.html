@@ -154,6 +154,66 @@
   #vSet .warn{color:#ff8a96;font:600 13px var(--body)} #vSet input[type=range]{width:min(360px,100%);accent-color:var(--acc)}
   #vSet .card{margin-top:14px}
   @media (max-width:900px){ #vSet .opt{grid-template-columns:1fr} }
+  /* 0.12 «✨ Chiedi all'IA» */
+  .aiempty{display:grid;justify-items:center;gap:8px;text-align:center;padding:18px 14px;margin-top:10px;border:1px dashed var(--line);border-radius:14px;background:var(--panel-2)}
+  .aiempty b{font:700 calc(15px*var(--fs,1)) var(--body)} .aiempty span{color:var(--muted);font-size:calc(13px*var(--fs,1))}
+  .aibtn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:0;font:700 calc(14px*var(--fs,1)) var(--body);color:#0d1024;background:linear-gradient(180deg,#d6e3ff,#8fb0ff);box-shadow:0 8px 22px -10px rgba(110,140,255,.9)}
+  .aibtn.sm{padding:6px 12px;font-size:calc(12.5px*var(--fs,1))} .aibtn:disabled{opacity:.6;cursor:default}
+  .aimore{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--panel-2);color:var(--muted);font-size:calc(13px*var(--fs,1))}
+  .aicard{margin-top:10px;border-radius:14px;border:1px solid rgba(130,160,255,.5);background:linear-gradient(180deg,rgba(80,110,230,.13),rgba(60,80,180,.06));padding:12px 14px}
+  .aicard .ah{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 calc(12px*var(--fs,1)) var(--body);letter-spacing:.1em;text-transform:uppercase;color:#3f5fd0}
+  :root[data-theme="dark"] .aicard .ah{color:#8fb0ff}
+  .aicard .ah .lb{margin-left:auto;font-weight:600;letter-spacing:.02em;text-transform:none;border:1px solid currentColor;border-radius:999px;padding:1px 8px;opacity:.85}
+  .aicard .ab{margin-top:8px;line-height:1.55} .aicard .ab p{margin:0 0 6px} .aicard .ab ol{margin:4px 0 6px;padding-left:22px} .aicard .ab li{margin:3px 0}
+  .aiwarn{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(245,194,66,.12);border:1px solid rgba(245,194,66,.45)} .aiwarn b{color:var(--gold)}
+  .aisrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:calc(12px*var(--fs,1));color:var(--muted)}
+  .aisrc button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:7px;padding:2px 8px;font:600 calc(12px*var(--fs,1)) var(--body)}
+  .aisugg{width:100%;height:64px;border:0;margin-top:8px;border-radius:10px;background:transparent}
+  :root[data-theme="dark"] .aisugg{color-scheme:dark}   /* Google's chips follow the page: dark chips on the dark theme */
+  .aiacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:calc(12.5px*var(--fs,1));color:var(--muted)}
+  .aifoot{margin-top:8px;font-size:calc(11.5px*var(--fs,1));color:var(--faint)}
+  .aiwait{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel-2);color:var(--muted)}
+  .aiwait>span{flex:none;white-space:nowrap}
+  .aiwait i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8fb0ff;margin-right:4px;animation:aibl 1s infinite}
+  .aiwait i:nth-child(2){animation-delay:.15s} .aiwait i:nth-child(3){animation-delay:.3s}
+  @keyframes aibl{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){ .aiwait i{animation:none;opacity:.7} }
+  /* 0.12 labels: ⚠️ missable · 🌐 online · 👥 co-op · ⏳ long + difficulty dots */
+  .lbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+  .lb{display:inline-flex;align-items:center;gap:3px;font:700 calc(11px*var(--fs,1)) 'Segoe UI',system-ui,sans-serif;padding:1px 7px;border-radius:99px;border:1px solid;white-space:nowrap;line-height:1.5}
+  .lb.mis{color:#ffb4a3;border-color:rgba(255,120,90,.55);background:rgba(255,120,90,.12)} .lb.onl{color:#9fd0ff;border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1)}
+  .lb.coop{color:#cdb8ff;border-color:rgba(176,120,255,.5);background:rgba(176,120,255,.1)} .lb.lng{color:#ffe08a;border-color:rgba(245,194,66,.5);background:rgba(245,194,66,.1)}
+  [data-theme=light] .lb.mis{color:#a8331a} [data-theme=light] .lb.onl{color:#1b5aa6} [data-theme=light] .lb.coop{color:#6236b5} [data-theme=light] .lb.lng{color:#7d5900}
+  .lb.ai{border-style:dashed;opacity:.88} .lb.ai::after{content:'✨';font-size:.85em}
+  .dots{display:inline-flex;gap:2px;align-items:center} .dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--muted) 35%,transparent)} .dots i.on{background:#f5c242} .dots.hi i.on{background:#ff8a5c}
+  .dname{font:600 calc(11px*var(--fs,1)) 'Segoe UI',system-ui,sans-serif;color:var(--muted)}
+  #aLbl{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 10px} #aLbl:empty{display:none}
+  #aLbl .lb,.lsum .lb{cursor:pointer;font-size:calc(12px*var(--fs,1));padding:3px 10px} #aLbl .lb.on,.lsum .lb.on{box-shadow:0 0 0 2px var(--acc)}
+  .lsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .lsum:empty{display:none}
+  .mwarn{margin:0 6px 10px;border:1px solid rgba(255,120,90,.6);border-radius:12px;background:linear-gradient(180deg,rgba(255,120,90,.16),rgba(255,120,90,.06));padding:9px 11px}
+  .mwarn .mh{display:flex;gap:8px;align-items:center;font:700 calc(13.5px*var(--fs,1)) var(--display)} .mwarn .mh button{margin-left:auto;font:600 calc(12px*var(--fs,1)) 'Segoe UI',system-ui,sans-serif;color:var(--muted);cursor:pointer;background:none;border:0;padding:2px 4px}
+  .mwarn .ms{font-size:calc(12px*var(--fs,1));color:var(--muted);margin:2px 0 4px}
+  .mwarn .mi{display:flex;gap:9px;align-items:center;padding:5px 2px;border-top:1px solid rgba(255,140,110,.22);cursor:pointer;border-radius:6px} .mwarn .mi:hover{background:rgba(255,120,90,.1)}
+  .mwarn .mi .ico{width:30px;height:30px;border-width:1px;border-radius:8px} .mwarn .mi b{font:700 calc(13px*var(--fs,1)) var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lbtop{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px} .lbtop:empty{display:none}
+  #aScan{padding:0 8px 10px;font-size:calc(12px*var(--fs,1));color:var(--muted)} #aScan:empty{display:none} #aScan .why{display:block;font-size:calc(10.5px*var(--fs,1));opacity:.75;margin-top:2px;overflow-wrap:anywhere}
+  #aScan .spin{display:inline-block;animation:aspin 1.2s linear infinite} @keyframes aspin{to{transform:rotate(360deg)}}
+  .vtog{cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--panel-2));color:var(--fg);font:700 calc(13.5px*var(--fs,1)) var(--display);text-align:left}
+  .vtog:hover{background:color-mix(in srgb,var(--acc) 18%,var(--panel-2))} .vtog .vi{font-size:1.15em} .vtog .vt{flex:1;min-width:0} .vtog small{display:block;font:500 calc(11.5px*var(--fs,1)) 'Segoe UI',system-ui,sans-serif;color:var(--muted);margin-top:1px}
+  .vtog .chev{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);font-size:13px;transition:transform .2s}
+  .vtog.on{border-bottom-left-radius:0;border-bottom-right-radius:0} .vtog.on .chev{transform:rotate(180deg)}
+  .vtog.on + .vbox{margin-top:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0;border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+  .vopen{cursor:pointer;font:700 calc(11.5px*var(--fs,1)) 'Segoe UI',system-ui,sans-serif;padding:2px 10px;border-radius:99px;border:1px dashed var(--line);background:none;color:var(--muted)} .vopen.on,.vopen:hover{color:var(--fg);border-color:var(--acc)}
+  .vbox{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+  .vbox h4{margin:0 0 6px;font:700 calc(12px*var(--fs,1)) var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+  .vrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)} .vrow:first-of-type{border-top:0}
+  .vrow .lbw{width:108px;flex:none} .vrow .mt{flex:1;min-width:24px;height:6px;border-radius:4px;background:color-mix(in srgb,var(--muted) 25%,transparent);overflow:hidden} .vrow .mt u{display:block;height:100%;background:#4ac46a}
+  .vrow .ct{font-size:calc(11.5px*var(--fs,1));color:var(--muted);flex:none;min-width:60px;text-align:right}
+  .yn{display:flex;gap:4px;flex:none} .yn button,.dif button{cursor:pointer;font:700 calc(12px*var(--fs,1)) 'Segoe UI',system-ui,sans-serif;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+  .yn button.on,.dif button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 30%,var(--panel));box-shadow:inset 0 0 0 1px var(--acc)}
+  .dif{display:flex;gap:5px;align-items:center;flex-wrap:wrap} .dif button{width:34px;height:32px;padding:0} .dif button:disabled{opacity:.4;cursor:default}
+  .vnote{font-size:calc(11.5px*var(--fs,1));color:var(--muted);margin-top:8px}
+  html.in-panel .vrow .lbw{width:96px} html.in-panel .vrow .ct{min-width:48px}
 </style></head><body>
 <div id="pBg"></div>
 <main class="wrap">
@@ -176,7 +236,7 @@
     <div class="crumb"><a id="back"></a><span>·</span><span id="cName"></span></div>
     <div class="card now" id="gHead"></div>
     <div class="grid">
-      <div class="card alist"><div class="row" id="aFil" style="padding:4px 6px 10px"></div><div class="scroll" id="alist"></div></div>
+      <div class="card alist"><div id="aMiss"></div><div class="row" id="aFil" style="padding:4px 6px 10px"></div><div id="aLbl"></div><div id="aScan"></div><div class="scroll" id="alist"></div></div>
       <div class="card det" id="det"></div>
     </div>
   </div>
@@ -189,6 +249,7 @@
       <div class="mini" id="sKH" style="margin-top:8px"></div><div class="warn" id="sKW" style="margin-top:6px"></div></div>
     <div class="card"><div class="sec" style="margin-top:0" id="sW"></div><div class="opt" id="sWo"></div><div class="mini" id="sWH" style="margin-top:8px"></div></div>
     <div class="card"><div class="sec" style="margin-top:0" id="sO"></div><div class="row"><input type="range" id="sOp" min="0" max="60" step="5"><b id="sOv"></b></div></div>
+    <div class="card"><label class="row" style="gap:10px;cursor:pointer;align-items:center"><input type="checkbox" id="sMiss" style="width:18px;height:18px"><b id="sMissT"></b></label><div class="mini" id="sMissH" style="margin-top:6px"></div></div>
     <div class="row" style="margin-top:16px"><button class="btn primary" id="sTry"></button><span class="mini" id="sTryH"></span></div>
   </div>
 
@@ -319,10 +380,176 @@
       secretS:'🔒 Logro oculto',secret:'Logro oculto: Steam no muestra la descripción',confirmDel:'¿Eliminarlo para siempre?',
       q:'Reportados y ocultos',qEmpty:'Nada que revisar. 🎉',restore:'Restaurar',hide:'Ocultar',spoMark:'Marcar como spoiler',delete:'Eliminar',mods:'Moderadores',rep:'{n} reportes',ago:''}
   }[LANG];
+  /* 0.12 «✨ Chiedi all'IA» */
+  var AIU=({
+    it:{btn:'Chiedi all\'IA',none:'Ancora nessun consiglio dei giocatori',ask:'Chiedi all\'IA come si sblocca: risponde in pochi secondi, nella tua lingua.',other:'Vuoi un altro parere?',
+      title:'Consiglio dell\'IA',lbG:'Gemini + Google',lbP:'Gemini · senza fonti',warn:'Attenzione:',src:'Fonti:',useful:'Ti è stata utile?',yes:'👍 Sì',no:'👎 No',rep:'⚑ Segnala un errore',
+      footG:'Risposta dell\'IA (Gemini + ricerca Google) · può sbagliare',footP:'Risposta dell\'IA (Gemini, senza ricerca Google) · può sbagliare: controlla',
+      wait:'Sto chiedendo all\'IA…',queue:'Tante richieste in questo momento: sei in coda, qualche secondo…',repd:'Grazie: con altre segnalazioni la risposta viene rifatta.',gone:'Grazie: questa risposta verrà rifatta.',again:'Riprova',
+      err:{limit:'Hai fatto tante domande nuove oggi: riprova domani (le risposte già pronte restano visibili).',names:'Per questo obiettivo l\'IA non ha abbastanza informazioni.',nokey:'L\'IA non è ancora attiva.',busy:'L\'IA è molto occupata: riprova tra poco.',other:'L\'IA non ha risposto: riprova tra poco.'}},
+    en:{btn:'Ask the AI',none:'No tips from players yet',ask:'Ask the AI how to unlock it: it answers in a few seconds, in your language.',other:'Want another opinion?',
+      title:'AI tip',lbG:'Gemini + Google',lbP:'Gemini · no sources',warn:'Careful:',src:'Sources:',useful:'Was it useful?',yes:'👍 Yes',no:'👎 No',rep:'⚑ Report a mistake',
+      footG:'AI answer (Gemini + Google search) · may be wrong',footP:'AI answer (Gemini, no Google search) · may be wrong: double-check',
+      wait:'Asking the AI…',queue:'Lots of questions right now: you\'re in the queue, a few seconds…',repd:'Thanks: with more reports the answer will be made again.',gone:'Thanks: this answer will be made again.',again:'Try again',
+      err:{limit:'You asked many new questions today: try again tomorrow (ready answers stay visible).',names:'The AI doesn\'t have enough information for this achievement.',nokey:'The AI isn\'t active yet.',busy:'The AI is very busy: try again shortly.',other:'The AI didn\'t answer: try again shortly.'}},
+    fr:{btn:'Demander à l\'IA',none:'Pas encore de conseils de joueurs',ask:'Demande à l\'IA comment le débloquer : elle répond en quelques secondes, dans ta langue.',other:'Tu veux un autre avis ?',
+      title:'Conseil de l\'IA',lbG:'Gemini + Google',lbP:'Gemini · sans sources',warn:'Attention :',src:'Sources :',useful:'Ça t\'a aidé ?',yes:'👍 Oui',no:'👎 Non',rep:'⚑ Signaler une erreur',
+      footG:'Réponse de l\'IA (Gemini + recherche Google) · peut se tromper',footP:'Réponse de l\'IA (Gemini, sans recherche Google) · peut se tromper : vérifie',
+      wait:'Je demande à l\'IA…',queue:'Beaucoup de demandes en ce moment : tu es dans la file, quelques secondes…',repd:'Merci : avec d\'autres signalements, la réponse sera refaite.',gone:'Merci : cette réponse sera refaite.',again:'Réessayer',
+      err:{limit:'Tu as posé beaucoup de nouvelles questions aujourd\'hui : réessaie demain (les réponses prêtes restent visibles).',names:'L\'IA n\'a pas assez d\'informations pour ce succès.',nokey:'L\'IA n\'est pas encore active.',busy:'L\'IA est très occupée : réessaie bientôt.',other:'L\'IA n\'a pas répondu : réessaie bientôt.'}},
+    de:{btn:'KI fragen',none:'Noch keine Tipps von Spielern',ask:'Frag die KI, wie man ihn freischaltet: Sie antwortet in wenigen Sekunden, in deiner Sprache.',other:'Noch eine Meinung?',
+      title:'Tipp der KI',lbG:'Gemini + Google',lbP:'Gemini · ohne Quellen',warn:'Achtung:',src:'Quellen:',useful:'War das hilfreich?',yes:'👍 Ja',no:'👎 Nein',rep:'⚑ Fehler melden',
+      footG:'KI-Antwort (Gemini + Google-Suche) · kann falsch sein',footP:'KI-Antwort (Gemini, ohne Google-Suche) · kann falsch sein: bitte prüfen',
+      wait:'Ich frage die KI…',queue:'Gerade viele Anfragen: Du bist in der Warteschlange, ein paar Sekunden…',repd:'Danke: Mit weiteren Meldungen wird die Antwort neu erstellt.',gone:'Danke: Diese Antwort wird neu erstellt.',again:'Nochmal',
+      err:{limit:'Du hast heute viele neue Fragen gestellt: versuch es morgen wieder (fertige Antworten bleiben sichtbar).',names:'Die KI hat für diesen Erfolg nicht genug Informationen.',nokey:'Die KI ist noch nicht aktiv.',busy:'Die KI ist gerade sehr beschäftigt: versuch es gleich nochmal.',other:'Die KI hat nicht geantwortet: versuch es gleich nochmal.'}},
+    es:{btn:'Preguntar a la IA',none:'Todavía no hay consejos de jugadores',ask:'Pregunta a la IA cómo se desbloquea: responde en pocos segundos, en tu idioma.',other:'¿Quieres otra opinión?',
+      title:'Consejo de la IA',lbG:'Gemini + Google',lbP:'Gemini · sin fuentes',warn:'Atención:',src:'Fuentes:',useful:'¿Te ha servido?',yes:'👍 Sí',no:'👎 No',rep:'⚑ Avisar de un error',
+      footG:'Respuesta de la IA (Gemini + búsqueda de Google) · puede equivocarse',footP:'Respuesta de la IA (Gemini, sin búsqueda de Google) · puede equivocarse: compruébalo',
+      wait:'Preguntando a la IA…',queue:'Muchas preguntas ahora mismo: estás en la cola, unos segundos…',repd:'Gracias: con más avisos la respuesta se rehará.',gone:'Gracias: esta respuesta se rehará.',again:'Reintentar',
+      err:{limit:'Has hecho muchas preguntas nuevas hoy: vuelve a intentarlo mañana (las respuestas listas siguen visibles).',names:'La IA no tiene suficiente información sobre este logro.',nokey:'La IA todavía no está activa.',busy:'La IA está muy ocupada: inténtalo dentro de poco.',other:'La IA no ha respondido: inténtalo dentro de poco.'}}})[LANG];
+  var AIS={};   // the AI answer of each achievement in this language: {st:'idle'|'loading'|'busy'|'ok'|'err', ai, e}
+  function aiKey(){ return G.appid+'|'+SEL+'|'+LANG; }
+  function aiFmt(t){ var h='', ol='';
+    String(t||'').split(/\n+/).forEach(function(l){ l=l.trim(); if(!l) return; var m=l.match(/^(\d+)[.)]\s+(.*)$/);
+      if(m){ ol+='<li>'+esc(m[2])+'</li>'; return; } if(ol){ h+='<ol>'+ol+'</ol>'; ol=''; }
+      if(/^!\s*/.test(l)) h+='<div class="aiwarn"><b>⚠ '+esc(AIU.warn)+'</b> '+esc(l.replace(/^!\s*/,''))+'</div>'; else h+='<p>'+esc(l)+'</p>'; });
+    return h+(ol?'<ol>'+ol+'</ol>':''); }
+  function aiBlock(hasTips){
+    var s=AIS[aiKey()]||{st:'idle'};
+    if(s.st==='loading' || s.st==='busy') return '<div class="aiwait"><span><i></i><i></i><i></i></span>'+esc(s.st==='busy'?AIU.queue:AIU.wait)+'</div>';
+    if(s.st==='err') return '<div class="aimore"><span class="err" style="margin:0">'+esc(AIU.err[s.e]||AIU.err.other)+(s.why&&s.e!=='limit'?'<br><small style="opacity:.7">'+esc(s.why)+'</small>':'')+'</span><span class="sp"></span>'+(s.e==='limit'||s.e==='names'?'':'<button class="aibtn sm" data-ai>✨ '+esc(AIU.again)+'</button>')+'</div>';
+    if(s.st==='ok'){ var a=s.ai;
+      return '<div class="aicard"><div class="ah">✨ '+esc(AIU.title)+'<span class="lb">'+esc(a.grounded?AIU.lbG:AIU.lbP)+'</span></div><div class="ab">'+aiFmt(a.txt)+'</div>'+
+        (a.src&&a.src.length?'<div class="aisrc">'+esc(AIU.src)+' '+a.src.map(function(x){ return x.u?'<button data-aisrc="'+esc(x.u)+'">'+esc(x.t||'web')+'</button>':'<span>'+esc(x.t)+'</span>'; }).join(' · ')+'</div>':'')+
+        (a.grounded&&a.sugg?'<iframe class="aisugg" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc('<base target="_blank"><style>:root{color-scheme:light dark}html,body{margin:0;background:transparent}</style>'+a.sugg)+'"></iframe>':'')+
+        '<div class="aiacts">'+esc(AIU.useful)+' <button class="vote'+(a.my===1?' on':'')+'" data-aiv="1">'+esc(AIU.yes)+(a.up?' · '+a.up:'')+'</button><button class="vote dn'+(a.my===-1?' on':'')+'" data-aiv="-1">'+esc(AIU.no)+'</button>'+
+        '<span class="sp"></span><button class="link" data-airep>'+esc(AIU.rep)+'</button></div><div class="aifoot">'+esc(a.grounded?AIU.footG:AIU.footP)+'</div></div>'; }
+    if(!hasTips) return '<div class="aiempty"><b>'+esc(AIU.none)+'</b><span>'+esc(AIU.ask)+'</span><button class="aibtn" data-ai>✨ '+esc(AIU.btn)+'</button></div>';
+    return '<div class="aimore"><span>'+esc(AIU.other)+'</span><button class="aibtn sm" data-ai>✨ '+esc(AIU.btn)+'</button></div>';
+  }
+  function aiAsk(){
+    if(!G || !SEL) return; var k=aiKey(), appid=G.appid, a=SEL;
+    var call=function(n){ api('POST','/s/h/ask',{appid:appid,api:a,lang:LANG}).then(function(r){
+      if(r && r.error==='auth'){ gate(); return; }
+      if(r && r.ok){ AIS[k]={st:'ok',ai:r.ai}; if(G && G.appid===appid && G.info){ G.info.ai=G.info.ai||[]; if(G.info.ai.indexOf(a)<0){ G.info.ai.push(a); listAch(); } } }
+      else if(r && r.error==='busy' && n<16){ AIS[k]={st:'busy'}; setTimeout(function(){ call(n+1); }, Math.max(4, Math.min(30, r.retry||6))*1000); }
+      else AIS[k]={st:'err',e:(r&&r.error==='busy')?'busy':(r&&AIU.err[r.error])?r.error:'other',why:(r&&r.why)||(r&&r.error)||''};
+      if(G && G.appid===appid && SEL===a) det(); }); };
+    AIS[k]={st:'loading'}; det(); call(0);
+  }
+  function aiVote(v){ var k=aiKey(), s=AIS[k]; if(!s || s.st!=='ok') return; var nv=s.ai.my===v?0:v;
+    api('POST','/s/h/aivote',{appid:G.appid,api:SEL,lang:LANG,v:nv}).then(function(r){ if(!r || !r.ok){ toast(errTxt(r)); return; }
+      if(r.gone){ AIS[k]={st:'idle'}; toast(AIU.gone); } else { s.ai.my=nv; s.ai.up=r.up; s.ai.down=r.down; } det(); }); }
+  function aiRep(){ var k=aiKey(), s=AIS[k]; if(!s || s.st!=='ok') return;
+    api('POST','/s/h/aivote',{appid:G.appid,api:SEL,lang:LANG,rep:true}).then(function(r){ if(!r || !r.ok){ toast(errTxt(r)); return; }
+      if(r.gone){ AIS[k]={st:'idle'}; toast(AIU.gone); det(); } else toast(AIU.repd); }); }
   if(window.FanUI && FanUI.setLang) FanUI.setLang(LANG);
 
   /* ---------- state ---------- */
   var D=null, ACC=null, RUN=0, GAMES=[], BYAPP={}, SORT=0, Q='';
+
+  /* ---------- 0.12 labels: ⚠️ missable · 🌐 online · 👥 co-op · ⏳ long + difficulty 1–5 ---------- */
+  var LBK=['mis','onl','coop','lng'], LBI={mis:'⚠️',onl:'🌐',coop:'👥',lng:'⏳'}, LF='', VOPEN=false;
+  var LB=({
+    it:{n:{mis:'Mancabile',onl:'Online',coop:'Co-op',lng:'Lungo'},s1:{mis:'1 mancabile',onl:'1 online',coop:'1 co-op',lng:'1 lungo'},sn:{mis:'{n} mancabili',onl:'{n} online',coop:'{n} co-op',lng:'{n} lunghi'},
+      dn:['','Facilissimo','Facile','Medio','Difficile','Durissimo'],difA:'Difficoltà {a} su 5',q:'Com’è questo obiettivo?',yes:'Sì',no:'No',yn:'{y} sì · {n} no',difT:'Difficoltà',
+      difAvg:'Media {a} · {n} voti',difFew:'Servono 3 voti ({n} finora)',noteU:'Un’etichetta si vede dopo 3 «Sì». Quelle tratteggiate con ✨ le ha proposte l’IA (ricerca Google) e aspettano i vostri voti.',
+      noteL:'Le etichette puoi votarle anche se lo conosci da una guida. La difficoltà invece la vota solo chi ha sbloccato l’obiettivo.',aiT:'Proposta dall’IA: confermala o smentiscila in «Com’è?»',
+      vote:'🗳 Com’è?',w1:'1 obiettivo si può perdere',wn:'{n} obiettivi si possono perdere',ws1:'Se vai avanti nella storia senza farlo, poi serve una nuova partita.',wsn:'Se vai avanti nella storia senza farli, poi serve una nuova partita.',hide:'✕ Nascondi',
+      vt:'Com’è questo obiettivo?',vs:'Vota mancabile, online, co-op, lungo e la difficoltà',sc:'L’IA sta controllando gli obiettivi di questo gioco con una ricerca Google (può volerci un minuto)…',se:'Il controllo dell’IA non è riuscito: riprova più tardi.',sno:'✨ L’IA non ha trovato obiettivi mancabili, online o co-op in questo gioco. Se ne conosci uno, votalo in «Com’è questo obiettivo?».',
+      missT:'Avvisami dei mancabili quando avvio un gioco',missH:'Se il gioco ha obiettivi che si possono perdere, compare un piccolo avviso sopra il gioco (una volta per gioco, di nuovo solo se se ne scoprono altri). Le etichette le propone l’IA con una ricerca Google e le confermano i giocatori.'},
+    en:{n:{mis:'Missable',onl:'Online',coop:'Co-op',lng:'Long'},s1:{mis:'1 missable',onl:'1 online',coop:'1 co-op',lng:'1 long'},sn:{mis:'{n} missable',onl:'{n} online',coop:'{n} co-op',lng:'{n} long'},
+      dn:['','Very easy','Easy','Medium','Hard','Brutal'],difA:'Difficulty {a} of 5',q:'What is this achievement like?',yes:'Yes',no:'No',yn:'{y} yes · {n} no',difT:'Difficulty',
+      difAvg:'Average {a} · {n} votes',difFew:'Needs 3 votes ({n} so far)',noteU:'A label shows after 3 «Yes». Dashed ones with ✨ were proposed by the AI (Google search) and wait for your votes.',
+      noteL:'You can vote the labels even if you know it from a guide. The difficulty is voted only by those who unlocked the achievement.',aiT:'Proposed by the AI: confirm it or reject it in «What’s it like?»',
+      vote:'🗳 What’s it like?',w1:'1 achievement can be missed',wn:'{n} achievements can be missed',ws1:'If you go on in the story without doing it, you’ll need a new playthrough.',wsn:'If you go on in the story without doing them, you’ll need a new playthrough.',hide:'✕ Hide',
+      vt:'What is this achievement like?',vs:'Vote missable, online, co-op, long and the difficulty',sc:'The AI is checking this game’s achievements with a Google search (it may take a minute)…',se:'The AI check didn’t work: try again later.',sno:'✨ The AI found no missable, online or co-op achievements in this game. If you know one, vote it in «What is this achievement like?».',
+      missT:'Warn me about missable achievements when I start a game',missH:'If the game has achievements you can miss, a small card appears over the game (once per game, again only if more are found). The labels are proposed by the AI with a Google search and confirmed by players.'},
+    fr:{n:{mis:'Manquable',onl:'En ligne',coop:'Coop',lng:'Long'},s1:{mis:'1 manquable',onl:'1 en ligne',coop:'1 coop',lng:'1 long'},sn:{mis:'{n} manquables',onl:'{n} en ligne',coop:'{n} coop',lng:'{n} longs'},
+      dn:['','Très facile','Facile','Moyen','Difficile','Infernal'],difA:'Difficulté {a} sur 5',q:'Comment est ce succès ?',yes:'Oui',no:'Non',yn:'{y} oui · {n} non',difT:'Difficulté',
+      difAvg:'Moyenne {a} · {n} votes',difFew:'Il faut 3 votes ({n} pour l’instant)',noteU:'Une étiquette s’affiche après 3 « Oui ». Celles en pointillés avec ✨ ont été proposées par l’IA (recherche Google) et attendent vos votes.',
+      noteL:'Tu peux voter les étiquettes même si tu le connais par un guide. La difficulté, elle, n’est votée que par ceux qui ont débloqué le succès.',aiT:'Proposée par l’IA : confirme-la ou rejette-la dans « Comment ? »',
+      vote:'🗳 Comment ?',w1:'1 succès peut être manqué',wn:'{n} succès peuvent être manqués',ws1:'Si tu avances dans l’histoire sans le faire, il faudra une nouvelle partie.',wsn:'Si tu avances dans l’histoire sans les faire, il faudra une nouvelle partie.',hide:'✕ Masquer',
+      vt:'Comment est ce succès ?',vs:'Vote manquable, en ligne, coop, long et la difficulté',sc:'L’IA vérifie les succès de ce jeu avec une recherche Google (cela peut prendre une minute)…',se:'La vérification de l’IA n’a pas marché : réessaie plus tard.',sno:'✨ L’IA n’a trouvé aucun succès manquable, en ligne ou coop dans ce jeu. Si tu en connais un, vote-le dans « Comment est ce succès ? ».',
+      missT:'M’avertir des succès manquables au lancement d’un jeu',missH:'Si le jeu a des succès qu’on peut manquer, une petite carte apparaît par-dessus le jeu (une fois par jeu, de nouveau seulement si d’autres sont trouvés). Les étiquettes sont proposées par l’IA avec une recherche Google et confirmées par les joueurs.'},
+    de:{n:{mis:'Verpassbar',onl:'Online',coop:'Koop',lng:'Lang'},s1:{mis:'1 verpassbar',onl:'1 online',coop:'1 Koop',lng:'1 lang'},sn:{mis:'{n} verpassbar',onl:'{n} online',coop:'{n} Koop',lng:'{n} lang'},
+      dn:['','Sehr leicht','Leicht','Mittel','Schwer','Brutal'],difA:'Schwierigkeit {a} von 5',q:'Wie ist dieser Erfolg?',yes:'Ja',no:'Nein',yn:'{y} ja · {n} nein',difT:'Schwierigkeit',
+      difAvg:'Schnitt {a} · {n} Stimmen',difFew:'Braucht 3 Stimmen (bisher {n})',noteU:'Ein Label erscheint nach 3 «Ja». Gestrichelte mit ✨ hat die KI vorgeschlagen (Google-Suche), sie warten auf eure Stimmen.',
+      noteL:'Die Labels kannst du auch abstimmen, wenn du es aus einem Guide kennst. Die Schwierigkeit stimmen nur die ab, die den Erfolg freigeschaltet haben.',aiT:'Von der KI vorgeschlagen: bestätige oder widerlege es unter «Wie ist er?»',
+      vote:'🗳 Wie ist er?',w1:'1 Erfolg ist verpassbar',wn:'{n} Erfolge sind verpassbar',ws1:'Spielst du in der Story weiter, ohne ihn zu holen, brauchst du einen neuen Durchgang.',wsn:'Spielst du in der Story weiter, ohne sie zu holen, brauchst du einen neuen Durchgang.',hide:'✕ Ausblenden',
+      vt:'Wie ist dieser Erfolg?',vs:'Stimme ab: verpassbar, online, Koop, lang und die Schwierigkeit',sc:'Die KI prüft die Erfolge dieses Spiels mit einer Google-Suche (das kann eine Minute dauern)…',se:'Die KI-Prüfung hat nicht geklappt: versuch es später nochmal.',sno:'✨ Die KI hat in diesem Spiel keine verpassbaren, Online- oder Koop-Erfolge gefunden. Kennst du einen, stimm unter «Wie ist dieser Erfolg?» ab.',
+      missT:'Beim Spielstart vor verpassbaren Erfolgen warnen',missH:'Hat das Spiel verpassbare Erfolge, erscheint eine kleine Karte über dem Spiel (einmal pro Spiel, erneut nur, wenn weitere gefunden werden). Die Labels schlägt die KI mit einer Google-Suche vor, die Spieler bestätigen sie.'},
+    es:{n:{mis:'Perdible',onl:'Online',coop:'Coop',lng:'Largo'},s1:{mis:'1 perdible',onl:'1 online',coop:'1 coop',lng:'1 largo'},sn:{mis:'{n} perdibles',onl:'{n} online',coop:'{n} coop',lng:'{n} largos'},
+      dn:['','Muy fácil','Fácil','Medio','Difícil','Brutal'],difA:'Dificultad {a} de 5',q:'¿Cómo es este logro?',yes:'Sí',no:'No',yn:'{y} sí · {n} no',difT:'Dificultad',
+      difAvg:'Media {a} · {n} votos',difFew:'Hacen falta 3 votos ({n} por ahora)',noteU:'Una etiqueta se ve tras 3 «Sí». Las de línea discontinua con ✨ las propuso la IA (búsqueda de Google) y esperan vuestros votos.',
+      noteL:'Las etiquetas puedes votarlas aunque lo conozcas por una guía. La dificultad solo la vota quien desbloqueó el logro.',aiT:'Propuesta por la IA: confírmala o recházala en «¿Cómo es?»',
+      vote:'🗳 ¿Cómo es?',w1:'1 logro se puede perder',wn:'{n} logros se pueden perder',ws1:'Si avanzas en la historia sin hacerlo, necesitarás una partida nueva.',wsn:'Si avanzas en la historia sin hacerlos, necesitarás una partida nueva.',hide:'✕ Ocultar',
+      vt:'¿Cómo es este logro?',vs:'Vota perdible, online, coop, largo y la dificultad',sc:'La IA está revisando los logros de este juego con una búsqueda de Google (puede tardar un minuto)…',se:'La revisión de la IA no ha funcionado: inténtalo más tarde.',sno:'✨ La IA no encontró logros perdibles, online ni coop en este juego. Si conoces uno, vótalo en «¿Cómo es este logro?».',
+      missT:'Avisarme de los logros perdibles al iniciar un juego',missH:'Si el juego tiene logros que se pueden perder, aparece una pequeña tarjeta sobre el juego (una vez por juego, de nuevo solo si se descubren más). Las etiquetas las propone la IA con una búsqueda de Google y las confirman los jugadores.'}
+  })[LANG];
+  function lbls(a){ return (G && G.info && G.info.lbl && G.info.lbl[a]) || {}; }
+  function difOf(x){ var d=G && G.info && G.info.dif && G.info.dif[x.api]; return d ? d[0] : 0; }
+  function dec(v){ var t=String(Math.round(v*10)/10); return LANG==='en' ? t : t.replace('.', ','); }
+  function lbChip(k, st, attrs){ return '<span class="lb '+k+(st==='ai'?' ai':'')+'"'+(st==='ai'?' title="'+esc(LB.aiT)+'"':'')+(attrs||'')+'>'+LBI[k]+' '+esc(LB.n[k])+'</span>'; }
+  function dots(v){ var n=Math.max(1,Math.min(5,Math.round(v))), h='<span class="dots'+(n>=4?' hi':'')+'" title="'+esc(fmt(LB.difA,{a:dec(v)}))+'">';
+    for(var i=1;i<=5;i++) h+='<i'+(i<=n?' class="on"':'')+'></i>'; return h+'</span>'; }
+  function lbLine(x){ var L=lbls(x.api), h=''; LBK.forEach(function(k){ if(L[k]) h+=lbChip(k,L[k]); });
+    var d=difOf(x); if(d) h+=dots(d)+'<span class="dname">'+esc(LB.dn[Math.max(1,Math.min(5,Math.round(d)))])+'</span>';
+    return h ? '<div class="lbs">'+h+'</div>' : ''; }
+  function lbCount(k){ var n=0; (G.achs||[]).forEach(function(x){ if(lbls(x.api)[k]) n++; }); return n; }
+  // the easiest first: the players' difficulty when there is one, otherwise from how many people have it
+  function ease(x){ var d=difOf(x); if(d) return d; var p=x.p==null?0:x.p; return p>=50?1.5:p>=20?2.5:p>=5?3.5:p>=1?4.3:4.8; }
+  function lbSummary(){ var h=''; LBK.forEach(function(k){ var n=lbCount(k); if(!n) return;
+    h+='<span class="lb '+k+(LF===k?' on':'')+'" data-lf="'+k+'">'+LBI[k]+' '+esc(n===1?LB.s1[k]:fmt(LB.sn[k],{n:n}))+'</span>'; }); return h; }
+  // in the panel over the game: the missable ones still to do, on top (✕ hides them for this game until more are found)
+  function missBox(){
+    if(!PANEL || !G) return '';
+    var m=(G.achs||[]).filter(function(x){ return !x.un && lbls(x.api).mis; }); if(!m.length) return '';
+    var hid=0; try{ hid=Number(localStorage.getItem('fan-mhide-'+G.appid))||0; }catch(e){}
+    if(m.length<=hid) return '';
+    return '<div class="mwarn"><div class="mh">⚠️ '+esc(m.length===1?LB.w1:fmt(LB.wn,{n:m.length}))+'<button data-mhide="'+m.length+'">'+esc(LB.hide)+'</button></div><div class="ms">'+esc(m.length===1?LB.ws1:LB.wsn)+'</div>'+
+      m.map(function(x){ return '<div class="mi" data-a="'+esc(x.api)+'"><span class="ico" style="--t:var('+TIER(x.p)+');background-image:url(\''+esc(icon(x))+'\')"></span><b>'+esc(x.name)+'</b></div>'; }).join('')+'</div>';
+  }
+  // under the title of an achievement: its labels + «🗳 Com’è?» (opens the vote box)
+  function lbTop(a){
+    var L=lbls(a.api), h=''; LBK.forEach(function(k){ if(L[k]) h+=lbChip(k,L[k]); });
+    var d=difOf(a); if(d) h+=dots(d)+'<span class="dname">'+esc(fmt(LB.difA,{a:dec(d)}))+'</span>';
+    return '<div class="lbtop">'+h+'</div><button class="vtog'+(VOPEN?' on':'')+'" data-vopen aria-expanded="'+VOPEN+'"><span class="vi">🗳</span><span class="vt">'+esc(LB.vt)+'<small>'+esc(LB.vs)+'</small></span><span class="chev">▼</span></button>'+(VOPEN ? voteBox(a) : '');
+  }
+  function voteBox(a){
+    var V=ACH && ACH.api===a.api && !ACH.loading && ACH.lbl;
+    if(!V) return '<div class="vbox"><div class="loading">…</div></div>';
+    var unl=!!(a.un || (ACH.me && ACH.me.unlocked)), h='<div class="vbox">';
+    LBK.forEach(function(k){ var o=V.k[k], tot=o.y+o.n, pc=tot?Math.round(o.y/tot*100):0;
+      h+='<div class="vrow"><span class="lbw">'+lbChip(k, (o.ai && o.st!=='ok') ? 'ai' : 'ok')+'</span><span class="mt"><u style="width:'+pc+'%"></u></span><span class="ct">'+esc(fmt(LB.yn,{y:o.y,n:o.n}))+'</span>'+
+        '<span class="yn"><button data-lv="'+k+'" data-v="1"'+(o.my===1?' class="on"':'')+'>'+esc(LB.yes)+'</button><button data-lv="'+k+'" data-v="-1"'+(o.my===-1?' class="on"':'')+'>'+esc(LB.no)+'</button></span></div>'; });
+    h+='<h4 style="margin-top:12px">'+esc(LB.difT)+'</h4><div class="dif">';
+    for(var i=1;i<=5;i++) h+='<button data-dv="'+i+'" title="'+esc(LB.dn[i])+'"'+(V.dif.my===i?' class="on"':'')+(unl?'':' disabled')+'>'+i+'</button>';
+    h+='<span class="dname">'+esc(V.dif.n>=3 ? fmt(LB.difAvg,{a:dec(V.dif.avg),n:V.dif.n}) : fmt(LB.difFew,{n:V.dif.n}))+'</span></div>';
+    return h+'<div class="vnote">'+esc(unl?LB.noteU:LB.noteL)+'</div><div class="err" id="vErr"></div></div>';
+  }
+  // after a vote: the new numbers of this achievement, and what the list shows
+  function lbUpd(L){ if(!G || !ACH) return; ACH.lbl=L; G.info=G.info||{}; G.info.lbl=G.info.lbl||{}; G.info.dif=G.info.dif||{};
+    var m={}; LBK.forEach(function(k){ if(L.k[k].st) m[k]=L.k[k].st; });
+    if(Object.keys(m).length) G.info.lbl[SEL]=m; else delete G.info.lbl[SEL];
+    if(L.dif.n>=3) G.info.dif[SEL]=[L.dif.avg,L.dif.n]; else delete G.info.dif[SEL];
+    listAch(); }
+  // the first time anyone opens a game its labels are being made (AI + Google search): look again a little later
+  var SCANNING=0;
+  function scanLine(){ if(!G) return '';
+    var I=G.info||{}, any=I.lbl && Object.keys(I.lbl).length;
+    if(SCANNING===G.appid || I.scan==='wip') return '<span class="spin">🔎</span> '+esc(LB.sc);
+    if(I.scan==='err') return esc(LB.se)+(I.scanWhy?'<span class="why">'+esc(I.scanWhy)+'</span>':'');
+    if((I.scan==='ok'||I.scan==='none') && !any) return esc(LB.sno);
+    return ''; }
+  function runScan(appid){ if(SCANNING===appid) return; SCANNING=appid; listAch();
+    api('POST','/s/h/scan',{appid:appid}).then(function(r){ if(SCANNING===appid) SCANNING=0;
+      if(!(G && G.appid===appid)) return;
+      if(r && r.ok){ G.info=G.info||{}; G.info.lbl=r.lbl; G.info.dif=r.dif; G.info.scan=r.scan; G.info.scanWhy=r.scanWhy||''; if(r.scan==='wip') scanPoll(appid,1); }
+      listAch(); }); }
+  function scanPoll(appid, n){ setTimeout(function(){ if(!G || G.appid!==appid) return;
+    api('GET','/s/h/game?appid='+appid).then(function(r){ if(!(r && r.ok && G && G.appid===appid)) return; G.info=r; listAch();
+      if(r.scanDue) runScan(appid); else if(r.scan==='wip' && n<4) scanPoll(appid, n+1); }); }, 20000); }
   var G=null;      // the open game: {appid, name, u, t, achs:[...], info:{counts,best,now,mod}}
   var SEL='', TAB='tips', LANGF=LANG, FIL=0, ACH=null, MOD=0, COMPOSE='msg', REPLY=0;
 
@@ -369,7 +596,7 @@
   var MISS_WAIT=null;
   function openGame(appid, apiSel){
     var g=BYAPP[appid]; if(!g) return;
-    G={appid:appid, name:g.n, u:g.u, t:g.t, achs:null, info:null}; SEL=apiSel||''; FIL=apiSel?1:0; ACH=null;
+    G={appid:appid, name:g.n, u:g.u, t:g.t, achs:null, info:null}; SEL=apiSel||''; FIL=apiSel?1:0; ACH=null; LF=''; VOPEN=false;
     $('back').textContent=U.back; $('cName').textContent=g.n;
     $('gHead').innerHTML='<div class="art" style="background-image:url(\''+art(appid)+'\')"></div><div><h2>'+esc(g.n)+'</h2><div class="mini">'+esc(fmt(U.prog,{u:g.u,t:g.t}))+' · '+esc(fmt(U.left,{n:Math.max(0,g.t-g.u)}))+'</div>'+
       '<div class="bar"><i style="width:'+Math.round(100*g.u/Math.max(1,g.t))+'%"></i></div><div class="ppl" id="gPpl"></div></div><div></div>';
@@ -381,7 +608,7 @@
     G.achs=mine; MISS_WAIT=appid; post({action:'missing', appid:appid});
     setTimeout(function(){ if(MISS_WAIT===appid){ MISS_WAIT=null; listAch(); } }, 20000);
     api('GET','/s/h/game?appid='+appid).then(function(r){ if(!G || G.appid!==appid) return;
-      if(r && r.ok){ G.info=r; MOD=r.mod||0; $('bMod').hidden=!MOD;
+      if(r && r.ok){ G.info=r; MOD=r.mod||0; $('bMod').hidden=!MOD; if(r.scanDue) runScan(appid); else if(r.scan==='wip') scanPoll(appid, 1);
         $('gPpl').innerHTML=(r.now!=null?'<span class="g">● <b>'+nf(r.now)+'</b> '+esc(U.steamNow)+'</span>':''); }
       else if(r && r.error==='auth'){ gate(); return; }
       listAch(); });
@@ -399,16 +626,19 @@
   function listAch(){
     if(!G) return;
     $('aFil').innerHTML=U.fil.map(function(s,i){ return '<span class="chip'+(i===FIL?' on':'')+'" data-fil="'+i+'">'+esc(s)+'</span>'; }).join('');
+    $('aLbl').innerHTML=lbSummary(); $('aScan').innerHTML=scanLine(); $('aMiss').innerHTML=missBox();
+    if(LF && !lbCount(LF)) LF='';
     if(MISS_WAIT && FIL===0){ $('alist').innerHTML='<div class="loading">…</div>'; return; }   // wait for the locked ones before choosing
     var a=(G.achs||[]).slice();
     if(FIL===0) a=a.filter(function(x){ return !x.un; });
-    if(FIL===2) a.sort(function(x,y){ return (y.p||0)-(x.p||0); });
+    if(LF) a=a.filter(function(x){ return lbls(x.api)[LF]; });
+    if(FIL===2) a.sort(function(x,y){ return (ease(x)-ease(y)) || ((y.p||0)-(x.p||0)); });
     else if(FIL===3) a.sort(function(x,y){ return (x.p==null?999:x.p)-(y.p==null?999:y.p); });
     else a.sort(function(x,y){ return (x.un-y.un) || ((y.p||0)-(x.p||0)); });
-    if(!a.length && FIL===0 && (G.achs||[]).length){ FIL=1; return listAch(); }
+    if(!a.length && FIL===0 && !LF && (G.achs||[]).length){ FIL=1; return listAch(); }
     $('alist').innerHTML=a.map(function(x){ var c=counts(x.api);
       return '<div class="ach'+(x.un?'':' lk')+(x.api===SEL?' on':'')+'" data-a="'+esc(x.api)+'" style="--t:var('+TIER(x.p)+')"><span class="ico" style="background-image:url(\''+esc(icon(x))+'\')"></span>'+
-        '<div class="tx"><b>'+esc(x.name)+'</b><span>'+esc(x.desc|| (x.hidden?U.secretS:''))+'</span><span>💡 '+c.t+' · 💬 '+c.m+(c.g?' · 🤝 '+c.g:'')+(x.un?' · <span class="ok">'+esc(U.youHave)+'</span>':'')+'</span></div>'+
+        '<div class="tx"><b>'+esc(x.name)+'</b><span>'+esc(x.desc|| (x.hidden?U.secretS:''))+'</span><span>💡 '+c.t+' · 💬 '+c.m+(c.g?' · 🤝 '+c.g:'')+(G.info&&G.info.ai&&G.info.ai.indexOf(x.api)>=0?' · ✨':'')+(x.un?' · <span class="ok">'+esc(U.youHave)+'</span>':'')+'</span>'+lbLine(x)+'</div>'+
         '<div class="pct">'+pc(x.p)+'<small>'+esc(TNAME(x.p))+'</small></div></div>'; }).join('') || (MISS_WAIT?'<div class="loading">…</div>':'<div class="empty">—</div>');
     if(!SEL && a.length && !PANEL){ SEL=a[0].api; }
     fit();   // in the panel the list comes first: an achievement opens on click
@@ -427,7 +657,8 @@
   function loadAch(){
     var k=SEL, appid=G.appid; ACH={api:k, loading:true};
     lockDet(); det();
-    api('GET','/s/h/ach?appid='+appid+'&api='+encodeURIComponent(k)).then(function(r){ if(!G || G.appid!==appid || SEL!==k) return;
+    api('GET','/s/h/ach?appid='+appid+'&api='+encodeURIComponent(k)+'&lang='+LANG).then(function(r){ if(!G || G.appid!==appid || SEL!==k) return;
+      if(r && r.ai){ var ak=appid+'|'+k+'|'+LANG; if(!AIS[ak] || AIS[ak].st!=='ok') AIS[ak]={st:'ok',ai:r.ai}; }   // 0.12: an AI answer already made shows by itself
       if(r && r.error==='auth'){ gate(); return; }
       ACH=(r && r.ok) ? r : {api:k, error:(r&&r.error)||'network'}; ACH.api=k; det(); });
   }
@@ -447,14 +678,14 @@
   function det(){
     if(!G || !SEL){ $('det').innerHTML=''; return; }
     var a=achOf(SEL)||{api:SEL,name:SEL}, me=(ACH&&ACH.me)||{};
-    var h='<div class="top" style="--t:var('+TIER(a.p)+')"><span class="ico" style="background-image:url(\''+esc(icon(a))+'\')"></span><div style="flex:1;min-width:0"><h2>'+esc(a.name)+'</h2><div class="mini">'+esc(a.desc||(a.hidden?U.secret:''))+' · <b style="color:var('+TIER(a.p)+')">'+pc(a.p)+' · '+esc(TNAME(a.p))+'</b></div></div>'+(a.un?'<span class="tag" style="font-size:12.5px;padding:5px 11px">'+esc(U.youHave)+'</span>':'')+'</div>'+
+    var h='<div class="top" style="--t:var('+TIER(a.p)+')"><span class="ico" style="background-image:url(\''+esc(icon(a))+'\')"></span><div style="flex:1;min-width:0"><h2>'+esc(a.name)+'</h2><div class="mini">'+esc(a.desc||(a.hidden?U.secret:''))+' · <b style="color:var('+TIER(a.p)+')">'+pc(a.p)+' · '+esc(TNAME(a.p))+'</b></div></div>'+(a.un?'<span class="tag" style="font-size:12.5px;padding:5px 11px">'+esc(U.youHave)+'</span>':'')+'</div>'+lbTop(a)+
       '<div class="tabs"><button data-tab="tips"'+(TAB==='tips'?' class="on"':'')+'>'+esc(U.tips)+'</button><button data-tab="talk"'+(TAB==='talk'?' class="on"':'')+'>'+esc(U.talk)+'</button></div>';
     if(!ACH || ACH.loading){ $('det').innerHTML=h+'<div class="loading">…</div>'; return; }
     if(ACH.error){ $('det').innerHTML=h+'<div class="err">'+esc(errTxt(ACH))+'</div>'; releaseDet(); return; }
     var modTag='<span class="tag mod">'+esc(U.modTag)+'</span>', hidTag='<span class="tag hid">'+esc(U.hiddenTag)+'</span>';
     if(TAB==='tips'){
       var P=pickLang(ACH.tips||[]); h+=langTabs(ACH.tips||[])+P.fall;
-      if(!P.vis.length) h+='<div class="empty">'+esc(U.noTips)+'</div>';
+      if(!P.vis.length) h+=aiBlock(false);   // 0.12: no tips → «✨ Chiedi all'IA» instead of an empty box
       P.vis.forEach(function(x,i){
         var best=i===0 && x.votes>0;
         h+='<div class="msg'+(best?' best':'')+'">'+who(x.who,'<span class="tag">'+esc(U.unl)+'</span>'+(x.mod?modTag:'')+(x.hidden?hidTag:'')+(LANGF==='ALL'?'<span class="tag lang">'+esc(x.lang.toUpperCase())+'</span>':''))+
@@ -462,6 +693,7 @@
           (x.txt?'<div class="txt">'+esc(x.txt)+'</div>':'')+(x.spo?'<div class="spo" data-spo="'+esc(x.spo)+'">'+esc(U.spoilerShow)+'</div>':'')+
           '<div class="acts" style="margin-top:8px">'+(x.mine?'':'<button class="vote'+(x.my===1?' on':'')+'" data-vote="'+x.id+'" data-v="1">'+esc(U.useful)+' · '+x.votes+'</button><button class="vote dn'+(x.my===-1?' on':'')+'" data-vote="'+x.id+'" data-v="-1">👎</button>')+
           '<span class="sp"></span>'+(x.mine?'<button class="link" data-edit>'+esc(U.edit)+'</button><button class="link" data-del="t:'+x.id+'">'+esc(U.del)+'</button>':'<button class="link" data-rep="t:'+x.id+'">'+esc(U.report)+'</button>')+modBtns('t',x)+'</div></div>'; });
+      if(P.vis.length) h+=aiBlock(true);
       if(me.canTip){ var my=me.myTip;
         h+='<div class="compose" id="tipBox"'+(my?' hidden':'')+'><b style="font-family:var(--display);font-size:15px">'+esc(U.yourTip)+'</b><textarea id="tipTxt" maxlength="600" placeholder="'+esc(U.tipPh)+'">'+esc(my?my.txt:'')+'</textarea>'+
           '<label class="mini"><input type="checkbox" id="tipSpoOn"'+(my&&my.spo?' checked':'')+'> '+esc(U.hasSpo)+'</label><textarea id="tipSpo" maxlength="600" placeholder="'+esc(U.spoPh)+'" style="min-height:56px;margin-top:6px"'+(my&&my.spo?'':' hidden')+'>'+esc(my?my.spo:'')+'</textarea>'+
@@ -546,10 +778,21 @@
     if(t.id==='sTry'){ post({action:'hunter-test'}); return; }
     if((x=t.closest('[data-sort]'))){ SORT=Number(x.dataset.sort); home(); return; }
     if((x=t.closest('[data-fil]'))){ FIL=Number(x.dataset.fil); listAch(); return; }
+    if((x=t.closest('[data-lf]'))){ LF=LF===x.dataset.lf?'':x.dataset.lf; if(LF && FIL===0 && !(G.achs||[]).some(function(y){ return !y.un && lbls(y.api)[LF]; })) FIL=1; if(PANEL && document.body.classList.contains('pdet')){ document.body.classList.remove('pdet'); fit(); } listAch(); return; }
+    if((x=t.closest('[data-mhide]'))){ try{ localStorage.setItem('fan-mhide-'+G.appid, x.dataset.mhide); }catch(e2){} listAch(); return; }
+    if(t.closest('[data-vopen]')){ VOPEN=!VOPEN; det(); return; }
+    if((x=t.closest('[data-lv]'))){ var lk=x.dataset.lv, lv=Number(x.dataset.v), lo=ACH && ACH.lbl && ACH.lbl.k[lk]; if(!lo) return;
+      sendPost('/s/h/lbl',{appid:G.appid,api:SEL,k:lk,v:lo.my===lv?0:lv},x,'vErr',function(r){ lbUpd(r.lbl); }); return; }
+    if((x=t.closest('[data-dv]')) && !x.disabled){ var dv=Number(x.dataset.dv), dmy=ACH && ACH.lbl && ACH.lbl.dif.my;
+      sendPost('/s/h/dif',{appid:G.appid,api:SEL,v:dmy===dv?0:dv},x,'vErr',function(r){ lbUpd(r.lbl); }); return; }
     if((x=t.closest('[data-a]'))){ SEL=x.dataset.a; if(PANEL){ document.body.classList.add('pdet'); window.scrollTo(0,0); fit(); } LANGF=LANG; REPLY=0; listAch(); loadAch(); try{ history.replaceState(null,'','#g'+G.appid+'/'+encodeURIComponent(SEL)); }catch(e2){} return; }
     if((x=t.closest('[data-tab]'))){ TAB=x.dataset.tab; LANGF=LANG; REPLY=0; det(); return; }
     if((x=t.closest('[data-l]'))){ LANGF=x.dataset.l; det(); return; }
     if((x=t.closest('[data-cm]'))){ COMPOSE=x.dataset.cm; det(); return; }
+    if((x=t.closest('[data-ai]')) && !x.disabled){ aiAsk(); return; }
+    if((x=t.closest('[data-aiv]'))){ aiVote(Number(x.dataset.aiv)); return; }
+    if(t.closest('[data-airep]')){ aiRep(); return; }
+    if((x=t.closest('[data-aisrc]'))){ post({action:'open-source', url:x.dataset.aisrc}); return; }
     if((x=t.closest('[data-spo]'))){ if(!x.classList.contains('open')){ x.classList.add('open'); x.textContent=x.dataset.spo; } return; }
     if((x=t.closest('[data-prof]'))){ if(window.FanUI&&FanUI.openProfile) FanUI.openProfile(x.dataset.prof); return; }
     if(t.closest('[data-edit]')){ var b=$('tipBox'); if(b){ b.hidden=false; b.scrollIntoView({behavior:'smooth',block:'center'}); } return; }
@@ -662,7 +905,7 @@
       wh:'Si un juego está en pantalla completa exclusiva ninguna ventana puede aparecer encima: Hunter se abre en la otra pantalla, o en Fanfara.',one:'Tienes una sola pantalla.',
       o:'Transparencia',tryB:'Probar el panel',tryH:'Se abre sobre esta ventana.'}})[LANG];
   var CFG={key:'Ctrl+F1',where:'over',opacity:15,screens:1,taken:false}, CAP=false, KWARN='';
-  window.fanfaraHunterCfg=function(c){ c=c||{}; CFG.key=c.key!=null?c.key:CFG.key; CFG.where=c.where||CFG.where; if(c.opacity!=null) CFG.opacity=c.opacity; CFG.screens=c.screens||CFG.screens; CFG.taken=!!c.taken;
+  window.fanfaraHunterCfg=function(c){ c=c||{}; CFG.key=c.key!=null?c.key:CFG.key; CFG.where=c.where||CFG.where; if(c.opacity!=null) CFG.opacity=c.opacity; CFG.screens=c.screens||CFG.screens; CFG.taken=!!c.taken; if(c.missWarn!=null) CFG.missWarn=!!c.missWarn;
     KWARN = c.ok===false ? fmt(S2.taken,{k:c.tried}) : CFG.taken ? fmt(S2.taken,{k:CFG.key}) : '';
     CAP=false; $('tSet').textContent=S2.btn.replace('Ctrl+F1',CFG.key||S2.offd); if(!$('vSet').hidden) drawSet(); };
   function setView(){ $('back3').textContent=U.back; show('vSet'); post({action:'hunter-cfg-get'}); drawSet(); }
@@ -674,7 +917,9 @@
     $('sWo').innerHTML=S2.wo.map(function(o){ var dis=o[0]==='second'&&CFG.screens<2; return '<button class="oc'+(CFG.where===o[0]?' on':'')+'" data-where="'+o[0]+'"'+(dis?' disabled':'')+'><b>'+esc(o[1])+'</b><span>'+esc(o[2])+'</span></button>'; }).join('');
     $('sO').textContent=S2.o; $('sOp').value=CFG.opacity; $('sOv').textContent=CFG.opacity+'%';
     $('sTry').textContent='🏹 '+S2.tryB; $('sTryH').textContent=S2.tryH;
+    $('sMissT').textContent=LB.missT; $('sMissH').textContent=LB.missH; $('sMiss').checked=CFG.missWarn!==false;
   }
+  $('sMiss').addEventListener('change',function(){ CFG.missWarn=this.checked; post({action:'hunter-cfg', missWarn:CFG.missWarn}); });
   $('sOp').addEventListener('input',function(){ CFG.opacity=Number(this.value); $('sOv').textContent=CFG.opacity+'%'; });
   $('sOp').addEventListener('change',function(){ post({action:'hunter-cfg', opacity:CFG.opacity}); });
   // capturing the new shortcut

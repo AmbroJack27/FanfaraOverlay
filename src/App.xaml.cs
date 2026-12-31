@@ -91,7 +91,17 @@ public partial class App : System.Windows.Application
         // Watch Steam for the running game and freshly unlocked achievements.
         _steam = new SteamWatcher(_config);
         // 0.7.0: as soon as a game starts, fetch its achievement names in Fanfara's language
-        _steam.GameStarted += appid => { _ = AchNames.EnsureAsync(_config, appid); };
+        _steam.GameStarted += appid =>
+        {
+            _ = AchNames.EnsureAsync(_config, appid);
+            // 0.12 Hunter: «this game has achievements you can miss» (once per game)
+            _ = Hunter.MissCheckAsync(_config, appid, SteamWatcher.ReadRunningAppId, n => _overlay?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                string game = _games?.All().FirstOrDefault(x => x.Appid == appid)?.Name ?? "";
+                if (string.IsNullOrEmpty(game)) game = _store?.All().FirstOrDefault(r => r.Appid == appid && !string.IsNullOrEmpty(r.Game))?.Game ?? "";
+                _overlay?.ShowMiss(game, appid, n, _config.HunterKey ?? "", _config);
+            })));
+        };
         _steam.AchievementUnlocked += (name, percent, desc, appid, api) =>
         {
             // Steam gives the names in the GAME's language: use Fanfara's language when we know it (0.7.0)

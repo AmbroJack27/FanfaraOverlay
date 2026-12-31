@@ -14,6 +14,31 @@ namespace Fanfara;
 /// </summary>
 public static class Hunter
 {
+    /// <summary>0.12: a page asked for a new window (Google's search chips under an AI answer open with target=_blank).
+    /// Never a WebView popup: Google search links go to the browser, everything else is simply blocked.</summary>
+    public static void OnNewWindow(Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs e)
+    {
+        e.Handled = true;
+        if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps) return;
+        var h = u.Host.ToLowerInvariant();
+        bool google = (h == "www.google.com" || h == "google.com" || System.Text.RegularExpressions.Regex.IsMatch(h, @"^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$"))
+                      && u.AbsolutePath.StartsWith("/search", StringComparison.OrdinalIgnoreCase);
+        if (!google && h != "vertexaisearch.cloud.google.com") return;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = u.AbsoluteUri, UseShellExecute = true }); }
+        catch { }
+    }
+
+    /// <summary>0.12 «Chiedi all'IA»: opens a source of an AI answer in the browser. Only Google's grounding links
+    /// (https://vertexaisearch.cloud.google.com/…), which the server already filters: a page can't open anything else.</summary>
+    public static void OpenSource(string? url)
+    {
+        if (string.IsNullOrEmpty(url) || url.Length > 2000) return;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps
+            || !string.Equals(u.Host, "vertexaisearch.cloud.google.com", StringComparison.OrdinalIgnoreCase)) return;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = u.AbsoluteUri, UseShellExecute = true }); }
+        catch { }
+    }
+
     // ---------------- the locked achievements of one game (through the proxy) ----------------
     private static readonly System.Net.Http.HttpClient MissHttp = new() { Timeout = TimeSpan.FromSeconds(20) };
     public static async Task<string> MissingJsonAsync(Config config, uint appid)
@@ -31,12 +56,45 @@ public static class Hunter
         catch { return "{\"ok\":false,\"error\":\"network\",\"appid\":" + appid + "}"; }
     }
 
+    // ---------------- 0.12: missable achievements at game start ----------------
+    /// <summary>Asks the server which achievements of this game can be missed and are still to do. The first time
+    /// someone opens a game the server checks it in the background (AI + Google search): then we ask again a little later.
+    /// Calls <paramref name="show"/> with how many are left, once per game (again only when more become known).</summary>
+    public static async Task MissCheckAsync(Config config, uint appid, Func<uint> runningApp, Action<int> show)
+    {
+        try
+        {
+            if (!config.HunterMissWarn || appid == 0) return;
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                await Task.Delay(attempt == 0 ? TimeSpan.FromSeconds(15) : TimeSpan.FromSeconds(40));
+                if (runningApp() != appid) return;                       // the game was closed meanwhile
+                var acc = Account.Current;
+                if (acc == null || !acc.SignedIn) return;                // Hunter needs the Fanfara profile
+                var raw = await acc.CallAsync("GET", "/s/h/miss?appid=" + appid, null);
+                using var doc = JsonDocument.Parse(raw);
+                var r = doc.RootElement;
+                if (!r.TryGetProperty("ok", out var ok) || ok.ValueKind != JsonValueKind.True) return;
+                string scan = r.TryGetProperty("scan", out var sc) ? sc.GetString() ?? "" : "";
+                int total = r.TryGetProperty("total", out var t) && t.TryGetInt32(out var ti) ? ti : 0;
+                int left = r.TryGetProperty("left", out var l) && l.ValueKind == JsonValueKind.Array ? l.GetArrayLength() : 0;
+                if (total == 0 && (scan == "" || scan == "wip")) continue;  // still being checked: ask again in a moment
+                if (!config.MissWarnDue(appid, total)) return;           // already warned about these
+                config.Save();
+                if (left > 0) show(left);
+                return;
+            }
+        }
+        catch { }
+    }
+
     /// <summary>The settings of the panel, for the page («Impostazioni di Hunter»).</summary>
     public static string CfgJson(Config c) => JsonSerializer.Serialize(new
     {
         key = c.HunterKey ?? "",
         where = c.HunterWhere ?? "over",
         opacity = c.HunterOpacity,
+        missWarn = c.HunterMissWarn,
         taken = HotkeyTaken,
         screens = System.Windows.Forms.Screen.AllScreens.Length
     });

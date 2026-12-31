@@ -241,6 +241,22 @@
     'html.fan-t-biblioteca .switch input:checked + .slider:before{background:radial-gradient(circle at 35% 30%,#e6fffb,#46e3cf 45%,#0f6f63);box-shadow:0 0 12px #46e3cf}'
   ].join('\n');
 
+
+  /* 0.12: everything you can click must look clickable, in every page and theme. Text-only links become boxes:
+     «back» links are a tinted pill with the arrow, small actions (Segnala, Modifica, Apri →…) an outlined pill,
+     names that open a profile get a dotted underline. Selectors start with «html body» to beat the pages' own rules;
+     no «display» here, so the pages still decide when something is hidden. */
+  CSS += '\n' + [
+    'html body .crumb a,html body .pback,html body .back2{cursor:pointer;padding:7px 15px 7px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 60%,var(--line,rgba(255,255,255,.2)));background:color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 14%,var(--panel-2,var(--panel,#1a1f3a)));color:var(--fg,var(--text,#fff));text-decoration:none;box-shadow:0 3px 10px -5px rgba(0,0,0,.55);transition:background .15s,border-color .15s}',
+    'html body .crumb a:hover,html body .pback:hover,html body .back2:hover{background:color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 26%,var(--panel-2,var(--panel,#1a1f3a)));border-color:var(--acc,var(--accent,#f5c242))}',
+    'html body .pback{margin:0 0 10px;align-self:flex-start}',
+    'html body .crumb a{font-size:calc(13.5px*var(--fs,1));font-weight:700}',
+    'html body .link,html body .linkb,html body .lnk,html body .lnk2,html body .skip,html body .ct .go,html body .np .nh button,html body .mwarn .mh button{cursor:pointer;padding:4px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 38%,var(--line,rgba(255,255,255,.2)));background:color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 8%,transparent);text-decoration:none;line-height:1.35;transition:background .15s,border-color .15s,color .15s}',
+    'html body .link:hover,html body .linkb:hover,html body .lnk:hover,html body .lnk2:hover,html body .skip:hover,html body .ct .go:hover,html body .np .nh button:hover,html body .mwarn .mh button:hover{border-color:var(--acc,var(--accent,#f5c242));background:color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 18%,transparent);color:var(--fg,var(--text,#fff))}',
+    'html body .link:disabled,html body .np .nh button:disabled{opacity:.5;cursor:default}',
+    'html body b[data-prof],html body b[data-open]{text-decoration:underline dotted color-mix(in srgb,var(--acc,var(--accent,#f5c242)) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px}',
+    'html body b[data-prof]:hover,html body b[data-open]:hover{color:var(--acc,var(--accent,#f5c242))}'
+  ].join('\n');
   var styleStatic=document.createElement('style'); styleStatic.id='fan-theme-css'; styleStatic.textContent=CSS;
   var styleVars=document.createElement('style'); styleVars.id='fan-theme-vars';
   (document.head||root).appendChild(styleStatic); (document.head||root).appendChild(styleVars);

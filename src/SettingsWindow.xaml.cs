@@ -165,6 +165,7 @@ public partial class SettingsWindow : Window
         WebLock.Apply(Web);   // no zoom, no F12, no browser shortcuts
 
         Web.CoreWebView2.WebMessageReceived += OnWebMessage;
+        Web.CoreWebView2.NewWindowRequested += (s, e) => Hunter.OnNewWindow(e);   // 0.12: Google's search chips under an AI answer → the browser
         Web.CoreWebView2.NavigationCompleted += (_, _) => OnNavCompleted();
         await ApplyArtAsync(refresh: false);   // 0.6.1: every page knows where the pictures of newer games are
 
@@ -851,6 +852,11 @@ public partial class SettingsWindow : Window
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true }); }
                 catch { }
             }
+            else if (msg.action == "open-source")
+            {
+                // 0.12 Hunter «Chiedi all'IA»: a source of the answer (only Google's grounding links, see Hunter.OpenSource)
+                Hunter.OpenSource(msg.url);
+            }
             else if (msg.action == "open-discord")
             {
                 // Fanfara's Discord server (fixed address)
@@ -919,6 +925,7 @@ public partial class SettingsWindow : Window
                 }
                 if (msg.where is "over" or "second" or "app") _config.HunterWhere = msg.where;
                 if (msg.opacity is int op) _config.HunterOpacity = Math.Max(0, Math.Min(60, op));
+                if (msg.missWarn is bool mw) _config.HunterMissWarn = mw;   // 0.12
                 _config.Save();
                 if (msg.hkey == null) PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config));
             }
@@ -1125,6 +1132,7 @@ public partial class SettingsWindow : Window
         public string? theme { get; set; }
         public string? fx { get; set; }          // 0.9.0: «Sfondo animato» (themefx)
         public string? language { get; set; }
+        public string? url { get; set; }         // 0.12: «open-source» (a source of an AI answer in Hunter)
         public uint? appid { get; set; }
         public string? kind { get; set; }
         public string? text { get; set; }
@@ -1155,6 +1163,7 @@ public partial class SettingsWindow : Window
         public string? hkey { get; set; }           // 0.11: Hunter — the panel's shortcut
         public string? where { get; set; }          //       over | second | app
         public int? opacity { get; set; }           //       0–60 % see-through
+        public bool? missWarn { get; set; }         // 0.12: warn at game start about missable achievements
     }
 
     private class CardMeta

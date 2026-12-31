@@ -139,8 +139,28 @@
   /* 0.9.0 social profile */
   .stats.s4{ grid-template-columns:repeat(4,1fr) }
   .stat .v.sm{ font-size:calc(22px*var(--fs,1)); padding-top:6px } .stat .v.c{ color:var(--c) }
-  .pcount{ display:flex; gap:20px; flex-wrap:wrap; margin-top:12px; font-size:calc(13px*var(--fs,1)); color:var(--muted) } .pcount span{ cursor:default } .pcount span[data-tab]{ cursor:pointer } .pcount span[data-tab]:hover b{ color:var(--acc) }
-  .pcount b{ display:block; font:800 calc(19px*var(--fs,1)) var(--display); color:var(--fg) }
+  /* 0.12: the numbers are their own row under name and chips (the buttons on the right made the column too narrow) */
+  .pcount{ display:flex; gap:8px; flex-wrap:wrap }
+  /* 0.12: header as a grid — avatar | name+chips | buttons, and the numbers on their own row under name and chips.
+     It follows the width of the card (not of the window), so the buttons drop below only when they really don't fit. */
+  .phead{ container-type:inline-size; container-name:phead }
+  .phead .pinfo{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:24px; align-items:start }
+  .phead .pcol{ display:flex; flex-wrap:wrap; column-gap:24px; row-gap:10px; align-items:flex-start; padding-top:88px; min-width:0 }
+  .phead .pcol > .pmain{ flex:1 1 220px; padding-top:0; min-width:0 }
+  .phead .pcol > .pacts{ flex:0 1 auto; flex-basis:auto; padding-top:4px }   /* drops below the name only when the name would get narrower than 220px */
+  .phead .pcol > .pcount{ flex:1 0 100%; order:3 }
+  @container phead (max-width:620px){
+    .phead .pinfo{ grid-template-columns:minmax(0,1fr) }
+    .phead .pcol{ padding-top:14px }
+    .phead .pcol > .pcount{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); order:1 } .phead .pcol > .pacts{ order:2 }
+  }
+  .chip.pstat{ height:auto; min-height:48px; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; padding-top:7px; padding-bottom:7px; min-width:96px; line-height:1.15; cursor:default; letter-spacing:0 }
+  .chip.pstat[data-ptab]{ cursor:pointer } .chip.pstat[data-ptab]:hover b{ color:var(--acc) }
+  .chip.pstat .pi{ display:flex; flex:none; opacity:.85 } .chip.pstat .pi svg{ width:calc(20px*var(--fs,1)); height:calc(20px*var(--fs,1)) }
+  .chip.pstat .pt{ display:flex; flex-direction:column; gap:1px; min-width:0 }
+  .chip.pstat b{ display:block; font:800 calc(18px*var(--fs,1)) var(--display); color:inherit }
+  .chip.pstat b u{ text-decoration:none; font-family:var(--body,'Segoe UI'),sans-serif; font-weight:800 }   /* some theme fonts draw a very wide # */
+  .chip.pstat i{ display:block; font:600 calc(11.5px*var(--fs,1)) var(--body,inherit); font-style:normal; color:inherit; opacity:.8; text-transform:none; letter-spacing:0; white-space:nowrap }
   .chip.ok{ color:var(--ok); background:color-mix(in srgb,var(--ok) 12%, transparent); border-color:color-mix(in srgb,var(--ok) 40%, transparent) }
   .twocol{ display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; align-items:start }
   .pside{ display:flex; flex-direction:column; gap:16px } .pside .card{ padding:16px 18px }
@@ -195,9 +215,18 @@
   .vpick .pk.ach{ grid-template-columns:repeat(auto-fill,minmax(230px,1fr)) } .vpick button small{ display:block; color:var(--muted); font-size:calc(12px*var(--fs,1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .vpick button .tx{ min-width:0; flex:1 } .vpick button .tx b{ display:block; font:700 calc(12.5px*var(--fs,1)) var(--display); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .vpick button img{ width:44px; height:21px; object-fit:cover; border-radius:5px; flex:0 0 auto } .vpick button .sai{ width:30px; height:30px; border-radius:8px } .vpick button span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .vpick button[disabled]{ opacity:.45; cursor:default }
-  .ptabs{ display:flex; gap:4px; padding:0 12px; border-bottom:1px solid var(--line); flex-wrap:wrap }
-  .ptabs button{ cursor:pointer; border:0; background:none; padding:13px 12px; font:700 calc(13.5px*var(--fs,1)) var(--display); color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; display:flex; gap:6px; align-items:center }
-  .ptabs button small{ font:700 calc(11px*var(--fs,1)) var(--display); padding:1px 7px; border-radius:99px; background:var(--panel-2); color:var(--muted) } .ptabs button.on{ color:var(--fg); border-bottom-color:var(--acc) }
+  .ptabs{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:22px 26px 14px; border-bottom:1px solid var(--line) }
+  /* 0.12: tabs are theme-framed boxes (like the profile numbers) with an icon; the open one is gold (like «Pioniere») */
+  .ptabs .chip.ptab{ height:auto; min-height:58px; padding:7px 6px 11px; flex-direction:column; justify-content:center; align-items:center; gap:4px; cursor:pointer; text-align:center; line-height:1.15; white-space:normal; min-width:0; font:700 calc(12px*var(--fs,1)) var(--display); letter-spacing:.01em }
+  .ptabs .chip.ptab{ position:relative }
+  .ptabs .chip.ptab.on{ color:var(--acc,var(--gold)) }
+  .ptabs .chip.ptab .tbar{ position:absolute; left:26%; right:26%; bottom:5px; height:3px; border-radius:3px; background:var(--acc,var(--gold)); box-shadow:0 0 8px color-mix(in srgb,var(--acc,var(--gold)) 60%,transparent); pointer-events:none }
+  .ptabs .chip.ptab:not(.on){ opacity:.82 } .ptabs .chip.ptab:not(.on):hover{ opacity:1 }
+  .ptabs .chip.ptab .tt{ display:flex; align-items:center; gap:6px }
+  .ptabs .chip.ptab svg{ width:calc(17px*var(--fs,1)); height:calc(17px*var(--fs,1)); flex:none; opacity:.85 }
+  .ptabs .chip.ptab small{ font:800 calc(11.5px*var(--fs,1)) var(--body,'Segoe UI'),sans-serif; min-width:18px; text-align:center; padding:1px 6px; border-radius:99px; background:color-mix(in srgb,currentColor 16%,transparent) }
+  .ptabs .chip.ptab:not(.gold):hover{ color:var(--fg) }
+  /* old underline tabs replaced in 0.12 */
   .tabpane{ padding:16px }
   .shelf{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:10px; margin-bottom:16px }
   .shelf .bk{ position:relative; aspect-ratio:2/3; border-radius:9px; overflow:hidden; background:#000 center/cover; box-shadow:0 8px 16px -10px rgba(0,0,0,.7) } .shelf .bk i{ position:absolute; top:5px; right:5px; font:800 calc(9px*var(--fs,1)) var(--display); font-style:normal; padding:2px 5px; border-radius:5px; background:linear-gradient(135deg,#ffe28a,#f0b72f); color:#2a1d00 }
@@ -386,6 +415,11 @@ var I={ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 
   star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>', edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', chart:'<path d="M3 3v18h18M7 15l4-4 3 3 6-6"/>', spark:'<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
   steam:'<circle cx="12" cy="12" r="10"/><circle cx="15.5" cy="9.5" r="2.5"/><path d="m2.5 14 6 2.5M8.5 16.5a2.5 2.5 0 1 0 4.5-1.8l2.5-2.7"/>', alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>' };
+// 0.12: icons of the profile numbers
+I.uplus='<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 8v6M16 11h6"/>';
+I.heart='<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/>';
+I.cards='<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>';
+I.pulse='<path d="M3 12h4l3-8 4 16 3-8h4"/>';
 function ic(n){ return P+I[n]+'</svg>'; }
 // temporary Fanfara avatars (f:0…f:11) — the final ones will be drawn with Gemini
 var GL=['<path d="M6 30h10l14-9v22l-14-9H6z"/><path d="M30 26c4 0 6 2 6 6s-2 6-6 6M16 34l3 9h5l-2-9"/>','<path d="m24 6 5.5 11.2 12.3 1.8-8.9 8.7 2.1 12.3L24 34.2 13 40l2.1-12.3-8.9-8.7 12.3-1.8z"/>','<path d="M24 6c6 8 12 12 12 22a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-1-6 0-11 2-16z"/>','<path d="M8 36h32l3-20-10 8-9-14-9 14-10-8z"/><path d="M8 42h32"/>','<path d="M24 6 39 11v12c0 10-7 16-15 19-8-3-15-9-15-19V11z"/><path d="m17 24 5 5 9-10"/>','<path d="M24 5c7 5 10 13 10 22l-5 7H19l-5-7c0-9 3-17 10-22z"/><circle cx="24" cy="20" r="4"/><path d="M19 34l-6 8M29 34l6 8M24 34v9"/>','<path d="M24 42V22M24 30c-9 0-14-6-14-16 10 0 14 6 14 16zM24 24c0-9 5-14 14-14 0 9-5 14-14 14z"/>','<path d="M14 8h20l8 12-18 22L6 20z"/><path d="M6 20h36M18 8l6 34 6-34M14 8l4 12M34 8l-4 12"/>','<rect x="6" y="16" width="36" height="20" rx="10"/><path d="M15 22v8M11 26h8"/><circle cx="31" cy="24" r="1.6"/><circle cx="35" cy="28" r="1.6"/>','<path d="M27 4 10 28h13l-3 16 18-26H25z"/>','<path d="M36 30A15 15 0 1 1 22 8a12 12 0 0 0 14 22z"/><path d="m34 8 1.2 2.8L38 12l-2.8 1.2L34 16l-1.2-2.8L30 12l2.8-1.2z"/>','<path d="M4 28c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 10 5M4 37c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 10 5"/><circle cx="33" cy="12" r="5"/>'];
@@ -518,9 +552,10 @@ function profHead(p, own){
     (own? '<span class="chip">'+ic(visLbl[0])+U.esc(visLbl[1])+'</span>'+bkChip() :
       (rel.friends && rel.following && rel.followsYou ? '<span class="chip ok">'+U.ic('users')+U.esc(X.mutual)+'</span>' : rel.followsYou ? '<span class="chip">'+U.esc(X.followsYou)+'</span>' : '')+
       (p.limited? '<span class="chip">'+ic('lock')+U.esc(p.vis==='pri'?X.private:X.friOnlyT)+'</span>':''));
-  var counts = p.limited ? '' : '<div class="pcount"><span data-ptab="fol"><b>'+(c.followers||0)+'</b>'+U.esc(X.followers)+'</span><span data-ptab="seg"><b>'+(c.following||0)+'</b>'+U.esc(X.followingN)+'</span>'+
-    (st.rank?'<span><b>#'+st.rank+'</b>'+U.esc(X.worldN)+'</span>':'')+
-    '<span><b>'+(c.likes||0)+'</b>'+U.esc(X.likesN)+'</span></div>';
+  // 0.12: the numbers are boxes like the chips above (each theme gives them the same frame)
+  var box=function(icon, num, lbl, tab){ return '<span class="chip pstat"'+(tab?' data-ptab="'+tab+'"':'')+'><span class="pi">'+ic(icon)+'</span><span class="pt"><b>'+num+'</b><i>'+U.esc(lbl)+'</i></span></span>'; };
+  var counts = p.limited ? '' : '<div class="pcount">'+box('users', c.followers||0, X.followers, 'fol')+box('uplus', c.following||0, X.followingN, 'seg')+
+    (st.rank?box('trophy', '<u>#</u>'+st.rank, X.worldN):'')+box('heart', c.likes||0, X.likesN)+'</div>';
   var acts = own ? '<button class="btn" data-a="editAv">'+ic('user')+S.editAv+(window.FanNav&&FanNav.tag?FanNav.tag('v010-avatars'):'')+'</button><button class="btn" data-a="editNm">'+ic('edit')+S.editNm+'</button><button class="btn" data-a="toSet">'+ic('shield')+U.esc(X.privacy)+'</button>'
     : (p.vis!=='pri' ? '<button class="sbtn '+(rel.following?'on':'pri')+'" data-follow="'+U.esc(p.id)+'" data-on="'+(rel.following?0:1)+'">'+(rel.following? U.ic('check')+U.esc(X.following) : U.ic('userplus')+U.esc(rel.followsYou?X.followBack:X.follow))+'</button>' : '')+
       (!p.limited && p.coll ? '<button class="btn" data-a="album" data-acc="'+U.esc(p.id)+'">'+U.ic('cmp')+U.esc(X.compare)+'</button>' : '')+
@@ -529,8 +564,8 @@ function profHead(p, own){
   return '<div class="card phead"><div class="cover" style="background:linear-gradient(120deg, color-mix(in srgb,var(--acc) 75%, #000), color-mix(in srgb,var(--acc-2,var(--epic)) 65%, #000))"></div><div class="pinfo">'+
     '<div class="pav'+(lvl!=null?' haslv':'')+(best?' m'+best:'')+'">'+avEl(p.avatar,'',true)+(p.asino?'<img class="pasino" src="img/asino/asino-64.png" alt="" title="'+U.esc(U.T().asinoT)+'">':'')+(/^g:/.test(p.avatar||'')?'<span class="b100">100%</span>':'')+
       (lvl!=null?'<button class="plv" data-a="album"'+(own?'':' data-acc="'+U.esc(p.id)+'"')+' title="'+U.esc(U.fmt(X.collLvl,{n:lvl}))+'">'+U.ic('book')+U.esc(X.lvlShort)+' <b>'+lvl+'</b></button>':'')+'</div>'+
-    '<div class="pmain"><div class="pname">'+U.esc(p.name)+'<span class="code">#'+U.esc(p.code)+'</span>'+U.medals(p.medals)+'</div><div class="pchips">'+chips+'</div>'+counts+'</div>'+
-    '<div class="pacts">'+acts+'</div></div></div>';
+    '<div class="pcol"><div class="pmain"><div class="pname">'+U.esc(p.name)+'<span class="code">#'+U.esc(p.code)+'</span>'+U.medals(p.medals)+'</div><div class="pchips">'+chips+'</div></div>'+
+    '<div class="pacts">'+acts+'</div>'+counts+'</div></div></div>';
 }
 // 0.9.0: backup of the settings (state from the app, texts from restore.js)
 function bkAgo(ts){ return U.ago(ts); }
@@ -682,7 +717,8 @@ function tabsCard(p, own){
     else pane= ev.length? ev.map(function(e){ return U.eventRow(e, own); }).join('') : '<div class="sempty">'+U.esc(X.noAct)+'</div>'; }
   else if(tab==='coll') pane=collPane(p, own);
   else { var list=V.people[who+'|'+tab]; pane = list===undefined? loadingBox() : list.length? '<div class="speople">'+list.map(function(x){ return U.person(x); }).join('')+'</div>' : '<div class="sempty">'+U.esc(X.noPeople)+'</div>'; }
-  return '<div class="card"><div class="ptabs">'+tabs.map(function(t){ return '<button data-ptab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+U.esc(t[1])+(t[2]!=null?'<small>'+t[2]+'</small>':'')+'</button>'; }).join('')+'</div><div class="tabpane">'+pane+'</div></div>';
+  var TI={act:'pulse',seg:'uplus',fol:'users',coll:'cards'};
+  return '<div class="card"><div class="ptabs" role="tablist">'+tabs.map(function(t){ var on=tab===t[0]; return '<button role="tab" aria-selected="'+on+'" data-ptab="'+t[0]+'" class="chip ptab'+(on?' gold on':'')+'">'+'<span class="tt">'+ic(TI[t[0]])+(t[2]!=null?'<small>'+t[2]+'</small>':'')+'</span><span>'+U.esc(t[1])+'</span>'+(on?'<i class="tbar"></i>':'')+'</button>'; }).join('')+'</div><div class="tabpane">'+pane+'</div></div>';
 }
 function badgeChips(p){
   var X=SX(), st=p.stats||{}, c=p.counts||{}, out=p.pioneer?'<span class="chip gold">'+U.ic('star')+U.esc(X.pioneer)+'</span>':'';

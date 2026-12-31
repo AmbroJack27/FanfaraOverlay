@@ -56,7 +56,7 @@
       if(!HOST) return Promise.resolve(window.FanSocialDemo ? window.FanSocialDemo(method, path, body) : {ok:false, error:'host'});
       return new Promise(function(res){
         var rid='r'+(++RID)+'_'+Date.now();
-        WAIT[rid]=res; setTimeout(function(){ if(WAIT[rid]){ delete WAIT[rid]; res({ok:false, error:'network'}); } }, 25000);
+        WAIT[rid]=res; setTimeout(function(){ if(WAIT[rid]){ delete WAIT[rid]; res({ok:false, error:'network'}); } }, /^\/s\/h\/scan/.test(path||'') ? 150000 : 25000);   // 0.12: Hunter's game check can take a minute or more
         try{ window.chrome.webview.postMessage(JSON.stringify({action:'social', method:method||'GET', path:path, body:body||null, rid:rid})); }catch(e){ delete WAIT[rid]; res({ok:false, error:'host'}); }
       });
     }

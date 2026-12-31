@@ -1029,6 +1029,10 @@
 .fr-bd{padding:10px 14px 12px} .fr-gn{font-size:16px; font-weight:800}
 .fr-vs{margin-top:6px; display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:#8e98b3} .fr-vs b{color:#fff; white-space:nowrap}
 .fr-bar{flex:1; height:6px; border-radius:3px; background:#2a3350; overflow:hidden; display:flex} .fr-bar i{display:block; height:100%} .fr-bar .a{background:#7a5cff} .fr-bar .b{background:#F5C242}
+/* 0.12 Hunter: «this game has achievements you can miss» at game start (bottom-right, like the friend card) */
+.smi{position:absolute; right:24px; bottom:24px; width:420px; display:flex; gap:14px; align-items:center; padding:13px 16px; border-radius:14px; background:linear-gradient(180deg,rgba(40,16,14,.95),rgba(20,10,14,.95)); border:1px solid rgba(255,120,90,.65); box-shadow:0 20px 40px -12px #000, 0 0 22px rgba(255,110,80,.25); color:#f3e6e2; font-family:'Segoe UI',system-ui,sans-serif}
+.smi .mi-ic{font-size:30px; line-height:1} .smi .mi-k{font-size:10.5px; font-weight:800; letter-spacing:.18em; color:#ff9f86} .smi .mi-t{font-size:16.5px; font-weight:800; margin-top:2px}
+.smi .mi-d{font-size:12.5px; color:#d9b7ae; margin-top:2px} .smi .mi-d b{color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:4px; padding:0 5px; font-size:11.5px}
 </style>
 <script>
   // Mark embed mode before first paint (used by the settings page previews).
@@ -1342,6 +1346,7 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
   function present(opts){
     if(opts && opts.kind==="super"){ presentSuper(opts); return; }
     if(opts && opts.kind==="friend"){ presentFriend(opts); return; }
+    if(opts && opts.kind==="miss"){ presentMiss(opts); return; }
     const o = Object.assign({}, DEFAULT, opts||{});
     clearCurrent();
     currentIsPreview = !!o.preview;
@@ -1565,6 +1570,26 @@ function syn(c,t0,f,g){const o=c.createOscillator(),o2=c.createOscillator(),gg=c
     root.animate([{opacity:0,transform:"translateX(40px)"},{opacity:1,transform:"none"}],{duration:reduce?1:450,easing:"ease-out",fill:"both"});
     const mine=++seqTok;
     sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(40px)"}],{duration:450,fill:"forwards"}); a.onfinish=()=>{ if(seqTok===mine) sfEnd(); }; }, 7000);
+  }
+
+  const MI_STR={
+    it:{k:"HUNTER · ATTENZIONE", one:"1 obiettivo si può perdere", many:"{n} obiettivi si possono perdere", d:"in {g}", key:"premi {k} per vederli"},
+    en:{k:"HUNTER · HEADS UP", one:"1 achievement can be missed", many:"{n} achievements can be missed", d:"in {g}", key:"press {k} to see them"},
+    fr:{k:"HUNTER · ATTENTION", one:"1 succès peut être manqué", many:"{n} succès peuvent être manqués", d:"dans {g}", key:"appuie sur {k} pour les voir"},
+    de:{k:"HUNTER · ACHTUNG", one:"1 Erfolg ist verpassbar", many:"{n} Erfolge sind verpassbar", d:"in {g}", key:"drück {k}, um sie zu sehen"},
+    es:{k:"HUNTER · ATENCIÓN", one:"1 logro se puede perder", many:"{n} logros se pueden perder", d:"en {g}", key:"pulsa {k} para verlos"}};
+  function presentMiss(o){
+    clearCurrent(); currentIsPreview=!!o.preview;
+    notifVol=(o.volume==null?100:Number(o.volume))/100;
+    const S=MI_STR[LANG]||MI_STR.en, L=sfLayerEl(), n=Math.max(1,Number(o.n)||1);
+    const keyTxt=o.key?S.key.replace("{k}",'<b>'+esc(o.key)+'</b>'):"";
+    L.innerHTML='<div class="smi"><div class="mi-ic">⚠️</div><div><div class="mi-k">'+esc(S.k)+'</div><div class="mi-t">'+esc(n===1?S.one:S.many.replace("{n}",n))+'</div>'
+      +'<div class="mi-d">'+(o.game?esc(S.d.replace("{g}",o.game))+(keyTxt?' · ':''):'')+keyTxt+'</div></div></div>';
+    const root=L.firstChild; current=root;
+    if(o.sound!==false && !embedSilent){ try{ const c=ctx(); if(c.state==="suspended") c.resume(); const g=.2*notifVol; sfChime(c,c.currentTime+.05,880,g); sfChime(c,c.currentTime+.28,659.3,g*.9); }catch(e){} }
+    root.animate([{opacity:0,transform:"translateX(40px)"},{opacity:1,transform:"none"}],{duration:reduce?1:450,easing:"ease-out",fill:"both"});
+    const mine=++seqTok;
+    sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(40px)"}],{duration:450,fill:"forwards"}); a.onfinish=()=>{ if(seqTok===mine) sfEnd(); }; }, 6500);
   }
 
   window.fanfara = { show, tierFromPercent, setLang };

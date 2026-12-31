@@ -44,6 +44,8 @@ configurare.
 
 ## 🆕 Novità
 
+**0.12.0** — **✨ Chiedi all'IA** in Hunter (Gemini di Google cerca sul web e spiega come si sblocca un obiettivo, nella tua lingua, salvato per tutti), **etichette** su ogni obiettivo (mancabile, online, co-op, lungo e una difficoltà da 1 a 5, proposte da un controllo dell'IA per gioco e confermate dai voti dei giocatori), un avviso quando avvii un gioco con **obiettivi mancabili**, un profilo più ordinato, e ogni pulsante ora si riconosce.
+
 **0.11.2** — una bustina tutta nuova da aprire nella Collezione (si strappa trascinando, luce, carte che escono, epiche e leggendarie scoperte con un clic), tutti i 14 temi controllati pagina per pagina, il server Discord nel menu e la nuova icona con la medaglia F.
 
 **0.11.1** — il pannello Ctrl+F1 sta sempre tutto nello schermo: niente più pagina da far scorrere, scorre solo l'elenco dentro la sua cornice.
@@ -303,6 +305,13 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   ti mancano; ognuno ha i **Consigli** (li scrive solo chi l'ha sbloccato — controllato su Steam — uno a testa, i più
   utili in cima) e una **Discussione** per chi ha il gioco, con risposte, spoiler nascosti dietro un clic e schede
   per lingua.
+- **✨ Chiedi all'IA**: se un obiettivo non ha ancora consigli (o vuoi un altro parere), l'IA di Google (Gemini) spiega
+  come si sblocca, nella lingua dell'app. Risposta salvata per tutti, con l'etichetta «Risposta dell'IA», 👍 / 👎 e
+  «Segnala un errore»; a Gemini arrivano solo il nome del gioco e dell'obiettivo.
+- **Etichette**: ⚠️ Mancabile, 🌐 Online, 👥 Co-op, ⏳ Lungo e una difficoltà da 1 a 5 su ogni obiettivo, con i filtri
+  («Più facili», solo i mancabili…). Le prime etichette arrivano da un controllo dell'IA per gioco (Gemini + ricerca
+  Google, tratteggiate con ✨) e i giocatori le confermano votando Sì/No; la difficoltà la vota chi l'ha sbloccato.
+  Quando avvii un gioco con obiettivi mancabili ancora da fare, un piccolo avviso te lo dice (una volta per gioco).
 - **🤝 Cerco gruppo** per gli obiettivi online: adesso oppure un giorno e un'ora fino a 14 giorni avanti, quante
   persone servono; chi risponde «Ci sto» ti arriva in Attività.
 - **Ctrl+F1 sopra il gioco**: un pannello sul lato del gioco con gli obiettivi del gioco in corso e i loro consigli,
@@ -360,6 +369,8 @@ tutto ogni 12 ore, anche se resta aperta.
 | Aggiornamenti | GitHub | Controllo di una nuova versione e lettura delle sue note |
 | Notifiche (campanella) | **Solo sul tuo PC** | `notifications.json`, `friends-perf.json` in `%AppData%\Fanfara` |
 | Profilo Fanfara (facoltativo) | Database di Fanfara | Il tuo SteamID pubblico, il nome#codice e l'avatar che scegli, le tue scelte di privacy. L'accesso avviene sulla pagina di Steam: Fanfara non vede mai la password. Sul tuo PC l'accesso è conservato cifrato da Windows (`account.dat`) |
+| Hunter, etichette | Servizio di Fanfara → Google Gemini + database | A Gemini arriva solo l'elenco degli obiettivi del gioco (nomi e descrizioni, da Steam); nel database le etichette proposte per gioco e i tuoi voti Sì/No e di difficoltà |
+| Hunter, «Chiedi all'IA» | Servizio di Fanfara → Google Gemini + database | Solo il nome del gioco e dell'obiettivo (da Steam) va a Gemini; nel database la risposta per obiettivo e lingua, i tuoi 👍/👎, le segnalazioni e quante domande fai al giorno |
 | Hunter | Database di Fanfara | I tuoi consigli, messaggi, voti, «Ci sto» e segnalazioni, con il gioco e l'obiettivo a cui si riferiscono; se hai il gioco e quali suoi obiettivi hai sbloccato (letto da Steam, tenuto 6 ore) — consigli e messaggi sono pubblici per i profili Fanfara |
 | Segui, mi piace, Attività | Database di Fanfara | Chi segui, i tuoi mi piace, i tuoi sblocchi degli ultimi 14 giorni — mostrati secondo la tua privacy (Pubblico / Solo amici / Privato) |
 | Stagioni | Servizio di Fanfara → Steam + database | Per i tuoi giochi completati durante una stagione: quando è arrivato il 100%, quanti obiettivi, gli orari di sblocco e il tempo di gioco (letti da Steam per il controllo) e se il gioco conta. Medaglie e asino sono pubblici |

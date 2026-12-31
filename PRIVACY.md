@@ -34,6 +34,8 @@ Steam Web API key secret, so you never need one.
 | **Seasons** (from 1 January 2027): for each game you complete 100% during a season, the service asks Steam for its achievements (with their unlock times) and your play time, and keeps when the 100% happened, how many achievements the game has and whether it counts (or why it was set aside); a weekly snapshot of your season rank; medals won; a «suspected» or «donkey» mark set by the checks or by the staff | When your score is sent, with a profile | The season race and its checks against achievement unlockers | The season boards, medals and the donkey are public like the world leaderboard; set-aside games and the reasons are seen only by you and the staff |
 | **Settings backup**: app preferences only (fanfare, theme, albums, sounds, language, position, duration, volume) | With a profile | Restore your settings and keep two PCs in step | Only you |
 | **Hunter** (0.11): your tips, messages, «Looking for group» requests, votes, «Count me in» and reports, with the game and achievement; whether you own the game and which of its achievements you unlocked (read from Steam, kept about 6 hours) | If you use Hunter | Tips and discussions, checking who may write, moderation | Tips and messages: everyone with a Fanfara profile; votes, reports and what Steam says: nobody (reports: the moderators) |
+| **Hunter, «✨ Ask the AI»** (0.12): the AI answers for each achievement and language (text, sources, date), your 👍/👎 and your reports, how many new questions you ask per day | Only when you tap «Ask the AI» | Show the answer to everyone without asking again each time, redo wrong answers, limit use | Answers: every Fanfara profile; votes, reports and counters: no one |
+| **Hunter, labels** (0.12): the labels proposed by the AI for each game, your Yes/No votes on each label and your difficulty votes | When you open a game in Hunter (the AI check, once per game) and when you vote | Show labels, filters and the warning about missable achievements | Labels and totals: every Fanfara profile; your votes: no one |
 | Sign-in sessions: a SHA-256 fingerprint of the token, dates | With a profile | To recognise your app | Nobody |
 | **Feedback**, **showcase** posts and **reports** | Only when you send them | To improve Fanfara, the Discord showcase, moderation | The Fanfara team (on Discord); your SteamID only as an anonymous hash for feedback |
 
@@ -44,6 +46,7 @@ things tied to one PC (start with Windows, game fixes, screens).
 - **Steam (Valve)**: sign-in (OpenID) and the source of achievement data, under the
   [Steam Web API Terms of Use](https://steamcommunity.com/dev/apiterms).
 - **Cloudflare**: hosts the online service and its database.
+- **Google (Gemini API)**: when you tap «✨ Ask the AI» in Hunter, Fanfara's service (not your app) sends Gemini only the **game and achievement name** (taken from Steam, in English), to learn how it is unlocked; and, once per game, the game's **list of achievements** (names and descriptions), to propose the labels (missable, online, co-op, long). No name, SteamID or other data of yours. Without Google search Gemini's free tier is used, where Google may use these questions to improve its products; with Google search, Gemini searches the web and the answer shows its sources. See the [Gemini API Terms](https://ai.google.dev/gemini-api/terms).
 - **Discord**: receives feedback, showcase posts and reports you choose to send.
 - **GitHub**: Fanfara checks GitHub Releases for new versions and downloads updates from there.
 
@@ -51,7 +54,7 @@ things tied to one PC (start with Windows, game fixes, screens).
 - Profile, social data, backup and collection copy: until you change or delete them, or delete your account.
 - Activity: only unlocks of the last 14 days are added; at most 300 per player are kept.
 - Seasons: games, weekly ranks, medals and marks are kept as the history of the seasons, until you delete your account.
-- Hunter: tips and messages until you delete them or your account; what Steam says about your games is refreshed every 6 hours.
+- Hunter: tips and messages until you delete them or your account; what Steam says about your games is refreshed every 6 hours. AI answers stay as long as they are useful (they are redone after many 👎 or reports); your votes and reports are deleted with your account.
 - Notifications: removed after about 60 days. Daily anti-spam counters: about 2 days.
 - Unfinished sign-ins: 10 minutes. Sign-in sessions: until you sign out of that PC or delete the account.
 - Feedback, showcase posts and reports: as long as they are useful to fix problems and moderate.

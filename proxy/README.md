@@ -49,6 +49,7 @@ wrangler secret put DISCORD_WEBHOOK            # optional: feedback → a privat
 wrangler secret put DISCORD_SHOWCASE_WEBHOOK   # optional: "Post to showcase" → the showcase channel
 wrangler secret put ADMIN_KEY                  # 0.10.0: a long random key for the /admin/ tools (at least 16 characters)
 wrangler secret put ANTICHEAT                  # 0.10.0: optional, the numbers of the anti-cheat checks as JSON
+wrangler secret put GEMINI_KEY                 # 0.12: Google AI Studio key for Hunter «Ask the AI» (project account, never the work one)
 ```
 Paste each value when asked — never in a file, never in chat.
 
@@ -114,6 +115,37 @@ are in the secret `ANTICHEAT`, not in the code.
 | `GET /s/season[?id=]` (signed in) | The season, players, top 50 with medals, my place and weekly change, my rival and how many games I need |
 | `GET /s/hof` (signed in) | Closed seasons with their podium, and my medals |
 | `GET /admin/flags`, `GET /admin/podium?season=`, `POST /admin/cheat`, `POST /admin/game` | Header `x-admin-key` = the secret `ADMIN_KEY`: suspected accounts, the top 10 to check before the medals, set or remove the donkey, let a set-aside game count |
+
+### 0.12 Hunter «Ask the AI» (Google Gemini)
+| Endpoint | What it does |
+|---|---|
+| `POST /s/h/ask` {appid, api, lang} (signed in) | The AI answer for that achievement in that language: saved one (instant) or asked to Gemini. English base first (with Google search if allowed), other languages translated from it. 10 new questions per player per day; `busy` + `retry` seconds when Gemini is at its per-minute limit |
+| `POST /s/h/aivote` {appid, api, lang, v \| rep} (signed in) | 👍 1 / 👎 -1 / 0, or a report. 3 reports, or ≥4 👎 and twice the 👍, throw the answer away (the English one takes every language with it) |
+| `GET /s/h/aistat` (moderators) | Searches this month and the cap, plain calls and translations today, answers saved and served |
+
+Variables (Settings → Variables and secrets): `GEMINI_KEY` (secret, required); `GEMINI_GROUND=1` only with a paid
+(prepaid) Gemini account, to use «Grounding with Google Search»; `GEMINI_CAP` searches per month (default 4500, under
+Google's 5,000 free ones); `GEMINI_MODEL` / `GEMINI_MODEL2` to change the models (default `gemini-flash-latest`,
+then `gemini-flash-lite-latest`). Tables `h_ai`, `h_ai_votes`, `h_ai_reps`, `h_ai_use` are created by themselves.
+Gemini receives only the English game and achievement name from Steam, never player data.
+
+### 0.12 Hunter labels (⚠️ missable · 🌐 online · 👥 co-op · ⏳ long + difficulty 1–5)
+| Endpoint | What it does |
+|---|---|
+| `GET /s/h/game` | Now also `lbl` {api: {k: 'ok' \| 'ai'}}, `dif` {api: [average, votes]}, `scan` ('' \| wip \| ok \| none \| err), `scanDue` and `scanWhy` (why the last check failed) |
+| `POST /s/h/scan` {appid} | **The one AI check per game** (Gemini + Google search on the whole achievement list), asked by the page when `scanDue` and run inside this request: it can take a minute or more, longer than the ~30 s Cloudflare gives to background work (the app waits up to 150 s). Returns the new `lbl`/`dif`/`scan` |
+| `GET /s/h/ach` | Now also `lbl` {k: {mis: {y, n, my, ai, st}…}, dif: {avg, n, my}} for «Com'è questo obiettivo?» |
+| `POST /s/h/lbl` {appid, api, k, v} | Yes 1 / No -1 / 0 on a label (anyone signed in). A label shows after 3 Yes and more Yes than No; an AI one shows dashed until then and goes away with 3 No (more No than Yes) |
+| `POST /s/h/dif` {appid, api, v} | Difficulty 1–5 (0 = remove), only if the player unlocked it (checked on Steam). Shown after 3 votes |
+| `GET /s/h/miss?appid=` | For the app at game start: `total` missable achievements known and `left` (the ones this player still has to do). Runs the game check first if it is due |
+
+The game check sends the list in pieces of 40 achievements, all at the same time (one long call made Gemini think
+for over 100 s and was cut with a 524), each with a small thinking budget and 60 s per model before trying the lighter one.
+Each piece counts as a Google search (`g:` month, under `GEMINI_CAP`) and has its own daily cap `SCAN_DAY`
+(default 150); it needs `GEMINI_GROUND=1`. A failed check is tried again after 15 minutes (3 times), then after 7 days;
+the hourly Cron Trigger also finishes up to 3 checks per hour that were cut off.
+An «Ask the AI» answer whose «! » line says missable / online / co-op also proposes that label. Tables `h_lbl`,
+`h_dif`, `h_scan` are created by themselves.
 
 **Cron Trigger:** in Cloudflare → the Worker → Settings → Triggers → Cron Triggers, add `0 * * * *`
 (every hour). It saves the weekly positions (for the ▲▼ arrows) and, after the last day of a season,

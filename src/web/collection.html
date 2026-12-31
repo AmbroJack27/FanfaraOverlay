@@ -1595,7 +1595,9 @@ body.sk .acv .ws{right:auto; left:calc((var(--sk-zl) - var(--sk-zr))/2 + 50%); m
   function renderPack(){
     var box=byId('pack'), seen=getSeen(), sk=seenKeys();
     if(seen==null){ markSeen([]); box.innerHTML=''; NEWC=[]; return; }   // first visit: nothing is "new" (0.9.1: the app remembers it too)
-    NEWC=CARDS.filter(function(c){ return c.unlock>seen && !cardKeys(c).some(function(k){ return sk[k]; }); });   // already rarest first
+    // 0.11.3: the name key only counts if it was seen after this card was unlocked. Some games have two achievements
+    // with the same name (Borderlands 3: «Non fateli arrabbiare» twice): the old one hid the new card from the pack.
+    NEWC=CARDS.filter(function(c){ if(!(c.unlock>seen)) return false; var k=cardKeys(c); if(sk[k[0]]) return false; var t=sk[k[1]]; return !(t && t>=c.unlock-300); });   // already rarest first
     if(!NEWC.length){ box.innerHTML=''; return; }
     // 0.9.1: a line in the technical log, so a «the pack keeps coming back» report shows why
     try{ var f0=NEWC[0]; window.chrome.webview.postMessage(JSON.stringify({action:'log', text:'[bustina] '+NEWC.length+' carte nuove · visto fino a '+seen+' · app '+(HOSTSEEN?HOSTSEEN.seen:'-')+' · chiavi '+Object.keys(sk).length+' · prima: '+f0.key+' «'+String(f0.name||'').slice(0,40)+'» '+f0.unlock})); }catch(e){}

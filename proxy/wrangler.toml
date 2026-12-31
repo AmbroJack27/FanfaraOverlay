@@ -15,3 +15,8 @@ database_id = "ae581806-111c-4434-83cc-310561114073"
 [triggers]
 crons = ["0 * * * *"]
 # No account_id needed: `wrangler login` handles authentication.
+
+# 0.12 Hunter «Ask the AI»: use Google search for the answers (paid Gemini account; GEMINI_KEY is a secret).
+# Optional: GEMINI_CAP (searches per month, default 4500), GEMINI_MODEL / GEMINI_MODEL2.
+[vars]
+GEMINI_GROUND = "1"

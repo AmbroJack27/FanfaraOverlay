@@ -148,6 +148,7 @@ public class HunterPanel : Window
             await _web.EnsureCoreWebView2Async(env);
             WebLock.Apply(_web);
             _web.CoreWebView2.WebMessageReceived += OnMessage;
+            _web.CoreWebView2.NewWindowRequested += (s, e) => Hunter.OnNewWindow(e);   // 0.12: Google's search chips → the browser
             _web.CoreWebView2.NavigationCompleted += (_, _) => { _ready = true; Push(); };
             _url = Url();
             _web.CoreWebView2.Navigate(_url);
@@ -195,6 +196,7 @@ public class HunterPanel : Window
         public string? rid { get; set; }
         public uint? appid { get; set; }
         public string? api { get; set; }
+        public string? url { get; set; }
     }
 
     private async void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
@@ -217,6 +219,9 @@ public class HunterPanel : Window
                 break;
             case "hunter-now":
                 RunJs($"window.fanfaraHunterNow && window.fanfaraHunterNow({SteamWatcher.ReadRunningAppId()})");
+                break;
+            case "open-source":   // 0.12: a source of an AI answer, in the browser
+                Hunter.OpenSource(m.url);
                 break;
             case "hunter-close":
                 HidePanel(true);

@@ -61,6 +61,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (!env.DB) return;
     ctx.waitUntil(seasonCron(env).catch(() => {}));
+    ctx.waitUntil(lblCron(env).catch(() => {}));   // 0.12: Hunter labels — game checks that were cut off
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1202,6 +1203,18 @@ async function meDelete(request, acc, env) {
       env.DB.prepare('DELETE FROM h_mods WHERE account=?').bind(acc.id),
       env.DB.prepare('DELETE FROM h_own WHERE account=?').bind(acc.id));
   } catch (e) {}
+  try {   // 0.12 «Chiedi all'IA»: my votes and reports on the AI answers (the answers themselves belong to the achievement)
+    await ensureAi(env);
+    stmts.push(
+      env.DB.prepare('DELETE FROM h_ai_votes WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_ai_reps WHERE account=?').bind(acc.id));
+  } catch (e) {}
+  try {   // 0.12 labels: my votes (the labels themselves belong to the achievement)
+    await ensureLbl(env);
+    stmts.push(
+      env.DB.prepare('DELETE FROM h_lbl WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_dif WHERE account=?').bind(acc.id));
+  } catch (e) {}
   await env.DB.batch(stmts);
   return json({ ok: true });
 }
@@ -1799,7 +1812,11 @@ async function hGame(viewer, url, env, ctx) {
   put(tc, 't'); put(mc, 'm');
   (gc.results || []).forEach(r => { if (t < hGrpEnd(jparse(r.meta, {}), r.ts)) (counts[r.api] = counts[r.api] || { t: 0, m: 0, g: 0 }).g++; });   // open groups only
   const top = {}; (best.results || []).forEach(r => { top[r.api] = { txt: r.txt, lang: r.lang, votes: r.votes, who: r.a_name }; });
-  return json({ ok: true, appid, now: np, counts, best: top, mod });
+  let ai = [];
+  try { await ensureAi(env); ai = ((await env.DB.prepare("SELECT DISTINCT api FROM h_ai WHERE appid=? AND state='ok' AND model LIKE ?").bind(appid, '%|' + AI_VER).all()).results || []).map(r => r.api); } catch (e) {}
+  let L = { lbl: {}, dif: {}, scan: '', row: null };
+  try { L = await lblGame(env, appid); } catch (e) {}
+  return json({ ok: true, appid, now: np, counts, best: top, mod, ai, lbl: L.lbl, dif: L.dif, scan: L.scan, scanDue: lblDue(env, L.row), scanWhy: lblWhy(L.row) });
 }
 
 // one achievement: its tips and its discussion, and what this player may do there
@@ -1840,7 +1857,17 @@ async function hAch(viewer, url, env) {
   const byParent = {}; rows.filter(r => r.parent).forEach(r => { (byParent[r.parent] = byParent[r.parent] || []).push(one(r)); });
   top.forEach(m => { m.reps = (byParent[m.id] || []).sort((a, b) => a.ts - b.ts); });
   const unl = own.unl.includes(api);
-  return json({ ok: true, appid, api, tips: T, msgs: top,
+  // 0.12: the AI answer already made for this achievement (in the player's language) shows up by itself, no tap needed
+  let ai = null;
+  try {
+    await ensureAi(env);
+    const a = await env.DB.prepare('SELECT h.*, v.v AS my FROM h_ai h LEFT JOIN h_ai_votes v ON v.appid=h.appid AND v.api=h.api AND v.lang=h.lang AND v.account=? WHERE h.appid=? AND h.api=? AND h.lang=?')
+      .bind(viewer.id, appid, api, hLang(url.searchParams.get('lang'))).first();
+    if (aiFresh(a)) ai = aiOut(a);
+  } catch (e) {}
+  let lbl = null;
+  try { lbl = await lblAch(env, viewer, appid, api); } catch (e) {}
+  return json({ ok: true, appid, api, tips: T, msgs: top, ai, lbl,
     me: { own: own.own, unlocked: unl, canTip: own.own === 1 && unl, canTalk: own.own === 1, mod, myTip: T.find(x => x.mine) || null } });
 }
 
@@ -1983,6 +2010,429 @@ async function hQueue(viewer, env) {
   return json({ ok: true, level: lv, items, mods });
 }
 
+// ---------------------------------------------------------------------------
+// 0.12 Hunter «✨ Chiedi all'IA»: how to unlock an achievement, answered by Google Gemini.
+// - Asked only when a player taps the button. The SERVER asks (the key GEMINI_KEY stays here, never in the app).
+// - Names come from Steam (English schema + store name), not from the app: nothing the player writes reaches Gemini.
+// - One answer per achievement and language, saved in h_ai and reused by everyone. The English answer is the base:
+//   other languages are a translation of it (no Google search), so a search is used once per achievement.
+// - With GEMINI_GROUND=1 (paid account) the base answer uses «Grounding with Google Search», at most GEMINI_CAP
+//   searches per month (default 4500, under Google's 5,000 free ones); over the cap, or without GEMINI_GROUND,
+//   Gemini answers from what it knows and the answer is labelled «no sources».
+// - Per player: 10 new questions a day (answers already saved are unlimited). Gemini busy → 'busy' + retry seconds.
+// - 👍 / 👎 / report: an answer with many 👎 or 3 reports is thrown away and made again at the next tap.
+// Tables (created automatically):
+//   h_ai       appid, api, lang, txt, src (JSON sources), sugg (Google search chips, only when grounded), grounded,
+//              model, up, down, reps, hits, state ('ok' | 'wip'), ts
+//   h_ai_votes one vote per player per answer · h_ai_reps one report per player per answer
+//   h_ai_use   counters: 'g:YYYY-MM' grounded searches, 'p:YYYY-MM-DD' plain calls, 't:YYYY-MM-DD' translations
+// ---------------------------------------------------------------------------
+Object.assign(LIMITS, { h_ai: 10, h_aiv: 200 });
+const AI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const AI_VER = 'v3';   // answers saved by an older version are made again (v1 could be cut short by the model's thinking)
+let AI_OK = false;
+async function ensureAi(env) {
+  if (AI_OK) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS h_ai (appid INTEGER NOT NULL, api TEXT NOT NULL, lang TEXT NOT NULL, txt TEXT NOT NULL DEFAULT '',
+      src TEXT NOT NULL DEFAULT '[]', sugg TEXT NOT NULL DEFAULT '', grounded INTEGER NOT NULL DEFAULT 0, model TEXT NOT NULL DEFAULT '',
+      up INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0, reps INTEGER NOT NULL DEFAULT 0, hits INTEGER NOT NULL DEFAULT 0,
+      state TEXT NOT NULL DEFAULT 'ok', ts INTEGER NOT NULL, PRIMARY KEY (appid, api, lang))`),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_ai_votes (appid INTEGER NOT NULL, api TEXT NOT NULL, lang TEXT NOT NULL, account TEXT NOT NULL, v INTEGER NOT NULL, PRIMARY KEY (appid, api, lang, account))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_ai_reps (appid INTEGER NOT NULL, api TEXT NOT NULL, lang TEXT NOT NULL, account TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (appid, api, lang, account))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_ai_use (k TEXT PRIMARY KEY, n INTEGER NOT NULL)')
+  ]);
+  AI_OK = true;
+}
+const aiFresh = (x) => !!(x && x.state === 'ok' && x.txt && String(x.model || '').endsWith('|' + AI_VER));
+const aiOut = (r) => ({ lang: r.lang, txt: r.txt, src: jparse(r.src, []), sugg: r.sugg || '', grounded: !!r.grounded, up: r.up, down: r.down, ts: r.ts, hits: r.hits, my: r.my || 0 });
+const aiMonth = () => new Date().toISOString().slice(0, 7), aiDay = () => new Date().toISOString().slice(0, 10);
+async function aiUse(env, k) { const r = await env.DB.prepare('SELECT n FROM h_ai_use WHERE k=?').bind(k).first(); return r ? r.n : 0; }
+async function aiCount(env, k) { await env.DB.prepare('INSERT INTO h_ai_use (k, n) VALUES (?,1) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(k).run(); }
+
+// the game's achievement list in English + the game's English name (remembered: 1 day / 7 days)
+async function aiSchema(env, ctx, appid) {
+  const cget = async (k) => { try { const c = await caches.default.match(new Request('https://cache.fanfara/' + k)); return c ? await c.json() : null; } catch (e) { return null; } };
+  const cput = (k, v, age) => { try { ctx.waitUntil(caches.default.put(new Request('https://cache.fanfara/' + k), new Response(JSON.stringify(v), { headers: { 'Cache-Control': 'max-age=' + age } }))); } catch (e) {} };
+  let sch = await cget('aisch/' + appid);
+  if (!sch) {
+    const r = await fetch(`${STEAM}/ISteamUserStats/GetSchemaForGame/v2/?key=${env.STEAM_KEY}&appid=${appid}&l=english&format=json`);
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => ({}));
+    const arr = (j && j.game && j.game.availableGameStats && j.game.availableGameStats.achievements) || [];
+    sch = {}; for (const a of arr) if (a.name) sch[a.name] = [a.displayName || '', a.description || '', a.hidden ? 1 : 0];
+    sch._g = (j && j.game && j.game.gameName) || '';
+    cput('aisch/' + appid, sch, 86400);
+  }
+  let game = await cget('aigame/' + appid);
+  if (!game) {
+    try {
+      const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&filters=basic&l=english`);
+      const j = await r.json(); const d = j && j[appid] && j[appid].data; game = { n: (d && d.name) || '' };
+    } catch (e) { game = { n: '' }; }
+    if (game.n) cput('aigame/' + appid, game, 7 * 86400);
+  }
+  const gname = game.n || (/^ValveTestApp|^\d+$/.test(sch._g) ? '' : sch._g);
+  return { sch, game: gname };
+}
+// the English name and description of one achievement + the game's English name
+async function aiNames(env, ctx, appid, api) {
+  const S = await aiSchema(env, ctx, appid); if (!S) return null;
+  const a = S.sch[api]; if (!a) return null;
+  if (!S.game || !a[0]) return null;
+  return { game: S.game.slice(0, 120), name: a[0].slice(0, 160), desc: a[1].slice(0, 400), hidden: !!a[2] };
+}
+
+// one call to Gemini; ground = use Google search. Returns { txt, src, sugg, model } or { busy, retry } or { error }
+// opt.think = a smaller «thinking» budget (faster answers), opt.timeout = give up on a model after this many ms
+// and try the next one (a Gemini call that takes ~100 s is cut by the network with a 524)
+async function aiCall(env, prompt, ground, light, maxLen, opt) {
+  if (!env.GEMINI_KEY) return { error: 'nokey' };
+  opt = opt || {};
+  const models = [env.GEMINI_MODEL || 'gemini-flash-latest', env.GEMINI_MODEL2 || 'gemini-flash-lite-latest'];
+  if (light) models.reverse();   // translations: the lighter model is faster and good enough
+  let busy = 0, why = '';
+  for (const model of models) {
+   let think = opt.think || 0;
+   for (let again = 0; again < 2; again++) {
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 8192 } };   // Flash models «think» inside this budget: keep it large, the prompt keeps the answer short
+    if (think) body.generationConfig.thinkingConfig = { thinkingBudget: think };
+    if (ground) body.tools = [{ google_search: {} }];
+    let r, timer = null;
+    const ac = opt.timeout ? new AbortController() : null;
+    if (ac) timer = setTimeout(() => ac.abort(), opt.timeout);
+    try {
+      r = await fetch(AI_URL + encodeURIComponent(model) + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined });
+    } catch (e) { if (timer) clearTimeout(timer); busy = Math.max(busy, 20); why = model + (ac && ac.signal.aborted ? ' timeout' : ' fetch: ' + String(e && e.message || e).slice(0, 120)); break; }
+    const j = await r.json().catch(() => null);
+    if (timer) clearTimeout(timer);
+    const msg = (j && j.error && (j.error.status || '') + ' ' + String(j.error.message || '').slice(0, 160)) || '';
+    if (r.status === 400 && think && /think/i.test(msg)) { think = 0; continue; }   // this model doesn't take a thinking budget: ask again without
+    if (r.status >= 500 && r.status !== 503) { why = model + ' ' + r.status + ' ' + msg; busy = Math.max(busy, 20); break; }   // 500/502/504/524 (too slow): try the next model
+    if (r.status === 429 || r.status === 503) { const ra = Number(r.headers.get('retry-after')) || 15; busy = Math.max(busy, Math.min(60, ra)); why = model + ' ' + r.status + ' ' + msg; break; }   // per-minute limit: try the lighter model
+    if (r.status === 404) { why = model + ' 404 ' + msg; break; }   // model name not available: try the next one
+    if (!r.ok || !j) { why = model + ' ' + r.status + ' ' + msg; console.log('gemini', why); return { error: 'ai', why }; }
+    const c = j.candidates && j.candidates[0];
+    const txt = ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('').trim();
+    const fin = (c && c.finishReason) || '';
+    if (!txt) { const fr = fin || (j.promptFeedback && j.promptFeedback.blockReason) || ''; return { error: 'empty', why: model + ' ' + fr }; }
+    if (fin === 'MAX_TOKENS') return { error: 'ai', why: model + ' MAX_TOKENS' };   // cut short: never saved
+    const gm = (c && c.groundingMetadata) || {};
+    // sources: Google's links (vertexaisearch…) can be opened from the app; any other https link is shown as a name only
+    const src = (gm.groundingChunks || []).map(x => x && x.web).filter(Boolean).slice(0, 5)
+      .map(w => ({ t: String(w.title || w.domain || '').slice(0, 80), u: /^https:\/\/vertexaisearch\.cloud\.google\.com\//.test(String(w.uri || '')) ? String(w.uri) : '' }))
+      .filter(w => w.t || w.u);
+    const searched = (gm.webSearchQueries || []).length > 0 || src.length > 0;
+    const sugg = (gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) || '';
+    return { txt: txt.slice(0, maxLen || 2400), src, sugg: ground ? sugg.slice(0, 20000) : '', model: model + '|' + AI_VER, searched };
+   }
+  }
+  console.log('gemini', why);
+  return busy ? { busy: true, retry: busy, why } : { error: 'ai', why };
+}
+
+const AI_RULES = 'Answer in at most 130 words. Plain text only: no markdown, no links, no headings. Format: one short first line that says ' +
+  'what to do; then 2 to 5 steps, each on its own line starting with "1. ", "2. "...; if the achievement can be missed (lost by going on ' +
+  'in the story) or needs online play, add a last line that starts with "! ". If you do not really know how this achievement is unlocked, ' +
+  'say so honestly in one sentence instead of guessing.';
+const AI_LANG = { it: 'Italian', en: 'English', fr: 'French', de: 'German', es: 'Spanish' };
+
+async function hAiAsk(viewer, request, env, ctx) {
+  await ensureAi(env);
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid), api = hApi(b && b.api), lang = hLang(b && b.lang);
+  if (!appid || !api) return json({ ok: false, error: 'args' }, 400);
+  const out = (r) => json({ ok: true, ai: aiOut(r) });
+  const read = async (l) => env.DB.prepare('SELECT h.*, v.v AS my FROM h_ai h LEFT JOIN h_ai_votes v ON v.appid=h.appid AND v.api=h.api AND v.lang=h.lang AND v.account=? WHERE h.appid=? AND h.api=? AND h.lang=?')
+    .bind(viewer.id, appid, api, l).first();
+  const t = now();
+  let row = await read(lang);
+  const fresh = aiFresh;
+  if (fresh(row)) { ctx.waitUntil(env.DB.prepare('UPDATE h_ai SET hits=hits+1 WHERE appid=? AND api=? AND lang=?').bind(appid, api, lang).run()); return out(row); }
+  if (row && row.state === 'wip' && t - row.ts < 150) return json({ ok: false, error: 'busy', retry: 5 }, 200);   // someone else is asking right now
+  if (!(await hit(env, viewer, 'h_ai'))) return json({ ok: false, error: 'limit' }, 429);
+  const lock = (l) => env.DB.prepare(`INSERT INTO h_ai (appid, api, lang, state, ts) VALUES (?,?,?,'wip',?)
+    ON CONFLICT(appid, api, lang) DO UPDATE SET state='wip', ts=excluded.ts`).bind(appid, api, l, t).run();
+  const unlock = (l) => env.DB.prepare("DELETE FROM h_ai WHERE appid=? AND api=? AND lang=? AND state='wip'").bind(appid, api, l).run();
+  const save = (l, r, grounded) => env.DB.prepare(`INSERT INTO h_ai (appid, api, lang, txt, src, sugg, grounded, model, up, down, reps, hits, state, ts)
+    VALUES (?,?,?,?,?,?,?,?,0,0,0,1,'ok',?) ON CONFLICT(appid, api, lang) DO UPDATE SET txt=excluded.txt, src=excluded.src, sugg=excluded.sugg,
+    grounded=excluded.grounded, model=excluded.model, up=0, down=0, reps=0, hits=1, state='ok', ts=excluded.ts`)
+    .bind(appid, api, l, r.txt, JSON.stringify(r.src || []), r.sugg || '', grounded ? 1 : 0, r.model || '', now()).run();
+  // The app waits at most 25 seconds: if Gemini (search + thinking + translation) takes longer, the work goes on in the
+  // background and the app is told «busy, ask again in a few seconds»; the next ask finds the answer saved.
+  const work = (async () => {
+  // 1) the English base answer (with Google search while under the monthly cap)
+  let base = await read('en');
+  if (!fresh(base)) {
+    if (base && base.state === 'wip' && t - base.ts < 150) { await hit(env, viewer, 'h_ai', -1); return json({ ok: false, error: 'busy', retry: 5 }, 200); }
+    const nm = await aiNames(env, ctx, appid, api);
+    if (!nm) { await hit(env, viewer, 'h_ai', -1); return json({ ok: false, error: 'names' }, 200); }
+    await lock('en');
+    const cap = Number(env.GEMINI_CAP) > 0 ? Number(env.GEMINI_CAP) : 4500;
+    const ground = env.GEMINI_GROUND === '1' && (await aiUse(env, 'g:' + aiMonth())) < cap;
+    const prompt = `Steam game: "${nm.game}". Achievement: "${nm.name}"` + (nm.desc ? ` (official description: "${nm.desc}")` : (nm.hidden ? ' (hidden achievement)' : '')) +
+      `. Explain to a player how to unlock this achievement.` + (ground ? ' Search the web (guides, wikis, Steam guides) to check the answer before writing.' : '') + ` ${AI_RULES} Write in English.`;
+    const r = await aiCall(env, prompt, ground);
+    if (r.busy || r.error) { await unlock('en'); await hit(env, viewer, 'h_ai', -1); return json({ ok: false, error: r.busy ? 'busy' : r.error, retry: r.retry || 0, why: r.why || '' }, 200); }
+    const grounded = ground && !!r.searched;
+    await aiCount(env, ground ? 'g:' + aiMonth() : 'p:' + aiDay());
+    await save('en', r, grounded);
+    try { await lblFromAnswer(env, appid, api, r.txt); } catch (e) {}
+    base = await read('en');
+  }
+  if (lang === 'en') return out(base);
+  // 2) the player's language: a translation of the English answer (no Google search)
+  await lock(lang);
+  const tr = await aiCall(env, `Translate this text into ${AI_LANG[lang]}. Keep the same lines, the numbers "1. ", "2. " and the "! " at the start ` +
+    `of a line. Keep game and achievement names as they are. Plain text only, nothing else.\n\n${base.txt}`, false, true);
+  if (tr.busy || tr.error) { await unlock(lang); await hit(env, viewer, 'h_ai', -1); return json({ ok: false, error: tr.busy ? 'busy' : tr.error, retry: tr.retry || 0, why: tr.why || '' }, 200); }
+  await aiCount(env, 't:' + aiDay());
+  await save(lang, { txt: tr.txt, src: jparse(base.src, []), sugg: base.sugg, model: tr.model }, !!base.grounded);
+  return out(await read(lang));
+  })();
+  const first = await Promise.race([work, new Promise(res => setTimeout(() => res(null), 18000))]);
+  if (first) return first;
+  ctx.waitUntil(work.catch(() => {}));
+  return json({ ok: false, error: 'busy', retry: 5 }, 200);
+}
+
+// 👍 (v=1), 👎 (v=-1), no vote (v=0), report (rep=true). Too many 👎 or 3 reports: the answer is made again at the next tap
+async function hAiVote(viewer, request, env) {
+  await ensureAi(env);
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid), api = hApi(b && b.api), lang = hLang(b && b.lang);
+  if (!appid || !api) return json({ ok: false, error: 'args' }, 400);
+  if (!(await hit(env, viewer, 'h_aiv'))) return json({ ok: false, error: 'limit' }, 429);
+  const row = await env.DB.prepare("SELECT up, down, reps FROM h_ai WHERE appid=? AND api=? AND lang=? AND state='ok'").bind(appid, api, lang).first();
+  if (!row) return json({ ok: false, error: 'gone' }, 404);
+  if (b.rep) {
+    const ins = await env.DB.prepare('INSERT OR IGNORE INTO h_ai_reps (appid, api, lang, account, ts) VALUES (?,?,?,?,?)').bind(appid, api, lang, viewer.id, now()).run();
+    if (ins.meta && ins.meta.changes) await env.DB.prepare('UPDATE h_ai SET reps=reps+1 WHERE appid=? AND api=? AND lang=?').bind(appid, api, lang).run();
+  } else {
+    const v = Number(b.v) === 1 ? 1 : Number(b.v) === -1 ? -1 : 0;
+    const old = await env.DB.prepare('SELECT v FROM h_ai_votes WHERE appid=? AND api=? AND lang=? AND account=?').bind(appid, api, lang, viewer.id).first();
+    const o = old ? old.v : 0;
+    if (v === 0) await env.DB.prepare('DELETE FROM h_ai_votes WHERE appid=? AND api=? AND lang=? AND account=?').bind(appid, api, lang, viewer.id).run();
+    else await env.DB.prepare('INSERT INTO h_ai_votes (appid, api, lang, account, v) VALUES (?,?,?,?,?) ON CONFLICT(appid, api, lang, account) DO UPDATE SET v=excluded.v')
+      .bind(appid, api, lang, viewer.id, v).run();
+    const du = (v === 1 ? 1 : 0) - (o === 1 ? 1 : 0), dd = (v === -1 ? 1 : 0) - (o === -1 ? 1 : 0);
+    if (du || dd) await env.DB.prepare('UPDATE h_ai SET up=MAX(0,up+?), down=MAX(0,down+?) WHERE appid=? AND api=? AND lang=?').bind(du, dd, appid, api, lang).run();
+  }
+  const r = await env.DB.prepare('SELECT up, down, reps FROM h_ai WHERE appid=? AND api=? AND lang=?').bind(appid, api, lang).first();
+  if (r && (r.reps >= 3 || (r.down >= 4 && r.down >= 2 * r.up))) {
+    // thrown away: if the English base is the bad one, every language goes with it
+    if (lang === 'en') await env.DB.prepare('DELETE FROM h_ai WHERE appid=? AND api=?').bind(appid, api).run();
+    else await env.DB.prepare('DELETE FROM h_ai WHERE appid=? AND api=? AND lang=?').bind(appid, api, lang).run();
+    for (const tb of ['h_ai_votes', 'h_ai_reps'])
+      await env.DB.prepare(`DELETE FROM ${tb} WHERE appid=? AND api=?` + (lang === 'en' ? '' : ' AND lang=?')).bind(...(lang === 'en' ? [appid, api] : [appid, api, lang])).run();
+    return json({ ok: true, gone: true });
+  }
+  return json({ ok: true, up: r ? r.up : 0, down: r ? r.down : 0 });
+}
+
+// ---------------------------------------------------------------------------
+// 0.12 Hunter «etichette»: ⚠️ mis (missable: lost by going on in the story), 🌐 onl (online), 👥 coop, ⏳ lng (long grind)
+// + difficulty 1–5. Players vote Sì/No on each label (anyone: you may know it from a guide) and the difficulty (only
+// after the unlock). A label shows after 3 «Sì» and more Sì than No. The first labels come from ONE AI check per game
+// (Gemini + Google search, saved for everyone) and show dashed with ✨ until players confirm them; 3 «No» (more No
+// than Sì) remove them. Tables:
+//   h_lbl   (appid, api, k, account) → v 1 / -1
+//   h_dif   (appid, api, account) → 1..5
+//   h_scan  one row per game: state '' (never checked) | wip | ok | none | err, data = {api: [keys]} proposed by the AI
+// ---------------------------------------------------------------------------
+const LBL_KEYS = ['mis', 'onl', 'coop', 'lng'];
+Object.assign(LIMITS, { h_lbl: 300, h_dif: 200, h_scan: 30 });
+let LBL_OK = false;
+async function ensureLbl(env) {
+  if (LBL_OK) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_lbl (appid INTEGER NOT NULL, api TEXT NOT NULL, k TEXT NOT NULL, account TEXT NOT NULL, v INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (appid, api, k, account))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_dif (appid INTEGER NOT NULL, api TEXT NOT NULL, account TEXT NOT NULL, v INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (appid, api, account))'),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS h_scan (appid INTEGER PRIMARY KEY, state TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '{}', tries INTEGER NOT NULL DEFAULT 0, model TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL)")
+  ]);
+  LBL_OK = true;
+}
+// confirmed by players → 'ok'; proposed by the AI and not voted down → 'ai'; otherwise not shown
+function lblState(y, n, ai) {
+  if (y >= 3 && y > n) return 'ok';
+  if (ai && !(n >= 3 && n > y)) return 'ai';
+  return '';
+}
+// every label and difficulty of one game (for the list, the filters and the summary)
+async function lblGame(env, appid) {
+  await ensureLbl(env);
+  const [votes, dif, row] = await Promise.all([
+    env.DB.prepare('SELECT api, k, SUM(CASE WHEN v=1 THEN 1 ELSE 0 END) AS y, SUM(CASE WHEN v=-1 THEN 1 ELSE 0 END) AS n FROM h_lbl WHERE appid=? GROUP BY api, k').bind(appid).all(),
+    env.DB.prepare('SELECT api, AVG(v) AS a, COUNT(*) AS n FROM h_dif WHERE appid=? GROUP BY api HAVING COUNT(*) >= 3').bind(appid).all(),
+    env.DB.prepare('SELECT * FROM h_scan WHERE appid=?').bind(appid).first()
+  ]);
+  const ai = row ? jparse(row.data, {}) : {};
+  const vk = {}; (votes.results || []).forEach(v => { vk[v.api + '|' + v.k] = v; });
+  const keys = new Set(Object.keys(vk));
+  Object.keys(ai).forEach(a => (ai[a] || []).forEach(k => keys.add(a + '|' + k)));
+  const lbl = {};
+  keys.forEach(key => {
+    const i = key.lastIndexOf('|'), a = key.slice(0, i), k = key.slice(i + 1);
+    if (!LBL_KEYS.includes(k)) return;
+    const v = vk[key] || { y: 0, n: 0 };
+    const st = lblState(v.y || 0, v.n || 0, (ai[a] || []).includes(k));
+    if (st) (lbl[a] = lbl[a] || {})[k] = st;
+  });
+  const D = {}; (dif.results || []).forEach(d => { D[d.api] = [Math.round(d.a * 10) / 10, d.n]; });
+  return { lbl, dif: D, scan: row ? row.state : '', row };
+}
+// the votes of one achievement, for «Com'è questo obiettivo?»
+async function lblAch(env, viewer, appid, api) {
+  await ensureLbl(env);
+  const [votes, dif, row] = await Promise.all([
+    env.DB.prepare('SELECT k, v, account FROM h_lbl WHERE appid=? AND api=?').bind(appid, api).all(),
+    env.DB.prepare('SELECT v, account FROM h_dif WHERE appid=? AND api=?').bind(appid, api).all(),
+    env.DB.prepare('SELECT data FROM h_scan WHERE appid=?').bind(appid).first()
+  ]);
+  const ai = row ? (jparse(row.data, {})[api] || []) : [];
+  const out = { k: {}, dif: { avg: 0, n: 0, my: 0 } };
+  LBL_KEYS.forEach(k => { out.k[k] = { y: 0, n: 0, my: 0, ai: ai.includes(k), st: '' }; });
+  (votes.results || []).forEach(v => { const o = out.k[v.k]; if (!o) return; if (v.v === 1) o.y++; else if (v.v === -1) o.n++; if (v.account === viewer.id) o.my = v.v; });
+  LBL_KEYS.forEach(k => { const o = out.k[k]; o.st = lblState(o.y, o.n, o.ai); });
+  let sum = 0; (dif.results || []).forEach(d => { sum += d.v; out.dif.n++; if (d.account === viewer.id) out.dif.my = d.v; });
+  out.dif.avg = out.dif.n ? Math.round(sum / out.dif.n * 10) / 10 : 0;
+  return out;
+}
+async function hLblVote(viewer, request, env) {
+  await ensureLbl(env);
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid), api = hApi(b && b.api), k = b && b.k;
+  if (!appid || !api || !LBL_KEYS.includes(k)) return json({ ok: false, error: 'args' }, 400);
+  if (!(await hit(env, viewer, 'h_lbl'))) return json({ ok: false, error: 'limit' }, 429);
+  const v = Number(b.v) === 1 ? 1 : Number(b.v) === -1 ? -1 : 0;
+  if (v === 0) await env.DB.prepare('DELETE FROM h_lbl WHERE appid=? AND api=? AND k=? AND account=?').bind(appid, api, k, viewer.id).run();
+  else await env.DB.prepare('INSERT INTO h_lbl (appid, api, k, account, v, ts) VALUES (?,?,?,?,?,?) ON CONFLICT(appid, api, k, account) DO UPDATE SET v=excluded.v, ts=excluded.ts')
+    .bind(appid, api, k, viewer.id, v, now()).run();
+  return json({ ok: true, lbl: await lblAch(env, viewer, appid, api) });
+}
+async function hDifVote(viewer, request, env) {
+  await ensureLbl(env);
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid), api = hApi(b && b.api), v = Math.round(Number(b && b.v));
+  if (!appid || !api || !(v >= 0 && v <= 5)) return json({ ok: false, error: 'args' }, 400);
+  let own = await hOwn(env, viewer, appid, false);
+  if (!own.unl.includes(api)) own = await hOwn(env, viewer, appid, true);   // just unlocked? ask Steam again
+  if (own.own === -1) return json({ ok: false, error: 'private' }, 403);
+  if (!own.unl.includes(api)) return json({ ok: false, error: 'locked' }, 403);
+  if (!(await hit(env, viewer, 'h_dif'))) return json({ ok: false, error: 'limit' }, 429);
+  if (v === 0) await env.DB.prepare('DELETE FROM h_dif WHERE appid=? AND api=? AND account=?').bind(appid, api, viewer.id).run();
+  else await env.DB.prepare('INSERT INTO h_dif (appid, api, account, v, ts) VALUES (?,?,?,?,?) ON CONFLICT(appid, api, account) DO UPDATE SET v=excluded.v, ts=excluded.ts')
+    .bind(appid, api, viewer.id, v, now()).run();
+  return json({ ok: true, lbl: await lblAch(env, viewer, appid, api) });
+}
+// The app at game start: the missable achievements of this game that the player hasn't unlocked yet.
+// total = all the missable ones we know (the app warns again only when this number grows).
+async function hMiss(viewer, url, env, ctx) {
+  const appid = hApp(url.searchParams.get('appid')); if (!appid) return json({ ok: false, error: 'appid' }, 400);
+  let L = await lblGame(env, appid);
+  if (lblDue(env, L.row)) { await lblScan(env, ctx, viewer, appid); L = await lblGame(env, appid); }
+  const mis = Object.keys(L.lbl).filter(a => L.lbl[a].mis);
+  let left = mis;
+  if (mis.length) { const own = await hOwn(env, viewer, appid, false); if (own.own === 1) left = mis.filter(a => !own.unl.includes(a)); }
+  return json({ ok: true, appid, scan: L.scan, total: mis.length, left });
+}
+// one AI check per game, the first time someone opens it (or starts it). Is it due now?
+function lblDue(env, row) {
+  if (!env.GEMINI_KEY || env.GEMINI_GROUND !== '1') return false;
+  const t = now(), st = row ? row.state : '';
+  if (st === 'err' && !/\[v2\]/.test(row.model || '')) return true;   // failed with the first version (one long call): try again now
+  return !row || st === '' || (st === 'wip' && t - row.ts > 300) || (st === 'err' && t - row.ts > (row.tries < 3 ? 900 : 7 * 86400));
+}
+const lblWhy = (row) => (row && row.state === 'err' && /^err: /.test(row.model || '')) ? row.model.slice(5, 170).replace(' [v2]', '') : '';
+// The page asks for the check and waits for it (up to ~2 minutes: the app keeps the call open). A check can take
+// longer than the ~30 seconds Cloudflare gives to work left in the background, so it runs inside this request.
+async function hScan(viewer, request, env, ctx) {
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid); if (!appid) return json({ ok: false, error: 'appid' }, 400);
+  let L = await lblGame(env, appid);
+  if (lblDue(env, L.row)) { await lblScan(env, ctx, viewer, appid); L = await lblGame(env, appid); }
+  return json({ ok: true, appid, lbl: L.lbl, dif: L.dif, scan: L.scan, scanDue: false, scanWhy: lblWhy(L.row) });
+}
+// the hourly Cron Trigger finishes checks that were cut off (a few per hour)
+async function lblCron(env) {
+  await ensureLbl(env);
+  const t = now();
+  const rows = (await env.DB.prepare("SELECT * FROM h_scan WHERE (state='wip' AND ts<?) OR (state='err' AND tries<3 AND ts<?) ORDER BY ts LIMIT 3").bind(t - 300, t - 900).all()).results || [];
+  for (const r of rows) { try { await lblScan(env, null, null, r.appid); } catch (e) {} }
+}
+async function lblScan(env, ctx, viewer, appid) {
+  await ensureAi(env);
+  const t = now();
+  const cap = Number(env.GEMINI_CAP) > 0 ? Number(env.GEMINI_CAP) : 4500;
+  const dayCap = Number(env.SCAN_DAY) > 0 ? Number(env.SCAN_DAY) : 150;
+  if ((await aiUse(env, 'g:' + aiMonth())) >= cap || (await aiUse(env, 's:' + aiDay())) >= dayCap) return;   // over the free searches: try again another day
+  if (viewer && !(await hit(env, viewer, 'h_scan'))) return;
+  // claim the game (someone else may be checking it right now)
+  const claim = await env.DB.prepare(`INSERT INTO h_scan (appid, state, data, tries, ts) VALUES (?, 'wip', '{}', 1, ?)
+    ON CONFLICT(appid) DO UPDATE SET state='wip', tries=h_scan.tries+1, ts=excluded.ts
+    WHERE h_scan.state='' OR (h_scan.state='wip' AND h_scan.ts < ?) OR (h_scan.state='err' AND (h_scan.ts < ? OR h_scan.model NOT LIKE '%[v2]%'))`)
+    .bind(appid, t, t - 300, t - 900).run();
+  if (!claim.meta || !claim.meta.changes) return;
+  const S = await aiSchema(env, ctx || { waitUntil() {} }, appid);
+  const ids = S ? Object.keys(S.sch).filter(k => k !== '_g' && S.sch[k][0]) : [];
+  if (!S || !S.game || !ids.length) { await env.DB.prepare("UPDATE h_scan SET state='none', ts=? WHERE appid=?").bind(now(), appid).run(); return; }
+  const lines = ids.slice(0, 300).map(k => { const a = S.sch[k]; return `${k} | ${a[0].slice(0, 80)} | ${a[1] ? a[1].slice(0, 110) : (a[2] ? '(hidden)' : '')}`; });
+  const head = `Steam game: "${S.game.slice(0, 120)}". Below are some of its achievements, one per line: id | name | description.\n` +
+    'Search the web (guides, wikis, Steam guides, trophy roadmaps) and find which of these achievements are:\n' +
+    'mis = missable: it can be permanently lost by going on in the story, so it needs a new save or a new playthrough;\n' +
+    'onl = needs online multiplayer;\ncoop = needs co-op with another player;\nlng = a long grind (many hours or a very large count).\n' +
+    'Answer only with lines in the form "id: keys" (keys separated by commas, chosen from mis, onl, coop, lng), one line for each achievement ' +
+    'that has at least one key; leave out every achievement that has none. Use the ids exactly as written. Do not invent: if none of them is ' +
+    'missable, give none. If nothing applies, answer exactly "none". No other text.\n\n';
+  // a long list in one call made Gemini think for more than 100 s (cut with a 524): pieces of 40, all at the same time
+  const parts = []; for (let i = 0; i < lines.length; i += 40) parts.push(lines.slice(i, i + 40));
+  const res = await Promise.all(parts.map(pc => aiCall(env, head + pc.join('\n'), true, false, 6000, { think: 2048, timeout: 60000 })));
+  const good = res.filter(x => !x.busy && !x.error);
+  for (let i = 0; i < good.length; i++) await aiCount(env, 'g:' + aiMonth());
+  await aiCount(env, 's:' + aiDay());
+  if (!good.length) { const f = res[0] || {}; const why = String(f.why || f.error || 'busy').slice(0, 150); await env.DB.prepare("UPDATE h_scan SET state='err', model=?, ts=? WHERE appid=?").bind('err: ' + why + ' [v2]', now(), appid).run(); console.log('scan', appid, why); return; }
+  const r = { txt: good.map(x => x.txt || '').join('\n'), model: good[0].model };
+  const failed = res.length - good.length;
+  const old = await env.DB.prepare('SELECT data FROM h_scan WHERE appid=?').bind(appid).first();
+  const data = old ? jparse(old.data, {}) : {};   // keep what single AI answers already proposed
+  const ok = new Set(ids);
+  String(r.txt || '').split('\n').forEach(ln => {
+    const m = ln.match(/^\s*[-*•]?\s*`?([^\s:|`]+)`?\s*[:|=]\s*([a-z ,]+?)\s*\.?\s*$/i); if (!m || !ok.has(m[1])) return;
+    const ks = m[2].toLowerCase().split(/[\s,]+/).filter(k => LBL_KEYS.includes(k)); if (!ks.length) return;
+    data[m[1]] = Array.from(new Set((data[m[1]] || []).concat(ks)));
+  });
+  if (failed) { const f = res.find(x => x.busy || x.error) || {}; await env.DB.prepare("UPDATE h_scan SET state='err', data=?, model=?, ts=? WHERE appid=?").bind(JSON.stringify(data), 'err: ' + String(f.why || f.error || 'busy').slice(0, 150) + ' (' + failed + '/' + res.length + ') [v2]', now(), appid).run(); return; }
+  await env.DB.prepare("UPDATE h_scan SET state='ok', data=?, model=?, ts=? WHERE appid=?").bind(JSON.stringify(data), r.model || '', now(), appid).run();
+}
+// an AI answer about one achievement whose «! » line says it can be missed / needs online / co-op also proposes the label
+async function lblFromAnswer(env, appid, api, txt) {
+  const warn = String(txt || '').split('\n').filter(l => /^\s*!\s/.test(l)).join(' ').toLowerCase();
+  if (!warn) return;
+  const ks = [];
+  if (/miss|lost|point of no return|permanent|new (save|game|playthrough)|before (you )?(leav|finish|complet)/.test(warn)) ks.push('mis');
+  if (/online|multiplayer|pvp|matchmaking/.test(warn)) ks.push('onl');
+  if (/co-?op|cooperative|with (a )?(friend|partner|second player)/.test(warn)) ks.push('coop');
+  if (!ks.length) return;
+  await ensureLbl(env);
+  const row = await env.DB.prepare('SELECT data FROM h_scan WHERE appid=?').bind(appid).first();
+  const data = row ? jparse(row.data, {}) : {};
+  data[api] = Array.from(new Set((data[api] || []).concat(ks)));
+  if (row) await env.DB.prepare('UPDATE h_scan SET data=? WHERE appid=?').bind(JSON.stringify(data), appid).run();
+  else await env.DB.prepare("INSERT INTO h_scan (appid, state, data, tries, ts) VALUES (?, '', ?, 0, ?)").bind(appid, JSON.stringify(data), now()).run();
+}
+
+// for the admin page / moderators: how much was used
+async function hAiStat(viewer, env) {
+  await ensureAi(env);
+  if ((await hModLevel(env, viewer)) < 1) return json({ ok: false, error: 'forbidden' }, 403);
+  const m = aiMonth(), d = aiDay();
+  const [g, p, tr, n, sc] = await Promise.all([aiUse(env, 'g:' + m), aiUse(env, 'p:' + d), aiUse(env, 't:' + d),
+    env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(hits),0) AS h FROM h_ai WHERE state='ok'").first(), aiUse(env, 's:' + d)]);
+  return json({ ok: true, month: m, searches: g, cap: Number(env.GEMINI_CAP) > 0 ? Number(env.GEMINI_CAP) : 4500, ground: env.GEMINI_GROUND === '1',
+    today: { plain: p, translations: tr, gameChecks: sc }, saved: n ? n.n : 0, served: n ? n.h : 0 });
+}
+
 async function socialRoute(url, request, env, ctx) {
   const viewer = await authAccount(request, env);
   if (!viewer) return json({ ok: false, error: 'auth' }, 401);
@@ -2000,6 +2450,13 @@ async function socialRoute(url, request, env, ctx) {
     if (p === '/s/h/report' && post) return hReport(viewer, request, env);
     if (p === '/s/h/mod' && post) return hMod(viewer, request, env);
     if (p === '/s/h/queue' && get) return hQueue(viewer, env);
+    if ((p === '/s/h/ask' || p === '/s/h/ai') && post) return hAiAsk(viewer, request, env, ctx);   // the app only lets through names of 3–10 letters
+    if (p === '/s/h/aivote' && post) return hAiVote(viewer, request, env);
+    if (p === '/s/h/aistat' && get) return hAiStat(viewer, env);
+    if (p === '/s/h/lbl' && post) return hLblVote(viewer, request, env);   // 0.12 labels: ⚠️ missable, 🌐 online, 👥 co-op, ⏳ long
+    if (p === '/s/h/dif' && post) return hDifVote(viewer, request, env);   //      difficulty 1–5 (only after the unlock)
+    if (p === '/s/h/miss' && get) return hMiss(viewer, url, env, ctx);     //      the app at game start: missable achievements still to do
+    if (p === '/s/h/scan' && post) return hScan(viewer, request, env, ctx); //      the page asks for the one AI check of a game (and waits for it)
     return json({ ok: false, error: 'not_found' }, 404);
   }
   if (p === '/s/profile' && get) return sProfile(viewer, url, env, c);

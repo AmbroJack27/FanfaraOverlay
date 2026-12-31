@@ -156,6 +156,18 @@ public partial class OverlayWindow : Window
         RunShow($"window.fanfara.show({json})", moved);
     }
 
+    /// <summary>0.12 Hunter: at game start, «n achievements of this game can be missed» (bottom-right card, also in game).</summary>
+    public void ShowMiss(string game, uint appid, int n, string key, Config config, bool preview = false)
+    {
+        if (!_ready) return;
+        bool moved = PlaceOn(TargetMonitor());
+        ForceTopmost();
+        PulseKeepTop(7500);
+        LogShown("mancabili " + n + " " + game);
+        var json = JsonSerializer.Serialize(new { kind = "miss", game, appid, n, key, sound = config.FriendSound, volume = config.Volume, preview });
+        RunShow($"window.fanfara.show({json})", moved);
+    }
+
     /// <summary>Run the show script; after a move to another screen, give the page a moment to take the new size.</summary>
     private async void RunShow(string script, bool moved)
     {

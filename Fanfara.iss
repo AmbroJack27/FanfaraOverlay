@@ -4,7 +4,7 @@
 
 #define MyAppName "Fanfara"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.11.2"
+  #define MyAppVersion "0.12.0"
 #endif
 #define MyAppPublisher "AmbroJack27"
 #define MyAppExeName "Fanfara.exe"
@@ -21,7 +21,10 @@ DisableProgramGroupPage=yes
 OutputDir=installer_output
 OutputBaseFilename=FanfaraSetup
 SetupIconFile=src\icon.ico
-UninstallDisplayIcon={app}\{#MyAppExeName}
+UninstallDisplayIcon={app}\Fanfara.ico
+; 0.12.0: tells Windows to refresh its icon cache at the end of the install, so the new F icon
+; replaces the old trophy in the taskbar and Start menu (Windows kept showing the cached one after updating).
+ChangesAssociations=yes
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -58,12 +61,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "publish\*"; DestDir: "{app}"; Excludes: "config.json"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Install the default settings only on a fresh install, so updates keep the user's choices.
 Source: "publish\config.json"; DestDir: "{app}"; Flags: onlyifdoesntexist
+; 0.12.0: the icon as its own file, used by the shortcuts (a new file name, so Windows cannot reuse the old cached icon)
+Source: "src\icon.ico"; DestDir: "{app}"; DestName: "Fanfara.ico"; Flags: ignoreversion
 
 [Icons]
 ; 0.10.1: the AppUserModelID lets Windows show Fanfara's own notifications (see src\WinToast.cs) — keep it equal to WinToast.Aumid
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "AmbroJack27.Fanfara"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Fanfara.ico"; AppUserModelID: "AmbroJack27.Fanfara"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Fanfara.ico"; Tasks: desktopicon
 
 [Registry]
 ; Non crea nulla all'installazione; rimuove la voce di avvio automatico

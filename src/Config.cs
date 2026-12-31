@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text.Json;
 
@@ -114,6 +115,10 @@ public class Config
     public string HunterKey { get; set; } = "Ctrl+F1";
     public string HunterWhere { get; set; } = "over";
     public int HunterOpacity { get; set; } = 15;
+    // 0.12: at game start, a small card when the game has achievements you can miss (once per game; again only
+    // when more of them become known). HunterMissSeen = "appid:how many we warned about".
+    public bool HunterMissWarn { get; set; } = true;
+    public List<string> HunterMissSeen { get; set; } = new();
 
     // Game .exe paths we've applied the fix to (so we don't re-notify, and can undo on disable).
     public List<string> OptimizedGames { get; set; } = new();
@@ -129,6 +134,24 @@ public class Config
     // a List<string> while another thread adds to it throws / writes corrupt JSON. All access to
     // these lists goes through the thread-safe helpers below, which lock this gate.
     private readonly object _gate = new();
+
+    /// <summary>0.12 Hunter, thread-safe: how many missable achievements of this game we already warned about.
+    /// If <paramref name="total"/> is more, remembers the new number and returns true (= warn now).</summary>
+    public bool MissWarnDue(uint appid, int total)
+    {
+        string k = appid + ":";
+        lock (_gate)
+        {
+            int seen = 0;
+            var old = HunterMissSeen.FirstOrDefault(x => x.StartsWith(k, StringComparison.Ordinal));
+            if (old != null) int.TryParse(old.Substring(k.Length), out seen);
+            if (total <= seen) return false;
+            HunterMissSeen.RemoveAll(x => x.StartsWith(k, StringComparison.Ordinal));
+            HunterMissSeen.Add(k + total);
+            while (HunterMissSeen.Count > 400) HunterMissSeen.RemoveAt(0);
+            return true;
+        }
+    }
 
     /// <summary>Thread-safe: records a game .exe as optimized. Returns true if it was newly added.</summary>
     public bool AddOptimizedGame(string exe)

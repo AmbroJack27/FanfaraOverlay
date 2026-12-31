@@ -29,6 +29,8 @@ public sealed class Account
 
     private readonly Config _config;
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(25) };
+    // 0.12: Hunter's game check (AI + Google search on the whole achievement list) can take a minute or more
+    private static readonly HttpClient LongHttp = new() { Timeout = TimeSpan.FromSeconds(150) };
     private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fanfara");
     private static readonly string TokenPath = Path.Combine(Dir, "account.dat");
     private static readonly string InfoPath = Path.Combine(Dir, "account.json");
@@ -223,7 +225,8 @@ public sealed class Account
             using var req = new HttpRequestMessage(post ? HttpMethod.Post : HttpMethod.Get, Base + path);
             if (post) req.Content = new StringContent(string.IsNullOrEmpty(body) ? "{}" : body, Encoding.UTF8, "application/json");
             Apply(req);
-            using var resp = await Http.SendAsync(req);
+            bool slow = path!.StartsWith("/s/h/scan", StringComparison.Ordinal) || path.StartsWith("/s/h/miss", StringComparison.Ordinal);
+            using var resp = await (slow ? LongHttp : Http).SendAsync(req);
             if ((int)resp.StatusCode == 401) { ForgetLocal(); return Err("auth"); }
             var raw = await resp.Content.ReadAsStringAsync();
             return raw.TrimStart().StartsWith("{") ? raw : Err("server");
