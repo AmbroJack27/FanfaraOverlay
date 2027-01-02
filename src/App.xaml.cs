@@ -8,6 +8,90 @@ namespace Fanfara;
 
 public partial class App : System.Windows.Application
 {
+    private void TickManual()
+    {
+        try
+        {
+            uint appid = SteamWatcher.ReadRunningAppId(); if (appid == 0) return;
+            var man = _config.HunterManualGet(appid);
+            var api = _config.HunterPinned(appid).FirstOrDefault(a => man.ContainsKey(a)); if (api == null) return;
+            var vt = man[api]; double v = Math.Min(vt[1], vt[0] + 1);
+            _config.HunterManualSet(appid, api, v, vt[1]); _config.Save();
+            var (name, _) = AchNames.Get(_config, appid, api, 300);
+            _overlay?.ShowTick(string.IsNullOrEmpty(name) ? api : name, v, vt[1], _config);
+            _hunter?.Refresh();
+            System.Threading.Tasks.Task.Run(ProgressTick);   // a milestone may have been reached
+        }
+        catch { }
+    }
+
+    // ---- 0.13: progress bells of the pinned achievements ----
+    private System.Threading.Timer? _progTimer;
+    // 0.13 «In gioco ora»: with «Mostra a cosa sto giocando» on, the running game (number + name) goes to the server every 3 minutes
+    private System.Threading.Timer? _liveTimer;
+    private uint _liveSent;
+    private int _liveBusy;
+    private async Task LiveTick()
+    {
+        if (Interlocked.Exchange(ref _liveBusy, 1) == 1) return;
+        try
+        {
+            var acc = Account.Current;
+            if (acc == null || !acc.SignedIn) { SteamWatcher.Log("in gioco ora: nessun account"); return; }
+            bool on = LiveOn(acc.InfoJson);
+            uint app = on ? SteamWatcher.ReadRunningAppId() : 0;
+            if (app == 0 && _liveSent == 0) { SteamWatcher.Log($"in gioco ora: niente da mandare (interruttore {(on ? "acceso" : "spento")}, gioco {SteamWatcher.ReadRunningAppId()})"); return; }
+            string game = app == 0 ? "" : (_games?.All().FirstOrDefault(x => x.Appid == app)?.Name ?? "");
+            if (app != 0 && string.IsNullOrEmpty(game)) game = _store?.All().FirstOrDefault(x => x.Appid == app && !string.IsNullOrEmpty(x.Game))?.Game ?? "";
+            var raw = await acc.CallAsync("POST", "/s/live", JsonSerializer.Serialize(new { appid = app, game }));
+            if (raw.Contains("\"ok\":true")) _liveSent = app;
+            SteamWatcher.Log($"in gioco ora: mandato {app} «{game}» → {(raw.Length > 160 ? raw[..160] : raw)}");
+        }
+        catch (Exception ex) { SteamWatcher.Log($"in gioco ora: errore {ex.GetType().Name}: {ex.Message}"); }
+        finally { Interlocked.Exchange(ref _liveBusy, 0); }
+    }
+    private static bool LiveOn(string? info)
+    {
+        if (string.IsNullOrEmpty(info)) return false;
+        try
+        {
+            using var d = JsonDocument.Parse(info);
+            return d.RootElement.TryGetProperty("show", out var sh) && sh.ValueKind == JsonValueKind.Object
+                && sh.TryGetProperty("live", out var l) && l.ValueKind == JsonValueKind.True;
+        }
+        catch { return false; }
+    }
+    private int _progBusy;
+    private void ProgressTick()
+    {
+        if (System.Threading.Interlocked.Exchange(ref _progBusy, 1) == 1) return;
+        try
+        {
+            uint appid = SteamWatcher.ReadRunningAppId();
+            if (appid == 0) return;
+            var bells = _config.HunterBelled(appid);
+            if (bells.Count == 0) return;
+            bool changed = false;
+            foreach (var it in StatsProgress.ReadAll(_config, appid).Where(i => bells.Contains(i.Api)))
+            {
+                double pct = (it.Value - it.Min) / (it.Max - it.Min);
+                int step = pct >= .75 ? 75 : pct >= .5 ? 50 : pct >= .25 ? 25 : 0;   // 100 % = the unlock, which has its own fanfare
+                int seen = _config.HunterProgStep(appid, it.Api);
+                if (seen < 0) { _config.HunterProgStep(appid, it.Api, step); changed = true; continue; }   // first look: remember, don't announce the past
+                if (step <= seen) continue;
+                _config.HunterProgStep(appid, it.Api, step); changed = true;
+                var (name, _) = AchNames.Get(_config, appid, it.Api);
+                if (string.IsNullOrEmpty(name)) name = _store?.All().FirstOrDefault(r => r.Appid == appid && r.Api == it.Api)?.Name ?? it.Api;
+                string game = _games?.All().FirstOrDefault(x => x.Appid == appid)?.Name ?? "";
+                var v = it.Value - it.Min; var max = it.Max - it.Min; int st = step; string nm = name;
+                _overlay?.Dispatcher.BeginInvoke(new Action(() => _overlay?.ShowProg(nm, game, v, max, st, _config)));
+            }
+            if (changed) _config.Save();
+        }
+        catch { }
+        finally { System.Threading.Interlocked.Exchange(ref _progBusy, 0); }
+    }
+
     private OverlayWindow? _overlay;
     private SteamWatcher? _steam;
     private SettingsWindow? _settings;
@@ -66,6 +150,7 @@ public partial class App : System.Windows.Application
         // 0.9.1: the recent unlocks reach the Activity also a minute after start and right after signing in
         // (before, only after a live unlock, a game closing or a full sync — so a fresh profile looked empty)
         Account.SignedInNow += () => _ = PushSocialAfter(TimeSpan.FromSeconds(5));
+        Account.ProfileSaved += () => _liveTimer?.Change(TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(3));   // 0.13: switch on = in «In gioco ora» right away
         _ = PushSocialAfter(TimeSpan.FromSeconds(60));
         // 0.9.0: settings saved with the account; what another PC changed arrives here (and the pages follow)
         Backup.Init(_config);
@@ -86,7 +171,10 @@ public partial class App : System.Windows.Application
 
         // 0.11 «Hunter»: the global shortcut (default Ctrl+F1) opens the panel over the game
         Hunter.Pressed += () => Dispatcher.BeginInvoke(new Action(ToggleHunter));
+        // 0.13: «+1» on the first pinned manual counter of the running game (default Ctrl+F2)
+        Hunter.TickPressed += () => Dispatcher.BeginInvoke(new Action(TickManual));
         Hunter.Apply(_config.HunterKey);
+        Hunter.ApplyTick(_config.HunterTickKey);
 
         // Watch Steam for the running game and freshly unlocked achievements.
         _steam = new SteamWatcher(_config);
@@ -102,8 +190,13 @@ public partial class App : System.Windows.Application
                 _overlay?.ShowMiss(game, appid, n, _config.HunterKey ?? "", _config);
             })));
         };
+        // 0.13 Hunter: pinned achievements with the bell on announce 25 / 50 / 75 % (Steam's counters, read on this PC)
+        _progTimer = new System.Threading.Timer(_ => ProgressTick(), null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(8));
+        _liveTimer = new System.Threading.Timer(s => { _ = LiveTick(); }, null, TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(3));
+        _steam.GameStarted += _ => _liveTimer?.Change(TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(3));
         _steam.AchievementUnlocked += (name, percent, desc, appid, api) =>
         {
+            if (!string.IsNullOrEmpty(api) && _config.HunterPinned(appid).Contains(api)) { _config.HunterPin(appid, api, false); _config.Save(); }   // 0.13: an unlocked achievement leaves the pinned box
             // Steam gives the names in the GAME's language: use Fanfara's language when we know it (0.7.0)
             var (ln, ld) = AchNames.Get(_config, appid, api);
             if (ln.Length > 0) name = ln;
@@ -156,6 +249,7 @@ public partial class App : System.Windows.Application
         // When a game closes, refresh just that game (real icons, rarity, 100% status) — a few calls.
         _steam.GameClosed += appid =>
         {
+            _liveTimer?.Change(TimeSpan.FromSeconds(3), TimeSpan.FromMinutes(3));   // 0.13: gone from «In gioco ora» right away
             if (_installAfterGame) { _installAfterGame = false; _ = InstallUpdateAsync(); }
             if (_exclusiveMissed.TryRemove(appid, out var missed) && missed > 0)
             {

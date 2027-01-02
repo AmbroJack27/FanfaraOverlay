@@ -39,12 +39,12 @@
   .filters button.on{ background:var(--panel); color:var(--fg); box-shadow:0 1px 4px rgba(0,0,0,.18) }
   .cols{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:20px; align-items:start }
   .side{ display:flex; flex-direction:column; gap:16px; position:sticky; top:84px }
-  .side .card{ padding:16px 18px } .side h4{ display:flex; align-items:center; gap:8px; font-size:calc(14.5px*var(--fs,1)); margin-bottom:12px } .side h4 svg{ width:17px; height:17px; color:var(--acc) }
+  .side .card{ padding:20px 22px } .side h4{ display:flex; align-items:center; gap:8px; font-size:calc(14.5px*var(--fs,1)); margin-bottom:12px } .side h4 svg{ width:17px; height:17px; color:var(--acc) }
   .side .sub{ margin:-6px 0 12px; color:var(--muted); font-size:calc(12.5px*var(--fs,1)) }
   .side .speople{ grid-template-columns:1fr }
   .link{ cursor:pointer; border:0; background:none; padding:0; color:var(--acc); font:700 calc(12.5px*var(--fs,1)) var(--display) }
 
-  .post{ padding:16px 18px; margin-bottom:14px }
+  .post{ padding:20px 22px; margin-bottom:14px }
   .post .ph{ display:flex; align-items:center; gap:11px; margin-bottom:12px; font-size:calc(13.5px*var(--fs,1)); color:var(--muted) }
   .post .ph b{ color:var(--fg); font:700 calc(14.5px*var(--fs,1)) var(--display); cursor:pointer } .post .ph .sav{ cursor:pointer }
   .post .ph .when{ margin-left:auto; font-size:calc(12px*var(--fs,1)); color:var(--faint); white-space:nowrap }
@@ -58,7 +58,7 @@
   .post .pg .pgt{ position:absolute; z-index:1; left:18px; bottom:16px; right:18px; color:#fff }
   .post .pg .pgt b{ display:block; font:800 calc(22px*var(--fs,1)) var(--display); text-shadow:0 2px 10px rgba(0,0,0,.6) } .post .pg .pgt span{ font-size:calc(13px*var(--fs,1)); opacity:.85 }
   .post .pg .rib{ display:inline-block; font:800 calc(11px*var(--fs,1)) var(--display); padding:3px 8px; border-radius:7px; background:linear-gradient(135deg,#ffe28a,#f0b72f); color:#2a1d00; margin-bottom:6px }
-  .post.small{ display:flex; align-items:center; gap:12px; padding:13px 16px; font-size:calc(13.5px*var(--fs,1)); color:var(--muted) }
+  .post.small{ display:flex; align-items:center; gap:12px; padding:16px 20px; font-size:calc(13.5px*var(--fs,1)); color:var(--muted) }
   .post.small b{ color:var(--fg); font:700 calc(14px*var(--fs,1)) var(--display); cursor:pointer } .post.small .ico{ width:40px; height:40px; border-radius:11px; display:grid; place-items:center; flex:0 0 auto; background:linear-gradient(135deg,#ffe28a,#c27a00); color:#2a1d00 } .post.small .ico svg{ width:20px; height:20px }
   .post.small .sp{ flex:1 }
   .notif{ display:flex; gap:10px; align-items:flex-start; padding:9px 8px; border-radius:11px; cursor:pointer; font-size:calc(13px*var(--fs,1)); color:var(--muted) }
@@ -131,12 +131,12 @@ function feedHtml(){
 }
 
 /* ---------- notifications ---------- */
-var HN=({it:{h_reply:'ha risposto al tuo messaggio',h_seat:'ha risposto «Ci sto» alla tua richiesta di gruppo'},
-  en:{h_reply:'replied to your message',h_seat:'said «Count me in» to your group request'},
-  fr:{h_reply:'a répondu à ton message',h_seat:'a dit «Je viens» à ta demande de groupe'},
-  de:{h_reply:'hat auf deine Nachricht geantwortet',h_seat:'hat bei deiner Gruppenanfrage «Bin dabei» gesagt'},
-  es:{h_reply:'respondió a tu mensaje',h_seat:'dijo «Me apunto» a tu petición de grupo'}})[U.lang]||null;
-if(!HN) HN={h_reply:'replied to your message',h_seat:'said «Count me in» to your group request'};
+var HN=({it:{h_reply:'ha risposto al tuo messaggio',h_seat:'ha risposto «Ci sto» alla tua richiesta di gruppo',h_tip:'ha scritto un consiglio su un obiettivo che hai fissato 📌'},
+  en:{h_reply:'replied to your message',h_seat:'said «Count me in» to your group request',h_tip:'wrote a tip on an achievement you pinned 📌'},
+  fr:{h_reply:'a répondu à ton message',h_seat:'a dit «Je viens» à ta demande de groupe',h_tip:'a écrit un conseil sur un succès que tu as épinglé 📌'},
+  de:{h_reply:'hat auf deine Nachricht geantwortet',h_seat:'hat bei deiner Gruppenanfrage «Bin dabei» gesagt',h_tip:'hat einen Tipp zu einem Erfolg geschrieben, den du angeheftet hast 📌'},
+  es:{h_reply:'respondió a tu mensaje',h_seat:'dijo «Me apunto» a tu petición de grupo',h_tip:'escribió un consejo sobre un logro que fijaste 📌'}})[U.lang]||null;
+if(!HN) HN={h_reply:'replied to your message',h_seat:'said «Count me in» to your group request',h_tip:'wrote a tip on an achievement you pinned 📌'};
 function notesHtml(){
   if(V.notes===null) return '<div class="sload"><i style="height:44px"></i><i style="height:44px"></i></div>';
   var nt=(V.me&&V.me.notify)||{}, list=V.notes.filter(function(n){ return !(n.k==='follow'&&nt.fol===false) && !(n.k==='like'&&nt.like===false); });
@@ -150,8 +150,8 @@ function notesHtml(){
   });
   return out.slice(0,12).map(function(g){ var n=g.n, txt;
     if(n.k==='follow') txt=esc(s.followedYou);
-    else if(n.k==='h_reply' || n.k==='h_seat'){ var hr=n.ref||{};   // 0.11: Hunter — a reply to my message, someone joined my «Cerco gruppo»
-      txt=esc(HN[n.k]); if(hr.appid) return '<div class="notif'+(g.fresh?' new':'')+'" data-hunt="'+hr.appid+'|'+esc(hr.api||'')+'">'+U.av(n.who.avatar)+'<div><b>'+U.tag(n.who)+'</b> '+txt+'<small>🏹 Hunter · '+U.ago(n.ts)+'</small></div>'+(g.fresh?'<span class="dot"></span>':'')+'</div>'; }
+    else if(n.k==='h_reply' || n.k==='h_seat' || n.k==='h_tip'){ var hr=n.ref||{};   // 0.11: Hunter — a reply to my message, someone joined my «Cerco gruppo»; 0.13: a tip on an achievement I pinned
+      txt=esc(HN[n.k]); if(hr.appid) return '<div class="notif'+(g.fresh?' new':'')+'" data-hunt="'+hr.appid+'|'+esc(hr.api||'')+'">'+U.av(n.who.avatar)+'<div><b>'+U.tag(n.who)+'</b> '+txt+(hr.name?' <b>«'+esc(hr.name)+'»</b>':'')+'<small>🏹 Hunter'+(hr.game?' · '+esc(hr.game):'')+' · '+U.ago(n.ts)+'</small></div>'+(g.fresh?'<span class="dot"></span>':'')+'</div>'; }
     else { var e=n.ev||{}, what = e.k==='perfect' ? fmt(s.likedP,{g:e.game}) : e.k==='milestone' ? fmt(s.likedM,{n:e.n}) : fmt(s.likedA,{a:e.name});
       txt = g.count>2 ? esc(fmt(s.digest,{a:'',n:g.count-1,x:e.k==='ach'?e.name:(e.game||e.n)})).replace(/^\s+/,'') : g.count===2 ? esc(fmt(s.digest1,{x:e.k==='ach'?e.name:(e.game||e.n)})) : esc(what); }
     return '<div class="notif'+(g.fresh?' new':'')+'" data-open="'+esc(n.who.id)+'">'+U.av(n.who.avatar)+'<div><b>'+U.tag(n.who)+'</b> '+txt+'<small>'+U.ago(n.ts)+'</small></div>'+(g.fresh?'<span class="dot"></span>':'')+'</div>';
@@ -212,7 +212,7 @@ if(!HOST){
   window.FanSocialDemo=function(m,p,b){
     if(p.indexOf('/s/profile')===0) return {ok:true,profile:{id:'me',name:'Giacomo',code:'2710',avatar:'f:0',self:true,notify:{}}};
     if(p.indexOf('/s/feed')===0){ var f=(p.match(/f=(\w+)/)||[])[1]; return {ok:true,events:p.indexOf('before=')>0?[]:FEED.filter(function(x){ return f!=='perf' || x.k!=='ach'; })}; }
-    if(p.indexOf('/s/notes')===0) return m==='POST'?{ok:true}:{ok:true,unseen:2,notes:[{id:1,k:'like',ts:now-600,seen:false,who:P.nova,ev:{ev:9,name:'Senza un graffio',k:'ach'}},{id:2,k:'follow',ts:now-7200,seen:false,who:P.mirt},{id:3,k:'like',ts:now-86000,seen:true,who:P.lupo,ev:{ev:8,name:'Mastro coltivatore',k:'ach'}},{id:4,k:'like',ts:now-86400,seen:true,who:P.kai,ev:{ev:8,name:'Mastro coltivatore',k:'ach'}}]};
+    if(p.indexOf('/s/notes')===0) return m==='POST'?{ok:true}:{ok:true,unseen:3,notes:[{id:9,k:'h_tip',ts:now-120,seen:false,who:P.lupo,ref:{appid:1001,api:'A1',name:'Il lupo bianco',game:'Le Rovine di Aldara'}},{id:1,k:'like',ts:now-600,seen:false,who:P.nova,ev:{ev:9,name:'Senza un graffio',k:'ach'}},{id:2,k:'follow',ts:now-7200,seen:false,who:P.mirt},{id:3,k:'like',ts:now-86000,seen:true,who:P.lupo,ev:{ev:8,name:'Mastro coltivatore',k:'ach'}},{id:4,k:'like',ts:now-86400,seen:true,who:P.kai,ev:{ev:8,name:'Mastro coltivatore',k:'ach'}}]};
     if(p.indexOf('/s/suggest')===0) return {ok:true,people:[Object.assign({perfect:212,why:'top',following:false},P.sole),Object.assign({perfect:31,why:'steam',following:false},P.kai)]};
     if(p.indexOf('/s/find')===0) return {ok:true,people:[Object.assign({perfect:143,following:true},P.nova)]};
     if(p==='/s/follow') return {ok:true,following:!!b.on};

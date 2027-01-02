@@ -186,6 +186,8 @@ public class HunterPanel : Window
     }
 
     private void RunJs(string js) { try { if (_ready) _web.CoreWebView2.ExecuteScriptAsync(js); } catch { } }
+    /// <summary>0.13: a manual counter changed from the shortcut: the panel asks for the new numbers.</summary>
+    public void Refresh() => RunJs("window.fanfaraProgressAsk && window.fanfaraProgressAsk()");
 
     private class Msg
     {
@@ -197,6 +199,9 @@ public class HunterPanel : Window
         public uint? appid { get; set; }
         public string? api { get; set; }
         public string? url { get; set; }
+        public bool? on { get; set; }
+        public double? mv { get; set; }
+        public double? mt { get; set; }
     }
 
     private async void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
@@ -216,6 +221,19 @@ public class HunterPanel : Window
             case "missing":
                 if (m.appid is uint ap && ap != 0)
                     RunJs($"window.fanfaraMissing && window.fanfaraMissing({await Hunter.MissingJsonAsync(_config, ap)})");
+                break;
+            case "progress":
+            case "hunter-pin":
+            case "hunter-bell":   // 0.13: counters, pinned achievements, progress bells
+            case "hunter-man":
+                if (m.appid is uint pa && pa != 0)
+                {
+                    if (m.action == "hunter-man" && m.api != null) _config.HunterManualSet(pa, m.api, m.mv ?? 0, m.mt ?? 0);
+                    if (m.action == "hunter-pin" && m.api != null && !_config.HunterPin(pa, m.api, m.on == true)) RunJs("window.fanfaraPinFull && window.fanfaraPinFull(true)");
+                    if (m.action == "hunter-bell" && m.api != null) _config.HunterBell(pa, m.api, m.on == true);
+                    if (m.action != "progress") _config.Save();
+                    RunJs($"window.fanfaraProgress && window.fanfaraProgress({StatsProgress.Json(_config, pa)})");
+                }
                 break;
             case "hunter-now":
                 RunJs($"window.fanfaraHunterNow && window.fanfaraHunterNow({SteamWatcher.ReadRunningAppId()})");

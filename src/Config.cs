@@ -119,6 +119,14 @@ public class Config
     // when more of them become known). HunterMissSeen = "appid:how many we warned about".
     public bool HunterMissWarn { get; set; } = true;
     public List<string> HunterMissSeen { get; set; } = new();
+    // 0.13: achievements pinned in the Ctrl+F1 panel ("appid|api", up to 5 per game), the ones with the progress bell on,
+    // and the last milestone announced ("appid|api|25" …)
+    public List<string> HunterPins { get; set; } = new();
+    public List<string> HunterBells { get; set; } = new();
+    public List<string> HunterProgSeen { get; set; } = new();
+    // 0.13: manual counters for achievements Steam doesn't count ("appid|api|value|target"), and the «+1» shortcut
+    public List<string> HunterManual { get; set; } = new();
+    public string HunterTickKey { get; set; } = "Ctrl+F2";
 
     // Game .exe paths we've applied the fix to (so we don't re-notify, and can undo on disable).
     public List<string> OptimizedGames { get; set; } = new();
@@ -134,6 +142,65 @@ public class Config
     // a List<string> while another thread adds to it throws / writes corrupt JSON. All access to
     // these lists goes through the thread-safe helpers below, which lock this gate.
     private readonly object _gate = new();
+
+    // ---- 0.13: pinned achievements and progress bells (thread-safe: the watcher reads them from a pool thread) ----
+    public List<string> HunterPinned(uint appid) { string k = appid + "|"; lock (_gate) return HunterPins.Where(x => x.StartsWith(k, StringComparison.Ordinal)).Select(x => x.Substring(k.Length)).ToList(); }
+    /// <summary>0.13 «Progressi»: every pinned achievement of every game ("appid|api").</summary>
+    public List<string> HunterPinsAll() { lock (_gate) return HunterPins.ToList(); }
+    public List<string> HunterBelled(uint appid) { string k = appid + "|"; lock (_gate) return HunterBells.Where(x => x.StartsWith(k, StringComparison.Ordinal)).Select(x => x.Substring(k.Length)).ToList(); }
+    /// <summary>Pin / unpin. At most 5 per game: returns false when full. Unpinning also turns the bell off.</summary>
+    public bool HunterPin(uint appid, string api, bool on)
+    {
+        string k = appid + "|" + api;
+        lock (_gate)
+        {
+            if (!on) { HunterPins.Remove(k); HunterBells.Remove(k); return true; }
+            if (HunterPins.Contains(k)) return true;
+            if (HunterPins.Count(x => x.StartsWith(appid + "|", StringComparison.Ordinal)) >= 5) return false;
+            HunterPins.Add(k); return true;
+        }
+    }
+    public void HunterBell(uint appid, string api, bool on)
+    {
+        string k = appid + "|" + api;
+        lock (_gate) { HunterBells.Remove(k); if (on) HunterBells.Add(k); HunterProgSeen.RemoveAll(x => x.StartsWith(k + "|", StringComparison.Ordinal)); }
+    }
+    public Dictionary<string, double[]> HunterManualGet(uint appid)
+    {
+        string k = appid + "|"; var d = new Dictionary<string, double[]>();
+        lock (_gate)
+            foreach (var x in HunterManual.Where(x => x.StartsWith(k, StringComparison.Ordinal)))
+            {
+                var p = x.Substring(k.Length).Split('|');
+                if (p.Length >= 3 && double.TryParse(p[^2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)
+                    && double.TryParse(p[^1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var t))
+                    d[string.Join("|", p.Take(p.Length - 2))] = new[] { v, t };
+            }
+        return d;
+    }
+    /// <summary>Set a manual counter (target ≤ 0 removes it). Value stays between 0 and the target.</summary>
+    public void HunterManualSet(uint appid, string api, double value, double target)
+    {
+        string k = appid + "|" + api + "|";
+        lock (_gate)
+        {
+            HunterManual.RemoveAll(x => x.StartsWith(k, StringComparison.Ordinal) && x.Count(c => c == '|') == k.Count(c => c == '|') + 1);
+            if (target > 0) HunterManual.Add(k + Math.Max(0, Math.Min(target, Math.Round(value))).ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + Math.Round(target).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>The last milestone (25/50/75) announced for this achievement, or -1 if never looked at.</summary>
+    public int HunterProgStep(uint appid, string api, int set = -2)
+    {
+        string k = appid + "|" + api + "|";
+        lock (_gate)
+        {
+            var old = HunterProgSeen.FirstOrDefault(x => x.StartsWith(k, StringComparison.Ordinal));
+            int cur = old != null && int.TryParse(old.Substring(k.Length), out var n) ? n : -1;
+            if (set > -2) { if (old != null) HunterProgSeen.Remove(old); HunterProgSeen.Add(k + set); while (HunterProgSeen.Count > 600) HunterProgSeen.RemoveAt(0); }
+            return cur;
+        }
+    }
 
     /// <summary>0.12 Hunter, thread-safe: how many missable achievements of this game we already warned about.
     /// If <paramref name="total"/> is more, remembers the new number and returns true (= warn now).</summary>

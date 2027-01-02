@@ -926,8 +926,21 @@ public partial class SettingsWindow : Window
                 if (msg.where is "over" or "second" or "app") _config.HunterWhere = msg.where;
                 if (msg.opacity is int op) _config.HunterOpacity = Math.Max(0, Math.Min(60, op));
                 if (msg.missWarn is bool mw) _config.HunterMissWarn = mw;   // 0.12
+                if (msg.tkey != null)   // 0.13: the «+1» shortcut of the manual counters
+                {
+                    var tk = msg.tkey.Trim(); bool tok = true;
+                    if (tk.Length == 0) { Hunter.ApplyTick(null); _config.HunterTickKey = ""; }
+                    else if (Hunter.Parse(tk, out _, out _) && !string.Equals(tk, _config.HunterKey, StringComparison.OrdinalIgnoreCase))
+                    {
+                        tok = Hunter.ApplyTick(tk);
+                        if (tok) _config.HunterTickKey = tk; else Hunter.ApplyTick(_config.HunterTickKey);
+                    }
+                    else tok = false;
+                    _config.Save();
+                    PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config).TrimEnd('}') + ",\"ttried\":" + JsonSerializer.Serialize(tk) + ",\"tok\":" + (tok ? "true" : "false") + "}");
+                }
                 _config.Save();
-                if (msg.hkey == null) PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config));
+                if (msg.hkey == null && msg.tkey == null) PushJs("fanfaraHunterCfg", Hunter.CfgJson(_config));
             }
             else if (msg.action == "hunter-test")
             {
@@ -936,6 +949,18 @@ public partial class SettingsWindow : Window
             else if (msg.action == "hunter-now")
             {
                 PushHunterNow();   // 0.11: Hunter asks every minute which game is running
+            }
+            else if (msg.action == "pins-all")
+            {
+                PushJs("fanfaraPinsAll", JsonSerializer.Serialize(_config.HunterPinsAll()));   // 0.13: «I tuoi fissati» in Progressi
+            }
+            else if (msg.action is "progress" or "hunter-pin" or "hunter-bell" or "hunter-man" && msg.appid is uint pa && pa != 0)
+            {
+                if (msg.action == "hunter-man" && msg.api != null) _config.HunterManualSet(pa, msg.api, msg.mv ?? 0, msg.mt ?? 0);
+                if (msg.action == "hunter-pin" && msg.api != null && !_config.HunterPin(pa, msg.api, msg.on == true)) PushJs("fanfaraPinFull", "true");
+                if (msg.action == "hunter-bell" && msg.api != null) _config.HunterBell(pa, msg.api, msg.on == true);
+                if (msg.action != "progress") _config.Save();
+                PushJs("fanfaraProgress", StatsProgress.Json(_config, pa));   // 0.13: counters + pinned
             }
             else if (msg.action == "missing" && msg.appid is uint ma && ma != 0)
             {
@@ -1163,7 +1188,12 @@ public partial class SettingsWindow : Window
         public string? hkey { get; set; }           // 0.11: Hunter — the panel's shortcut
         public string? where { get; set; }          //       over | second | app
         public int? opacity { get; set; }           //       0–60 % see-through
-        public bool? missWarn { get; set; }         // 0.12: warn at game start about missable achievements
+        public bool? missWarn { get; set; }
+        public bool? on { get; set; }               // 0.13: hunter-pin / hunter-bell
+        public string? api { get; set; }            // 0.13: the achievement to pin / bell
+        public string? tkey { get; set; }           // 0.13: the «+1» shortcut
+        public double? mv { get; set; }             // 0.13: manual counter value
+        public double? mt { get; set; }             //       and target (0 = remove)
     }
 
     private class CardMeta

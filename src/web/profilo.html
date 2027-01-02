@@ -110,8 +110,17 @@
 
   /* my profile */
   .phead{ overflow:hidden; margin-bottom:18px }
-  .cover{ height:140px; position:relative; background:linear-gradient(120deg, color-mix(in srgb,#ff9f45 75%, #000), color-mix(in srgb,#7a3cff 70%, #000)) }
+  .cover{ height:190px; position:relative; overflow:hidden; isolation:isolate; background:linear-gradient(120deg, color-mix(in srgb,#ff9f45 75%, #000), color-mix(in srgb,#7a3cff 70%, #000)) }
   .cover::before{ content:""; position:absolute; inset:0; background:radial-gradient(600px 200px at 20% 120%, rgba(255,255,255,.18), transparent 60%), repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, transparent 2px 14px) }
+  /* 1/1/2027: animated cover of the hunter rank (from the Collection level): a looping video in the strip, the rank plate top-right, same in every theme */
+  .cover .cvid{ position:absolute; inset:0; z-index:1 } .cover .cvid video, .cover .cvid img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 50%; display:block }
+  .cover.hasg::before{ display:none }
+  .cgrade{ position:absolute; right:18px; top:16px; z-index:2; display:flex; align-items:center; gap:10px; padding:8px 14px 8px 10px; border-radius:12px; background:rgba(8,10,24,.62);
+    border:1px solid color-mix(in srgb,var(--gc,#f5c242) 70%,transparent); box-shadow:0 0 18px -6px var(--gc,#f5c242); backdrop-filter:blur(4px); color:#fff; cursor:default; max-width:calc(100% - 36px) }
+  .cgrade .em{ font-size:calc(22px*var(--fs,1)); line-height:1; flex:none }
+  .cgrade b{ display:block; font:700 calc(16px*var(--fs,1)) 'Cinzel',var(--display),serif; letter-spacing:.06em; color:var(--gc,#f5c242); white-space:nowrap }
+  .cgrade small{ display:block; font:500 calc(11px*var(--fs,1)) var(--body,system-ui); color:#d6dae8; white-space:nowrap }
+  @container phead (max-width:620px){ .cgrade small{ display:none } }
   .pinfo{ display:flex; gap:24px; padding:0 26px 22px; align-items:flex-start; margin-top:-78px; position:relative; flex-wrap:wrap }
   .pav{ width:172px; height:172px; border-radius:38px;   /* 0.9.0: bigger (was 128) */ border:5px solid var(--panel); box-shadow:0 12px 30px -12px rgba(0,0,0,.6); position:relative; flex:0 0 auto; background:var(--panel) }
   .pav .av{ width:100%; height:100%; border-radius:33px }
@@ -119,7 +128,7 @@
   .pav .plv{ position:absolute; left:50%; bottom:-15px; transform:translateX(-50%); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; cursor:pointer;
     font:800 calc(13.5px*var(--fs,1)) var(--display); padding:6px 13px; border-radius:999px; background:var(--panel); border:2px solid var(--legendary); color:var(--legendary);
     box-shadow:0 6px 16px -6px rgba(0,0,0,.6), 0 0 14px color-mix(in srgb,var(--legendary) 35%,transparent) }
-  .pav .plv b{ font-size:calc(15px*var(--fs,1)); color:var(--text,#fff) } .pav .plv svg{ width:15px; height:15px }
+  .pav .plv b{ font-size:calc(15px*var(--fs,1)); color:var(--fg,var(--text,#fff)) } .pav .plv svg{ width:15px; height:15px }
   .pav.haslv .b100{ top:-8px; bottom:auto }
   /* 0.10.0: avatar frame for the season podium, and the donkey of a confirmed cheater */
   .pav.m1{ border-color:#f5c242; box-shadow:0 0 0 3px #a8741a, 0 0 34px rgba(245,194,66,.55), 0 12px 30px -12px rgba(0,0,0,.6) }
@@ -133,7 +142,7 @@
   .pchips{ display:flex; gap:7px; flex-wrap:wrap; margin:8px 0 0 }
   .pacts{ display:flex; gap:8px; padding-top:92px; flex-wrap:wrap }
   .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px }
-  .stat{ padding:16px 18px; position:relative; overflow:hidden }
+  .stat{ padding:20px 22px; position:relative; overflow:hidden }
   .stat .k{ font:700 calc(11px*var(--fs,1)) var(--display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted) }
   .stat .v{ font:800 calc(30px*var(--fs,1))/1.1 var(--display); margin-top:4px; color:var(--c,var(--fg)) } .stat .s{ font-size:calc(12px*var(--fs,1)); color:var(--muted) }
   /* 0.9.0 social profile */
@@ -154,6 +163,24 @@
     .phead .pcol{ padding-top:14px }
     .phead .pcol > .pcount{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); order:1 } .phead .pcol > .pacts{ order:2 }
   }
+  /* 1/1/2027: the same header in every theme, whatever its fonts: name + #code, the chips side by side,
+     («playing now» while you play), the buttons, the numbers. Before, a theme with wider buttons squeezed the name: #code dropped below
+     and the chips stacked one per line. */
+  .phead .pcol{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"name" "chips" "acts" "count"; row-gap:10px; align-items:center }
+  .phead .pcol > .pmain{ display:contents }
+  .phead .pname{ grid-area:name; display:block; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .phead .pname .code{ margin-left:6px }
+  .phead .pchips{ grid-area:chips; margin:0; flex-wrap:wrap; min-width:0 }
+  .phead .pchips > .chip{ flex:0 0 auto }
+  .phead .pcol.pl{ grid-template-areas:"name" "chips" "live" "acts" "count" }
+  .phead .plrow{ grid-area:live; display:flex; min-width:0 } .phead .plrow > .chip.plive{ min-width:0; max-width:100% } .phead .plrow .plive .t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .phead .pcol > .pacts{ grid-area:acts; flex-wrap:nowrap; justify-content:flex-start; padding-top:0; min-width:0 }
+  /* the buttons always stay on one row: if they don't fit, first the «New» tag goes, then the words (icons stay, with the name as a tooltip) — see fitActs() */
+  .phead .pacts.c1 .fnew-tag{ display:none } .phead .pacts.c2 .bl{ display:none }
+  .phead .pcol > .pcount{ grid-area:count; order:0 }
+  @container phead (max-width:620px){
+    .phead .pcol > .pcount{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  }
   .chip.pstat{ height:auto; min-height:48px; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; padding-top:7px; padding-bottom:7px; min-width:96px; line-height:1.15; cursor:default; letter-spacing:0 }
   .chip.pstat[data-ptab]{ cursor:pointer } .chip.pstat[data-ptab]:hover b{ color:var(--acc) }
   .chip.pstat .pi{ display:flex; flex:none; opacity:.85 } .chip.pstat .pi svg{ width:calc(20px*var(--fs,1)); height:calc(20px*var(--fs,1)) }
@@ -163,7 +190,7 @@
   .chip.pstat i{ display:block; font:600 calc(11.5px*var(--fs,1)) var(--body,inherit); font-style:normal; color:inherit; opacity:.8; text-transform:none; letter-spacing:0; white-space:nowrap }
   .chip.ok{ color:var(--ok); background:color-mix(in srgb,var(--ok) 12%, transparent); border-color:color-mix(in srgb,var(--ok) 40%, transparent) }
   .twocol{ display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; align-items:start }
-  .pside{ display:flex; flex-direction:column; gap:16px } .pside .card{ padding:16px 18px }
+  .pside{ display:flex; flex-direction:column; gap:16px } .pside .card{ padding:20px 22px }
   .pside h4{ display:flex; align-items:center; gap:8px; font:700 calc(14.5px*var(--fs,1)) var(--display); margin:0 0 12px } .pside h4 svg{ width:17px; height:17px; color:var(--acc) }
   .fav{ display:flex; align-items:center; gap:11px; padding:8px 0 } .fav .fi{ width:38px; height:38px; border-radius:11px; display:grid; place-items:center; color:#fff; flex:0 0 auto } .fav .fi svg{ width:19px; height:19px }
   .fav b{ display:block; font:700 calc(13.5px*var(--fs,1)) var(--display) } .fav small{ color:var(--muted); font-size:calc(12px*var(--fs,1)) }
@@ -199,7 +226,7 @@
   .chb{ display:flex; gap:8px; flex-wrap:wrap; margin-top:auto } .chb .btn{ text-decoration:none }
   .chcta{ display:flex; align-items:center; gap:14px; flex-wrap:wrap } .chcta .chic{ font-size:calc(30px*var(--fs,1)) } .chcta div{ flex:1; min-width:220px } .chcta b{ display:block; font-size:calc(16px*var(--fs,1)) } .chcta small{ color:var(--muted) } .chcta .btn{ text-decoration:none }
   @media (max-width:1100px){ .chg{ grid-template-columns:repeat(2,1fr) } }
-  .vet{ padding:16px 18px; margin-bottom:18px } .sect-h{ display:flex; align-items:baseline; gap:10px; margin-bottom:12px; flex-wrap:wrap } .sect-h h3{ font-size:calc(16px*var(--fs,1)) } .sect-h small{ color:var(--faint); font-size:calc(12.5px*var(--fs,1)) } .sect-h .sp{ flex:1 }
+  .vet{ padding:20px 22px; margin-bottom:18px } .sect-h{ display:flex; align-items:baseline; gap:10px; margin-bottom:12px; flex-wrap:wrap } .sect-h h3{ font-size:calc(16px*var(--fs,1)) } .sect-h small{ color:var(--faint); font-size:calc(12.5px*var(--fs,1)) } .sect-h .sp{ flex:1 }
   .vgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:11px }
   .vslot{ position:relative; border-radius:14px; overflow:hidden; background:var(--panel-2); border:1px solid var(--line); min-height:178px; display:flex; flex-direction:column }
   .vslot.game img{ width:100%; aspect-ratio:2/3; height:auto; object-fit:cover; display:block; background:#000 } .vslot.game img.wide{ object-fit:contain } .vslot .vt{ padding:8px 10px } .vslot .vt b{ display:block; font:700 calc(13px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .vslot .vt small{ color:var(--muted); font-size:calc(12px*var(--fs,1)) }
@@ -249,7 +276,7 @@
   .blocked{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line) } .blocked:last-child{ border:0 } .blocked b{ flex:1; font:700 calc(14px*var(--fs,1)) var(--display) }
   @media (max-width:1100px){ .pacts{ padding-top:0; flex-basis:100% } }
   @media (max-width:1000px){ .twocol{ grid-template-columns:1fr } .vgrid{ grid-template-columns:repeat(2,1fr) } .stats.s4{ grid-template-columns:repeat(2,1fr) } .cmp{ grid-template-columns:1fr } }
-  .soon{ display:flex; align-items:center; gap:12px; padding:16px 18px; margin-bottom:20px; color:var(--muted); font-size:calc(13.5px*var(--fs,1)); border-style:dashed }
+  .soon{ display:flex; align-items:center; gap:12px; padding:20px 22px; margin-bottom:20px; color:var(--muted); font-size:calc(13.5px*var(--fs,1)); border-style:dashed }
   .soon svg{ width:22px; height:22px; color:var(--acc); flex:0 0 auto }
   .sblock{ padding:20px 22px; margin-bottom:16px }
   .sblock h3{ font-size:calc(16px*var(--fs,1)); display:flex; align-items:center; gap:9px; margin-bottom:4px } .sblock h3 svg{ width:19px; height:19px; color:var(--acc) }
@@ -270,6 +297,8 @@
   .other{ display:flex; align-items:center; gap:14px; padding:14px 18px; margin-bottom:18px; border-color:color-mix(in srgb,var(--acc) 50%, var(--line)); background:color-mix(in srgb,var(--acc) 9%, var(--panel)); font-size:calc(13.5px*var(--fs,1)) } .other svg{ width:22px; height:22px; color:var(--acc); flex:0 0 auto } .other .sp{ flex:1 }
   @media (max-width:760px){ .benef,.vis3,.rc3,.stats{ grid-template-columns:1fr } .avgrid{ grid-template-columns:repeat(4,1fr) } .rules{ grid-template-columns:1fr } .wiz{ padding:22px 18px } }
   @media (prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important } }
+  .chip.plive{color:#4ade80 !important;border-color:color-mix(in srgb,#4ade80 60%,transparent) !important;cursor:pointer;font-weight:700}
+  .chip.plive i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-right:6px}
 </style></head>
 <body>
 <div class="top"><div class="wrap" id="tw"></div></div>
@@ -548,24 +577,31 @@ function profHead(p, own){
   var lvl = p.coll && p.coll.lvl!=null ? p.coll.lvl : null;   // 0.10.0: collector level, under the avatar
   var best = (p.medals||[]).reduce(function(b,m){ return !b||m.place<b ? m.place : b; }, 0);   // 0.10.0: best medal = avatar frame
   var visLbl={pub:['globe',X.pub],fri:['users',X.fri],pri:['lock',X.pri]}[p.vis||'pub'];
-  var chips=(p.pioneer?'<span class="chip gold">'+ic('star')+U.esc(X.pioneer)+'</span>':'')+
-    (own? '<span class="chip">'+ic(visLbl[0])+U.esc(visLbl[1])+'</span>'+bkChip() :
+  var chips=(   // 1/1/2027: «Pioneer» moved to the Badge card (badgeChips), the header keeps only visibility and backup
+    own? '<span class="chip">'+ic(visLbl[0])+U.esc(visLbl[1])+'</span>'+bkChip() :
       (rel.friends && rel.following && rel.followsYou ? '<span class="chip ok">'+U.ic('users')+U.esc(X.mutual)+'</span>' : rel.followsYou ? '<span class="chip">'+U.esc(X.followsYou)+'</span>' : '')+
       (p.limited? '<span class="chip">'+ic('lock')+U.esc(p.vis==='pri'?X.private:X.friOnlyT)+'</span>':''));
   // 0.12: the numbers are boxes like the chips above (each theme gives them the same frame)
   var box=function(icon, num, lbl, tab){ return '<span class="chip pstat"'+(tab?' data-ptab="'+tab+'"':'')+'><span class="pi">'+ic(icon)+'</span><span class="pt"><b>'+num+'</b><i>'+U.esc(lbl)+'</i></span></span>'; };
   var counts = p.limited ? '' : '<div class="pcount">'+box('users', c.followers||0, X.followers, 'fol')+box('uplus', c.following||0, X.followingN, 'seg')+
     (st.rank?box('trophy', '<u>#</u>'+st.rank, X.worldN):'')+box('heart', c.likes||0, X.likesN)+'</div>';
-  var acts = own ? '<button class="btn" data-a="editAv">'+ic('user')+S.editAv+(window.FanNav&&FanNav.tag?FanNav.tag('v010-avatars'):'')+'</button><button class="btn" data-a="editNm">'+ic('edit')+S.editNm+'</button><button class="btn" data-a="toSet">'+ic('shield')+U.esc(X.privacy)+'</button>'
+  var acts = own ? '<button class="btn" data-a="editAv" title="'+U.esc(S.editAv)+'">'+ic('user')+'<span class="bl">'+S.editAv+'</span>'+(window.FanNav&&FanNav.tag?FanNav.tag('v010-avatars'):'')+'</button><button class="btn" data-a="editNm" title="'+U.esc(S.editNm)+'">'+ic('edit')+'<span class="bl">'+S.editNm+'</span></button><button class="btn" data-a="toSet" title="'+U.esc(X.privacy)+'">'+ic('shield')+'<span class="bl">'+U.esc(X.privacy)+'</span></button>'
     : (p.vis!=='pri' ? '<button class="sbtn '+(rel.following?'on':'pri')+'" data-follow="'+U.esc(p.id)+'" data-on="'+(rel.following?0:1)+'">'+(rel.following? U.ic('check')+U.esc(X.following) : U.ic('userplus')+U.esc(rel.followsYou?X.followBack:X.follow))+'</button>' : '')+
       (!p.limited && p.coll ? '<button class="btn" data-a="album" data-acc="'+U.esc(p.id)+'">'+U.ic('cmp')+U.esc(X.compare)+'</button>' : '')+
       '<button class="btn" data-a="menu" title="…">'+U.ic('dots')+'</button>'+
       (V.menu? '<div class="pmenu">'+(p.steamid?'<button data-a="steam">'+U.ic('steam')+U.esc(X.steamOpen)+'</button>':'')+'<button data-a="report">'+U.ic('flag')+U.esc(X.report)+'</button><button class="red" data-a="block">'+U.ic('ban')+U.esc(U.fmt(X.block,{n:p.name}))+'</button></div>' : '');
-  return '<div class="card phead"><div class="cover" style="background:linear-gradient(120deg, color-mix(in srgb,var(--acc) 75%, #000), color-mix(in srgb,var(--acc-2,var(--epic)) 65%, #000))"></div><div class="pinfo">'+
+  var gr = lvl!=null ? gradeOf(lvl) : null;
+  return '<div class="card phead"><div class="cover'+(gr?' hasg':'')+'" style="background:linear-gradient(120deg, color-mix(in srgb,var(--acc) 75%, #000), color-mix(in srgb,var(--acc-2,var(--epic)) 65%, #000))">'+
+    (gr? '<div class="cvid" data-g="'+gr.id+'" data-y="'+gr.y+'"></div><div class="cgrade" style="--gc:'+gr.c+'" title="'+U.esc(gr.tip)+'"><span class="em">'+gr.em+'</span><span><b>'+U.esc(gr.name)+'</b><small>'+U.esc(gr.sub)+'</small></span></div>' : '')+
+    '</div><div class="pinfo">'+
     '<div class="pav'+(lvl!=null?' haslv':'')+(best?' m'+best:'')+'">'+avEl(p.avatar,'',true)+(p.asino?'<img class="pasino" src="img/asino/asino-64.png" alt="" title="'+U.esc(U.T().asinoT)+'">':'')+(/^g:/.test(p.avatar||'')?'<span class="b100">100%</span>':'')+
       (lvl!=null?'<button class="plv" data-a="album"'+(own?'':' data-acc="'+U.esc(p.id)+'"')+' title="'+U.esc(U.fmt(X.collLvl,{n:lvl}))+'">'+U.ic('book')+U.esc(X.lvlShort)+' <b>'+lvl+'</b></button>':'')+'</div>'+
-    '<div class="pcol"><div class="pmain"><div class="pname">'+U.esc(p.name)+'<span class="code">#'+U.esc(p.code)+'</span>'+U.medals(p.medals)+'</div><div class="pchips">'+chips+'</div></div>'+
-    '<div class="pacts">'+acts+'</div>'+counts+'</div></div></div>';
+    '<div class="pcol'+(p.playing?' pl':'')+'"><div class="pmain"><div class="pname">'+U.esc(p.name)+'<span class="code">#'+U.esc(p.code)+'</span>'+U.medals(p.medals)+'</div><div class="pchips">'+
+      chips+'</div></div>'+
+    '<div class="pacts">'+acts+'</div>'+
+    // 1/1/2027: «playing now» gets its own row under the chips, only while playing
+    (p.playing? '<div class="plrow"><span class="chip plive" data-hunt="'+p.playing.appid+'" title="'+U.esc(U.fmt(LV().playing,{g:p.playing.game||('#'+p.playing.appid),m:p.playing.min}))+'"><i></i><span class="t">🎮 '+U.esc(U.fmt(LV().playing,{g:p.playing.game||('#'+p.playing.appid),m:p.playing.min}))+'</span></span></div>' : '')+
+    counts+'</div></div></div>';
 }
 // 0.9.0: backup of the settings (state from the app, texts from restore.js)
 function bkAgo(ts){ return U.ago(ts); }
@@ -720,13 +756,28 @@ function tabsCard(p, own){
   var TI={act:'pulse',seg:'uplus',fol:'users',coll:'cards'};
   return '<div class="card"><div class="ptabs" role="tablist">'+tabs.map(function(t){ var on=tab===t[0]; return '<button role="tab" aria-selected="'+on+'" data-ptab="'+t[0]+'" class="chip ptab'+(on?' gold on':'')+'">'+'<span class="tt">'+ic(TI[t[0]])+(t[2]!=null?'<small>'+t[2]+'</small>':'')+'</span><span>'+U.esc(t[1])+'</span>'+(on?'<i class="tbar"></i>':'')+'</button>'; }).join('')+'</div><div class="tabpane">'+pane+'</div></div>';
 }
+// 0.13 «In gioco ora»
+function LV(){ return ({it:{t:'Partita in corso',sw:'Mostra a cosa sto giocando',swS:'Mentre giochi, chi può vedere il tuo profilo vede il gioco e da quanto ci giochi: in Hunter («In gioco ora») e qui sul profilo. Quando chiudi il gioco sparisce.',hint:'Fanfara manda solo il numero del gioco, ogni 3 minuti, e il server non lo conserva. Chi ti ha bloccato o hai bloccato non lo vede.',pri:'Con il profilo privato non lo vede nessuno.',playing:'Sta giocando a {g} · da {m} min'},
+  en:{t:'Game in progress',sw:'Show what I\'m playing',swS:'While you play, whoever can see your profile sees the game and for how long: in Hunter («Playing now») and here on your profile. It disappears when you close the game.',hint:'Fanfara only sends the game number, every 3 minutes, and the server doesn\'t keep it. Blocked people don\'t see it.',pri:'With a private profile nobody sees it.',playing:'Playing {g} · for {m} min'},
+  fr:{t:'Partie en cours',sw:'Montrer à quoi je joue',swS:'Pendant que tu joues, ceux qui voient ton profil voient le jeu et depuis combien de temps : dans Hunter (« En jeu maintenant ») et ici sur ton profil. Ça disparaît quand tu fermes le jeu.',hint:'Fanfara n\'envoie que le numéro du jeu, toutes les 3 minutes, et le serveur ne le garde pas. Les personnes bloquées ne le voient pas.',pri:'Avec un profil privé, personne ne le voit.',playing:'Joue à {g} · depuis {m} min'},
+  de:{t:'Laufendes Spiel',sw:'Zeigen, was ich spiele',swS:'Während du spielst, sieht, wer dein Profil sehen kann, das Spiel und wie lange schon: in Hunter («Spielt gerade») und hier im Profil. Es verschwindet, wenn du das Spiel schließt.',hint:'Fanfara sendet nur die Nummer des Spiels, alle 3 Minuten, und der Server speichert sie nicht. Blockierte Personen sehen es nicht.',pri:'Mit privatem Profil sieht es niemand.',playing:'Spielt {g} · seit {m} Min.'},
+  es:{t:'Partida en curso',sw:'Mostrar a qué estoy jugando',swS:'Mientras juegas, quien puede ver tu perfil ve el juego y desde hace cuánto: en Hunter («Jugando ahora») y aquí en tu perfil. Desaparece cuando cierras el juego.',hint:'Fanfara solo envía el número del juego, cada 3 minutos, y el servidor no lo guarda. Las personas bloqueadas no lo ven.',pri:'Con el perfil privado no lo ve nadie.',playing:'Jugando a {g} · desde hace {m} min'}})[U.lang]||null || ({t:'Game in progress',sw:'Show what I\'m playing',swS:'',hint:'',pri:'',playing:'Playing {g} · for {m} min'}); }
 function badgeChips(p){
   var X=SX(), st=p.stats||{}, c=p.counts||{}, out=p.pioneer?'<span class="chip gold">'+U.ic('star')+U.esc(X.pioneer)+'</span>':'';
   var pm=[1000,500,250,100,50,25,10].find(function(m){ return (st.perfect||0)>=m; }); if(pm) out+='<span class="chip">'+U.ic('trophy')+U.esc(U.fmt(X.bPerf,{n:pm}))+'</span>';
   var lm=[1000,100,10].find(function(m){ return (c.likes||0)>=m; }); if(lm) out+='<span class="chip">'+U.ic('heart')+U.esc(U.fmt(X.bLikes,{n:lm}))+'</span>';
+  // 0.13 «Guida»: 👍 «Utile» received on the player's Hunter tips (10 / 50 / 200)
+  var gv=(p.guide||0), gl=gv>=200?3:gv>=50?2:gv>=10?1:0;
+  if(gl){ var GN=({it:['','Guida','Guida esperta','Guida leggendaria'],en:['','Guide','Expert guide','Legendary guide'],fr:['','Guide','Guide expert','Guide légendaire'],de:['','Guide','Erfahrener Guide','Legendärer Guide'],es:['','Guía','Guía experta','Guía legendaria']})[U.lang]||['','Guide','Expert guide','Legendary guide'];
+    out+='<span class="chip'+(gl>=2?' gold':'')+'" title="👍 '+gv+'">🧭 '+U.esc(GN[gl])+' · 👍 '+gv+'</span>'; }
+  // 0.13: the league each season was finished in (Bronze … Mythic)
+  var LGN=({it:['Bronzo','Argento','Oro','Platino','Diamante','Mitica'],en:['Bronze','Silver','Gold','Platinum','Diamond','Mythic'],fr:['Bronze','Argent','Or','Platine','Diamant','Mythique'],de:['Bronze','Silber','Gold','Platin','Diamant','Mythisch'],es:['Bronce','Plata','Oro','Platino','Diamante','Mítica']})[U.lang]||['Bronze','Silver','Gold','Platinum','Diamond','Mythic'];
+  var LGW=({it:'Lega {l} · Stagione {n}',en:'{l} league · Season {n}',fr:'Ligue {l} · Saison {n}',de:'Liga {l} · Saison {n}',es:'Liga {l} · Temporada {n}'})[U.lang]||'{l} league · Season {n}', LGE=['🥉','🥈','🥇','💠','💎','✦'];
+  (p.leagues||[]).slice().sort(function(a,b){ return b.season-a.season; }).forEach(function(l){ var i=Math.max(0,Math.min(5,l.league|0));
+    out+='<span class="chip'+(i>=2?' gold':'')+'" title="'+U.esc(U.seasonName(l.season))+' · '+l.score+'">'+LGE[i]+' '+U.esc(U.fmt(LGW,{l:LGN[i],n:l.season}))+'</span>'; });
   // 0.10.0: season medals (the «Stagioni» chip stays only until the first medal)
   var med=(p.medals||[]).slice().sort(function(a,b){ return b.season-a.season; });
-  if(med.length) return out+med.map(function(m){ return '<span class="chip med m'+m.place+'">'+U.medal(m.place)+U.esc(U.T()['medal'+m.place]+' · '+U.seasonName(m.season))+'</span>'; }).join('');
+  if(med.length || (p.leagues||[]).length) return out+med.map(function(m){ return '<span class="chip med m'+m.place+'">'+U.medal(m.place)+U.esc(U.T()['medal'+m.place]+' · '+U.seasonName(m.season))+'</span>'; }).join('');
   return out+'<span class="chip" style="opacity:.6">'+U.ic('lock')+U.esc(X.seasons)+'</span>';
 }
 function prefsCard(p, own){
@@ -779,6 +830,10 @@ VIEWS.set=function(){
   var bl = V.blocked===null ? loadingBox() : V.blocked.length ? V.blocked.map(function(p){ return '<div class="blocked">'+U.av(p.avatar)+'<b>'+U.tag(p)+'</b><button class="btn" data-unblock="'+U.esc(p.id)+'">'+U.esc(X.unblock)+'</button></div>'; }).join('') : '<div class="note">'+U.esc(X.blNone)+'</div>';
   return '<section class="screen"><button class="back2" data-a="toMe">'+U.ic('back')+U.esc(X.toMe)+'</button>'+
     '<div class="card sblock"><h3>'+ic('eye')+S.privT+'<span class="saved'+(V.saved==='vis'?' on':'')+'">'+S.saved+'</span></h3><p>'+S.privS+'</p><div class="rc3">'+visCards(a.vis||'pub')+'</div><div class="hint">'+ic('users')+'<span>'+S.friendsHint+'</span></div></div>'+
+    // 0.13 «In gioco ora»: off until the player turns it on
+    '<div class="card sblock"><h3>🎮 '+U.esc(LV().t)+'<span class="saved'+(V.saved==='show'?' on':'')+'">'+S.saved+'</span></h3>'+
+      '<div class="tog"><div class="tt"><b>'+U.esc(LV().sw)+'</b><small>'+U.esc(LV().swS)+'</small></div>'+sw('live',sh.live===true&&!pri,pri)+'</div>'+
+      '<div class="hint">'+ic(pri?'lock':'eye')+'<span>'+U.esc(pri?LV().pri:LV().hint)+'</span></div></div>'+
     '<div class="card sblock"><h3>'+ic('trophy')+S.lbT+'<span class="saved'+(V.saved==='world'?' on':'')+'">'+S.saved+'</span></h3>'+
       '<div class="tog"><div class="tt"><b>'+S.world+'</b><small>'+S.worldS+'</small></div>'+sw('world',a.world&&!pri,pri)+'</div>'+(pri?'<div class="hint">'+ic('lock')+'<span>'+S.worldPri+'</span></div>':'')+'</div>'+
     '<div class="card sblock"><h3>'+ic('chart')+S.showT+'<span class="saved'+(V.saved==='show'?' on':'')+'">'+S.saved+'</span></h3>'+
@@ -815,7 +870,31 @@ function render(){
   if(nm && !nm.disabled){ nm.focus(); nm.setSelectionRange(nm.value.length,nm.value.length);
     nm.addEventListener('input',function(){ V.draft.name=nm.value; V.nmsg=''; var pos=nm.selectionStart; render(); var n2=document.getElementById('nm'); if(n2){ n2.setSelectionRange(pos,pos); } });
     nm.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var b=document.querySelector('[data-a="saveName"]'); if(b && !b.disabled) b.click(); } }); }
+  fitActs(); mountCover();
 }
+// 1/1/2027: the profile buttons stay on one row in every theme (some themes have wide fonts and framed buttons)
+function fitActs(){ var a=document.querySelector('.phead .pacts'); if(!a) return; a.classList.remove('c1','c2');
+  if(a.scrollWidth>a.clientWidth+1){ a.classList.add('c1'); if(a.scrollWidth>a.clientWidth+1) a.classList.add('c2'); } }
+window.addEventListener('resize',function(){ clearTimeout(fitActs.h); fitActs.h=setTimeout(fitActs,80); });
+// 1/1/2027: hunter rank from the Collection level (8 ranks, Legend at level 100) and its animated cover
+var GRADES=[[0,'recluta','🔥','#e0a45a'],[10,'esploratore','🧭','#8fd3ff'],[20,'cacciatore','🏹','#ffb347'],[30,'veterano','⚔️','#f5c242'],[45,'maestro','📜','#e8c27a'],[60,'campione','🏆','#ffd76a'],[80,'eroe','🛡️','#ff9a5a'],[100,'leggenda','✦','#b48cff']];
+var GRN={it:{recluta:'Recluta',esploratore:'Esploratore',cacciatore:'Cacciatore',veterano:'Veterano',maestro:'Maestro',campione:'Campione',eroe:'Eroe',leggenda:'Leggenda',sub:'grado di cacciatore · Liv. {r}',tip:'Il grado sale con il livello della Collezione (Liv. {n}).'},
+  en:{recluta:'Recruit',esploratore:'Explorer',cacciatore:'Hunter',veterano:'Veteran',maestro:'Master',campione:'Champion',eroe:'Hero',leggenda:'Legend',sub:'hunter rank · Lv {r}',tip:'The rank goes up with the Collection level (Lv {n}).'},
+  fr:{recluta:'Recrue',esploratore:'Explorateur',cacciatore:'Chasseur',veterano:'Vétéran',maestro:'Maître',campione:'Champion',eroe:'Héros',leggenda:'Légende',sub:'rang de chasseur · Niv. {r}',tip:'Le rang monte avec le niveau de la Collection (Niv. {n}).'},
+  de:{recluta:'Rekrut',esploratore:'Entdecker',cacciatore:'Jäger',veterano:'Veteran',maestro:'Meister',campione:'Champion',eroe:'Held',leggenda:'Legende',sub:'Jägerrang · Stufe {r}',tip:'Der Rang steigt mit der Sammlerstufe (Stufe {n}).'},
+  es:{recluta:'Recluta',esploratore:'Explorador',cacciatore:'Cazador',veterano:'Veterano',maestro:'Maestro',campione:'Campeón',eroe:'Héroe',leggenda:'Leyenda',sub:'rango de cazador · Nv. {r}',tip:'El rango sube con el nivel de la Colección (Nv. {n}).'}};
+function gradeOf(l){ var i=GRADES.length-1; while(i>0 && l<GRADES[i][0]) i--; var g=GRADES[i], nx=GRADES[i+1], T=GRN[U.lang]||GRN.it;
+  var r=g[0]+(nx?'–'+(nx[0]-1):'+'); return {id:g[1], em:g[2], c:g[3], name:T[g[1]], sub:U.fmt(T.sub,{r:r}), tip:U.fmt(T.tip,{n:l})}; }
+// the video element survives re-renders (a like or a tab change must not restart it); still picture when animations are off
+var COVERV=null;
+function mountCover(){ var slot=document.querySelector('.phead .cvid'); if(!slot) return; var g=slot.dataset.g;
+  var still=document.documentElement.getAttribute('data-fx')==='off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(still){ slot.innerHTML='<img src="img/copertine/'+g+'.webp" alt="">'; return; }
+  if(!COVERV || COVERV.dataset.g!==g){ COVERV=document.createElement('video'); COVERV.dataset.g=g; COVERV.muted=true; COVERV.loop=true; COVERV.autoplay=true; COVERV.playsInline=true;
+    COVERV.setAttribute('muted',''); COVERV.setAttribute('playsinline',''); COVERV.poster='img/copertine/'+g+'.webp'; COVERV.src='vid/copertine/'+g+'.webm'; }
+  slot.appendChild(COVERV); var pr=COVERV.play(); if(pr && pr.catch) pr.catch(function(){}); }
+window.addEventListener('fantheme',function(){ COVERV=null; mountCover(); });
+try{ document.fonts && document.fonts.ready.then(fitActs); }catch(e){}
 function flashSaved(k){ V.saved=k; render(); clearTimeout(flashSaved.h); flashSaved.h=setTimeout(function(){ V.saved=''; render(); },1600); }
 
 /* ======================= actions ======================= */
@@ -883,9 +962,10 @@ document.addEventListener('click',function(e){
     if(V.view==='ready'){ V.draft.vis=x.dataset.vis; render(); }
     else if((V.view==='me'||V.view==='set') && x.dataset.vis!==acc().vis){ var v=x.dataset.vis; A.account.vis=v; if(v==='pri') A.account.world=false; render(); save(v==='pri'?{vis:v, world:false}:{vis:v}, 'vis'); }
     return; }
+  if((x=t.closest('[data-hunt]'))){ location.href='hunter.html?g='+x.dataset.hunt+'&lang='+U.lang; return; }   // 0.13: «Sta giocando a …» opens the game in Hunter
   if((x=t.closest('[data-sw]'))){ if(x.classList.contains('dis')) return; var k=x.dataset.sw, a2=acc();
     if(k==='world'){ a2.world=!a2.world; render(); save({world:a2.world}, 'world'); }
-    else { a2.show=a2.show||{}; var cur = k==='steam'? !!a2.show.steam : a2.show[k]!==false; a2.show[k]=!cur; var o={}; o[k]=!cur; render(); save({show:o}, 'show'); }
+    else { a2.show=a2.show||{}; var cur = (k==='steam'||k==='live')? !!a2.show[k] : a2.show[k]!==false; a2.show[k]=!cur; var o={}; o[k]=!cur; render(); save({show:o}, 'show'); }
     return; }
 });
 

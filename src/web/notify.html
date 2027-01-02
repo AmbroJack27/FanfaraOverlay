@@ -1033,6 +1033,11 @@
 .smi{position:absolute; right:24px; bottom:24px; width:420px; display:flex; gap:14px; align-items:center; padding:13px 16px; border-radius:14px; background:linear-gradient(180deg,rgba(40,16,14,.95),rgba(20,10,14,.95)); border:1px solid rgba(255,120,90,.65); box-shadow:0 20px 40px -12px #000, 0 0 22px rgba(255,110,80,.25); color:#f3e6e2; font-family:'Segoe UI',system-ui,sans-serif}
 .smi .mi-ic{font-size:30px; line-height:1} .smi .mi-k{font-size:10.5px; font-weight:800; letter-spacing:.18em; color:#ff9f86} .smi .mi-t{font-size:16.5px; font-weight:800; margin-top:2px}
 .smi .mi-d{font-size:12.5px; color:#d9b7ae; margin-top:2px} .smi .mi-d b{color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:4px; padding:0 5px; font-size:11.5px}
+/* 0.13 Hunter: a pinned achievement reached 25 / 50 / 75 % */
+.spr{position:absolute; right:24px; bottom:24px; width:430px; display:flex; gap:14px; align-items:center; padding:13px 16px; border-radius:14px; background:linear-gradient(180deg,rgba(16,20,44,.95),rgba(10,12,28,.95)); border:1px solid rgba(245,194,66,.6); box-shadow:0 20px 40px -12px #000, 0 0 22px rgba(245,194,66,.22); color:#eef0fa; font-family:'Segoe UI',system-ui,sans-serif}
+.spr .pr-ring{width:58px; height:58px; flex:none; position:relative} .spr .pr-ring svg{width:58px; height:58px; transform:rotate(-90deg)} .spr .pr-ring b{position:absolute; inset:0; display:grid; place-items:center; font:800 15px 'Segoe UI',sans-serif; color:#f5c242}
+.stk{position:absolute; right:24px; bottom:24px; display:flex; gap:10px; align-items:center; padding:9px 16px; border-radius:999px; background:rgba(12,16,34,.92); border:1px solid rgba(245,194,66,.6); color:#eef0fa; font:700 14px 'Segoe UI',system-ui,sans-serif; box-shadow:0 10px 24px -8px #000} .stk b{color:#f5c242; font-size:16px} .stk span{color:#b8c0ea; font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.spr .pr-k{font-size:10.5px; font-weight:800; letter-spacing:.18em; color:#f5c242} .spr .pr-n{font-size:16.5px; font-weight:800; margin-top:2px} .spr .pr-d{font-size:12.5px; color:#b8c0ea; margin-top:2px}
 </style>
 <script>
   // Mark embed mode before first paint (used by the settings page previews).
@@ -1347,6 +1352,8 @@ function obMark(i){const n=i+1;let r='';for(let k=0;k<n;k++){const sz=92-k*16;co
     if(opts && opts.kind==="super"){ presentSuper(opts); return; }
     if(opts && opts.kind==="friend"){ presentFriend(opts); return; }
     if(opts && opts.kind==="miss"){ presentMiss(opts); return; }
+    if(opts && opts.kind==="prog"){ presentProg(opts); return; }
+    if(opts && opts.kind==="tick"){ presentTick(opts); return; }
     const o = Object.assign({}, DEFAULT, opts||{});
     clearCurrent();
     currentIsPreview = !!o.preview;
@@ -1590,6 +1597,29 @@ function syn(c,t0,f,g){const o=c.createOscillator(),o2=c.createOscillator(),gg=c
     root.animate([{opacity:0,transform:"translateX(40px)"},{opacity:1,transform:"none"}],{duration:reduce?1:450,easing:"ease-out",fill:"both"});
     const mine=++seqTok;
     sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(40px)"}],{duration:450,fill:"forwards"}); a.onfinish=()=>{ if(seqTok===mine) sfEnd(); }; }, 6500);
+  }
+
+  const PR_STR={it:{25:"BEL LAVORO · 25%",50:"A METÀ STRADA · 50%",75:"CI SEI QUASI · 75%"},en:{25:"NICE WORK · 25%",50:"HALFWAY THERE · 50%",75:"ALMOST THERE · 75%"},
+    fr:{25:"BIEN JOUÉ · 25 %",50:"À MI-CHEMIN · 50 %",75:"PRESQUE · 75 %"},de:{25:"GUT GEMACHT · 25 %",50:"HALBZEIT · 50 %",75:"FAST GESCHAFFT · 75 %"},es:{25:"BUEN TRABAJO · 25 %",50:"A MITAD DE CAMINO · 50 %",75:"CASI LO TIENES · 75 %"}};
+  function presentTick(o){
+    clearCurrent(); const L=sfLayerEl(), nf=n=>Math.round(Number(n)||0).toLocaleString(LANG);
+    L.innerHTML='<div class="stk"><b>+1</b>'+nf(o.v)+' / '+nf(o.max)+'<span>'+esc(o.name||"")+'</span></div>';
+    const root=L.firstChild; current=root;
+    root.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:reduce?1:200,fill:"both"});
+    const mine=++seqTok;
+    sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"}); a.onfinish=()=>{ if(seqTok===mine) sfEnd(); }; }, 1600);
+  }
+  function presentProg(o){
+    clearCurrent(); currentIsPreview=!!o.preview;
+    notifVol=(o.volume==null?100:Number(o.volume))/100;
+    const S=PR_STR[LANG]||PR_STR.en, L=sfLayerEl(), st=Number(o.step)||25, pct=st/100, nf=n=>Math.round(Number(n)||0).toLocaleString(LANG);
+    L.innerHTML='<div class="spr"><div class="pr-ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle cx="29" cy="29" r="25" fill="none" stroke="#f5c242" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="'+(157*(1-pct)).toFixed(1)+'"/></svg><b>'+st+'%</b></div>'
+      +'<div><div class="pr-k">'+esc(S[st]||S[25])+'</div><div class="pr-n">'+esc(o.name||"")+'</div><div class="pr-d">'+nf(o.v)+' / '+nf(o.max)+(o.game?' · '+esc(o.game):'')+'</div></div></div>';
+    const root=L.firstChild; current=root;
+    if(o.sound!==false && !embedSilent){ try{ const c=ctx(); if(c.state==="suspended") c.resume(); const g=.18*notifVol; sfChime(c,c.currentTime+.05,1046.5,g); }catch(e){} }
+    root.animate([{opacity:0,transform:"translateX(40px)"},{opacity:1,transform:"none"}],{duration:reduce?1:450,easing:"ease-out",fill:"both"});
+    const mine=++seqTok;
+    sfTimer=setTimeout(()=>{ if(seqTok!==mine) return; const a=root.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(40px)"}],{duration:450,fill:"forwards"}); a.onfinish=()=>{ if(seqTok===mine) sfEnd(); }; }, 5500);
   }
 
   window.fanfara = { show, tierFromPercent, setLang };

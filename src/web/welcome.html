@@ -37,7 +37,7 @@ button{font-family:inherit}
 .kick{font:700 calc(12px*var(--fs,1)) var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--gold)}
 h1{margin:6px 0 8px; font:800 calc(28px*var(--fs,1))/1.15 var(--display)} h2{margin:6px 0 8px; font:800 calc(24px*var(--fs,1))/1.2 var(--display)}
 p.lead{margin:0 0 20px; color:var(--muted); font-size:calc(15px*var(--fs,1)); line-height:1.55; max-width:700px}
-.foot{display:flex; align-items:center; gap:10px; padding:16px 34px; border-top:1px solid var(--line); background:var(--panel-2)}
+.foot{display:flex; align-items:center; gap:10px; padding:18px 34px 22px; border-top:1px solid var(--line); background:var(--panel-2)}
 .foot .sp{flex:1} .foot small{color:var(--muted); font-size:calc(12.5px*var(--fs,1))}
 .btn{cursor:pointer; display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:12px; font:700 calc(14px*var(--fs,1)) var(--display); border:1px solid var(--line); background:var(--panel); color:var(--fg)}
 .btn:hover{border-color:color-mix(in srgb,var(--rare) 55%,var(--line))} .btn[disabled]{opacity:.5; cursor:default}
@@ -50,10 +50,11 @@ details.why[open] summary{color:var(--fg)} details.why p{margin:0; padding:0 14p
 /* welcome */
 .hero{display:grid; grid-template-columns:1fr 300px; gap:26px; align-items:center}
 .demo{position:relative; height:200px; border-radius:16px; overflow:hidden; background:linear-gradient(160deg,#1c2848,#0b1020 70%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-.demo .toast{position:absolute; right:14px; top:14px; width:236px; display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; background:rgba(15,20,36,.92); border:1px solid rgba(245,194,66,.55); box-shadow:0 0 30px -8px #F5C242; color:#fff; animation:pop 3.2s ease-in-out infinite}
+.demo .toast{position:absolute; right:14px; top:14px; width:236px; max-width:calc(100% - 28px); box-sizing:border-box; display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; background:rgba(15,20,36,.92); border:1px solid rgba(245,194,66,.55); box-shadow:0 0 30px -8px #F5C242; color:#fff; animation:pop 3.2s ease-in-out infinite}
 @keyframes pop{0%,8%{transform:translateX(120%)} 18%,78%{transform:none} 90%,100%{transform:translateX(120%)}}
 .demo .toast .ic{flex:0 0 auto; width:40px; height:40px; border-radius:9px; background:linear-gradient(135deg,#F5C242,#a8741a); display:grid; place-items:center} .demo .toast .ic svg{width:22px; height:22px; color:#2a1a02}
-.demo .toast b{display:block; font:800 calc(13px*var(--fs,1)) var(--display)} .demo .toast span{font:600 calc(11px*var(--fs,1)) var(--display); color:#F5C242}
+.demo .toast > div:last-child{min-width:0}   /* 1/1/2027: the sample notification fits its box with wide theme fonts */
+.demo .toast b{display:block; font:800 calc(12.5px*var(--fs,1)) var(--display); letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .demo .toast span{display:block; font:600 calc(11px*var(--fs,1)) var(--display); letter-spacing:0; color:#F5C242; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .demo .scene{position:absolute; left:0; right:0; bottom:0; height:90px; background:linear-gradient(0deg,#0a0f1d,transparent)}
 .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px}
 .chip{cursor:pointer; padding:9px 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel-2); color:var(--muted); font:700 calc(13px*var(--fs,1)) var(--display)}

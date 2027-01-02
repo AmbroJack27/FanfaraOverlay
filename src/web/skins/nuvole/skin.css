@@ -34,7 +34,7 @@ html.skin-nuvole .card.link.in:hover{box-shadow:0 0 0 1px rgba(184,137,47,.5),0 
 html.skin-nuvole .ct{padding:0 10px}
 html.skin-nuvole .ct h3{font-family:'Marcellus SC','Marcellus',Georgia,serif;color:#8a6420;letter-spacing:.14em}
 html.skin-nuvole .ct svg{color:#b8892f}
-html.skin-nuvole .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#3a2c10!important;font-family:'Marcellus SC','Marcellus',Georgia,serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-nuvole .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#3a2c10!important;font-family:'Marcellus SC','Marcellus',Georgia,serif;letter-spacing:.14em;padding:9px 40px 9px 16px;line-height:1.2;opacity:1;isolation:isolate}
 html.skin-nuvole .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 140 30 30 fill / 6px 34px 6px 6px stretch}
 html.skin-nuvole h1{color:#2b2a5a!important;font-family:'Marcellus SC','Marcellus',Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.8),0 0 18px rgba(255,255,255,.7)}
 html.skin-nuvole :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#3f3c58!important}

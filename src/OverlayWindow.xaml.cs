@@ -168,6 +168,29 @@ public partial class OverlayWindow : Window
         RunShow($"window.fanfara.show({json})", moved);
     }
 
+    /// <summary>0.13 Hunter: a pinned achievement with the bell on reached 25 / 50 / 75 % (bottom-right card, also in game).</summary>
+    public void ShowProg(string name, string game, double value, double max, int step, Config config)
+    {
+        if (!_ready) return;
+        bool moved = PlaceOn(TargetMonitor());
+        ForceTopmost();
+        PulseKeepTop(6500);
+        LogShown("avanzamento " + step + "% " + name);
+        var json = JsonSerializer.Serialize(new { kind = "prog", name, game, v = value, max, step, sound = config.FriendSound, volume = config.Volume });
+        RunShow($"window.fanfara.show({json})", moved);
+    }
+
+    /// <summary>0.13: «+1» on a manual counter (small pill, 1.6 s, no sound).</summary>
+    public void ShowTick(string name, double value, double max, Config config)
+    {
+        if (!_ready) return;
+        bool moved = PlaceOn(TargetMonitor());
+        ForceTopmost();
+        PulseKeepTop(2500);
+        var json = JsonSerializer.Serialize(new { kind = "tick", name, v = value, max });
+        RunShow($"window.fanfara.show({json})", moved);
+    }
+
     /// <summary>Run the show script; after a move to another screen, give the page a moment to take the new size.</summary>
     private async void RunShow(string script, bool moved)
     {

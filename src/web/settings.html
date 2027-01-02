@@ -49,6 +49,10 @@
   .stabs button.on svg{color:var(--accent)}
   #app:not([data-tab="n"]) .colL{display:none}
   #app:not([data-tab="n"]) .pane{grid-template-columns:minmax(0,820px)}
+  /* 1/1/2027: every page is centred on wide screens */
+  .pane{justify-content:center}
+  body.view-set .stabs{margin-left:auto; margin-right:auto}
+  body:is(.view-fan,.view-sup,.view-tem) .vhead, body:is(.view-fan,.view-sup,.view-tem) .pane{width:100%; margin-left:auto; margin-right:auto}
   #app[data-tab="n"] .colR [data-t]:not([data-t="n"]),#app[data-tab="a"] .colR [data-t]:not([data-t="a"]),#app[data-tab="f"] .colR [data-t]:not([data-t="f"]),#app[data-tab="p"] .colR [data-t]:not([data-t="p"]),#app[data-tab="t"] .colR [data-t]:not([data-t="t"]){display:none}
   #app:not([data-tab="n"]) #btnTest{display:none}
   /* 0.10.1: «Fanfare», «Super Fanfara» and «Temi» are pages of their own (settings.html?view=…); «Impostazioni» keeps Generale · Giochi · Amici e privacy */
@@ -67,7 +71,7 @@
 
   /* Fanfare: categories · big style cards · the preview and its options */
   body.view-fan #app[data-tab="n"] .pane{grid-template-columns:230px minmax(0,1fr) minmax(360px,440px); gap:24px}
-  body.view-fan #app .styles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); grid-auto-rows:auto; gap:16px}   /* #app: beats the old #app[data-tab="n"] .styles{grid-auto-rows:162px} */
+  body.view-fan #app .styles{grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); grid-auto-rows:auto; gap:16px}   /* 1/1/2027: 220 (was 260) so themes with a wide menu keep 2 columns · #app: beats the old #app[data-tab="n"] .styles{grid-auto-rows:162px} */
   body.view-fan .st{padding:8px 8px 10px; gap:8px}
   body.view-fan .st .well{flex:none; aspect-ratio:16/9}
   body.view-fan .st .lb b{font-size:calc(15px*var(--fs,1))}

@@ -38,11 +38,14 @@ configurare.
 - [Privacy: cosa resta sul tuo PC e cosa va online](#-privacy-cosa-resta-sul-tuo-pc-e-cosa-va-online)
 - [Problemi comuni](#-problemi-comuni)
 - [Per sviluppatori](#%EF%B8%8F-per-sviluppatori)
+- [Fatta con l'IA](#-fatta-con-lia)
 - [Licenza](#licenza)
 
 ---
 
 ## 🆕 Novità
+
+**0.13.0** — **📌 obiettivi fissati e contatori** in Hunter: fino a 5 fissati in cima, una barra con i contatori di Steam («23 / 100») che sale mentre giochi, una 🔔 che ti avvisa al 25, 50 e 75%, e contatori manuali tutti tuoi (con Ctrl+F2 per contare mentre giochi), più un avviso in Attività quando qualcuno scrive un consiglio nuovo su un obiettivo che hai fissato. Chi scrive consigli utili si guadagna il distintivo 🧭 Guida (10 / 50 / 200 👍 «Utile»), e la home di Hunter mostra i 5 migliori consiglieri e la sezione Community: più giocati della settimana, più attivi (consigli e messaggi), i più tosti e i giochi che hai ma non hai mai aperto. Con «Mostra a cosa sto giocando» acceso (spento all'inizio), chi può vedere il tuo profilo vede a cosa stai giocando, in Hunter e nel profilo. Le etichette ora mostrano quanti hanno votato e la % di «Sì», e un consiglio può essere tutto spoiler. Nel profilo una **copertina animata** mostra il tuo **grado di cacciatore** (da 🔥 Recluta a ✦ Leggenda, con il livello della Collezione). **Classifica nuova**: palco dei primi tre, duello con il rivale e **leghe** della stagione (da 🥉 Bronzo a ✦ Mitica con 30 giochi al 100%, con distintivo a fine stagione). **Progressi rinnovati**: i tuoi 📌 fissati in cima, giochi quasi finiti con le etichette di Hunter, «🎯 Cosa mi conviene» e statistiche animate. Tutte le pagine controllate nei 14 temi.
 
 **0.12.0** — **✨ Chiedi all'IA** in Hunter (Gemini di Google cerca sul web e spiega come si sblocca un obiettivo, nella tua lingua, salvato per tutti), **etichette** su ogni obiettivo (mancabile, online, co-op, lungo e una difficoltà da 1 a 5, proposte da un controllo dell'IA per gioco e confermate dai voti dei giocatori), un avviso quando avvii un gioco con **obiettivi mancabili**, un profilo più ordinato, e ogni pulsante ora si riconosce.
 
@@ -223,6 +226,11 @@ Una **barra di navigazione** in alto in ogni schermata ti porta ovunque con un c
 - Nella barra ci sono **Attività** (con il numero rosso dei nuovi follower e mi piace) e **Profilo**.
 - **Come stai andando**: gli ultimi sblocchi con le icone vere, la posizione nelle classifiche Mondo e
   Amici, i giochi più vicini al 100% e gli ultimi 7 giorni. Ogni riquadro apre la sua sezione.
+- **📈 Progressi**: i giochi quasi finiti come card con copertina e anello, con le **etichette di Hunter** sugli
+  obiettivi mancanti (tocca un obiettivo per aprirlo in Hunter) e il filtro «Senza mancabili». **🎯 Cosa mi
+  conviene** li mette dal più facile e, sulla pista delle leghe, ti mostra chi superi e dove arrivi se li finisci.
+  In cima ci sono i tuoi **📌 fissati** (gli stessi di Hunter, fino a 5 per gioco) con contatore, campanella e − / ＋.
+  Le **Statistiche** si animano: calendario, mesi, orologio delle ore, rarità, tre record e il tuo obiettivo più raro.
 - **🔔 La campanella** raccoglie i 100% degli amici, i tuoi, le nuove versioni e le novità; clicchi e
   vai al punto giusto.
 - **Aggiornamenti con un clic**: quando esce una nuova versione te lo dicono un grande riquadro in cima
@@ -275,9 +283,12 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   profilo. Ogni Fanfara calcola il proprio punteggio sul tuo PC.
 - **🏅 Stagioni** (dal 1° gennaio 2027): due all'anno, gennaio–giugno e luglio–dicembre. Contano solo i
   giochi completati al 100% durante la stagione, con almeno 10 obiettivi, e il servizio di Fanfara controlla
-  ognuno direttamente su Steam. In cima alla pagina: il podio della stagione, la tua posizione con ▲▼
-  rispetto alla settimana scorsa, il tuo «rivale» (quanti giochi ti mancano per superare chi ti sta
-  davanti) e i premi. La classifica Mondiale passa da «Questa stagione» a «Di sempre»; la pagina si
+  ognuno direttamente su Steam. In cima alla pagina: il **palco** animato con i primi tre e il **duello**
+  con il tuo rivale (quanti giochi ti mancano per superare chi ti sta davanti; se sei primo, chi ti
+  insegue). Sotto, tre schede: **Leghe** (Bronzo 0–2, Argento 3–6, Oro 7–11, Platino 12–17, Diamante
+  18–29, Mitica da 30 giochi al 100%: la lega in cui finisci la stagione resta nel profilo come
+  distintivo), **Mondiale** e **Amici** (chi segui e i tuoi amici di Steam in gara, con le notizie
+  della settimana). La classifica Mondiale passa da «Questa stagione» a «Di sempre»; la pagina si
   aggiorna da sola ogni minuto. I primi tre vincono una **medaglia d'oro, d'argento o di bronzo** che resta
   accanto al nome e intorno all'avatar; l'**Albo d'oro** conserva tutti i podi passati. I 100% sospetti
   (quasi tutto sbloccato negli stessi minuti, o pochissimi minuti di gioco) non contano, e chi viene
@@ -312,6 +323,10 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
   («Più facili», solo i mancabili…). Le prime etichette arrivano da un controllo dell'IA per gioco (Gemini + ricerca
   Google, tratteggiate con ✨) e i giocatori le confermano votando Sì/No; la difficoltà la vota chi l'ha sbloccato.
   Quando avvii un gioco con obiettivi mancabili ancora da fare, un piccolo avviso te lo dice (una volta per gioco).
+- **📌 Fissati e contatori**: fissa fino a 5 obiettivi in cima; dove Steam tiene il conto («23 / 100») una barra sale
+  mentre giochi (letta dai file di Steam sul tuo PC), e la 🔔 ti avvisa sopra il gioco al 25, 50 e 75%. Dove Steam
+  non conta, aggiungi un contatore tuo (traguardo proposto dalla descrizione) e conta con − / +1 o con **Ctrl+F2**
+  mentre giochi.
 - **🤝 Cerco gruppo** per gli obiettivi online: adesso oppure un giorno e un'ora fino a 14 giorni avanti, quante
   persone servono; chi risponde «Ci sto» ti arriva in Attività.
 - **Ctrl+F1 sopra il gioco**: un pannello sul lato del gioco con gli obiettivi del gioco in corso e i loro consigli,
@@ -329,6 +344,9 @@ gemme, l'icona vera sull'immagine del gioco ed effetti che crescono con la rarit
 - **Pagina del profilo**: follower e seguiti, posizione nel mondo, mi piace ricevuti, statistiche,
   una **vetrina** (fino a 4 giochi al 100% o obiettivi qualsiasi che scegli tu), sblocchi recenti,
   anteprima della collezione e badge.
+- **Grado di cacciatore**: in alto nel profilo una **copertina animata** mostra il tuo grado, in base al
+  livello della Collezione: Recluta, Esploratore, Cacciatore, Veterano, Maestro, Campione, Eroe e
+  Leggenda (dal livello 100). Sale da solo; con «Sfondo animato» spento resta ferma.
 - **Segui, mi piace e Attività**: segui qualunque profilo non privato (cerca «Nome#1234»), metti mi
   piace ai suoi sblocchi (niente commenti scritti), guarda sblocchi, 100% e traguardi di chi segui.
 - **Privacy**: Pubblico, Solo amici o Privato; interruttori per collezione, statistiche, attività e
@@ -463,6 +481,14 @@ sola lettura, tramite il proxy in [`proxy/`](proxy/README.md).
 
 > ℹ️ Progetto amatoriale, non affiliato né approvato da Valve, Steam o dalle case produttrici. Tutti i
 > marchi appartengono ai rispettivi proprietari.
+
+## 🤖 Fatta con l'IA
+
+Per essere chiari: Fanfara la crea una persona sola (Giacomo, [Infinity Jack](https://infinityjack.com)) nel tempo libero, **insieme a un'intelligenza artificiale**.
+
+- **Il codice** lo scrive **Claude** (Anthropic) seguendo le idee, le prove e le decisioni di Giacomo. Giacomo non è un programmatore: progetta, prova ogni versione e sceglie cosa entra.
+- **Le cinematiche 3D e alcune immagini** sono fatte con strumenti di IA.
+- **In Hunter**, «Chiedi all'IA», le etichette proposte e l'avviso dei mancabili usano **Gemini** (Google) con la Ricerca Google. Queste risposte sono sempre segnate come «Risposta dell'IA», possono sbagliare e i giocatori possono votarle e correggerle.
 
 ## Licenza
 MIT — vedi [`LICENSE`](LICENSE). Libero da usare, modificare e condividere.

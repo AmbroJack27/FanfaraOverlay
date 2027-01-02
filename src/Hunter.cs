@@ -33,8 +33,12 @@ public static class Hunter
     public static void OpenSource(string? url)
     {
         if (string.IsNullOrEmpty(url) || url.Length > 2000) return;
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps
-            || !string.Equals(u.Host, "vertexaisearch.cloud.google.com", StringComparison.OrdinalIgnoreCase)) return;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps) return;
+        bool google = string.Equals(u.Host, "vertexaisearch.cloud.google.com", StringComparison.OrdinalIgnoreCase);
+        // 1/1/2027: a Community game you don't own opens its Steam store page (only /app/<number>/)
+        bool store = string.Equals(u.Host, "store.steampowered.com", StringComparison.OrdinalIgnoreCase)
+            && System.Text.RegularExpressions.Regex.IsMatch(u.AbsolutePath, @"^/app/\d{1,9}/?$");
+        if (!google && !store) return;
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = u.AbsoluteUri, UseShellExecute = true }); }
         catch { }
     }
@@ -95,12 +99,28 @@ public static class Hunter
         where = c.HunterWhere ?? "over",
         opacity = c.HunterOpacity,
         missWarn = c.HunterMissWarn,
+        tkey = c.HunterTickKey ?? "",
         taken = HotkeyTaken,
         screens = System.Windows.Forms.Screen.AllScreens.Length
     });
 
     // ---------------- the global shortcut ----------------
     public static event Action? Pressed;
+    /// <summary>0.13: the «+1» shortcut (default Ctrl+F2) for the manual counters.</summary>
+    public static event Action? TickPressed;
+    private const int HOTKEY_TICK = 0xF1F2;
+    public static bool ApplyTick(string? text)
+    {
+        try
+        {
+            if (_src == null) Apply(null);   // creates the hidden window (and leaves the panel shortcut as it was: re-applied right after by the app)
+            if (_src == null) return false;
+            UnregisterHotKey(_src.Handle, HOTKEY_TICK);
+            if (string.IsNullOrWhiteSpace(text) || !Parse(text, out var mods, out var vk)) return false;
+            return RegisterHotKey(_src.Handle, HOTKEY_TICK, mods | MOD_NOREPEAT, vk);
+        }
+        catch { return false; }
+    }
     public static bool HotkeyTaken { get; private set; }
     private static HwndSource? _src;
     private const int HOTKEY_ID = 0xF1F1, WM_HOTKEY = 0x0312;
@@ -144,6 +164,7 @@ public static class Hunter
                 _src.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
                 {
                     if (msg == WM_HOTKEY && w.ToInt32() == HOTKEY_ID) { handled = true; try { Pressed?.Invoke(); } catch { } }
+                    else if (msg == WM_HOTKEY && w.ToInt32() == HOTKEY_TICK) { handled = true; try { TickPressed?.Invoke(); } catch { } }
                     return IntPtr.Zero;
                 });
             }

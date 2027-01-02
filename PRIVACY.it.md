@@ -18,7 +18,10 @@ In `%AppData%\Fanfara` e accanto all'app:
 - la cronologia degli obiettivi e la collezione (`history.json`, `games.json`);
 - le impostazioni (`config.json`), le notifiche della campanella (`notifications.json`, `friends-perf.json`);
 - se hai un profilo: il token di accesso, **cifrato da Windows** solo per il tuo utente (`account.dat`),
-  una copia del tuo profilo pubblico (`account.json`) e lo stato del backup (`backup-state.json`).
+  una copia del tuo profilo pubblico (`account.json`) e lo stato del backup (`backup-state.json`);
+- **contatori di Hunter** (0.13): Fanfara *legge* i file delle statistiche di Steam sul tuo PC (`Steam\appcache\stats`)
+  per mostrarti a che punto sei in un obiettivo; non li modifica mai e non manda niente. Gli obiettivi fissati, le
+  campanelle e i contatori manuali restano in `config.json`.
 
 ## Cosa va online, e perché
 La parte online di Fanfara è un piccolo servizio su **Cloudflare** (Workers e un database D1). Tiene
@@ -36,6 +39,9 @@ segreta la chiave della Steam Web API, così tu non ne hai mai bisogno.
 | **Hunter** (0.11): i tuoi consigli, messaggi, richieste «Cerco gruppo», voti, «Ci sto» e segnalazioni, con il gioco e l'obiettivo; se hai il gioco e quali suoi obiettivi hai sbloccato (letto da Steam, tenuto circa 6 ore) | Se usi Hunter | Consigli e discussioni, controllare chi può scrivere, moderazione | Consigli e messaggi: tutti i profili Fanfara; voti, segnalazioni e quello che dice Steam: nessuno (le segnalazioni: i moderatori) |
 | **Hunter, «✨ Chiedi all'IA»** (0.12): le risposte dell'IA per ogni obiettivo e lingua (testo, fonti, data), i tuoi 👍/👎 e le tue segnalazioni, quante domande nuove fai al giorno | Solo quando tocchi «Chiedi all'IA» | Mostrare la risposta a tutti senza richiederla ogni volta, rifare le risposte sbagliate, limitare l'uso | Le risposte: tutti i profili Fanfara; voti, segnalazioni e contatori: nessuno |
 | **Hunter, etichette** (0.12): le etichette proposte dall'IA per ogni gioco, i tuoi voti Sì/No sulle etichette e i tuoi voti di difficoltà | Quando apri un gioco in Hunter (il controllo dell'IA, una volta per gioco) e quando voti | Mostrare etichette, filtri e l'avviso degli obiettivi mancabili | Etichette e totali: tutti i profili Fanfara; i tuoi voti: nessuno |
+| **In gioco ora** (0.13, **spento** finché non accendi «Mostra a cosa sto giocando» in Privacy e account): numero e nome del gioco a cui stai giocando e da quando. Mandato ogni 3 minuti solo mentre un gioco è aperto; tolto quando lo chiudi o spegni l'interruttore; nessuno storico | Mentre giochi, solo con l'interruttore acceso | Mostrare «In gioco ora» in Hunter e «Sta giocando a …» nel profilo a chi può vedere il tuo profilo (pubblico o amici); mai con il profilo privato né a chi è bloccato | Nessuno |
+| **Hunter, Community** (0.13): le liste sono totali anonimi della settimana (quanti giocatori, sblocchi, messaggi), mai chi. Per «Ce l'hai e non l'hai mai aperto» l'app manda i numeri dei tuoi giochi mai giocati solo per contarne i consigli; non vengono salvati | Quando apri Hunter | Mostrare le liste | Nessuno |
+| **Hunter, obiettivi fissati** (0.13): quali obiettivi hai fissato (gioco, obiettivo e il suo nome nella tua lingua) | Quando fissi o togli un obiettivo in Hunter | Avvisarti in Attività quando qualcuno ci scrive un consiglio nuovo | Nessuno |
 | Sessioni di accesso: un'impronta SHA-256 del token, date | Con il profilo | Riconoscere la tua app | Nessuno |
 | **Feedback**, post nella **bacheca** e **segnalazioni** | Solo quando li invii | Migliorare Fanfara, la bacheca su Discord, la moderazione | Chi gestisce Fanfara (su Discord); per il feedback lo SteamID solo come codice anonimo |
 

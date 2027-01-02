@@ -112,7 +112,8 @@ are in the secret `ANTICHEAT`, not in the code.
 
 | Endpoint | What it does |
 |---|---|
-| `GET /s/season[?id=]` (signed in) | The season, players, top 50 with medals, my place and weekly change, my rival and how many games I need |
+| `GET /s/season[?id=]` (signed in) | The season, players, top 50 with medals, collector level (`lvl`, if the collection is visible) and weekly move (`mv`), my place and weekly change, my rival and how many games I need, the player chasing me when I lead (`chaser`), friends in the race (`friends`: people I follow and Steam friends, no blocked ones) and the news of the week (`news`: biggest climb, latest 100%, leader) |
+| `GET /s/h/lbls?apps=1.2.3` (signed in) | 0.13 «Progressi»: Hunter labels (`lbl`: ⚠️ `mis`, 🌐 `onl`, 👥 `coop`, ⏳ `lng` → `ok` confirmed by 3 players or `ai` proposed) and difficulty (`dif`: average and votes, from 3 votes) of up to 30 games at once; no new AI checks |
 | `GET /s/hof` (signed in) | Closed seasons with their podium, and my medals |
 | `GET /admin/flags`, `GET /admin/podium?season=`, `POST /admin/cheat`, `POST /admin/game` | Header `x-admin-key` = the secret `ADMIN_KEY`: suspected accounts, the top 10 to check before the medals, set or remove the donkey, let a set-aside game count |
 
@@ -137,6 +138,10 @@ Gemini receives only the English game and achievement name from Steam, never pla
 | `GET /s/h/ach` | Now also `lbl` {k: {mis: {y, n, my, ai, st}…}, dif: {avg, n, my}} for «Com'è questo obiettivo?» |
 | `POST /s/h/lbl` {appid, api, k, v} | Yes 1 / No -1 / 0 on a label (anyone signed in). A label shows after 3 Yes and more Yes than No; an AI one shows dashed until then and goes away with 3 No (more No than Yes) |
 | `POST /s/h/dif` {appid, api, v} | Difficulty 1–5 (0 = remove), only if the player unlocked it (checked on Steam). Shown after 3 votes |
+| `POST /s/h/pins` {appid, game, items:[{api, name}]} | 0.13: the player's pinned achievements of one game (whole list, up to 5; table `h_pins`). A **new** tip (not an edit) on a pinned achievement creates an `h_tip` note for whoever pinned it (not the author, not who blocked them), ref {appid, api, name, game} |
+| `GET /s/h/guides` | 0.13 «Guida»: top 5 tip writers by 👍 received on visible tips (positive part only; list remembered 10 min) and the viewer's rank. The profile gets `guide` and tip authors get `who.guide` |
+| `GET /s/h/community?shelf=` | 0.13 Community: weekly anonymous totals, remembered 10 min: `play` (events `ach` in 7 days by appid: hunters, unlocks, `now` = unlocks in the last 45 min), `talk` (tips + messages in 7 days), `hard` (lowest average completion from `h_own`, ≥2 players, totals from the Steam schema), `tips` = tip counts for the appids in `shelf` (not saved) |
+| `POST /s/live` {appid, game} | 0.13 «In gioco ora»: heartbeat every 3 min while playing, only if `show.live` (off by default); appid 0 or switch off = row deleted. Table `h_live` (one row per account, fresh for 330 s, no history). Visible in `/s/h/community` (`live`), `/s/h/game` (`live`, `liveN` without you) and the profile (`playing`) to whoever sees the full profile (public / friends), never private or blocked |
 | `GET /s/h/miss?appid=` | For the app at game start: `total` missable achievements known and `left` (the ones this player still has to do). Runs the game check first if it is due |
 
 The game check sends the list in pieces of 40 achievements, all at the same time (one long call made Gemini think
@@ -184,3 +189,5 @@ checks the top 10 again with Steam and gives gold, silver and bronze.
 - La collezione di un giocatore si legge **solo se siete amici su Steam**; spegnendo la condivisione
   viene cancellata. La classifica Mondiale mostra solo chi entra.
 - Le notifiche dal vivo sono tutte locali: funzionano anche se il servizio è spento.
+
+**0.13 leagues:** when a season closes every player on the board gets a row in `leagues (account, season, league, score)` — league 0 Bronze (0–2 games at 100%), 1 Silver (3–6), 2 Gold (7–11), 3 Platinum (12–17), 4 Diamond (18–29), 5 Mythic (30+). `GET /s/profile` returns them as `leagues` (badges); deleting the account deletes them.

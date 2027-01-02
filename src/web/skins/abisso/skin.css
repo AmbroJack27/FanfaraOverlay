@@ -35,7 +35,7 @@ html.skin-abisso .card.link.in:hover{box-shadow:0 0 0 1px rgba(95,224,212,.35),0
 html.skin-abisso .ct{padding:0 10px}
 html.skin-abisso .ct h3{font-family:'Philosopher','Cinzel',Georgia,serif;color:#f6e3c0;letter-spacing:.14em}
 html.skin-abisso .ct svg{color:#7de8dc}
-html.skin-abisso .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#ffffff!important;font-family:'Philosopher','Cinzel',Georgia,serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
+html.skin-abisso .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#ffffff!important;font-family:'Philosopher','Cinzel',Georgia,serif;letter-spacing:.14em;padding:9px 40px 9px 16px;line-height:1.2;opacity:1;isolation:isolate}
 html.skin-abisso .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 30 150 30 30 fill / 6px 36px 6px 6px stretch}
 html.skin-abisso h1{color:#f6e3c0!important;font-family:'Philosopher','Cinzel',Georgia,serif;text-shadow:0 0 22px rgba(95,224,212,.35),0 2px 0 rgba(0,0,0,.6)}
 html.skin-abisso :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#b5d6dc!important}

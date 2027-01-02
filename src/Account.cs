@@ -95,6 +95,8 @@ public sealed class Account
     /// </summary>
     /// <summary>0.9.1: raised after a successful sign-in (the app then sends the recent unlocks to the Activity).</summary>
     public static event Action? SignedInNow;
+    /// <summary>0.13: the profile settings were saved (e.g. «Mostra a cosa sto giocando» switched on or off).</summary>
+    public static event Action? ProfileSaved;
 
     public async Task<string> LoginAsync()
     {
@@ -168,7 +170,7 @@ public sealed class Account
             if ((int)resp.StatusCode == 401) { ForgetLocal(); return Err("auth"); }
             var raw = await resp.Content.ReadAsStringAsync();
             using var d = JsonDocument.Parse(raw);
-            if (d.RootElement.TryGetProperty("account", out var a)) SaveInfo(a.GetRawText());
+            if (d.RootElement.TryGetProperty("account", out var a)) { SaveInfo(a.GetRawText()); try { ProfileSaved?.Invoke(); } catch { } }
             return raw;
         }
         catch { return Err("network"); }

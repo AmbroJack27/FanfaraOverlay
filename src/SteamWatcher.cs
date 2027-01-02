@@ -49,7 +49,7 @@ public class SteamWatcher
 
     public SteamWatcher(Config config) { _config = config; _pollMs = config.PollMs > 0 ? config.PollMs : 1000; }
 
-    private static void Log(string msg)
+    internal static void Log(string msg)
     {
         try { File.AppendAllText(LogPath, $"{DateTime.Now:HH:mm:ss}  {msg}{Environment.NewLine}"); } catch { }
     }

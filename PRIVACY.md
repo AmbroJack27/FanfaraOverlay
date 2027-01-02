@@ -18,7 +18,10 @@ In `%AppData%\Fanfara` and next to the app:
 - your achievement history and collection (`history.json`, `games.json`);
 - your settings (`config.json`), the bell's notifications (`notifications.json`, `friends-perf.json`);
 - if you have a profile: the sign-in token, **encrypted by Windows** for your user only (`account.dat`),
-  a copy of your public profile (`account.json`) and the backup state (`backup-state.json`).
+  a copy of your public profile (`account.json`) and the backup state (`backup-state.json`);
+- **Hunter counters** (0.13): Fanfara *reads* Steam's own statistics files on your PC (`Steam\appcache\stats`) to show
+  how far you are in an achievement; it never changes them and sends nothing. Your pinned achievements, bells and
+  manual counters are kept in `config.json`.
 
 ## What goes online, and why
 Fanfara's online part is a small service on **Cloudflare** (Workers and a D1 database). It keeps the
@@ -36,6 +39,9 @@ Steam Web API key secret, so you never need one.
 | **Hunter** (0.11): your tips, messages, «Looking for group» requests, votes, «Count me in» and reports, with the game and achievement; whether you own the game and which of its achievements you unlocked (read from Steam, kept about 6 hours) | If you use Hunter | Tips and discussions, checking who may write, moderation | Tips and messages: everyone with a Fanfara profile; votes, reports and what Steam says: nobody (reports: the moderators) |
 | **Hunter, «✨ Ask the AI»** (0.12): the AI answers for each achievement and language (text, sources, date), your 👍/👎 and your reports, how many new questions you ask per day | Only when you tap «Ask the AI» | Show the answer to everyone without asking again each time, redo wrong answers, limit use | Answers: every Fanfara profile; votes, reports and counters: no one |
 | **Hunter, labels** (0.12): the labels proposed by the AI for each game, your Yes/No votes on each label and your difficulty votes | When you open a game in Hunter (the AI check, once per game) and when you vote | Show labels, filters and the warning about missable achievements | Labels and totals: every Fanfara profile; your votes: no one |
+| **Playing now** (0.13, **off** until you turn on «Show what I'm playing» in Privacy and account): the number and name of the game you are playing and since when. Sent every 3 minutes only while a game is running; removed when you close it or turn the switch off; no history | While you play, only with the switch on | Show «Playing now» in Hunter and «Playing …» on your profile to people who can see your profile (public, or friends); never with a private profile or to blocked people | Nobody |
+| **Hunter, Community** (0.13): the lists are anonymous weekly totals (how many players, unlocks, messages), never who. For «You own it and never opened it» the app sends the ids of your never-played games only to count their tips; they are not saved | When you open Hunter | Show the lists | Nobody |
+| **Hunter, pinned achievements** (0.13): which achievements you pinned (game, achievement and its name in your language) | When you pin or unpin in Hunter | Tell you in Activity when someone writes a new tip there | Nobody |
 | Sign-in sessions: a SHA-256 fingerprint of the token, dates | With a profile | To recognise your app | Nobody |
 | **Feedback**, **showcase** posts and **reports** | Only when you send them | To improve Fanfara, the Discord showcase, moderation | The Fanfara team (on Discord); your SteamID only as an anonymous hash for feedback |
 

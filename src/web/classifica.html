@@ -147,6 +147,8 @@
   .sea{ display:flex; align-items:center; gap:8px; flex-wrap:wrap }
   .chip{ display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font:700 calc(12.5px*var(--fs,1)) var(--display); color:var(--muted) }
   .chip b{ color:var(--fg) } .chip.hot{ color:#1b1405; background:linear-gradient(145deg,#ffe58a,#F5C242); border-color:transparent }
+  /* 0.13: with a full theme the chip gets the theme's dark frame: the season name goes gold instead of dark (it was unreadable) */
+  html[class*="skin-"] .chip.hot{ color:var(--acc,#f5c242) !important; font-weight:800 }
   .sbar{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; width:100% }
   .sbar i{ display:block; height:7px; border-radius:4px; background:color-mix(in srgb,var(--fg) 12%,transparent) }
   .sbar i.done{ background:linear-gradient(90deg,#c8912a,#F5C242) }
@@ -184,9 +186,9 @@
   .mecard.warn{ border-color:color-mix(in srgb,#ff6b8b 50%,var(--line)) }
   .rival{ padding:12px 16px; border-radius:14px; border:1px dashed color-mix(in srgb,#ff6b8b 55%,var(--line)); background:color-mix(in srgb,#ff6b8b 8%,transparent); font:600 calc(14px*var(--fs,1)) var(--body) }
   .rival b{ color:#e0486a } :root[data-theme="dark"] .rival b{ color:#ff6b8b } .rival.lead{ border-color:color-mix(in srgb,#F5C242 55%,var(--line)); background:color-mix(in srgb,#F5C242 10%,transparent) }
-  .prizes{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
-  .prz{ padding:10px 11px; border-radius:13px; background:var(--panel-2); border:1px solid var(--line); font:600 calc(12px*var(--fs,1))/1.4 var(--body); color:var(--muted) }
-  .prz b{ display:flex; align-items:center; gap:7px; font:800 calc(13.5px*var(--fs,1)) var(--display); color:var(--fg); margin-bottom:3px } .prz b img{ width:26px; height:26px }
+  .prizes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }   /* 1/1/2027: the third prize no longer sticks out of the card with wide theme fonts */
+  .prz{ min-width:0; overflow-wrap:anywhere; padding:10px 11px; border-radius:13px; background:var(--panel-2); border:1px solid var(--line); font:600 calc(12px*var(--fs,1))/1.4 var(--body); color:var(--muted) }
+  .prz b{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; font:800 calc(12.5px*var(--fs,1)) var(--display); letter-spacing:0; overflow-wrap:normal; color:var(--fg); margin-bottom:3px } .prz b img{ width:26px; height:26px; flex:none }
   .chk{ font:600 calc(12px*var(--fs,1)) var(--body); color:var(--faint) }
   .segw{ padding:12px 16px 0 } .seg{ display:inline-flex; padding:3px; border-radius:11px; background:var(--panel-2); border:1px solid var(--line) }
   .seg button{ cursor:pointer; border:0; background:none; color:var(--muted); font:700 calc(12.5px*var(--fs,1)) var(--display); padding:7px 12px; border-radius:8px }
@@ -204,6 +206,83 @@
   @media (max-width:1100px){ .race{ grid-template-columns:1fr } }
   @media (max-width:640px){ .prizes{ grid-template-columns:1fr } .sea2{ min-width:0; width:100% } }
   @media (prefers-reduced-motion:reduce){ .pd *{ animation:none!important } }
+  /* ================= 0.13: new Leaderboard (stage, duel, tabs: leagues · world · friends; the climb tab was removed) ================= */
+  .race.stage2{ display:block; padding:22px 24px 0; min-height:330px }
+  .race.stage2 .shead{ display:flex; align-items:flex-start; gap:14px; position:relative; z-index:2 } .race.stage2 .shead .sp{ flex:1 }
+  .race.stage2 .podium{ position:relative; z-index:2; max-width:640px; margin:26px auto 0; gap:18px }
+  .race.stage2 .pd .sav{ width:84px; height:84px; border-radius:22px } .race.stage2 .pd.p1 .sav{ width:108px; height:108px; border-radius:28px }
+  .race.stage2 .pd .step{ border-radius:14px 14px 0 0 }
+  .race.stage2 .podnote{ position:relative; z-index:2; text-align:center; padding:0 0 14px; color:var(--muted) }
+  .beam2{ position:absolute; top:-60px; width:200px; height:460px; z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(255,240,200,.30),rgba(255,240,200,0)); clip-path:polygon(44% 0,56% 0,100% 100%,0 100%); transform-origin:50% 0; filter:blur(2px) }
+  :root:not([data-theme="dark"]) .beam2{ background:linear-gradient(180deg,rgba(255,200,80,.28),rgba(255,200,80,0)) }
+  .beam2.b1{ left:14%; --a0:6deg; --a1:22deg } .beam2.b2{ left:calc(50% - 100px); --a0:-9deg; --a1:9deg } .beam2.b3{ right:14%; --a0:-6deg; --a1:-22deg }
+  .cf2{ position:absolute; top:0; z-index:3; width:9px; height:5px; border-radius:1px; opacity:0; pointer-events:none }
+  html.lbanim .beam2{ animation:lbSwing 7s ease-in-out infinite } html.lbanim .beam2.b2{ animation-duration:9s } html.lbanim .beam2.b3{ animation-duration:8s }
+  html.lbanim .race.stage2:not(.still) .cf2{ animation:lbConf 3.4s linear infinite }
+  @keyframes lbSwing{ 0%,100%{ transform:rotate(var(--a0)) } 50%{ transform:rotate(var(--a1)) } }
+  @keyframes lbConf{ 0%{ transform:translate(0,-30px) rotate(0); opacity:0 } 10%{ opacity:1 } 100%{ transform:translate(var(--dx),330px) rotate(var(--r)); opacity:.85 } }
+  /* duel: you against the player just ahead of you */
+  .duel2{ position:relative; margin:0 0 18px; padding:20px 22px; border-radius:20px; overflow:hidden; border:1px solid color-mix(in srgb,#F5C242 45%,var(--line));
+    background:linear-gradient(90deg,color-mix(in srgb,#F5C242 14%,var(--panel)),var(--panel) 42%,var(--panel) 58%,color-mix(in srgb,#ff6b8b 12%,var(--panel))) }
+  .duel2 .dg{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:14px }
+  .duel2 .side{ display:flex; align-items:center; gap:14px; min-width:0 } .duel2 .side.r{ flex-direction:row-reverse; text-align:right }
+  .duel2 .side .sav{ width:76px; height:76px; border-radius:20px; flex:none; box-shadow:0 0 0 3px #F5C242 } .duel2 .side.r .sav{ box-shadow:0 0 0 3px #ff8ba0 }
+  .duel2 .who2{ min-width:0 } .duel2 .who2 .k{ font:800 calc(11px*var(--fs,1)) var(--display); letter-spacing:.14em; text-transform:uppercase; color:#c78d12 } :root[data-theme="dark"] .duel2 .who2 .k{ color:#F5C242 } .duel2 .side.r .who2 .k{ color:#e0486a }
+  .duel2 .who2 b{ display:block; font:800 calc(19px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .duel2 .who2 .sub{ font:600 calc(12.5px*var(--fs,1)) var(--body); color:var(--muted) }
+  .duel2 .score{ font:800 calc(44px*var(--fs,1))/1 var(--display); font-variant-numeric:tabular-nums; margin-left:auto } .duel2 .side.r .score{ margin-left:0; margin-right:auto }
+  .duel2 .vs{ text-align:center; font:800 calc(22px*var(--fs,1)) var(--display); color:#c78d12 } :root[data-theme="dark"] .duel2 .vs{ color:#F5C242 } .duel2 .vs small{ display:block; font:600 calc(11px*var(--fs,1)) var(--body); color:var(--muted); letter-spacing:0 }
+  .duel2 .gapr{ display:flex; align-items:center; gap:14px; margin-top:14px; flex-wrap:wrap } .duel2 .gapr .txt{ font:600 calc(14px*var(--fs,1)) var(--body) } .duel2 .gapr .txt b{ color:var(--fg) }
+  .duel2 .gbar{ flex:1; min-width:160px; height:10px; border-radius:99px; background:color-mix(in srgb,var(--fg) 10%,transparent); overflow:hidden } .duel2 .gbar i{ display:block; height:100%; border-radius:99px }
+  .lbbar i, .duel2 .gbar i, .row .rbar b{ background:linear-gradient(90deg,#d9a13a,#f7d57a 40%,#fff3c4 50%,#f7d57a 60%,#d9a13a); background-size:600px 100% }
+  html.lbanim .lbbar i, html.lbanim .duel2 .gbar i, html.lbanim .row .rbar b{ animation:lbFill 1.3s cubic-bezier(.3,.8,.3,1) both .4s, lbShim 2.8s linear infinite 2s }
+  html.lbanim .still .lbbar i, html.lbanim .still .gbar i, html.lbanim .still .rbar b{ animation:lbShim 2.8s linear infinite }
+  @keyframes lbFill{ from{ width:0 } } @keyframes lbShim{ from{ background-position:-200px 0 } to{ background-position:400px 0 } }
+  html.lbanim .duel2:not(.still) .side{ animation:lbInL .7s cubic-bezier(.2,1.3,.4,1) both .1s } html.lbanim .duel2:not(.still) .side.r{ animation-name:lbInR }
+  html.lbanim .duel2:not(.still) .vs{ animation:lbVs .6s ease-out both .7s }
+  @keyframes lbInL{ from{ transform:translateX(-110px); opacity:0 } } @keyframes lbInR{ from{ transform:translateX(110px); opacity:0 } }
+  @keyframes lbVs{ 0%{ transform:scale(3); opacity:0 } 60%{ transform:scale(.9); opacity:1 } 100%{ transform:scale(1) } }
+  .duel2 .mecard{ background:transparent; border:0; padding:0 }
+  /* tabs */
+  .ltabs{ display:flex; gap:6px; padding:4px; margin:0 0 16px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line); width:max-content; max-width:100%; overflow-x:auto }
+  .ltabs button{ cursor:pointer; border:0; background:none; color:var(--muted); font:700 calc(13.5px*var(--fs,1)) var(--display); padding:9px 16px; border-radius:10px; white-space:nowrap }
+  .ltabs button.on{ background:var(--panel); color:var(--fg); box-shadow:0 2px 10px -4px rgba(0,0,0,.45), inset 0 -2px 0 #F5C242 }
+  .tpanel{ padding-bottom:36px } #tp-mondo .box{ max-width:none }
+  #tp-amici .boards{ grid-template-columns:minmax(0,1fr) }   /* friends in the race first, then Steam friends of all time: each gets the full width */
+  .lbcard{ position:relative; padding:20px 22px; border-radius:20px; background:var(--panel); border:1px solid var(--line); box-shadow:0 20px 50px -34px rgba(0,0,0,.6) }
+  .lbcard h3{ margin:0 0 2px; font:800 calc(18px*var(--fs,1)) var(--display) } .lbcard .k{ font:800 calc(11px*var(--fs,1)) var(--display); letter-spacing:.14em; text-transform:uppercase; color:#c78d12 } :root[data-theme="dark"] .lbcard .k{ color:#F5C242 }
+  .lbcard .s{ color:var(--muted); font-size:calc(13px*var(--fs,1)); margin:2px 0 0 }
+  .lbgrid{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:18px; margin-top:18px } @media (max-width:1100px){ .lbgrid{ grid-template-columns:1fr } }
+  .lbbar{ height:10px; border-radius:99px; background:color-mix(in srgb,var(--fg) 10%,transparent); overflow:hidden } .lbbar i{ display:block; height:100%; border-radius:99px }
+  /* leagues */
+  .lgs{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-top:14px } @media (max-width:820px){ .lgs{ grid-template-columns:repeat(3,minmax(0,1fr)) } }
+  .lg{ position:relative; border-radius:14px; padding:12px 8px 10px; text-align:center; min-width:0; border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--line)); background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,var(--panel)),var(--panel)) }
+  .lg .ic{ width:50px; height:50px; margin:0 auto 6px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background:linear-gradient(160deg,color-mix(in srgb,var(--c) 90%,#fff),color-mix(in srgb,var(--c) 60%,#000)); display:grid; place-items:center; font-size:calc(22px*var(--fs,1)) }
+  .lg b{ display:block; font:800 calc(13.5px*var(--fs,1)) var(--display); color:color-mix(in srgb,var(--c) 75%,var(--fg)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .lg small{ display:block; color:var(--muted); font-size:calc(11px*var(--fs,1)) }
+  .lg.cur{ overflow:hidden; box-shadow:0 0 0 2px var(--c),0 0 26px -6px var(--c) } .lg.lock{ opacity:.5 }
+  .lg .you{ position:absolute; top:6px; right:6px; font:800 calc(9.5px*var(--fs,1)) var(--display); background:var(--c); color:#111; padding:2px 7px; border-radius:99px }
+  html.lbanim .lg.cur::before{ content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%); transform:translateX(-120%); animation:lbSweep 3.2s ease-in-out infinite 1s }
+  @keyframes lbSweep{ 60%,100%{ transform:translateX(120%) } }
+  .promo{ display:flex; align-items:center; gap:16px; margin-top:16px; padding:14px 18px; border-radius:14px; border:1px solid color-mix(in srgb,#F5C242 45%,var(--line)); background:linear-gradient(90deg,color-mix(in srgb,#F5C242 12%,transparent),transparent) }
+  .promo .em{ font-size:calc(26px*var(--fs,1)); flex:none } .promo .mid{ flex:1; min-width:0 } .promo .mid .pt{ display:block; margin-bottom:6px; font:600 calc(14px*var(--fs,1)) var(--body) } .promo .mid .pt b{ color:var(--fg) }
+  .promo .nn{ text-align:right; flex:none } .promo .nn b{ display:block; font:800 calc(24px*var(--fs,1)) var(--display) } .promo .nn small{ color:var(--muted); font-size:calc(12px*var(--fs,1)) }
+  .near{ margin-left:8px; font:700 calc(10.5px*var(--fs,1)) var(--display); padding:2px 8px; border-radius:99px; color:#2f9e4f; background:color-mix(in srgb,#4ac46a 14%,transparent); border:1px solid color-mix(in srgb,#4ac46a 40%,transparent); vertical-align:2px }
+  .lgprize{ display:flex; align-items:center; gap:12px; padding:9px 4px; border-bottom:1px solid var(--line) } .lgprize:last-child{ border-bottom:0 } .lgprize .em{ width:30px; text-align:center; font-size:calc(20px*var(--fs,1)) } .lgprize b{ display:block; font:800 calc(14px*var(--fs,1)) var(--display) } .lgprize small{ color:var(--muted); font-size:calc(12px*var(--fs,1)) }
+  @keyframes lbBob{ 50%{ transform:translateY(-4px) } }
+  /* friends: news of the week */
+  .news{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:18px } @media (max-width:900px){ .news{ grid-template-columns:1fr } }
+  .nw{ padding:14px 16px; border-radius:16px; background:var(--panel); border:1px solid var(--line); min-width:0; cursor:pointer } .nw .k{ font:800 calc(10.5px*var(--fs,1)) var(--display); letter-spacing:.12em; text-transform:uppercase; color:#c78d12 } :root[data-theme="dark"] .nw .k{ color:#F5C242 }
+  .nw .v{ display:flex; align-items:center; gap:10px; margin-top:8px; min-width:0 } .nw .v .sav{ width:42px; height:42px; border-radius:12px; flex:none } .nw .v b{ display:block; font:800 calc(14.5px*var(--fs,1)) var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .nw .v small{ display:block; color:var(--muted); font-size:calc(12.5px*var(--fs,1)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .nw .v > div{ min-width:0 }
+  /* rows: rank of hunter, weekly move, progress bar */
+  .row .who .gt2, .near{ white-space:nowrap; display:inline-block }
+  .row .who .gt2{ margin-left:8px; font:700 calc(11px*var(--fs,1)) var(--display); color:var(--gc); border:1px solid color-mix(in srgb,var(--gc) 55%,transparent); border-radius:7px; padding:1px 7px; vertical-align:2px; background:color-mix(in srgb,var(--gc) 10%,transparent) }
+  .row .who:has(.rbar){ white-space:normal } .row .who .rbar{ display:block; height:6px; margin-top:7px; border-radius:99px; background:color-mix(in srgb,var(--fg) 10%,transparent); overflow:hidden; max-width:100% } .row .who .rbar b{ display:block; height:100%; border-radius:99px }
+  .row .mv2{ flex:0 0 auto; min-width:34px; text-align:right; font:800 calc(12.5px*var(--fs,1)) var(--display) } .row .mv2.up{ color:#2f9e4f } .row .mv2.dn{ color:#e0486a } .row .mv2.eq{ color:var(--faint) }
+  html.lbanim .row .mv2.up{ display:inline-block; animation:lbBob 1.4s ease-in-out infinite }
+  html.lbanim .tpanel:not(.still) .row{ animation:lbUp .45s ease-out both } html.lbanim .tpanel:not(.still) .row:nth-child(2){ animation-delay:.06s } html.lbanim .tpanel:not(.still) .row:nth-child(3){ animation-delay:.12s } html.lbanim .tpanel:not(.still) .row:nth-child(4){ animation-delay:.18s } html.lbanim .tpanel:not(.still) .row:nth-child(5){ animation-delay:.24s } html.lbanim .tpanel:not(.still) .row:nth-child(n+6){ animation-delay:.3s }
+  html.lbanim .tpanel:not(.still) .lg, html.lbanim .tpanel:not(.still) html.lbanim .tpanel:not(.still) .nw{ animation:lbUp .45s ease-out both }
+  @keyframes lbUp{ from{ transform:translateY(14px); opacity:0 } }
+  html.lbanim .row.you{ animation:lbGlow 2.4s ease-in-out infinite!important } @keyframes lbGlow{ 50%{ box-shadow:0 0 0 1px color-mix(in srgb,#F5C242 70%,transparent),0 0 24px -4px color-mix(in srgb,#F5C242 60%,transparent) } }
 </style></head>
 <body>
 <body>
@@ -224,8 +303,11 @@
     <a class="mine" id="mine" href="collection.html"><span class="n" id="mine-n">0</span><span class="t"><b id="mine-t"></b><span id="mine-s"></span></span><span class="go" id="mine-go"></span></a>
   </div>
   <div id="gate"></div>
-  <section class="race" id="race" hidden></section>
-  <div class="boards">
+  <section class="race stage2" id="race" hidden></section>
+  <section class="duel2" id="duel" hidden></section>
+  <div class="ltabs" id="ltabs" role="tablist" hidden><button data-tab="leghe"></button><button data-tab="mondo"></button><button data-tab="amici"></button></div>
+  <div class="tpanel" id="tp-leghe" hidden></div>
+  <div class="tpanel" id="tp-mondo">
     <section class="box" id="b-world">
       <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
         <div class="tt"><h2 id="w-title"></h2><small id="w-sub"></small></div><div class="pos" id="w-pos" hidden><b></b><span></span></div></div>
@@ -233,13 +315,22 @@
       <div class="bb" id="p-world"></div>
       <div class="bf" id="w-foot" hidden></div>
     </section>
+    <section class="hof" id="hof" hidden></section>
+  </div>
+  <div class="tpanel" id="tp-amici">
+    <div id="a-news"></div>
+    <div class="boards">
+    <section class="box" id="b-sfr" hidden>
+      <div class="bh"><div class="ic">🏁</div><div class="tt"><h2 id="sf-title"></h2><small id="sf-sub"></small></div></div>
+      <div class="bb" id="p-sfr"></div>
+    </section>
     <section class="box fr" id="b-friends">
       <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
         <div class="tt"><h2 id="f-title"></h2><small id="f-sub"></small></div><div class="pos" id="f-pos" hidden><b></b><span></span></div></div>
       <div class="bb" id="p-friends"></div>
     </section>
+    </div>
   </div>
-  <section class="hof" id="hof" hidden></section>
 </div>
 
 <script>
@@ -349,7 +440,8 @@
     var coll = href ? '<a class="coll" href="'+href+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg><span>'+esc(S.coll)+'<small>'+esc(S.collCards.replace('{n}',Number(r.cards).toLocaleString(LOCALE)))+'</small></span></a>' : '';
     var nm = (r.id && r.code) ? esc(r.name)+'<span style="color:var(--faint);font-weight:600">#'+esc(r.code)+'</span>' : esc(r.name||'—');
     var open = r.id && HASACC ? ' hasp" data-open="'+esc(r.id) : '';
-    return '<div class="'+cls+(href?' hasc':'')+open+'"'+(href?' data-href="'+href+'"':'')+'><span class="rk">'+(r.rank||'·')+'</span>'+av+'<span class="who">'+nm+tag+'</span>'+coll+score+'</div>';
+    var bar = r.top>0 ? '<i class="rbar"><b style="width:'+Math.max(3,Math.round(100*(r.perfect||0)/r.top))+'%"></b></i>' : '';   // 0.13
+    return '<div class="'+cls+(href?' hasc':'')+open+'"'+(href?' data-href="'+href+'"':'')+'><span class="rk">'+(r.rank||'·')+'</span>'+av+'<span class="who">'+nm+tag+gradeTag(r.lvl)+bar+'</span>'+coll+(r.mv!==undefined? mvTag(r.mv) : '')+score+'</div>';
   }
   function collHref(r){ return 'collection.html?friend='+encodeURIComponent(r.steamid)+'&name='+encodeURIComponent(r.name||'')+'&theme='+themeNow()+'&lang='+LANG; }
   function setPos(id, rows){
@@ -504,7 +596,7 @@
   function fm(t,o){ return String(t).replace(/\{(\w+)\}/g,function(_,k){ return o[k]!=null?o[k]:''; }); }
   var SEA=null, HOF=null, WMODE='s', SEA_DRAWN=false;
   function seaOn(){ return WMODE==='s' && SEA && SEA.ok && SEA.season; }
-  function seaRow(r){ return { rank:r.rank, id:r.id, fav:r.avatar, name:r.name, code:r.code, perfect:r.score, medals:r.medals, you: !!(MYACC && r.id===MYACC.id) }; }
+  function seaRow(r){ return { lvl:r.lvl, mv:(r.mv==null? null : r.mv), top:((SEA&&SEA.top&&SEA.top[0])||{}).score||0, rank:r.rank, id:r.id, fav:r.avatar, name:r.name, code:r.code, perfect:r.score, medals:r.medals, you: !!(MYACC && r.id===MYACC.id) }; }
   function left(from, to){   // «2 mesi e 9 giorni»
     var d=Math.floor((to-from)/86400), e=E();
     if(d<1) return e.hrs;
@@ -538,44 +630,182 @@
   }
   function renderSeason(){
     var chips=$('seaChips'), race=$('race'), seg=$('w-seg'), e=E();
-    if(!HASACC || !SEA || !SEA.ok || !window.FanUI){ chips.hidden=true; race.hidden=true; seg.hidden=true; return; }
+    if(!HASACC || !SEA || !SEA.ok || !window.FanUI){ chips.hidden=true; race.hidden=true; seg.hidden=true; $('duel').hidden=true; $('b-sfr').hidden=true; $('a-news').innerHTML=''; showTabs(); return; }
     FanUI.setLang(LANG);
     $('segS').textContent=e.segS; $('segA').textContent=e.segA;
     if(SEA.upcoming){   // before 1 January 2027
       var u=SEA.upcoming; chips.hidden=false; seg.hidden=true; WMODE='a';
       chips.innerHTML='<div class="sea"><span class="chip hot">🏆 '+esc(FanUI.seasonName(u.id))+'</span><span class="chip">'+fm(esc(e.starts),{t:'<b>'+esc(left(SEA.now,u.start))+'</b>'})+'</span></div>';
-      race.hidden=false;
+      race.hidden=false; $('duel').hidden=true; showTabs();
       race.innerHTML='<div class="up">'+FanUI.medal(1,true)+'<div><div class="k">'+esc(e.seaK)+'</div><h2>'+esc(e.upT)+'</h2><p>'+esc(e.upP)+'</p><p class="chk">'+esc(e.check)+'</p></div></div>';
       return;
     }
-    var se=SEA.season, info=FanUI.seasonInfo(se.id), me=SEA.me||{};
+    var se=SEA.season;
     chips.hidden=false; seg.hidden=!JOINED;
     chips.innerHTML='<div class="sea"><span class="chip hot">🏆 '+esc(FanUI.seasonName(se.id))+'</span><span class="chip">'+fm(esc(e.ends),{t:'<b>'+esc(left(SEA.now,se.end))+'</b>'})+'</span></div>'+monthsBar(se, SEA.now);
     seg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.wm===WMODE); });
-    // you
-    var mc;
-    if(me.rank){
-      var games = me.score===1? e.me1 : fm(e.meN,{n:me.score});
-      var mv = me.delta==null? '' : me.delta>0? '<span class="mv up">'+fm(esc(e.up),{n:me.delta})+'</span>' : me.delta<0? '<span class="mv dn">'+fm(esc(e.down),{n:-me.delta})+'</span>' : '<span class="mv eq">'+esc(e.same)+'</span>';
-      mc='<div class="mecard"><span class="big">'+me.rank+'°</span><span class="t"><b>'+esc(e.meT)+'</b>'+esc(games)+mv+'</span></div>';
-    } else if(me.cheat===1){
-      mc='<div class="mecard warn"><span class="t"><b>'+esc(e.meT)+'</b>'+esc(e.suspect)+'</span></div>';
-    } else if(me.world===false){
-      mc='<div class="mecard warn"><span class="t"><b>'+esc(e.meT)+'</b>'+(me.score? esc(me.score===1? e.me1 : fm(e.meN,{n:me.score}))+'<br>' : '')+esc(e.notWorld)+'</span></div>';
-    } else {
-      mc='<div class="mecard"><span class="big">–</span><span class="t"><b>'+esc(e.meT)+'</b>'+esc(e.me0)+'</span></div>';
-    }
-    var rv='';
-    if(SEA.rival){ var R=SEA.rival; rv='<div class="rival">⚔️ '+fm(R.gap===1? e.rival1 : e.rivalN, {n:R.gap, who:esc(R.name), r:R.rank})+'</div>'; }
-    else if(me.rank===1) rv='<div class="rival lead">👑 '+esc(e.lead)+'</div>';
-    var pz='<div class="prizes">'+[1,2,3].map(function(i){ return '<div class="prz"><b>'+FanUI.medal(i)+esc(e['pr'+i+'T'])+'</b>'+esc(e['pr'+i])+'</div>'; }).join('')+'</div>';
-    var lc=function(x){ return /^(it|fr|es)$/.test(LANG)? x.toLowerCase() : x; };
-    var h=fm(esc(e.seaH),{a:esc(lc(info.from)),b:esc(lc(info.to))});
-    race.hidden=false;
-    race.classList.toggle('still', SEA_DRAWN);
-    race.innerHTML='<div><div class="k">'+esc(e.seaK)+'</div><h2>'+h+'</h2>'+podium(SEA.top||[])+'</div><div class="me">'+mc+rv+pz+'<div class="chk">'+esc(e.check)+'</div></div>';
+    // 0.13: stage, duel and the four tabs
+    lbAnim(); renderStage(); renderDuel(); renderLeghe(); renderAmiciSeason(); showTabs();
+    if(!SEA_DRAWN){ countUp($('duel')); }
     SEA_DRAWN=true;
   }
+  // ================= 0.13: new Leaderboard — stage, duel, tabs (leagues · world · friends) =================
+  var LB2={
+    it:{ tab_leghe:'🏅 Leghe', tab_scalata:'⛰️ Scalata', tab_mondo:'🌍 Mondiale', tab_amici:'👥 Amici',
+      lg:['Bronzo','Argento','Oro','Platino','Diamante','Mitica'], lgRange:'{r} giochi al 100%', inLg:'Sei in lega {l}', inLg0:'Con il primo gioco al 100% entri in gara in lega Bronzo',
+      toNext1:'Ancora <b>1 gioco</b> al 100% per salire in {l}', toNextN:'Ancora <b>{n} giochi</b> al 100% per salire in {l}', top:'Sei nella lega più alta: difendi il posto!', seasonN:'al 100% in stagione',
+      lgList:'Lega {l} · {n} cacciatori', lgList1:'Lega {l} · 1 cacciatore', near:'a 1 gioco da {l}', lgEmpty:'Nessuno in questa lega, per ora.',
+      prT:'Premi di fine stagione', prS:'I primi tre vincono le medaglie. E tutti tengono la lega in cui finiscono la stagione: resta nel profilo come distintivo.', lgBadge:'distintivo «Lega {l}» nel profilo',
+      you:'Tu', rival:'Il tuo rivale', chaser:'Ti insegue', inSeason:'giochi al 100%<br>in stagione', gap1:'Ti manca <b>1 gioco</b> per superarlo.', gapN:'Ti mancano <b>{n} giochi</b> per superarlo.',
+      lead0:'Sei in testa e nessuno ti insegue da vicino.', leadGap0:'È alla pari con te: tieni il passo!', leadGap1:'È a <b>1 gioco</b> da te: tieni il passo!', leadGapN:'È a <b>{n} giochi</b> da te.', best:'Quale gioco mi conviene?',
+      rank:'{r}° su {n}', up:'▲{n} questa settimana', dn:'▼{n} questa settimana', eq:'stesso posto della settimana scorsa',
+      mK:'La salita della stagione', mH:'{n} giochi al 100%: per la vetta {g}', mH1:'Sei in vetta con {n} giochi al 100%!', mH0:'Con il primo gioco al 100% parti dal campo base',
+      st1:'Tappa 1', st2:'Tappa 2', st3:'Tappa 3', st4:'Vetta', stT1:'Nei primi 10', stT2:'Nei primi 5', stT3:'Sul podio', stT4:'Primo posto', stOk:'✓ raggiunta', stGap1:'ti manca 1 gioco', stGapN:'ti mancano {n} giochi', stLead:'{who} · {n} giochi',
+      nClimb:'🚀 Salito di più', nLast:'🏆 Ultimo 100%', nLead:'👑 In testa', nClimbS:'▲{n} posti questa settimana', nLastS:'ha completato «{g}»', nLastS0:'ha completato un gioco al 100%', nLeadS:'{n} giochi al 100% in stagione',
+      nScopeF:'Tra i tuoi amici questa settimana', nScopeW:'Nel mondo questa settimana (segui qualcuno per vedere i tuoi amici)',
+      sfT:'Amici in gara', sfS:'Chi segui e i tuoi amici di Steam, in questa stagione', sfEmpty:'Segui qualcuno o aggiungi amici su Steam: li vedrai qui in gara con te.', fSteamT:'Amici di Steam · di sempre',
+      grd:['Recluta','Esploratore','Cacciatore','Veterano','Maestro','Campione','Eroe','Leggenda'] },
+    en:{ tab_leghe:'🏅 Leagues', tab_scalata:'⛰️ Climb', tab_mondo:'🌍 World', tab_amici:'👥 Friends',
+      lg:['Bronze','Silver','Gold','Platinum','Diamond','Mythic'], lgRange:'{r} games at 100%', inLg:'You are in the {l} league', inLg0:'Your first game at 100% puts you in the race in the Bronze league',
+      toNext1:'<b>1 more game</b> at 100% to move up to {l}', toNextN:'<b>{n} more games</b> at 100% to move up to {l}', top:'You are in the top league: hold your place!', seasonN:'at 100% this season',
+      lgList:'{l} league · {n} hunters', lgList1:'{l} league · 1 hunter', near:'1 game from {l}', lgEmpty:'Nobody in this league yet.',
+      prT:'End-of-season prizes', prS:'The top three win the medals. And everyone keeps the league they finish the season in: it stays on the profile as a badge.', lgBadge:'«{l} league» badge on the profile',
+      you:'You', rival:'Your rival', chaser:'Chasing you', inSeason:'games at 100%<br>this season', gap1:'<b>1 game</b> to overtake them.', gapN:'<b>{n} games</b> to overtake them.',
+      lead0:'You are in the lead and nobody is close behind.', leadGap0:'Level with you: keep up the pace!', leadGap1:'Just <b>1 game</b> behind you: keep up the pace!', leadGapN:'<b>{n} games</b> behind you.', best:'Which game should I finish?',
+      rank:'#{r} of {n}', up:'▲{n} this week', dn:'▼{n} this week', eq:'same place as last week',
+      mK:'The season climb', mH:'{n} games at 100% · summit: {g}', mH1:'You are on the summit with {n} games at 100%!', mH0:'Your first game at 100% starts you at base camp',
+      st1:'Stage 1', st2:'Stage 2', st3:'Stage 3', st4:'Summit', stT1:'In the top 10', stT2:'In the top 5', stT3:'On the podium', stT4:'First place', stOk:'✓ reached', stGap1:'1 game to go', stGapN:'{n} games to go', stLead:'{who} · {n} games',
+      nClimb:'🚀 Biggest climb', nLast:'🏆 Latest 100%', nLead:'👑 In the lead', nClimbS:'▲{n} places this week', nLastS:'completed «{g}»', nLastS0:'completed a game at 100%', nLeadS:'{n} games at 100% this season',
+      nScopeF:'Among your friends this week', nScopeW:'In the world this week (follow someone to see your friends)',
+      sfT:'Friends in the race', sfS:'People you follow and your Steam friends, this season', sfEmpty:'Follow someone or add friends on Steam: you will see them here racing with you.', fSteamT:'Steam friends · all time',
+      grd:['Recruit','Explorer','Hunter','Veteran','Master','Champion','Hero','Legend'] },
+    fr:{ tab_leghe:'🏅 Ligues', tab_scalata:'⛰️ Ascension', tab_mondo:'🌍 Mondial', tab_amici:'👥 Amis',
+      lg:['Bronze','Argent','Or','Platine','Diamant','Mythique'], lgRange:'{r} jeux à 100 %', inLg:'Tu es en ligue {l}', inLg0:'Ton premier jeu à 100 % te met dans la course en ligue Bronze',
+      toNext1:'Encore <b>1 jeu</b> à 100 % pour monter en {l}', toNextN:'Encore <b>{n} jeux</b> à 100 % pour monter en {l}', top:'Tu es dans la ligue la plus haute : défends ta place !', seasonN:'à 100 % cette saison',
+      lgList:'Ligue {l} · {n} chasseurs', lgList1:'Ligue {l} · 1 chasseur', near:'à 1 jeu de {l}', lgEmpty:'Personne dans cette ligue pour l’instant.',
+      prT:'Prix de fin de saison', prS:'Les trois premiers gagnent les médailles. Et chacun garde la ligue où il finit la saison : elle reste sur le profil comme badge.', lgBadge:'badge « Ligue {l} » sur le profil',
+      you:'Toi', rival:'Ton rival', chaser:'Te poursuit', inSeason:'jeux à 100 %<br>cette saison', gap1:'Il te manque <b>1 jeu</b> pour le dépasser.', gapN:'Il te manque <b>{n} jeux</b> pour le dépasser.',
+      lead0:'Tu es en tête et personne ne te suit de près.', leadGap0:'À égalité avec toi : garde le rythme !', leadGap1:'À <b>1 jeu</b> de toi : garde le rythme !', leadGapN:'À <b>{n} jeux</b> de toi.', best:'Quel jeu terminer ?',
+      rank:'{r}e sur {n}', up:'▲{n} cette semaine', dn:'▼{n} cette semaine', eq:'même place que la semaine dernière',
+      mK:'L’ascension de la saison', mH:'{n} jeux à 100 % · pour le sommet : {g}', mH1:'Tu es au sommet avec {n} jeux à 100 % !', mH0:'Ton premier jeu à 100 % te fait partir du camp de base',
+      st1:'Étape 1', st2:'Étape 2', st3:'Étape 3', st4:'Sommet', stT1:'Dans le top 10', stT2:'Dans le top 5', stT3:'Sur le podium', stT4:'Première place', stOk:'✓ atteinte', stGap1:'encore 1 jeu', stGapN:'encore {n} jeux', stLead:'{who} · {n} jeux',
+      nClimb:'🚀 Plus grosse montée', nLast:'🏆 Dernier 100 %', nLead:'👑 En tête', nClimbS:'▲{n} places cette semaine', nLastS:'a terminé « {g} »', nLastS0:'a terminé un jeu à 100 %', nLeadS:'{n} jeux à 100 % cette saison',
+      nScopeF:'Parmi tes amis cette semaine', nScopeW:'Dans le monde cette semaine (suis quelqu’un pour voir tes amis)',
+      sfT:'Amis en course', sfS:'Les personnes que tu suis et tes amis Steam, cette saison', sfEmpty:'Suis quelqu’un ou ajoute des amis sur Steam : tu les verras ici en course avec toi.', fSteamT:'Amis Steam · depuis toujours',
+      grd:['Recrue','Explorateur','Chasseur','Vétéran','Maître','Champion','Héros','Légende'] },
+    de:{ tab_leghe:'🏅 Ligen', tab_scalata:'⛰️ Aufstieg', tab_mondo:'🌍 Weltweit', tab_amici:'👥 Freunde',
+      lg:['Bronze','Silber','Gold','Platin','Diamant','Mythisch'], lgRange:'{r} Spiele zu 100 %', inLg:'Du bist in der Liga {l}', inLg0:'Dein erstes Spiel zu 100 % bringt dich in der Bronze-Liga ins Rennen',
+      toNext1:'Noch <b>1 Spiel</b> zu 100 % bis zur Liga {l}', toNextN:'Noch <b>{n} Spiele</b> zu 100 % bis zur Liga {l}', top:'Du bist in der höchsten Liga: halte deinen Platz!', seasonN:'zu 100 % in dieser Saison',
+      lgList:'Liga {l} · {n} Jäger', lgList1:'Liga {l} · 1 Jäger', near:'1 Spiel vor {l}', lgEmpty:'Noch niemand in dieser Liga.',
+      prT:'Preise zum Saisonende', prS:'Die ersten drei gewinnen die Medaillen. Und jeder behält die Liga, in der er die Saison beendet: Sie bleibt als Abzeichen im Profil.', lgBadge:'Abzeichen «Liga {l}» im Profil',
+      you:'Du', rival:'Dein Rivale', chaser:'Verfolgt dich', inSeason:'Spiele zu 100 %<br>in dieser Saison', gap1:'Dir fehlt <b>1 Spiel</b>, um vorbeizuziehen.', gapN:'Dir fehlen <b>{n} Spiele</b>, um vorbeizuziehen.',
+      lead0:'Du liegst vorne und niemand ist dicht hinter dir.', leadGap0:'Gleichauf mit dir: bleib dran!', leadGap1:'Nur <b>1 Spiel</b> hinter dir: bleib dran!', leadGapN:'<b>{n} Spiele</b> hinter dir.', best:'Welches Spiel lohnt sich?',
+      rank:'{r}. von {n}', up:'▲{n} diese Woche', dn:'▼{n} diese Woche', eq:'gleicher Platz wie letzte Woche',
+      mK:'Der Saisonaufstieg', mH:'{n} Spiele zu 100 % · bis zum Gipfel: {g}', mH1:'Du stehst mit {n} Spielen zu 100 % auf dem Gipfel!', mH0:'Dein erstes Spiel zu 100 % startet dich im Basislager',
+      st1:'Etappe 1', st2:'Etappe 2', st3:'Etappe 3', st4:'Gipfel', stT1:'Unter den Top 10', stT2:'Unter den Top 5', stT3:'Auf dem Podium', stT4:'Erster Platz', stOk:'✓ erreicht', stGap1:'noch 1 Spiel', stGapN:'noch {n} Spiele', stLead:'{who} · {n} Spiele',
+      nClimb:'🚀 Größter Aufstieg', nLast:'🏆 Neuestes 100 %', nLead:'👑 An der Spitze', nClimbS:'▲{n} Plätze diese Woche', nLastS:'hat «{g}» abgeschlossen', nLastS0:'hat ein Spiel zu 100 % abgeschlossen', nLeadS:'{n} Spiele zu 100 % in dieser Saison',
+      nScopeF:'Unter deinen Freunden diese Woche', nScopeW:'Weltweit diese Woche (folge jemandem, um deine Freunde zu sehen)',
+      sfT:'Freunde im Rennen', sfS:'Leute, denen du folgst, und deine Steam-Freunde, in dieser Saison', sfEmpty:'Folge jemandem oder füge Freunde auf Steam hinzu: Du siehst sie hier im Rennen mit dir.', fSteamT:'Steam-Freunde · Allzeit',
+      grd:['Rekrut','Entdecker','Jäger','Veteran','Meister','Champion','Held','Legende'] },
+    es:{ tab_leghe:'🏅 Ligas', tab_scalata:'⛰️ Escalada', tab_mondo:'🌍 Mundial', tab_amici:'👥 Amigos',
+      lg:['Bronce','Plata','Oro','Platino','Diamante','Mítica'], lgRange:'{r} juegos al 100 %', inLg:'Estás en la liga {l}', inLg0:'Tu primer juego al 100 % te pone en carrera en la liga Bronce',
+      toNext1:'Falta <b>1 juego</b> al 100 % para subir a {l}', toNextN:'Faltan <b>{n} juegos</b> al 100 % para subir a {l}', top:'Estás en la liga más alta: ¡defiende tu puesto!', seasonN:'al 100 % esta temporada',
+      lgList:'Liga {l} · {n} cazadores', lgList1:'Liga {l} · 1 cazador', near:'a 1 juego de {l}', lgEmpty:'Nadie en esta liga por ahora.',
+      prT:'Premios de fin de temporada', prS:'Los tres primeros ganan las medallas. Y todos conservan la liga en la que terminan la temporada: queda en el perfil como insignia.', lgBadge:'insignia «Liga {l}» en el perfil',
+      you:'Tú', rival:'Tu rival', chaser:'Te persigue', inSeason:'juegos al 100 %<br>esta temporada', gap1:'Te falta <b>1 juego</b> para superarlo.', gapN:'Te faltan <b>{n} juegos</b> para superarlo.',
+      lead0:'Vas en cabeza y nadie te sigue de cerca.', leadGap0:'Empatado contigo: ¡mantén el ritmo!', leadGap1:'A <b>1 juego</b> de ti: ¡mantén el ritmo!', leadGapN:'A <b>{n} juegos</b> de ti.', best:'¿Qué juego me conviene?',
+      rank:'{r}.º de {n}', up:'▲{n} esta semana', dn:'▼{n} esta semana', eq:'mismo puesto que la semana pasada',
+      mK:'La escalada de la temporada', mH:'{n} juegos al 100 % · para la cima {g}', mH1:'¡Estás en la cima con {n} juegos al 100 %!', mH0:'Tu primer juego al 100 % te hace salir del campamento base',
+      st1:'Etapa 1', st2:'Etapa 2', st3:'Etapa 3', st4:'Cima', stT1:'Entre los 10 primeros', stT2:'Entre los 5 primeros', stT3:'En el podio', stT4:'Primer puesto', stOk:'✓ conseguida', stGap1:'falta 1 juego', stGapN:'faltan {n} juegos', stLead:'{who} · {n} juegos',
+      nClimb:'🚀 El que más subió', nLast:'🏆 Último 100 %', nLead:'👑 En cabeza', nClimbS:'▲{n} puestos esta semana', nLastS:'completó «{g}»', nLastS0:'completó un juego al 100 %', nLeadS:'{n} juegos al 100 % esta temporada',
+      nScopeF:'Entre tus amigos esta semana', nScopeW:'En el mundo esta semana (sigue a alguien para ver a tus amigos)',
+      sfT:'Amigos en carrera', sfS:'A quien sigues y tus amigos de Steam, en esta temporada', sfEmpty:'Sigue a alguien o añade amigos en Steam: los verás aquí compitiendo contigo.', fSteamT:'Amigos de Steam · de siempre',
+      grd:['Recluta','Explorador','Cazador','Veterano','Maestro','Campeón','Héroe','Leyenda'] }
+  };
+  function K(){ return LB2[LANG]||LB2.en; }
+  var LGMIN=[0,3,7,12,18,30], LGEM=['🥉','🥈','🥇','💠','💎','✦'], LGC=['#d58a52','#b9c3d6','#F5C242','#5fd4c4','#7fa8ff','#b48cff'];
+  function leagueOf(s){ var i=LGMIN.length-1; while(i>0 && s<LGMIN[i]) i--; return i; }
+  function lgRange(i){ return LGMIN[i+1]!=null ? (LGMIN[i]===LGMIN[i+1]-1 ? String(LGMIN[i]) : LGMIN[i]+'–'+(LGMIN[i+1]-1)) : LGMIN[i]+'+'; }
+  var GRMIN=[0,10,20,30,45,60,80,100], GREM=['🔥','🧭','🏹','⚔️','📜','🏆','🛡️','✦'], GRC=['#e0a45a','#6fb8e8','#f0a040','#d9a531','#c9a35a','#e6b93a','#f08a50','#a880f0'];
+  function gradeTag(l){ if(l==null) return ''; var i=GRMIN.length-1; while(i>0 && l<GRMIN[i]) i--; return ' <span class="gt2" style="--gc:'+GRC[i]+'">'+GREM[i]+' '+esc(K().grd[i])+'</span>'; }
+  function mvTag(m){ if(m==null) return '<span class="mv2 eq"></span>'; return m>0? '<span class="mv2 up">▲'+m+'</span>' : m<0? '<span class="mv2 dn">▼'+(-m)+'</span>' : '<span class="mv2 eq">–</span>'; }
+  var TAB=(function(){ try{ var t=localStorage.getItem('fan-lb-tab')||'leghe'; return t==='scalata'?'leghe':t; }catch(e){ return 'leghe'; } })(), SEEN={};
+  function lbAnim(){ var off=document.documentElement.getAttribute('data-fx')==='off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); document.documentElement.classList.toggle('lbanim', !off); return !off; }
+  function tabsOn(){ return !!(HASACC && SEA && SEA.ok && SEA.season && !SEA.upcoming); }
+  function showTabs(){
+    var on=tabsOn(), bar=$('ltabs'), k=K(); bar.hidden=!on;
+    if(!on && TAB==='leghe') TAB='leghe';
+    bar.querySelectorAll('button').forEach(function(b){ b.textContent=k['tab_'+b.dataset.tab]; b.classList.toggle('on', b.dataset.tab===TAB); });
+    ['leghe','mondo','amici'].forEach(function(t){ var el=$('tp-'+t); el.hidden = on ? t!==TAB : !(t==='mondo'||t==='amici'); });
+    var p=$('tp-'+TAB); if(p && on){ if(SEEN[TAB]) p.classList.add('still'); else { SEEN[TAB]=1; p.classList.remove('still'); countUp(p); } }
+  }
+  $('ltabs').addEventListener('click',function(e){ var b=e.target.closest('[data-tab]'); if(!b) return; TAB=b.dataset.tab; try{ localStorage.setItem('fan-lb-tab',TAB); }catch(x){} showTabs(); });
+  function countUp(root){ if(!lbAnim() || !root) return; root.querySelectorAll('[data-cu]').forEach(function(el){ var v=+el.dataset.cu, t0=null; if(!(v>0)) return;
+    function st(ts){ if(!t0) t0=ts; var q=Math.min(1,(ts-t0)/1100); el.textContent=Math.round(v*(1-Math.pow(1-q,3))); if(q<1) requestAnimationFrame(st); } requestAnimationFrame(st); }); }
+  function meRow(){ var me=SEA.me||{}; return me.rank? me : null; }
+  function boardTop(){ return (SEA.top||[]); }
+
+  // ---- the stage (podium with spotlights and confetti)
+  function renderStage(){
+    var race=$('race'), e=E(), se=SEA.season, info=FanUI.seasonInfo(se.id), top=boardTop();
+    var lc=function(x){ return /^(it|fr|es)$/.test(LANG)? x.toLowerCase() : x; };
+    var conf=''; if(top.length){ for(var i=0;i<30;i++){ var c=['#F5C242','#fff3c4','#d9a13a','#ffd76a','#b48cff'][i%5]; conf+='<i class="cf2" style="left:'+(42+((i*37)%16))+'%;background:'+c+';--dx:'+(((i*53)%120)-60)+'px;--r:'+(200+(i*71)%520)+'deg;animation-delay:'+(1.6+((i*0.37)%3.2)).toFixed(2)+'s;animation-duration:'+(2.6+((i*0.29)%1.2)).toFixed(2)+'s"></i>'; } }
+    race.hidden=false; race.classList.toggle('still', SEA_DRAWN);
+    race.innerHTML='<i class="beam2 b1"></i><i class="beam2 b2"></i><i class="beam2 b3"></i>'+conf
+      +'<div class="shead"><div><div class="k">'+esc(e.seaK)+'</div><h2>'+fm(esc(e.seaH),{a:esc(lc(info.from)),b:esc(lc(info.to))})+'</h2></div></div>'
+      +podium(top);
+  }
+  // ---- you against the player just ahead (or, for the leader, the one chasing)
+  function renderDuel(){
+    var el=$('duel'), e=E(), k=K(), me=SEA.me||{};
+    el.hidden=false; el.classList.toggle('still', SEA_DRAWN);
+    if(!me.rank){
+      var msg = me.cheat===1? e.suspect : me.world===false? ((me.score? (me.score===1? e.me1 : fm(e.meN,{n:me.score}))+' · ' : '')+e.notWorld) : e.me0;
+      el.innerHTML='<div class="mecard'+(me.cheat===1||me.world===false?' warn':'')+'"><span class="big">–</span><span class="t"><b>'+esc(e.meT)+'</b>'+esc(msg)+'</span></div>'; return;
+    }
+    var R=SEA.rival, C=SEA.chaser, O=R||C, n=SEA.players||0;
+    var mv= me.delta==null? '' : me.delta>0? fm(k.up,{n:me.delta}) : me.delta<0? fm(k.dn,{n:-me.delta}) : k.eq;
+    var meAv=FanUI.av(me.avatar||(MYACC&&MYACC.avatar)||'');
+    var left1='<div class="side">'+meAv+'<div class="who2"><div class="k">'+esc(k.you)+'</div><b>'+esc(me.name||(MYACC&&MYACC.name)||'')+'</b><div class="sub">'+esc(fm(k.rank,{r:me.rank,n:n}))+(mv?' · <span class="mv '+(me.delta>0?'up':me.delta<0?'dn':'eq')+'">'+esc(mv)+'</span>':'')+'</div></div><span class="score" data-cu="'+me.score+'">'+me.score+'</span></div>';
+    if(!O){ el.innerHTML='<div class="dg">'+left1+'<div class="vs">👑</div><div class="side r"><div class="who2"><div class="sub">'+esc(k.lead0)+'</div></div></div></div>'; return; }
+    var right='<div class="side r" data-open="'+esc(O.id)+'" style="cursor:pointer">'+FanUI.av(O.avatar)+'<div class="who2"><div class="k">'+esc(R? k.rival : k.chaser)+'</div><b>'+esc(O.name)+'</b><div class="sub">'+esc(fm(k.rank,{r:O.rank,n:n}))+gradeTag(O.lvl)+'</div></div><span class="score" data-cu="'+O.score+'">'+O.score+'</span></div>';
+    var txt, pct;
+    if(R){ txt=fm(R.gap===1? k.gap1 : k.gapN,{n:R.gap}); pct=Math.max(4,Math.min(100,Math.round(100*me.score/Math.max(1,R.score+1)))); }
+    else { txt=C.gap<=0? k.leadGap0 : fm(C.gap===1? k.leadGap1 : k.leadGapN,{n:C.gap}); pct=Math.max(4,Math.min(100,Math.round(100*C.score/Math.max(1,me.score)))); }
+    el.innerHTML='<div class="dg">'+left1+'<div class="vs">VS<small>'+k.inSeason+'</small></div>'+right+'</div>'
+      +'<div class="gapr"><span class="txt">'+txt+'</span><span class="gbar"><i style="width:'+pct+'%"></i></span>'+(R? '<a class="btn primary" href="progressi.html?lang='+LANG+'&view=conv">'+esc(k.best)+' →</a>' : '')+'</div>';
+  }
+  // ---- leagues
+  function renderLeghe(){
+    var el=$('tp-leghe'), k=K(), e=E(), me=SEA.me||{}, sc=me.score||0, cur=leagueOf(sc), top=boardTop();
+    var lad='<div class="lgs">'+k.lg.map(function(nm,i){ return '<div class="lg'+(i===cur?' cur':'')+(i>cur+1?' lock':'')+'" style="--c:'+LGC[i]+'">'+(i===cur?'<span class="you">'+esc(k.you.toUpperCase())+'</span>':'')+'<div class="ic">'+LGEM[i]+'</div><b>'+esc(nm)+'</b><small>'+esc(fm(k.lgRange,{r:lgRange(i)}))+'</small></div>'; }).join('')+'</div>';
+    var promo;
+    if(cur<5){ var need=LGMIN[cur+1]-sc, pct=Math.round(100*(sc-LGMIN[cur])/Math.max(1,LGMIN[cur+1]-LGMIN[cur]));
+      promo='<div class="promo"><span class="em">'+LGEM[cur]+' → '+LGEM[cur+1]+'</span><div class="mid"><span class="pt">'+fm(need===1? k.toNext1 : k.toNextN,{n:need,l:esc(k.lg[cur+1])})+'</span><div class="lbbar"><i style="width:'+Math.max(3,pct)+'%"></i></div></div><div class="nn"><b data-cu="'+sc+'">'+sc+'</b><small>'+esc(k.seasonN)+'</small></div></div>'; }
+    else promo='<div class="promo"><span class="em">✦</span><div class="mid"><span class="pt">'+esc(k.top)+'</span></div><div class="nn"><b data-cu="'+sc+'">'+sc+'</b><small>'+esc(k.seasonN)+'</small></div></div>';
+    var mem=top.filter(function(r){ return leagueOf(r.score)===cur; });
+    if(me.rank && !mem.some(function(r){ return r.id===me.id; })) mem.push(me);
+    var rows=mem.map(function(r){ var x=seaRow(r); var row=rankRow(x); if(cur<5 && r.score===LGMIN[cur+1]-1) row=row.replace('<i class="rbar"','<span class="near">'+esc(fm(k.near,{l:k.lg[cur+1]}))+'</span><i class="rbar"'); return row; }).join('');
+    var lgT=fm(mem.length===1? k.lgList1 : k.lgList,{l:k.lg[cur],n:mem.length});
+    var pz='<div class="prizes">'+[1,2,3].map(function(i){ return '<div class="prz"><b>'+FanUI.medal(i)+esc(e['pr'+i+'T'])+'</b>'+esc(e['pr'+i])+'</div>'; }).join('')+'</div>';
+    var lgp=[5,4,3,2].map(function(i){ return '<div class="lgprize"><span class="em">'+LGEM[i]+'</span><span><b style="color:color-mix(in srgb,'+LGC[i]+' 75%,var(--fg))">'+esc(k.lg[i])+'</b><small>'+esc(fm(k.lgBadge,{l:k.lg[i]}))+'</small></span></div>'; }).join('');
+    el.innerHTML='<div class="lbcard"><div class="k">'+esc(FanUI.seasonName(SEA.season.id))+'</div><h3>'+esc(me.rank||sc? fm(k.inLg,{l:k.lg[cur]}) : k.inLg0)+'</h3>'+lad+promo+'</div>'
+      +'<div class="lbgrid"><div class="lbcard"><h3>'+LGEM[cur]+' '+esc(lgT)+'</h3><div class="board" style="margin-top:12px;max-width:none">'+(rows||'<div class="info">'+esc(k.lgEmpty)+'</div>')+'</div></div>'
+      +'<div class="lbcard"><h3>🏅 '+esc(k.prT)+'</h3><p class="s" style="margin:4px 0 12px">'+esc(k.prS)+'</p>'+pz+'<div style="margin-top:10px">'+lgp+'</div><div class="chk" style="margin-top:10px">'+esc(e.check)+'</div></div></div>';
+  }
+  // ---- friends: news of the week + friends in the race (season) + Steam friends (all time, from the app)
+  function renderAmiciSeason(){
+    var k=K(), N=SEA.news, box=$('a-news'), sf=$('b-sfr');
+    if(N){ var card=function(key,p,sub){ return p? '<div class="nw" data-open="'+esc(p.id)+'"><div class="k">'+esc(k[key])+'</div><div class="v">'+FanUI.av(p.avatar)+'<div><b>'+esc(p.name)+'</b><small>'+esc(sub)+'</small></div></div></div>' : ''; };
+      var cs=card('nClimb',N.climb,N.climb? fm(k.nClimbS,{n:N.climb.d}) : '')+card('nLast',N.last,N.last? (N.last.game? fm(k.nLastS,{g:N.last.game}) : k.nLastS0) : '')+card('nLead',N.lead,N.lead? fm(k.nLeadS,{n:N.lead.score}) : '');
+      box.innerHTML = cs? '<div class="chk" style="margin:0 0 8px">'+esc(N.scope==='friends'? k.nScopeF : k.nScopeW)+'</div><div class="news">'+cs+'</div>' : ''; }
+    else box.innerHTML='';
+    var fr=(SEA.friends||[]); sf.hidden=false;
+    $('sf-title').textContent=k.sfT; $('sf-sub').textContent=k.sfS;
+    $('p-sfr').innerHTML = fr.length>1 ? '<div class="board">'+fr.map(function(x){ return rankRow(seaRow(x)); }).join('')+'</div>' : '<div class="empty"><div class="big">'+esc(k.sfEmpty)+'</div></div>';
+    var ft=$('f-title'); if(ft) ft.textContent=k.fSteamT;
+  }
+
   function renderHof(){
     var el=$('hof'), e=E();
     if(!HASACC || !HOF || !HOF.ok || !window.FanUI){ el.hidden=true; return; }

@@ -37,7 +37,7 @@ html.skin-forgia .ct{padding:0 10px}
 html.skin-forgia .ct h3{font-family:'Metamorphous','Cinzel',Georgia,serif;color:#ffc070;letter-spacing:.14em}
 html.skin-forgia .ct svg{color:#ffa14a}
 html.skin-forgia .sec{position:relative;display:inline-block;background:none!important;border:0!important;box-shadow:none!important;color:#fff1dc!important;font-family:'Metamorphous','Cinzel',Georgia,serif;letter-spacing:.14em;padding:6px 40px 6px 16px;opacity:1;isolation:isolate}
-html.skin-forgia .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 20 200 20 30 fill / 5px 38px 5px 6px stretch}
+html.skin-forgia .sec::before{content:''!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:-1;border-style:solid;border-width:0;border-image:url(ui/nastro.webp) 40 200 38 30 fill / 0 38px 0 6px stretch}   /* 1/1/2027: the bar now fills the whole height, so its edges no longer cut through the letters */
 html.skin-forgia h1{color:#ffd9a8!important;font-family:'Metamorphous','Cinzel',Georgia,serif;text-shadow:0 0 20px rgba(255,120,30,.35),0 2px 0 #000}
 html.skin-forgia :is(h1 + p,#t-lead,#t-sub,.ahead p){color:#d8bfa5!important}
 html.skin-forgia :is(.thsec,.panel-title){color:#ffd9a8!important}

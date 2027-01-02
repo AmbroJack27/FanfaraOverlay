@@ -148,7 +148,7 @@ html.skin-fanfara.skin-fanfara .fnav a.on::before{content:'';position:absolute;i
 /* panels: the painted brass frame on top of the velvet */
 html.skin-fanfara .card{border:0;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 html.skin-fanfara .card::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-style:solid;border-width:0;
-  border-image:url(ui/cornice.webp) 90 / 26px stretch}
+  border-image:url(ui/cornice.webp) 90 / 20px stretch}   /* 1/1/2027: 20 px (was 26): the inner line sits ~11 px in, like the other themes, so text never touches it */
 html.skin-fanfara .card::before{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--c) 10%,transparent),transparent 60%)}
 html.skin-fanfara .ct{padding:0 12px}
 /* gold buttons: the painted trophy plate */

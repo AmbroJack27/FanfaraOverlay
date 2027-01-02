@@ -313,6 +313,7 @@
     '.sun.perfect{--r:var(--legendary,#F5C242)}'+
     '.sempty{padding:26px 18px;text-align:center;color:var(--muted);font-size:calc(13.5px*var(--fs,1))}'+
     '.serr{padding:16px 18px;border-radius:13px;background:color-mix(in srgb,var(--bad,#ff6b6b) 10%,var(--panel-2));border:1px solid color-mix(in srgb,var(--bad,#ff6b6b) 35%,var(--line));color:var(--fg);font-size:calc(13.5px*var(--fs,1));display:flex;gap:12px;align-items:center}'+
+    '.serr svg{width:22px;height:22px;flex:none;color:var(--bad,#ff6b6b)}'+   /* 1/1/2027: the error icon was drawn huge on the Profile */
     '.sload{display:grid;gap:8px} .sload i{display:block;height:64px;border-radius:13px;background:linear-gradient(90deg,var(--panel-2),color-mix(in srgb,var(--panel-2) 60%,var(--panel)),var(--panel-2));background-size:200% 100%;animation:sshim 1.2s linear infinite} @keyframes sshim{to{background-position:-200% 0}}'+
     '.stoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:999;padding:11px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 40px -12px rgba(0,0,0,.6);font:600 calc(13.5px*var(--fs,1)) var(--body);color:var(--fg);animation:fade .25s}';
 

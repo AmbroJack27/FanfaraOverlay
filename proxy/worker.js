@@ -1120,7 +1120,8 @@ async function meProfile(request, acc, env) {
   if (b.vis != null) { if (!['pub', 'fri', 'pri'].includes(b.vis)) return json({ ok: false, error: 'vis' }); set.vis = b.vis; }
   if (b.world != null) set.world = b.world ? 1 : 0;
   if (b.show != null && typeof b.show === 'object') {
-    const s = {}; for (const k of ['steam', 'coll', 'stats', 'act']) if (k in b.show) s[k] = !!b.show[k];
+    const s = {}; for (const k of ['steam', 'coll', 'stats', 'act', 'live']) if (k in b.show) s[k] = !!b.show[k];
+    if (s.live === false) { try { await env.DB.prepare('DELETE FROM h_live WHERE account=?').bind(acc.id).run(); } catch (e) {} }   // 0.13: off = gone at once
     let old = {}; try { old = JSON.parse(acc.show || '{}'); } catch (e) {}
     set.show = JSON.stringify(Object.assign(old, s));
   }
@@ -1188,7 +1189,8 @@ async function meDelete(request, acc, env) {
     stmts.push(
       env.DB.prepare('DELETE FROM season_games WHERE steamid=?').bind(acc.steamid),
       env.DB.prepare('DELETE FROM season_week WHERE account=?').bind(acc.id),
-      env.DB.prepare('DELETE FROM awards WHERE account=?').bind(acc.id));
+      env.DB.prepare('DELETE FROM awards WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM leagues WHERE account=?').bind(acc.id));
   } catch (e) {}
   try {   // 0.11 Hunter: my tips (and their votes), my messages, my votes, my seats, my reports, my moderator role
     await ensureHunter(env);
@@ -1201,7 +1203,9 @@ async function meDelete(request, acc, env) {
       env.DB.prepare('DELETE FROM h_msgs WHERE account=?').bind(acc.id),
       env.DB.prepare('DELETE FROM h_reps WHERE account=?').bind(acc.id),
       env.DB.prepare('DELETE FROM h_mods WHERE account=?').bind(acc.id),
-      env.DB.prepare('DELETE FROM h_own WHERE account=?').bind(acc.id));
+      env.DB.prepare('DELETE FROM h_own WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_pins WHERE account=?').bind(acc.id),
+      env.DB.prepare('DELETE FROM h_live WHERE account=?').bind(acc.id));
   } catch (e) {}
   try {   // 0.12 «Chiedi all'IA»: my votes and reports on the AI answers (the answers themselves belong to the achievement)
     await ensureAi(env);
@@ -1323,7 +1327,7 @@ async function ensureSocial(env) {
 }
 
 function jparse(s, d) { try { const v = JSON.parse(s || ''); return v == null ? d : v; } catch (e) { return d; } }
-function showOf(a) { return Object.assign({ coll: true, stats: true, act: true, steam: false }, jparse(a.show, {})); }
+function showOf(a) { return Object.assign({ coll: true, stats: true, act: true, steam: false, live: false }, jparse(a.show, {})); }
 function okId(s) { return /^[A-Za-z0-9_-]{6,40}$/.test(s || ''); }
 
 // false when the daily limit for this kind of action is reached
@@ -1389,6 +1393,8 @@ async function sProfile(viewer, url, env, ctx) {
     env.DB.prepare("SELECT name, game, pct FROM events WHERE account=? AND kind='ach' AND pct IS NOT NULL ORDER BY pct ASC LIMIT 1").bind(a.id).first()
   ]);
   o.counts = { followers: c1 ? c1.n : 0, following: c2 ? c2.n : 0, likes: lk ? lk.n : 0 };
+  try { o.guide = await guideOf(env, a.id); } catch (e) {}   // 0.13 «Guida»: 👍 «Utile» received on Hunter tips
+  if (showOf(a).live) { try { const l = await env.DB.prepare('SELECT appid, game, since FROM h_live WHERE account=? AND ts > ?').bind(a.id, now() - LIVE_TTL).first(); if (l) o.playing = { appid: l.appid, game: l.game, min: Math.max(1, Math.round((now() - l.since) / 60)) }; } catch (e) {} }
   o.prefs = jparse(a.prefs, {}); o.showcase = jparse(a.showcase, []);
   if (rel.self) { o.show = show; o.world = !!a.world; o.notify = jparse(a.notify, {}); }
   if (rel.self || show.stats) {
@@ -1417,6 +1423,7 @@ async function sProfile(viewer, url, env, ctx) {
   o.act = rel.self || show.act;
   // 0.10.0: season medals (public, like the leaderboards)
   try { await ensureSeasons(env); const m = await env.DB.prepare('SELECT season, place, score FROM awards WHERE account=? ORDER BY season').bind(a.id).all(); o.medals = m.results || []; } catch (e) { o.medals = []; }
+  try { const lg = await env.DB.prepare('SELECT season, league, score FROM leagues WHERE account=? ORDER BY season').bind(a.id).all(); o.leagues = lg.results || []; } catch (e) { o.leagues = []; }   // 0.13: league badges
   return json({ ok: true, profile: o });
 }
 
@@ -1712,7 +1719,7 @@ const H_MODS = [['alarion', '4257', 1], ['jackpingruz', '2705', 1]];   // name k
 const H_LANGS = ['it', 'en', 'fr', 'de', 'es'];
 const H_LINK = /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]+\.(com|net|org|it|gg|io|ly|ru|xyz|tv|me)\b)/i;
 const H_BAD = /\b(negr[oi]|frocio|ricchion[ei]|nigg(a|er)s?|faggots?|retard(ed)?|kys|schwuchtel|maricon(es)?|pédé|bougnoule)\b/i;
-Object.assign(LIMITS, { h_tip: 30, h_msg: 80, h_vote: 400, h_seat: 60, h_rep: 20 });
+Object.assign(LIMITS, { h_tip: 30, h_msg: 80, h_vote: 400, h_seat: 60, h_rep: 20, h_pins: 300, h_live: 1500 });
 
 let H_OK = false;
 async function ensureHunter(env) {
@@ -1730,7 +1737,13 @@ async function ensureHunter(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS h_seats (msg INTEGER NOT NULL, account TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (msg, account))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS h_reps (k TEXT NOT NULL, id INTEGER NOT NULL, account TEXT NOT NULL, why TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (k, id, account))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS h_mods (account TEXT PRIMARY KEY, level INTEGER NOT NULL, ts INTEGER NOT NULL)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_own (account TEXT NOT NULL, appid INTEGER NOT NULL, own INTEGER NOT NULL, unl TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, appid))')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS h_own (account TEXT NOT NULL, appid INTEGER NOT NULL, own INTEGER NOT NULL, unl TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, appid))'),
+    // 0.13: the achievements a player pinned (to tell them when someone writes a tip there); names in the player's language
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS h_pins (account TEXT NOT NULL, appid INTEGER NOT NULL, api TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', game TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, PRIMARY KEY (account, appid, api))"),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS h_pins_ach ON h_pins(appid, api)'),
+    // 0.13 «In gioco ora»: the game being played now, only for who turned on «Mostra a cosa sto giocando» (no history kept)
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS h_live (account TEXT PRIMARY KEY, appid INTEGER NOT NULL, game TEXT NOT NULL DEFAULT '', since INTEGER NOT NULL, ts INTEGER NOT NULL)"),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS h_live_app ON h_live(appid, ts)')
   ]);
   try { await env.DB.prepare('ALTER TABLE notes ADD COLUMN ref TEXT').run(); } catch (e) { /* already there */ }
   // the first moderators (by name#code, as soon as their profiles exist)
@@ -1781,6 +1794,141 @@ const hApp = n => { n = Number(n); return Number.isInteger(n) && n > 0 && n < 1e
 function hGrpEnd(m, ts) { return m && m.at ? Number(m.at) + 3 * 3600 : ts + 86400; }
 function hWho(r, p) { return { id: r[p + 'id'], name: r[p + 'name'], code: r[p + 'code'], avatar: r[p + 'avatar'] }; }
 
+// 0.13 «Guida»: the 👍 «Utile» a player received on their visible Hunter tips (only the positive part of each tip counts)
+async function guideOf(env, id) {
+  const r = await env.DB.prepare('SELECT COALESCE(SUM(MAX(votes,0)),0) AS g FROM h_tips WHERE account=? AND hidden=0').bind(id).first();
+  return r ? r.g : 0;
+}
+async function guidesOf(env, ids) {
+  const out = {}; ids = [...new Set(ids)].slice(0, 100); if (!ids.length) return out;
+  const rows = (await env.DB.prepare(`SELECT account, COALESCE(SUM(MAX(votes,0)),0) AS g FROM h_tips WHERE hidden=0 AND account IN (${ids.map(() => '?').join(',')}) GROUP BY account`).bind(...ids).all()).results || [];
+  rows.forEach(r => { out[r.account] = r.g; }); return out;
+}
+// 0.13 «In gioco ora»: the app sends the running game every 3 minutes (appid 0 = closed); kept only while fresh
+const LIVE_TTL = 330;
+async function hLive(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  if (!showOf(viewer).live || !(b && hApp(b.appid))) { await env.DB.prepare('DELETE FROM h_live WHERE account=?').bind(viewer.id).run(); return json({ ok: true, off: !showOf(viewer).live }); }
+  if (!(await hit(env, viewer, 'h_live'))) return json({ ok: false, error: 'limit' }, 429);
+  const appid = hApp(b.appid), game = String(b.game || '').slice(0, 120), t = now();
+  const old = await env.DB.prepare('SELECT appid, since, ts FROM h_live WHERE account=?').bind(viewer.id).first();
+  const since = old && old.appid === appid && t - old.ts < LIVE_TTL + 300 ? old.since : t;
+  await env.DB.prepare('INSERT INTO h_live (account, appid, game, since, ts) VALUES (?,?,?,?,?) ON CONFLICT(account) DO UPDATE SET appid=excluded.appid, game=excluded.game, since=excluded.since, ts=excluded.ts')
+    .bind(viewer.id, appid, game, since, t).run();
+  return json({ ok: true });
+}
+// who the viewer may see playing now: switch on, fresh, not banned, no blocks either way, profile public or «friends» and friends; people followed first
+async function liveFor(viewer, env, ctx, appid) {
+  const t = now();
+  const rows = (await env.DB.prepare(`SELECT l.appid, l.game, l.since, a.* FROM h_live l JOIN accounts a ON a.id=l.account
+    WHERE l.ts > ? ${appid ? 'AND l.appid=?' : ''} AND l.account<>? AND a.banned=0 AND a.setup=1 AND a.vis<>'pri'
+      AND NOT EXISTS (SELECT 1 FROM blocks k WHERE (k.blocker=? AND k.blocked=a.id) OR (k.blocker=a.id AND k.blocked=?))
+    ORDER BY l.since ASC LIMIT 200`).bind(...[t - LIVE_TTL].concat(appid ? [appid] : [], [viewer.id, viewer.id, viewer.id])).all()).results || [];
+  const mine = rows.filter(a => showOf(a).live);
+  if (!mine.length) return [];
+  const fol = new Set(((await env.DB.prepare(`SELECT followee FROM follows WHERE follower=? AND followee IN (${mine.map(() => '?').join(',')})`).bind(viewer.id, ...mine.map(a => a.id)).all()).results || []).map(r => r.followee));
+  const back = new Set(((await env.DB.prepare(`SELECT follower FROM follows WHERE followee=? AND follower IN (${mine.map(() => '?').join(',')})`).bind(viewer.id, ...mine.map(a => a.id)).all()).results || []).map(r => r.follower));
+  let sf = null;
+  const out = [];
+  for (const a of mine) {
+    let ok = a.vis === 'pub' || (fol.has(a.id) && back.has(a.id));
+    if (!ok && a.vis === 'fri') { if (!sf) sf = await steamFriends(viewer, env, ctx); ok = sf.has(a.steamid); }
+    if (ok) out.push({ who: personOut(a), appid: a.appid, n: a.game || '', min: Math.max(1, Math.round((t - a.since) / 60)), fol: fol.has(a.id) });
+  }
+  out.sort((x, y) => (y.fol - x.fol) || (y.min - x.min));
+  return out;
+}
+async function liveCounts(env, appids) {
+  const o = {}; if (!appids.length) return o;
+  const rows = (await env.DB.prepare(`SELECT appid, COUNT(*) AS n FROM h_live WHERE ts > ? AND appid IN (${appids.map(() => '?').join(',')}) GROUP BY appid`).bind(now() - LIVE_TTL, ...appids).all()).results || [];
+  rows.forEach(r => { o[r.appid] = r.n; }); return o;
+}
+
+// 0.13 Community: anonymous weekly totals (no names of people), remembered 10 minutes
+//   play  games with the most Fanfara players unlocking achievements in the last 7 days (+ how many in the last 45 min = «playing now»)
+//   talk  games with the most tips + messages in the last 7 days
+//   hard  lowest average completion among the Fanfara players who opened the game in Hunter (at least 2 of them)
+//   tips  for the «you own it and never opened it» list (sent by the app, its own library): how many tips each game has
+let COMM_CACHE = null;
+async function hCommunity(viewer, url, env, ctx) {
+  const t = now();
+  if (!COMM_CACHE || t - COMM_CACHE.at > 600) {
+    const wk = t - 7 * 86400, live = t - 45 * 60;
+    const [play, talk, hardRaw] = await Promise.all([
+      env.DB.prepare(`SELECT e.appid, MAX(e.game) AS n, COUNT(DISTINCT e.account) AS hunters, COUNT(*) AS unl,
+          COUNT(DISTINCT CASE WHEN e.ts > ? THEN e.account END) AS now
+        FROM events e JOIN accounts a ON a.id=e.account WHERE e.kind='ach' AND e.ts > ? AND e.appid > 0 AND a.banned=0
+        GROUP BY e.appid ORDER BY hunters DESC, unl DESC LIMIT 5`).bind(live, wk).all(),
+      env.DB.prepare(`SELECT appid, SUM(tc) AS tips, SUM(mc) AS talk, SUM(tc + mc) AS msgs FROM (
+          SELECT t.appid, COUNT(*) AS tc, 0 AS mc FROM h_tips t JOIN accounts a ON a.id=t.account WHERE t.ts > ? AND t.hidden=0 AND a.banned=0 GROUP BY t.appid
+          UNION ALL
+          SELECT m.appid, 0 AS tc, COUNT(*) AS mc FROM h_msgs m JOIN accounts a ON a.id=m.account WHERE m.ts > ? AND m.hidden=0 AND a.banned=0 GROUP BY m.appid)
+        GROUP BY appid ORDER BY msgs DESC LIMIT 5`).bind(wk, wk).all(),
+      env.DB.prepare(`SELECT o.appid, COUNT(*) AS hunters, AVG(json_array_length(o.unl)) AS avgu
+        FROM h_own o JOIN accounts a ON a.id=o.account WHERE o.own=1 AND a.banned=0 AND o.ts > ?
+        GROUP BY o.appid HAVING hunters >= 2 ORDER BY hunters DESC LIMIT 12`).bind(t - 60 * 86400).all()
+    ]);
+    const P = (play.results || []).map(x => ({ appid: x.appid, n: x.n || '', hunters: x.hunters, unl: x.unl, now: x.now || 0 }));
+    const T = (talk.results || []).map(x => ({ appid: x.appid, n: '', msgs: x.msgs, tips: x.tips || 0, talk: x.talk || 0 }));   // 1/1/2027: tips and messages told apart
+    // completion needs the number of achievements of each game (Steam schema, cached a day)
+    const H = [];
+    for (const x of (hardRaw.results || [])) {
+      let sch = null; try { sch = await aiSchema(env, ctx, x.appid); } catch (e) {}
+      const tot = sch ? Object.keys(sch.sch || sch).filter(k => k !== '_g').length : 0;
+      if (tot < 5) continue;
+      H.push({ appid: x.appid, n: (sch && (sch.game || sch._g)) || '', hunters: x.hunters, avg: Math.max(0, Math.min(100, Math.round(100 * x.avgu / tot))) });
+    }
+    H.sort((a, b) => a.avg - b.avg || b.hunters - a.hunters);
+    const hard = H.slice(0, 5);
+    // names: from the unlock feed first, then from the Steam schema
+    const need = [...new Set(T.concat(hard).filter(x => !x.n).map(x => x.appid))];
+    if (need.length) {
+      const rows = (await env.DB.prepare(`SELECT appid, MAX(game) AS n FROM events WHERE appid IN (${need.map(() => '?').join(',')}) AND game<>'' GROUP BY appid`).bind(...need).all()).results || [];
+      const nm = {}; rows.forEach(r => { nm[r.appid] = r.n; });
+      for (const x of T.concat(hard)) {
+        if (!x.n && nm[x.appid]) x.n = nm[x.appid];
+        if (!x.n) { try { const sch = await aiSchema(env, ctx, x.appid); x.n = (sch && (sch.game || sch._g)) || ''; } catch (e) {} }
+      }
+    }
+    COMM_CACHE = { at: t, play: P, talk: T, hard };
+  }
+  const ids = String(url.searchParams.get('shelf') || '').split(/[.,]/).map(hApp).filter(Boolean).slice(0, 60);
+  const tips = {};
+  if (ids.length) {
+    const rows = (await env.DB.prepare(`SELECT appid, COUNT(*) AS n FROM h_tips WHERE hidden=0 AND appid IN (${ids.map(() => '?').join(',')}) GROUP BY appid`).bind(...ids).all()).results || [];
+    rows.forEach(r => { tips[r.appid] = r.n; });
+  }
+  let live = [], play = COMM_CACHE.play;
+  try {
+    live = (await liveFor(viewer, env, ctx, 0)).slice(0, 12);
+    const lc = await liveCounts(env, play.map(x => x.appid));
+    play = play.map(x => Object.assign({}, x, { now: Math.max(x.now || 0, lc[x.appid] || 0) }));
+  } catch (e) {}
+  return json({ ok: true, play, talk: COMM_CACHE.talk, hard: COMM_CACHE.hard, tips, live });
+}
+
+// the 5 players with the most useful tips, and where the viewer stands; the top list is remembered 10 minutes
+let GUIDES_CACHE = null;
+async function hGuides(viewer, env) {
+  const t = now();
+  if (!GUIDES_CACHE || t - GUIDES_CACHE.at > 600) {
+    const rows = (await env.DB.prepare(`SELECT a.id, a.name, a.code, a.avatar, SUM(MAX(t.votes,0)) AS g, COUNT(*) AS n
+      FROM h_tips t JOIN accounts a ON a.id=t.account WHERE t.hidden=0 AND a.banned=0 AND a.setup=1
+      GROUP BY t.account HAVING g>0 ORDER BY g DESC, n DESC LIMIT 20`).all()).results || [];
+    GUIDES_CACHE = { at: t, rows };
+  }
+  const blocked = new Set(((await env.DB.prepare('SELECT blocked FROM blocks WHERE blocker=?').bind(viewer.id).all()).results || []).map(r => r.blocked));
+  const top = GUIDES_CACHE.rows.filter(r => !blocked.has(r.id)).slice(0, 5).map(r => ({ who: { id: r.id, name: r.name, code: r.code, avatar: r.avatar }, votes: r.g, tips: r.n }));
+  const mine = await guideOf(env, viewer.id);
+  let me = { votes: mine, rank: 0 };
+  if (mine > 0) {
+    const above = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (SELECT t.account FROM h_tips t JOIN accounts a ON a.id=t.account
+      WHERE t.hidden=0 AND a.banned=0 GROUP BY t.account HAVING SUM(MAX(t.votes,0)) > ?)`).bind(mine).first();
+    me.rank = (above ? above.n : 0) + 1;
+  }
+  return json({ ok: true, top, me });
+}
+
 // Steam: how many people are playing right now (public figure), remembered 5 minutes
 async function hNowPlaying(appid, ctx) {
   const key = new Request('https://cache.fanfara/hnow/' + appid);
@@ -1816,7 +1964,10 @@ async function hGame(viewer, url, env, ctx) {
   try { await ensureAi(env); ai = ((await env.DB.prepare("SELECT DISTINCT api FROM h_ai WHERE appid=? AND state='ok' AND model LIKE ?").bind(appid, '%|' + AI_VER).all()).results || []).map(r => r.api); } catch (e) {}
   let L = { lbl: {}, dif: {}, scan: '', row: null };
   try { L = await lblGame(env, appid); } catch (e) {}
-  return json({ ok: true, appid, now: np, counts, best: top, mod, ai, lbl: L.lbl, dif: L.dif, scan: L.scan, scanDue: lblDue(env, L.row), scanWhy: lblWhy(L.row) });
+  let live = [], liveN = 0;
+  try { live = (await liveFor(viewer, env, ctx, appid)).slice(0, 8); liveN = (await liveCounts(env, [appid]))[appid] || 0;
+    const self = await env.DB.prepare('SELECT 1 FROM h_live WHERE account=? AND appid=? AND ts > ?').bind(viewer.id, appid, now() - LIVE_TTL).first(); if (self) liveN = Math.max(0, liveN - 1); } catch (e) {}   // 0.13 «Con te ci giocano»
+  return json({ ok: true, appid, now: np, counts, best: top, mod, ai, lbl: L.lbl, dif: L.dif, scan: L.scan, scanDue: lblDue(env, L.row), scanWhy: lblWhy(L.row), live, liveN });
 }
 
 // one achievement: its tips and its discussion, and what this player may do there
@@ -1839,6 +1990,7 @@ async function hAch(viewer, url, env) {
   const T = (tips.results || []).filter(r => !blocked.has(r.account) && (!r.hidden || seeHidden || r.account === viewer.id)).map(r => ({
     id: r.id, who: hWho(r, 'a_'), lang: r.lang, txt: r.txt, spo: r.spo, votes: r.votes, my: r.my || 0, mine: r.account === viewer.id,
     mod: !!r.a_mod, hidden: !!r.hidden, ts: r.ts }));
+  try { const gd = await guidesOf(env, T.map(x => x.who.id)); T.forEach(x => { if (gd[x.who.id]) x.who.guide = gd[x.who.id]; }); } catch (e) {}   // 0.13: the 🧭 Guide tag
   const rows = (msgs.results || []).filter(r => !blocked.has(r.account));
   const groups = rows.filter(r => r.kind === 'grp').map(r => r.id);
   const seats = {};
@@ -1875,7 +2027,9 @@ async function hTipPut(viewer, request, env) {
   const b = await request.json().catch(() => null);
   const appid = hApp(b && b.appid), api = hApi(b && b.api);
   if (!appid || !api) return json({ ok: false, error: 'args' }, 400);
-  const x = hText(b.txt, 600); if (x.error) return json({ ok: false, error: x.error }, 400);
+  // 0.13: a tip can be all spoiler (the visible part left empty): then only the hidden part is checked
+  const onlySpo = !String((b && b.txt) || '').trim() && String((b && b.spo) || '').trim();
+  const x = onlySpo ? { txt: '' } : hText(b.txt, 600); if (x.error) return json({ ok: false, error: x.error }, 400);
   let spo = ''; if (b.spo) { const y = hText(b.spo, 600); if (y.error) return json({ ok: false, error: y.error }, 400); spo = y.txt; }
   let own = await hOwn(env, viewer, appid, false);
   if (!own.unl.includes(api)) own = await hOwn(env, viewer, appid, true);   // just unlocked? ask Steam again
@@ -1883,10 +2037,33 @@ async function hTipPut(viewer, request, env) {
   if (!own.unl.includes(api)) return json({ ok: false, error: 'locked' }, 403);
   if (!(await hit(env, viewer, 'h_tip'))) return json({ ok: false, error: 'limit' }, 429);
   const t = now();
+  const had = await env.DB.prepare('SELECT id FROM h_tips WHERE appid=? AND api=? AND account=?').bind(appid, api, viewer.id).first();
   await env.DB.prepare(`INSERT INTO h_tips (appid, api, account, lang, txt, spo, ts, upd) VALUES (?,?,?,?,?,?,?,?)
     ON CONFLICT(appid, api, account) DO UPDATE SET lang=excluded.lang, txt=excluded.txt, spo=excluded.spo, upd=excluded.upd`)
     .bind(appid, api, viewer.id, hLang(b.lang), x.txt, spo, t, t).run();
+  // 0.13: a NEW tip (not an edit) → a notification to everyone who pinned this achievement (not the author, not who blocked them)
+  if (!had) {
+    try {
+      const rows = (await env.DB.prepare(`SELECT p.account, p.name, p.game FROM h_pins p WHERE p.appid=? AND p.api=? AND p.account<>?
+        AND NOT EXISTS (SELECT 1 FROM blocks k WHERE k.blocker=p.account AND k.blocked=?) LIMIT 300`).bind(appid, api, viewer.id, viewer.id).all()).results || [];
+      if (rows.length) await env.DB.batch(rows.map(p => env.DB.prepare("INSERT INTO notes (account, kind, actor, event, ts, ref) VALUES (?, 'h_tip', ?, 0, ?, ?)")
+        .bind(p.account, viewer.id, t, JSON.stringify({ appid, api, name: p.name, game: p.game }))));
+    } catch (e) {}
+  }
   return json({ ok: true });
+}
+
+// 0.13: the pinned achievements of one game (the whole list each time, up to 5), so new tips there can be announced
+async function hPins(viewer, request, env) {
+  const b = await request.json().catch(() => null);
+  const appid = hApp(b && b.appid); if (!appid) return json({ ok: false, error: 'appid' }, 400);
+  if (!(await hit(env, viewer, 'h_pins'))) return json({ ok: false, error: 'limit' }, 429);
+  const game = String((b && b.game) || '').slice(0, 120);
+  const items = (Array.isArray(b && b.items) ? b.items : []).map(x => ({ api: hApi(x && x.api), name: String((x && x.name) || '').slice(0, 160) })).filter(x => x.api).slice(0, 5);
+  const t = now();
+  await env.DB.batch([env.DB.prepare('DELETE FROM h_pins WHERE account=? AND appid=?').bind(viewer.id, appid)]
+    .concat(items.map(x => env.DB.prepare('INSERT OR REPLACE INTO h_pins (account, appid, api, name, game, ts) VALUES (?,?,?,?,?,?)').bind(viewer.id, appid, x.api, x.name, game, t))));
+  return json({ ok: true, n: items.length });
 }
 
 async function hMsgPut(viewer, request, env) {
@@ -2282,6 +2459,33 @@ async function lblGame(env, appid) {
   const D = {}; (dif.results || []).forEach(d => { D[d.api] = [Math.round(d.a * 10) / 10, d.n]; });
   return { lbl, dif: D, scan: row ? row.state : '', row };
 }
+// 0.13 «Progressi»: labels and difficulty of several games at once (the almost finished ones), no new AI checks
+async function hLbls(viewer, url, env) {
+  await ensureLbl(env);
+  const ids = [...new Set(String(url.searchParams.get('apps') || '').split(/[.,]/).map(hApp).filter(Boolean))].slice(0, 30);
+  if (!ids.length) return json({ ok: true, games: {} });
+  const q = ids.map(() => '?').join(',');
+  const [votes, dif, scans] = await Promise.all([
+    env.DB.prepare(`SELECT appid, api, k, SUM(CASE WHEN v=1 THEN 1 ELSE 0 END) AS y, SUM(CASE WHEN v=-1 THEN 1 ELSE 0 END) AS n FROM h_lbl WHERE appid IN (${q}) GROUP BY appid, api, k`).bind(...ids).all(),
+    env.DB.prepare(`SELECT appid, api, AVG(v) AS a, COUNT(*) AS n FROM h_dif WHERE appid IN (${q}) GROUP BY appid, api HAVING COUNT(*) >= 3`).bind(...ids).all(),
+    env.DB.prepare(`SELECT appid, data FROM h_scan WHERE appid IN (${q})`).bind(...ids).all()
+  ]);
+  const games = {};
+  const G = (a) => (games[a] = games[a] || { lbl: {}, dif: {} });
+  const ai = {}; (scans.results || []).forEach(r => { ai[r.appid] = jparse(r.data, {}); });
+  const vk = {}; (votes.results || []).forEach(v => { vk[v.appid + '|' + v.api + '|' + v.k] = v; });
+  const keys = new Set(Object.keys(vk));
+  Object.keys(ai).forEach(app => Object.keys(ai[app] || {}).forEach(a => (ai[app][a] || []).forEach(k => keys.add(app + '|' + a + '|' + k))));
+  keys.forEach(key => {
+    const i = key.indexOf('|'), j = key.lastIndexOf('|'), app = Number(key.slice(0, i)), a = key.slice(i + 1, j), k = key.slice(j + 1);
+    if (!LBL_KEYS.includes(k)) return;
+    const v = vk[key] || { y: 0, n: 0 };
+    const st = lblState(v.y || 0, v.n || 0, ((ai[app] || {})[a] || []).includes(k));
+    if (st) (G(app).lbl[a] = G(app).lbl[a] || {})[k] = st;
+  });
+  (dif.results || []).forEach(d => { G(d.appid).dif[d.api] = [Math.round(d.a * 10) / 10, d.n]; });
+  return json({ ok: true, games });
+}
 // the votes of one achievement, for «Com'è questo obiettivo?»
 async function lblAch(env, viewer, appid, api) {
   await ensureLbl(env);
@@ -2439,9 +2643,11 @@ async function socialRoute(url, request, env, ctx) {
   await ensureSocial(env);
   const p = url.pathname, get = request.method === 'GET', post = request.method === 'POST';
   const c = {};
+  if (p === '/s/live' && post) { await ensureHunter(env); return hLive(viewer, request, env); }   // 0.13: «In gioco ora» heartbeat
   if (p.startsWith('/s/h/')) {   // 0.11 «Hunter»
     await ensureHunter(env);
     if (p === '/s/h/game' && get) return hGame(viewer, url, env, ctx);
+    if (p === '/s/h/lbls' && get) return hLbls(viewer, url, env);   // 0.13: labels of the almost finished games (Progressi)
     if (p === '/s/h/ach' && get) return hAch(viewer, url, env);
     if (p === '/s/h/tip' && post) return hTipPut(viewer, request, env);
     if (p === '/s/h/msg' && post) return hMsgPut(viewer, request, env);
@@ -2453,6 +2659,9 @@ async function socialRoute(url, request, env, ctx) {
     if ((p === '/s/h/ask' || p === '/s/h/ai') && post) return hAiAsk(viewer, request, env, ctx);   // the app only lets through names of 3–10 letters
     if (p === '/s/h/aivote' && post) return hAiVote(viewer, request, env);
     if (p === '/s/h/aistat' && get) return hAiStat(viewer, env);
+    if (p === '/s/h/pins' && post) return hPins(viewer, request, env);      // 0.13: pinned achievements (for «new tip» notifications)
+    if (p === '/s/h/guides') return hGuides(viewer, env);                 // 0.13: the top tip writers («Guida»)
+    if (p === '/s/h/community') return hCommunity(viewer, url, env, ctx);  // 0.13: Community lists (anonymous weekly totals)
     if (p === '/s/h/lbl' && post) return hLblVote(viewer, request, env);   // 0.12 labels: ⚠️ missable, 🌐 online, 👥 co-op, ⏳ long
     if (p === '/s/h/dif' && post) return hDifVote(viewer, request, env);   //      difficulty 1–5 (only after the unlock)
     if (p === '/s/h/miss' && get) return hMiss(viewer, url, env, ctx);     //      the app at game start: missable achievements still to do
@@ -2614,7 +2823,10 @@ async function ensureSeasons(env) {
       rank INTEGER NOT NULL, score INTEGER NOT NULL, PRIMARY KEY (season, week, account))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS seasons (id INTEGER PRIMARY KEY, closed INTEGER NOT NULL, players INTEGER NOT NULL DEFAULT 0)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS awards (account TEXT NOT NULL, season INTEGER NOT NULL, place INTEGER NOT NULL,
-      score INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, season))`)
+      score INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, season))`),
+    // 0.13: the league each player finished a season in (Bronze … Mythic), kept as a badge
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS leagues (account TEXT NOT NULL, season INTEGER NOT NULL, league INTEGER NOT NULL,
+      score INTEGER NOT NULL, PRIMARY KEY (account, season))`)
   ]);
   SEA_OK = true;
 }
@@ -2684,12 +2896,16 @@ async function seasonSuspect(steamid, env) {
 // The ranking of a season: Fanfara profiles in the world leaderboard, not private, not suspected.
 async function seasonBoard(env, se, limit = 100000) {
   const res = await env.DB.prepare(
-    "SELECT a.id, a.name, a.code, a.avatar, a.pioneer, a.steamid, COUNT(*) AS score, MAX(g.done) AS last " +
+    "SELECT a.id, a.name, a.code, a.avatar, a.pioneer, a.steamid, a.show, COUNT(*) AS score, MAX(g.done) AS last " +
     "FROM season_games g JOIN accounts a ON a.steamid = g.steamid " +
     "WHERE g.status='ok' AND g.done BETWEEN ? AND ? AND a.banned=0 AND a.setup=1 AND a.world=1 AND a.vis!='pri' AND a.cheat=0 " +
     "GROUP BY a.id ORDER BY score DESC, last ASC LIMIT ?").bind(se.start, se.end, limit).all();
-  return (res.results || []).map((r, i) => ({ rank: i + 1, id: r.id, name: r.name, code: r.code, avatar: r.avatar, pioneer: !!r.pioneer, steamid: r.steamid, score: r.score, last: r.last }));
+  return (res.results || []).map((r, i) => ({ rank: i + 1, id: r.id, name: r.name, code: r.code, avatar: r.avatar, pioneer: !!r.pioneer, steamid: r.steamid, show: r.show, score: r.score, last: r.last }));
 }
+
+// 0.13: leagues of a season by games at 100%: 0–1 Bronze, 2–4 Silver, 5–7 Gold, 8–10 Platinum, 11–13 Diamond, 14+ Mythic
+const LEAGUES = [0, 3, 7, 12, 18, 30];   // Bronze 0–2 · Silver 3–6 · Gold 7–11 · Platinum 12–17 · Diamond 18–29 · Mythic 30+
+function leagueOf(score) { let i = LEAGUES.length - 1; while (i > 0 && score < LEAGUES[i]) i--; return i; }
 
 async function medalsOf(env, ids) {
   const out = {};
@@ -2719,8 +2935,44 @@ async function sSeason(viewer, url, env) {
     if (prev) delta = prev.rank - mine.rank;   // + = climbed
   }
   const rival = mine && mine.rank > 1 ? board[mine.rank - 2] : null;
-  const med = await medalsOf(env, top.map(r => r.id).concat(viewer.id));
-  const strip = r => ({ rank: r.rank, id: r.id, name: r.name, code: r.code, avatar: r.avatar, pioneer: r.pioneer, score: r.score, medals: med[r.id] || [] });
+  // 0.13: friends in the race (people you follow and Steam friends, never blocked ones), weekly moves, collector levels
+  let friends = [];
+  if (board.length) {
+    const fol = await env.DB.prepare('SELECT followee FROM follows WHERE follower=?').bind(viewer.id).all();
+    const blk = await env.DB.prepare('SELECT blocker, blocked FROM blocks WHERE blocker=? OR blocked=?').bind(viewer.id, viewer.id).all();
+    const F = new Set((fol.results || []).map(x => x.followee)), B = new Set();
+    for (const x of (blk.results || [])) B.add(x.blocker === viewer.id ? x.blocked : x.blocker);
+    let sf = new Set(); try { sf = await steamFriends(viewer, env, {}); } catch (e) {}
+    friends = board.filter(r => r.id === viewer.id || (!B.has(r.id) && (F.has(r.id) || sf.has(r.steamid)))).slice(0, 50);
+  }
+  const rival2 = (!rival && mine && mine.rank === 1 && board[1]) ? board[1] : null;   // the leader sees who is chasing
+  const pick = new Map(); for (const r of top.concat(friends, mine ? [mine] : [], rival ? [rival] : [], rival2 ? [rival2] : [])) pick.set(r.id, r);
+  const ids = [...pick.keys()], sids = [...pick.values()].map(r => r.steamid).filter(Boolean);
+  const med = await medalsOf(env, ids.concat(viewer.id));
+  const lv = {}, mvs = {};
+  try { await ensureColl(env);
+    for (let i = 0; i < sids.length; i += 90) { const b = sids.slice(i, i + 90);
+      const res = await env.DB.prepare('SELECT steamid, lvl FROM collections WHERE steamid IN (' + b.map(() => '?').join(',') + ')').bind(...b).all();
+      for (const x of (res.results || [])) if (x.lvl != null) lv[x.steamid] = x.lvl; } } catch (e) {}
+  const pw = await env.DB.prepare('SELECT MAX(week) AS w FROM season_week WHERE season=? AND week<?').bind(se.id, weekStart(t)).first();
+  if (pw && pw.w) for (let i = 0; i < ids.length; i += 90) { const b = ids.slice(i, i + 90);
+    const res = await env.DB.prepare('SELECT account, rank FROM season_week WHERE season=? AND week=? AND account IN (' + b.map(() => '?').join(',') + ')').bind(se.id, pw.w, ...b).all();
+    for (const x of (res.results || [])) mvs[x.account] = x.rank; }
+  const strip = r => { const o = { rank: r.rank, id: r.id, name: r.name, code: r.code, avatar: r.avatar, pioneer: r.pioneer, score: r.score, medals: med[r.id] || [] };
+    if ((r.id === viewer.id || showOf(r).coll) && lv[r.steamid] != null) o.lvl = lv[r.steamid];
+    if (mvs[r.id] != null) o.mv = mvs[r.id] - r.rank;   // + = climbed since last week
+    return o; };
+  // news of the week among friends (or the top list when you follow nobody yet)
+  const pool = friends.length > 1 ? friends : top;
+  let news = null;
+  if (pool.length) {
+    let climb = null; for (const r of pool) { const d = mvs[r.id] != null ? mvs[r.id] - r.rank : 0; if (d > 0 && (!climb || d > climb.d)) climb = { r, d }; }
+    let last = null; const ps = pool.map(r => r.steamid).filter(Boolean).slice(0, 90);
+    if (ps.length) { const g = await env.DB.prepare("SELECT steamid, appid, done FROM season_games WHERE status='ok' AND done BETWEEN ? AND ? AND steamid IN (" + ps.map(() => '?').join(',') + ') ORDER BY done DESC LIMIT 1').bind(se.start, se.end, ...ps).first();
+      if (g) { const who = pool.find(r => r.steamid === g.steamid); const gm = await env.DB.prepare("SELECT game FROM events WHERE appid=? AND game!='' ORDER BY ts DESC LIMIT 1").bind(g.appid).first().catch(() => null);
+        if (who) last = Object.assign(strip(who), { appid: g.appid, game: gm ? gm.game : '', done: g.done }); } }
+    news = { scope: friends.length > 1 ? 'friends' : 'world', climb: climb ? Object.assign(strip(climb.r), { d: climb.d }) : null, last, lead: strip(pool[0]) };
+  }
   const closed = await env.DB.prepare('SELECT closed FROM seasons WHERE id=?').bind(se.id).first();
   let own = 0;   // not on the world board (privacy or checks): still tell them how many of their games count
   if (!mine && viewer.steamid) {
@@ -2730,7 +2982,9 @@ async function sSeason(viewer, url, env) {
   return json({ ok: true, now: t, season: { id: se.id, year: se.year, half: se.half, start: se.start, end: se.end, closed: !!closed },
     players: board.length, top: top.map(strip),
     me: mine ? Object.assign(strip(mine), { delta }) : { rank: null, score: own, medals: med[viewer.id] || [], cheat: viewer.cheat || 0, world: !!(viewer.world && viewer.vis !== 'pri') },
-    rival: rival ? Object.assign(strip(rival), { gap: rival.score - mine.score + 1 }) : null });   // a new game always comes after theirs, so a tie is not enough
+    rival: rival ? Object.assign(strip(rival), { gap: rival.score - mine.score + 1 }) : null,
+    chaser: rival2 ? Object.assign(strip(rival2), { gap: mine.score - rival2.score }) : null,
+    friends: friends.map(strip), news });   // a new game always comes after theirs, so a tie is not enough
 }
 
 // GET /s/hof -> the closed seasons with their podium, and my medals
@@ -2777,8 +3031,10 @@ async function seasonClose(env, se, t) {
   board = await seasonBoard(env, se);
   const podium = board.slice(0, 3).filter(r => r.score > 0);
   const stmts = podium.map(r => env.DB.prepare('INSERT OR IGNORE INTO awards (account, season, place, score, ts) VALUES (?,?,?,?,?)').bind(r.id, se.id, r.rank, r.score, t));
+  // 0.13: everybody keeps the league they finished in (0 Bronze … 5 Mythic)
+  for (const r of board) stmts.push(env.DB.prepare('INSERT OR IGNORE INTO leagues (account, season, league, score) VALUES (?,?,?,?)').bind(r.id, se.id, leagueOf(r.score), r.score));
   stmts.push(env.DB.prepare('INSERT OR IGNORE INTO seasons (id, closed, players) VALUES (?,?,?)').bind(se.id, t, board.length));
-  await env.DB.batch(stmts);
+  for (let i = 0; i < stmts.length; i += 90) await env.DB.batch(stmts.slice(i, i + 90));
   return true;
 }
 

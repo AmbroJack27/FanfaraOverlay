@@ -38,11 +38,14 @@ collections** to compare with yours. No login, no API key, nothing to configure.
 - [Privacy: what stays on your PC, what goes online](#-privacy-what-stays-on-your-pc-what-goes-online)
 - [Troubleshooting](#-troubleshooting)
 - [For developers](#%EF%B8%8F-for-developers)
+- [Made with AI](#-made-with-ai)
 - [License](#license)
 
 ---
 
 ## 🆕 What's new
+
+**0.13.0** — **📌 pinned achievements and counters** in Hunter: up to 5 pinned at the top, a bar with Steam's own counters («23 / 100») that grows while you play, a 🔔 that warns you at 25, 50 and 75%, and your own manual counters (with Ctrl+F2 to count while playing), plus a notification in Activity when someone writes a new tip on an achievement you pinned. Whoever writes useful tips earns the 🧭 Guide badge (10 / 50 / 200 👍 «Useful»), and Hunter's home shows the top 5 tip writers and a Community section: most played this week, most active (tips and messages), the toughest, and the games you own but never opened. With «Show what I'm playing» turned on (off by default), the people who can see your profile see the game you're playing now, in Hunter and on your profile. Labels now show how many voted and the % of «Yes», and a tip can be all spoiler. An **animated cover** on the profile shows your **hunter rank** (from 🔥 Recruit to ✦ Legend, with your Collection level). **A new Leaderboard**: the top-three stage, a duel with your rival and season **leagues** (from 🥉 Bronze to ✦ Mythic at 30 games at 100%, with a badge at season end). **Progress redesigned**: your 📌 pinned on top, almost finished games with Hunter's labels, «🎯 What's worth it» and animated stats. Every page checked in all 14 themes.
 
 **0.12.0** — **✨ Ask the AI** in Hunter (Google's Gemini searches the web and explains how to unlock an achievement, in your language, saved for everyone), **labels** on every achievement (missable, online, co-op, long and a 1–5 difficulty, first proposed by one AI check per game and confirmed by players' votes), a warning when you start a game with **missable achievements**, a tidier profile, and every button now looks like a button.
 
@@ -212,6 +215,11 @@ A **navigation bar** at the top of every screen takes you anywhere in one click.
 - The bar has **Activity** (with a red number for new followers and likes) and **Profile**.
 - **How you're doing**: latest unlocks with their real icons, your World/Friends leaderboard rank, the
   games closest to 100% and the last 7 days. Every box opens its section.
+- **📈 Progress**: the almost finished games as cards with cover and ring, with **Hunter's labels** on the
+  missing achievements (tap one to open it in Hunter) and a «No missables» filter. **🎯 What's worth it**
+  lists them from the easiest and, on the league track, shows who you overtake and where you land if you finish them.
+  At the top are your **📌 pinned** achievements (the same as in Hunter, up to 5 per game) with counter, bell and − / ＋.
+  The **Stats** are animated: calendar, months, hours clock, rarity, three records and your rarest achievement.
 - **🔔 The bell** collects friends' 100%s, your own, new versions and what's new; click one to jump
   there.
 - **One-click updates**: when a new version is out, a big banner at the top of the Home and a Windows
@@ -263,8 +271,12 @@ the real icon over the game artwork, and effects that grow with rarity.
   score on your PC.
 - **🏅 Seasons** (from 1 January 2027): two a year, January–June and July–December. Only games completed
   100% during the season count, with at least 10 achievements, and Fanfara's service checks each one
-  directly on Steam. At the top of the page: the season podium, your place with ▲▼ since last week, your
-  «rival» (how many games to overtake the player ahead) and the prizes. The World board switches between
+  directly on Steam. At the top of the page: the animated **stage** with the top three and the **duel**
+  with your rival (how many games to overtake the player ahead; if you are first, who is chasing you).
+  Below, three tabs: **Leagues** (Bronze 0–2, Silver 3–6, Gold 7–11, Platinum 12–17, Diamond 18–29,
+  Mythic from 30 games at 100%: the league you finish the season in stays on your profile as a badge),
+  **World** and **Friends** (people you follow and your Steam friends in the race, with the news of the
+  week). The World board switches between
   «This season» and «All time»; the page refreshes by itself every minute. The top three win a **gold,
   silver or bronze medal** that stays next to their name and around their avatar; the **Hall of fame**
   keeps every past podium. Suspicious 100%s (almost everything unlocked in the same minutes, or very few
@@ -299,6 +311,10 @@ the real icon over the game artwork, and effects that grow with rarity.
   («Easiest», only the missable ones…). The first labels come from one AI check per game (Gemini + Google search,
   shown dashed with ✨) and players confirm them with a Yes/No vote; the difficulty is voted by those who unlocked
   it. When you start a game with missable achievements still to do, a small card warns you (once per game).
+- **📌 Pinned and counters**: pin up to 5 achievements at the top; where Steam keeps count («23 / 100») a bar grows
+  while you play (read from Steam's files on your PC), and the 🔔 warns you over the game at 25, 50 and 75%. Where
+  Steam doesn't count, add your own counter (target suggested from the description) and count with − / +1 or
+  **Ctrl+F2** while playing.
 - **🤝 Looking for group** for online achievements: now or a day and time up to 14 days ahead, how many people you
   need; whoever says «Count me in» shows up in your Activity.
 - **Ctrl+F1 over the game**: a panel on the side of the game with the running game's achievements and their tips,
@@ -314,6 +330,9 @@ the real icon over the game artwork, and effects that grow with rarity.
   completed 100%; the «Pioneer» badge for the first ones.
 - **Profile page**: followers and following, world position, likes received, stats, a **showcase**
   (up to 4 games at 100% or any achievements you pick), recent unlocks, collection preview and badges.
+- **Hunter rank**: at the top of the profile an **animated cover** shows your rank, based on your
+  Collection level: Recruit, Explorer, Hunter, Veteran, Master, Champion, Hero and Legend (from level
+  100). It goes up by itself; with «Animated background» off it stays still.
 - **Follow, likes and Activity**: follow any non-private profile (search «Name#1234»), like their
   unlocks (no written comments), see the unlocks, 100%s and milestones of the people you follow.
 - **Privacy**: Public, Friends only or Private; switches for collection, stats, activity and Steam
@@ -442,6 +461,14 @@ read-only, through the proxy in [`proxy/`](proxy/README.md).
 
 > ℹ️ Hobby project, not affiliated with or endorsed by Valve, Steam or the game companies. All
 > trademarks belong to their respective owners.
+
+## 🤖 Made with AI
+
+To be clear about it: Fanfara is made by one person (Giacomo, [Infinity Jack](https://infinityjack.com)) in his free time, **together with an artificial intelligence**.
+
+- **The code** is written by **Claude** (Anthropic) following Giacomo's ideas, tests and decisions. Giacomo is not a programmer: he designs, tries every version and chooses what goes in.
+- **The 3D cinematics and some pictures** are made with AI tools.
+- **In Hunter**, «Ask the AI», the suggested labels and the missable warning use **Gemini** (Google) with Google Search. These answers are always marked as «AI answer», can be wrong, and can be voted and corrected by players.
 
 ## License
 MIT — see [`LICENSE`](LICENSE). Free to use, modify and share.
